@@ -1,0 +1,18 @@
+<players nameimageroot="gfx/ui/boss/" portraitroot="gfx/ui/stage/" root="gfx/characters/costumes/">
+	<player hp="2" birthright="TODO" name="Mechasaac"
+	nameimage="playername_mechasaac.png" portrait="playerportrait_mechasaac.png" skin="character_mechasaac.png" skinColor="5" costumeSuffix="mechasaac" costume="33"
+	/>
+	<player hp="2" birthright="TODO" name="Minisaac"
+	nameimage="playername_minisaac.png" portrait="playerportrait_minisaac.png" skin="character_minisaac.png" skinColor="-1" costumeSuffix="minisaac" hidden="true"
+	/>
+</players>
+<!--
+	Skin Colors:
+	"-1": "Default",
+	"0": "White",
+	"1": "Black", 
+	"2": "Blue", 
+	"3": "Red", 
+	"4": "Green", 
+	"5": "Grey"
+!-->

@@ -1,0 +1,6 @@
+<sounds root="sfx/">
+    <sound name="discord_ping">
+        <sample weight="1" path="discord_ping_sound_effect.wav" />
+    </sound>
+
+</sounds>
