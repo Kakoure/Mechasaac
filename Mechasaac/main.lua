@@ -56,6 +56,10 @@ local function GetPocketItem(player, slot)
     else return end
   end
 
+local function IsAllOnes(binaryNum)
+    return (((binaryNum + 1) & binaryNum == 0) and (binaryNum ~= 0))
+end
+
 function MechMod:ItemCheck(collectibleType, rng, player, useFlags, slot)
     local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
     usedItem[playerDataId] = true
@@ -484,7 +488,7 @@ function MechMod:LimitHearts(pickup, collider, low, variant)
     local numBone = player:GetBoneHearts()
     local numBlack = player:GetBlackHearts()
 
-    if pickup.SubType == HeartSubType.HEART_BONE or (pickup.SubType == HeartSubType.HEART_BLACK and numSoul == numBlack) then
+    if pickup.SubType == HeartSubType.HEART_BONE or (pickup.SubType == HeartSubType.HEART_BLACK and IsAllOnes(numBlack)) then
         if numBroken + maxRed + (numBone * 2) < MAX_HEALTH then
             return nil
         end
