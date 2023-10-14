@@ -3,5 +3,5 @@
     <passive id="1" name="MechAttenae"  description="If you picked this up I did something wrong" gfx="MinisaacThumbsUp.png" persistent="true" tags="quest hidden"/>
     <active id="2" name="Call Mech"  description="Mechasaac Reborn" maxcharges = "6" chargetype="normal" initcharge="0" gfx="call_mech.png" tags="quest hidden"/>
     <active id="3" name="Power Core"  description="Charge = Health" maxcharges = "12" chargetype="normal" initcharge="6" gfx="power_core.png" tags="quest hidden"/>
-    <familiar id="4" name="Robo-Baby 3.0?" description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png"/>
+    <familiar id="4" name="Robo-Baby 3.0?" description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png" tags="hidden"/>
 </items>

@@ -1,0 +1,30 @@
+local UseItem = {}
+local MechUtil = require("mechasaac_scripts.common")
+local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
+
+function UseItem:init(mod)
+    mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.main)
+    mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainCallMech, MechUtil.Items.CALLMECH)
+    mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainPowerCore, MechUtil.Items.POWERCORE)
+end
+
+
+function UseItem:main(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+   
+end
+
+function UseItem:mainCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    local retVal = Mechasaac:UseItemCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function UseItem:mainPowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    local retVal =  Mechasaac:UseItemPowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+return UseItem

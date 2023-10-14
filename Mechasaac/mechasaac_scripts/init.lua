@@ -1,0 +1,32 @@
+local MechCore = {}
+
+function MechCore:init()
+    local MechMod = RegisterMod("Mechasaac", 1)
+    if not REPENTANCE then return end
+    
+    local CallbacksToLoad = {
+        "entity_take_dmg",
+        "evaluate_cache",
+        "familiar_init",
+        "familiar_update",
+        "post_fire_tear",
+        "post_player_init",
+        "post_player_update",
+        "post_tear_update",
+        "pre_pickup_collision",
+        "pre_use_item",
+        "use_card",
+        "use_item",
+        "use_pill",
+    }
+    
+    --load required callbacks--
+    for i = 1, #CallbacksToLoad do
+        local callback = require("mechasaac_scripts.callbacks." .. CallbacksToLoad[i])
+        callback:init(MechMod)
+    end
+    
+end
+
+return MechCore
+
