@@ -10,6 +10,7 @@ local mechaTearFireCount = {}
 local usedPill = {}
 local usedItem = {}
 local usedCard = {}
+local usedPowerCore = {}
 
 --Character-related vars--
 local MAX_HEALTH = 12
@@ -21,6 +22,13 @@ local EJECTED_STAT_CHANGES = {
     tearHeightChange = .25,
     tearRangeChange = .8,
 }
+
+--RNG obj--
+local seeds = Game():GetSeeds()
+local startSeed = seeds:GetStartSeed()
+local rng = RNG()
+rng:SetSeed(startSeed, MechUtil.RECOMMENDED_SHIFT_IDX)
+
 
 --Callback Funcs--
 function Character:PreUseItem(collectibleType, rng, player, useFlags, slot)
@@ -96,26 +104,39 @@ function Character:PrePickupCollisionHeart(pickup, collider, low, variant)
 
 end
 
+function Character:PostGameStarted(isContinued) 
+    Character:InitRNG()
+end
 
 --Character Funcs--
+function Character:InitRNG()
+    local seeds = Game():GetSeeds()
+    local startSeed = seeds:GetStartSeed()
+    rng = RNG()
+    rng:SetSeed(startSeed, MechUtil.RECOMMENDED_SHIFT_IDX)
+end
+
 function Character:SetItemFlag(collectibleType, rng, player, useFlags, slot)
-    local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     usedItem[playerDataId] = true
 end
 
 function Character:SetCardFlag(card, player, useFlags)
-    local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     usedCard[playerDataId] = true
 end
 
 function Character:SetPillFlag(pillEffect, player, useFlags)
-    local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     usedPill[playerDataId] = true
 end
 
 function Character:InitLocals(player)
-    local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
-    wasMecha[playerDataId] = false
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    mechaTearFireCount[playerDataId] = 0
+    if(player:GetPlayerType() ~= MechUtil.Players.MECHA) then
+        player:GetEffects():RemoveCollectibleEffect(MechUtil.Costumes.ATTENAE, -1)
+    end
 end
 
 
@@ -326,16 +347,27 @@ end
 function Character:CheckPowerCoreUsage(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         --Handle Pocket use at partial charge
-        if Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and player:GetCard(0) == 0 and player:GetPill(0) == 0 and not usedCard[playerDataId] and not usedPill[playerDataId] and not usedItem[playerDataId] and player:NeedsCharge(ActiveSlot.SLOT_POCKET) then
+        if  Character:CanUsePowerPartial(player, playerDataId) then
             player:UseActiveItem(MechUtil.Items.POWERCORE, ActiveSlot.SLOT_POCKET)
+            if player:HasCollectible(CollectibleType.COLLECTIBLE_CAR_BATTERY) then
+                player:UseActiveItem(MechUtil.Items.POWERCORE, ActiveSlot.SLOT_POCKET)
+            end
         end
     end
+end
+
+function Character:CanUsePowerPartial(player, playerDataId)
+    local totalCharge = player:GetBatteryCharge(ActiveSlot.SLOT_POCKET) + player:GetActiveCharge(ActiveSlot.SLOT_POCKET)
+    local maxCharge = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(ActiveSlot.SLOT_POCKET)).MaxCharges
+    local retVal = Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and player:GetCard(0) == 0 and player:GetPill(0) == 0 and not usedCard[playerDataId] and not usedPill[playerDataId] and not usedItem[playerDataId] and (player:GetActiveCharge(ActiveSlot.SLOT_POCKET) == totalCharge and player:GetActiveCharge(ActiveSlot.SLOT_POCKET) < maxCharge)
+    return retVal
 end
 
 function Character:ResetUsageFlags(player, playerDataId)
     usedCard[playerDataId] = false
     usedPill[playerDataId] = false
     usedItem[playerDataId] = false
+    usedPowerCore[playerDataId] = false
 end
 
 
@@ -366,15 +398,14 @@ function Character:UnstableTechTearEffect(Tear)
     player = player:ToPlayer()
 
     if player:GetPlayerType() == MechUtil.Players.MECHA then
-        local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
-
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
         --Every 5 shots as mech fire a laser instead with random effects
         mechaTearFireCount[playerDataId] = mechaTearFireCount[playerDataId] + 1
     
         if mechaTearFireCount[playerDataId] >= 5 then
             mechaTearFireCount[playerDataId] = 0
-            local randInt = math.random(0, 6)
-            local randEye = math.random(0, 1)
+            local randInt = rng:RandomInt(8)
+            local randEye = rng:RandomInt(2)
             local ogTearFlags = player.TearFlags
             local laserOrigin = LaserOffset.LASER_TECH1_OFFSET
             local leftEye = true
@@ -391,6 +422,8 @@ function Character:UnstableTechTearEffect(Tear)
                 Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_BOUNCE_WALLSONLY
             elseif randInt == 6 then
                 Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_SPIRAL
+            elseif randInt == 7 then
+                Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_TURN_HORIZONTAL
             end
 
             if randEye == 1 then
@@ -424,25 +457,69 @@ end
 function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     --Pocket as Mechasaac
     if playerUsingItem:GetPlayerType() == MechUtil.Players.MECHA then
-        
-        if playerUsingItem:NeedsCharge(ActiveSlot.SLOT_PRIMARY) and playerUsingItem:GetActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and Isaac.GetItemConfig():GetCollectible(playerUsingItem:GetActiveItem()).ChargeType == 0 then
-            playerUsingItem:SetActiveCharge(playerUsingItem:GetActiveCharge(ActiveSlot.SLOT_PRIMARY) + 1, ActiveSlot.SLOT_PRIMARY)
-            playerUsingItem:SetActiveCharge(playerUsingItem:GetActiveCharge(ActiveSlot.SLOT_POCKET) - 1, ActiveSlot.SLOT_POCKET)
-            SFXManager():Play(SoundEffect.SOUND_BEEP)
-        elseif playerUsingItem:NeedsCharge(ActiveSlot.SLOT_PRIMARY) and playerUsingItem:GetActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and Isaac.GetItemConfig():GetCollectible(playerUsingItem:GetActiveItem()).ChargeType == 1 then
-            playerUsingItem:SetActiveCharge(playerUsingItem:GetActiveCharge(ActiveSlot.SLOT_PRIMARY) + 150, ActiveSlot.SLOT_PRIMARY)
-            playerUsingItem:SetActiveCharge(playerUsingItem:GetActiveCharge(ActiveSlot.SLOT_POCKET) - 1, ActiveSlot.SLOT_POCKET)
-            SFXManager():Play(SoundEffect.SOUND_BEEP)   
-        elseif playerUsingItem:GetActiveCharge(ActiveSlot.SLOT_POCKET) == 0 then
+        local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem);
+
+        if playerUsingItem:NeedsCharge(ActiveSlot.SLOT_PRIMARY) then
+
+            if(playerUsingItem:HasCollectible(CollectibleType.COLLECTIBLE_CAR_BATTERY) and usedPowerCore[playerDataId]) then
+                --Car battery gets second use free
+                Character:ChargeActiveItem(playerUsingItem, 1, ActiveSlot.SLOT_PRIMARY)
+                return {
+                    Discharge = false,
+                    Remove = false,
+                    ShowAnim = true,
+                }
+            end
+
+            if(Character:DrainActiveItem(playerUsingItem, 1, ActiveSlot.SLOT_POCKET) and Character:ChargeActiveItem(playerUsingItem, 1, ActiveSlot.SLOT_PRIMARY)) then
+                SFXManager():Play(SoundEffect.SOUND_BEEP)
+                usedPowerCore[playerDataId] = true
+            else
+                SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
+            end
+        else
             SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
         end
 
+        
         return {
             Discharge = false,
             Remove = false,
             ShowAnim = true,
         }
     end
+end
+
+function Character:DrainActiveItem(player, amount, slot)
+    local totalCharge = player:GetBatteryCharge(slot) + player:GetActiveCharge(slot)
+    local chargeType = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).ChargeType
+    if chargeType == 1 then
+        --timed item--
+        amount = amount * 150
+    end
+    if totalCharge < amount or chargeType == 2 then
+        return false
+    end
+
+    player:SetActiveCharge(player:GetActiveCharge(slot) + player:GetBatteryCharge(slot) - amount, slot)
+
+    return true
+end
+
+function Character:ChargeActiveItem(player, amount, slot)
+    local maxCharge = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).MaxCharges
+    local chargeType = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).ChargeType
+    if chargeType == 1 then
+        --timed item--
+        amount = amount * 150
+    end
+    if chargeType == 2 then
+        return false
+    end
+    player:SetActiveCharge(player:GetActiveCharge(slot) + player:GetBatteryCharge(slot) + amount, slot)
+
+   
+    return true
 end
 
 --Drains pocket item charge to prevent damage when playing as mech--
@@ -453,7 +530,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
     end
     
     if player:GetPlayerType() == MechUtil.Players.MECHA then
-        local currCharge = player:GetActiveCharge(ActiveSlot.SLOT_POCKET)
+        local currCharge = player:GetActiveCharge(ActiveSlot.SLOT_POCKET) + player:GetBatteryCharge(ActiveSlot.SLOT_POCKET)
         if (damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~=  DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE) then
             local newCharge = currCharge - (2 * amount)
             
@@ -477,7 +554,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
             SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
            
-            if newCharge > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
+            if newCharge >= 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 player:PlayExtraAnimation("Hit")
                 
             else
@@ -504,7 +581,7 @@ function Character:HandleHeartPickup(pickup, collider, low, variant)
         return nil
     end
 
-    if pickup.SubType == HeartSubType.HEART_ETERNAL then
+    if pickup.SubType == HeartSubType.HEART_ETERNAL or pickup.SubType == HeartSubType.HEART_GOLDEN then
         return nil
     end
 

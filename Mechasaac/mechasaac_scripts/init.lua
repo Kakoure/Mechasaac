@@ -10,6 +10,7 @@ function MechCore:init()
         "familiar_init",
         "familiar_update",
         "post_fire_tear",
+        "post_game_started",
         "post_player_init",
         "post_player_update",
         "post_tear_update",
@@ -18,6 +19,7 @@ function MechCore:init()
         "use_card",
         "use_item",
         "use_pill",
+
     }
     
     --load required callbacks--

@@ -87,6 +87,10 @@ function MechUtil.Funcs:IsAllOnes(number, bitCount)
    return (not hasZero)
 end
 
+function MechUtil.Funcs:GetPlayerID(player)
+    local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
+    return playerDataId
+end
 
 
 return MechUtil
