@@ -1,6 +1,7 @@
 local EntityTakeDmg = {}
 local MechUtil = require("mechasaac_scripts.common")
 local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
+local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 
 
 function EntityTakeDmg:init(mod)
@@ -10,7 +11,14 @@ end
 
 
 function EntityTakeDmg:main(entity, amount, damageFlags, source, countdownframes)
-
+    local retVal = MechMissile:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
+    retVal = Mechasaac:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function EntityTakeDmg:mainPlayer(entity, amount, damageFlags, source, countdownframes)

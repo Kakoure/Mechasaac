@@ -10,7 +10,24 @@ MechUtil.Items = {
     CALLMECH = Isaac.GetItemIdByName("Call Mech"),
     POWERCORE = Isaac.GetItemIdByName("Power Core"),
     ROBOBABY3TEST = Isaac.GetItemIdByName("Robo-Baby 3.0?"),
+    DURABILITYMODULE = Isaac.GetItemIdByName("Durability Module"),
+    LASERMODULE = Isaac.GetItemIdByName("Laser Module"),
+    MISSILEMODULE = Isaac.GetItemIdByName("Missile Module"),
+    HARPOONMODULE = Isaac.GetItemIdByName("Harpoon Module"),
+    SERENDIPITYMODULE = Isaac.GetItemIdByName("Serendipity Module"),
+    DRONEMODULE = Isaac.GetItemIdByName("Drone Module"),
 }
+
+--Mech Card Upgrade Items--
+MechUtil.MechUpgrades = {
+    DURABILITYMODULE = MechUtil.Items.DURABILITYMODULE,
+    LASERMODULE = MechUtil.Items.LASERMODULE,
+    MISSILEMODULE = MechUtil.Items.MISSILEMODULE,
+    DRONEMODULE = MechUtil.Items.DRONEMODULE,
+    HARPOONMODULE = MechUtil.Items.HARPOONMODULE,
+    SERENDIPITYMODULE = MechUtil.Items.SERENDIPITYMODULE,
+}
+
 
 --Costumes--
 MechUtil.Costumes = {
@@ -27,6 +44,7 @@ MechUtil.EnityTypes = {
 --EntityVariants--
 MechUtil.EntityVariants = {
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
+    MECHA_MISSILE = Isaac.GetEntityVariantByName("Mecha Missile"),
 }
 
 --FamiliarVariants--
@@ -43,10 +61,13 @@ MechUtil.SFX = {
 MechUtil.AnmPaths = {
     MECHA = "gfx/characters/character_mechasaac.anm2",
     MINISAAC = "gfx/characters/character_Minisaac.anm2",
+    MECHA_MISSILE = "gfx/mechaMissile.anm2",
+    MECHA_MISSILEBASE = "gfx/items/pick ups/bombs/mechaMissile",
 }
 
 
 MechUtil.RECOMMENDED_SHIFT_IDX = 35
+MechUtil.GRID_TILE_SIZE = 40
 
 --Utility Functions--
 MechUtil.Funcs = {}
@@ -92,5 +113,8 @@ function MechUtil.Funcs:GetPlayerID(player)
     return playerDataId
 end
 
+function MechUtil.Funcs:Clamp(value, min, max)
+    return math.min(math.max(value, min), max)
+end
 
 return MechUtil

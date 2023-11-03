@@ -8,7 +8,7 @@ end
 
 
 function PostPlayerUpdate:main(player)
-    local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     Mechasaac:PostPlayerUpdate(player, playerDataId)
 end
 

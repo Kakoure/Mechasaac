@@ -11,6 +11,9 @@ local usedPill = {}
 local usedItem = {}
 local usedCard = {}
 local usedPowerCore = {}
+local checkMissileThisFrame = {}
+local highestDamageInstanceThisFrame = {}
+local missileFiredThisFrame = {}
 
 --Character-related vars--
 local MAX_HEALTH = 12
@@ -58,10 +61,15 @@ end
 function Character:PostPlayerUpdate(player, playerDataId)
     Character:HandleFormSwap(player, playerDataId)
     Character:LimitHealth(player)
+    Character:DropExcessModules(player)
     Character:HandleAnimationEvents(player)
     Character:HandleRevival(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
     Character:ResetUsageFlags(player, playerDataId)
+end
+
+function Character:PostPEffectUpdate(player, playerDataId)
+    Character:TriggerPowerCore(player, playerDataId)
 end
 
 function Character:PostTearUpdate(Tear)
@@ -88,12 +96,19 @@ function Character:UseItemPowerCore(collectibleID, rngObj, playerUsingItem, useF
 
 end
 
+function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)
+end
+
 function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
     local retVal = Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end
-
+    local retVal = Character:ReturnPowerCoreWhenDamaged(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function Character:PrePickupCollisionHeart(pickup, collider, low, variant)
@@ -106,6 +121,16 @@ end
 
 function Character:PostGameStarted(isContinued) 
     Character:InitRNG()
+   
+end
+
+function Character:PostNewRoom()
+    Character:ReturnPowerCoreOnNewRoom()
+end
+
+function Character:PreSpawnCleanAward(rng, spawnPos)
+    --Discharge power core on room clear
+
 end
 
 --Character Funcs--
@@ -134,6 +159,9 @@ end
 function Character:InitLocals(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     mechaTearFireCount[playerDataId] = 0
+    highestDamageInstanceThisFrame[playerDataId] = 0
+    missileFiredThisFrame[playerDataId] = nil
+    checkMissileThisFrame[playerDataId] = false
     if(player:GetPlayerType() ~= MechUtil.Players.MECHA) then
         player:GetEffects():RemoveCollectibleEffect(MechUtil.Costumes.ATTENAE, -1)
     end
@@ -345,21 +373,19 @@ function Character:HandleRevival(player, playerDataId)
 end
 
 function Character:CheckPowerCoreUsage(player, playerDataId)
-    if player:GetPlayerType() == MechUtil.Players.MECHA then
+    if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
         --Handle Pocket use at partial charge
-        if  Character:CanUsePowerPartial(player, playerDataId) then
+        if  Character:CanUsePowerPartial(player, playerDataId, ActiveSlot.SLOT_POCKET) then
             player:UseActiveItem(MechUtil.Items.POWERCORE, ActiveSlot.SLOT_POCKET)
-            if player:HasCollectible(CollectibleType.COLLECTIBLE_CAR_BATTERY) then
-                player:UseActiveItem(MechUtil.Items.POWERCORE, ActiveSlot.SLOT_POCKET)
-            end
         end
     end
 end
 
-function Character:CanUsePowerPartial(player, playerDataId)
-    local totalCharge = player:GetBatteryCharge(ActiveSlot.SLOT_POCKET) + player:GetActiveCharge(ActiveSlot.SLOT_POCKET)
-    local maxCharge = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(ActiveSlot.SLOT_POCKET)).MaxCharges
-    local retVal = Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and player:GetCard(0) == 0 and player:GetPill(0) == 0 and not usedCard[playerDataId] and not usedPill[playerDataId] and not usedItem[playerDataId] and (player:GetActiveCharge(ActiveSlot.SLOT_POCKET) == totalCharge and player:GetActiveCharge(ActiveSlot.SLOT_POCKET) < maxCharge)
+function Character:CanUsePowerPartial(player, playerDataId, slot)
+    --Returns false if item can be used normally (at full charge)
+    local totalCharge = player:GetBatteryCharge(slot) + player:GetActiveCharge(slot)
+    local maxCharge = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).MaxCharges
+    local retVal = Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and player:GetCard(0) == 0 and player:GetPill(0) == 0 and not usedCard[playerDataId] and not usedPill[playerDataId] and not usedItem[playerDataId] and (player:GetActiveCharge(slot) == totalCharge and player:GetActiveCharge(slot) < maxCharge)
     return retVal
 end
 
@@ -368,6 +394,9 @@ function Character:ResetUsageFlags(player, playerDataId)
     usedPill[playerDataId] = false
     usedItem[playerDataId] = false
     usedPowerCore[playerDataId] = false
+    checkMissileThisFrame[playerDataId] = false
+    highestDamageInstanceThisFrame[playerDataId] = 0
+    missileFiredThisFrame[playerDataId] = nil
 end
 
 
@@ -399,14 +428,13 @@ function Character:UnstableTechTearEffect(Tear)
 
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-        --Every 5 shots as mech fire a laser instead with random effects
+        --Every 5 shots as mech fire a laser instead with random effects, reduced by one for each laser upgrade module
         mechaTearFireCount[playerDataId] = mechaTearFireCount[playerDataId] + 1
-    
-        if mechaTearFireCount[playerDataId] >= 5 then
+
+        if mechaTearFireCount[playerDataId] >= 5 - player:GetCollectibleNum(MechUtil.Items.LASERMODULE) then
             mechaTearFireCount[playerDataId] = 0
             local randInt = rng:RandomInt(8)
             local randEye = rng:RandomInt(2)
-            local ogTearFlags = player.TearFlags
             local laserOrigin = LaserOffset.LASER_TECH1_OFFSET
             local leftEye = true
 
@@ -431,10 +459,9 @@ function Character:UnstableTechTearEffect(Tear)
                 leftEye = false
             end
 
-            player.TearFlags = Tear.TearFlags
-            player:FireTechLaser(player.Position, laserOrigin, Tear.Velocity, leftEye, true)
-            
-            player.TearFlags = ogTearFlags
+            local laser = player:FireTechLaser(player.Position, laserOrigin, Tear.Velocity, leftEye, true)
+            laser.TearFlags = Tear.TearFlags
+            laser.SpawnerEntity = player
 
             Tear:Remove()
         end
@@ -446,7 +473,7 @@ end
 function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     --Pocket as Minisaac
     if playerUsingItem:GetPlayerType() == MechUtil.Players.MINISAAC then
-        playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_FLASH_ON_DAMAGE)
+        playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
         playerUsingItem:SetMinDamageCooldown(180)
         playerUsingItem:PlayExtraAnimation("CallMech")
         playerUsingItem.ControlsEnabled = false
@@ -456,6 +483,19 @@ end
 
 function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     --Pocket as Mechasaac
+    --Throwable item logic from Aeronaut
+    if useFlags & UseFlag.USE_CARBATTERY == UseFlag.USE_CARBATTERY then return end
+        if not playerUsingItem:GetData().Mechasaac_UsingPowerCore then
+            playerUsingItem:GetData().Mechasaac_UsingPowerCore = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
+            playerUsingItem:GetData().Mechasaac_PowerCoreActiveSlot = activeSlot -- store what slot the active item was used from (primary, secondary, or pocket?)
+            playerUsingItem:AnimateCollectible(MechUtil.Items.POWERCORE, "LiftItem", "PlayerPickup")
+        else
+            playerUsingItem:GetData().Mechasaac_UsingPowerCore = false
+            playerUsingItem:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        end
+        return {Discharge = false, Remove = false, ShowAnim = false} -- stops the item from discharging unless something actually shoots out
+
+    --[[ Old functionality of transfering charge
     if playerUsingItem:GetPlayerType() == MechUtil.Players.MECHA then
         local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem);
 
@@ -488,6 +528,63 @@ function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags
             ShowAnim = true,
         }
     end
+    ]]--
+end
+
+function Character:TriggerPowerCore(player, playerDataId)
+    --Also from aeronaut
+    if player:GetData().Mechasaac_UsingPowerCore and player:GetAimDirection():Length() > 0.3 then
+        player:GetData().Mechasaac_UsingPowerCore = false
+
+        Character:PowerCoreEffect(player, playerDataId, player:GetAimDirection())
+
+        local slot = player:GetData().Mechasaac_PowerCoreActiveSlot
+        if slot == ActiveSlot.SLOT_PRIMARY then -- Prevent possible cheese with Schoolbag
+            if player:GetActiveItem(slot) ~= MechUtil.Items.POWERCORE then
+                slot = ActiveSlot.SLOT_SECONDARY
+            else
+                if player:GetActiveCharge(ActiveSlot.SLOT_PRIMARY) < Isaac.GetItemConfig():GetCollectible(MechUtil.Items.POWERCORE).MaxCharges then
+                    slot = ActiveSlot.SLOT_SECONDARY
+                end
+            end
+        end
+        --player:DischargeActiveItem(slot) -- Since the item was used successfully, actually discharge the item
+        player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+    end
+end
+
+function Character:PowerCoreEffect(player, playerDataId, aimDir)
+    --Make a gfx in the aim direction, then morph items into respective chips
+    --determine direction used
+    local angle = aimDir:GetAngleDegrees()
+    local directionVect
+    if angle >= -45 and angle <= 45 then
+        directionVect = Vector(1, 0) --Right
+    elseif angle >= 45 and angle <=135 then
+        directionVect = Vector(0, 1) --Down
+    elseif angle >= 135 and angle <= 225 then
+        directionVect = Vector(-1, 0) --Left
+    else 
+        directionVect = Vector(0, -1) --Up
+    end
+    
+    local effectOrigin = player.Position + (directionVect * 50)
+    --Create effects
+    local poofEffect = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF02, 0, effectOrigin, Vector(0,0), player)
+    local color = Color(1, 1, 1, 1, 0, 0, 0)
+    color:SetColorize(4, 4, 2, 1)
+    poofEffect:GetSprite().Color = color
+    SFXManager():Play(SoundEffect.SOUND_BLACK_POOF)
+    --Morph items
+    local affectedPickups = Isaac.FindInRadius(effectOrigin, 40, EntityPartition.PICKUP)
+    for _, entity in ipairs(affectedPickups) do
+        local pickup = entity:ToPickup()
+        if pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL then
+            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, MechUtil.Items.LASERMODULE, true)
+            Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF01, 0, pickup.Position, Vector(0,0), nil)
+        end
+    end
+
 end
 
 function Character:DrainActiveItem(player, amount, slot)
@@ -571,8 +668,30 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             return false
         end
     end
-
 end
+
+--ThrowableItemLogic by Aeronaut
+function Character:ReturnPowerCoreWhenDamaged(entity, _, _, _, _)
+    local player = entity:ToPlayer()
+    if not player then return end
+    
+    if player:GetData().Mechasaac_UsingPowerCore then
+        player:GetData().Mechasaac_UsingPowerCore = false
+        player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+    end
+end
+
+--ThrowableItemLogic by Aeronaut
+function Character:ReturnPowerCoreOnNewRoom()
+    for i = 0, Game():GetNumPlayers() - 1 do
+        local player = Isaac.GetPlayer(i)
+        if player:GetData().Mechasaac_UsingPowerCore then
+            player:GetData().Mechasaac_UsingPowerCore = false
+            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        end
+    end
+end
+
 
 --Prevents picking up hearts at max health
 function Character:HandleHeartPickup(pickup, collider, low, variant)
@@ -620,6 +739,116 @@ function Character:HandleHeartPickup(pickup, collider, low, variant)
     else
         return nil
     end
+
+end
+
+--Indicates the capacity for the given cards
+function Character:GetModuleCapacity(player, collectibleType)
+    --return 0 by default
+    local capacity = 0
+    if(collectibleType == MechUtil.Items.LASERMODULE or collectibleType == MechUtil.Items.MISSILEMODULE or collectibleType == MechUtil.Items.DRONEMODULE or collectibleType == MechUtil.Items.SERENDIPITYMODULE or collectibleType == MechUtil.Items.DURABILITYMODULE or collectibleType == MechUtil.Items.HARPOONMODULE) then
+        capacity = 3
+        if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
+            capacity = capacity + 1
+        end
+    end
+
+    return capacity
+end
+
+--Prevents collecting cards over the maximum limit
+function Character:DropExcessModules(player) 
+    for _, value in pairs(MechUtil.MechUpgrades) do
+        if player:GetCollectibleNum(value, true) > Character:GetModuleCapacity(player, value) then
+   
+            player:RemoveCollectible(value, true)
+            SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
+            Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, value, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector(0, 0), nil)
+        end 
+    end
+end
+
+function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)
+    --Checks if homing missile should spawn on hit
+    if not entity:IsVulnerableEnemy() or source == nil or source.Entity == nil or source.Entity:ToFamiliar() ~= nil or damageFlags & DamageFlag.DAMAGE_CLONES == DamageFlag.DAMAGE_CLONES then
+        return nil
+    end
+    local player = source.Entity:ToPlayer()
+    if player == nil then
+        player = source.Entity.SpawnerEntity:ToPlayer()
+        if player == nil then
+            return nil
+        end
+        --if source.Entity:ToTear() == nil then
+         --   return nil
+        --end
+    end
+    if player == nil or player:GetPlayerType() ~= MechUtil.Players.MECHA  then
+        return nil
+    end
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+
+    if highestDamageInstanceThisFrame[playerDataId] == nil then
+        highestDamageInstanceThisFrame[playerDataId] = amount
+    else
+        highestDamageInstanceThisFrame[playerDataId] = math.max(highestDamageInstanceThisFrame[playerDataId], amount)
+    end
+
+    local numModules = player:GetCollectibleNum(MechUtil.Items.MISSILEMODULE)
+
+    if checkMissileThisFrame[playerDataId] == true then
+        return nil
+    end
+
+    
+    --Had to add this flag or sad bombs/bomber boy boms/bomb items in general wouldnt stop spawning missiles
+    checkMissileThisFrame[MechUtil.Funcs:GetPlayerID(player)] = true
+   
+    --Spawn the missile
+    if numModules > 0 and rng:RandomFloat() <= .10 then
+        local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, player.Position, Vector(0,0), player)
+       
+        --Give missile different appearance based on number of modules
+        local missileType = MechUtil.Funcs:Clamp(numModules - 1, 0, 3)
+        local sprite = missile:GetSprite()
+        local missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. missileType .. ".anm2"
+        sprite:Load(missileAnmPath, true)
+        if(missileType < 2) then
+            SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_TINY)
+        else
+            SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_SHORT)
+        end
+        --Set some missile data
+        missileFiredThisFrame[playerDataId] = missile
+        local bomb = missile:ToBomb()
+        if missileType <= 0 then
+            bomb.RadiusMultiplier = .3
+            bomb.ExplosionDamage = player.Damage * 2
+        elseif missileType == 1 then
+            bomb.RadiusMultiplier = .5
+            bomb.ExplosionDamage = player.Damage * 5
+        elseif missileType == 2 then
+            bomb.RadiusMultiplier = .7
+            bomb.ExplosionDamage = player.Damage * 8
+        elseif missileType >= 3 then
+            bomb.RadiusMultiplier = 1
+            bomb.ExplosionDamage = player.Damage * 15
+        end
+        
+        bomb.Flags = player:GetBombFlags()
+        missile:GetData().Mechasaac_MechMissileLevel = missileType
+        missile:GetData().Mechasaac_MechaMissileTarget = entity
+        local missileToEntityVect = (entity.Position - missile.Position):Normalized()
+        missileToEntityVect = missileToEntityVect:Rotated((rng:RandomFloat() * 90) + 135)
+        missile.Velocity = missileToEntityVect * 15
+
+     
+        
+        
+        
+    end
+    
+
 
 end
 
