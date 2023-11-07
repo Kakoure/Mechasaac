@@ -9,6 +9,11 @@ MechUtil.Players = {
 MechUtil.Items = {
     CALLMECH = Isaac.GetItemIdByName("Call Mech"),
     POWERCORE = Isaac.GetItemIdByName("Power Core"),
+    POWERCORE1 = Isaac.GetItemIdByName("Power Core Mk I"),
+    POWERCORE2 = Isaac.GetItemIdByName("Power Core Mk II"),
+    POWERCORE3 = Isaac.GetItemIdByName("Power Core Mk III"),
+    POWERCORE4 = Isaac.GetItemIdByName("Power Core Mk IV"),
+    POWERCORE5 = Isaac.GetItemIdByName("Power Core Mk V"),
     ROBOBABY3TEST = Isaac.GetItemIdByName("Robo-Baby 3.0?"),
     DURABILITYMODULE = Isaac.GetItemIdByName("Durability Module"),
     LASERMODULE = Isaac.GetItemIdByName("Laser Module"),
@@ -111,6 +116,15 @@ end
 function MechUtil.Funcs:GetPlayerID(player)
     local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
     return playerDataId
+end
+
+function MechUtil.Funcs:GetPlayerList()
+    local count = Game():GetNumPlayers()
+    local playerList = {}
+    for  i = 0, count - 1 do
+        playerList[i] = Isaac.GetPlayer(i)
+    end
+    return playerList
 end
 
 function MechUtil.Funcs:Clamp(value, min, max)

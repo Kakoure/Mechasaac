@@ -11,6 +11,7 @@ local usedPill = {}
 local usedItem = {}
 local usedCard = {}
 local usedPowerCore = {}
+local coreCharged = {}
 local checkMissileThisFrame = {}
 local highestDamageInstanceThisFrame = {}
 local missileFiredThisFrame = {}
@@ -60,6 +61,8 @@ end
 
 function Character:PostPlayerUpdate(player, playerDataId)
     Character:HandleFormSwap(player, playerDataId)
+    Character:SetPowerCoreLevel(player, playerDataId)
+    Character:TrackCoreCharge(player, playerDataId)
     Character:LimitHealth(player)
     Character:DropExcessModules(player)
     Character:HandleAnimationEvents(player)
@@ -111,6 +114,9 @@ function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, coun
     end
 end
 
+function Character:PrePickupCollision(pickup, collider, low, variant)
+end
+
 function Character:PrePickupCollisionHeart(pickup, collider, low, variant)
     local retVal = Character:HandleHeartPickup(pickup, collider, low, variant)
     if retVal ~= nil then
@@ -129,8 +135,7 @@ function Character:PostNewRoom()
 end
 
 function Character:PreSpawnCleanAward(rng, spawnPos)
-    --Discharge power core on room clear
-
+    Character:CoreRoomDrain(rng, spawnPos)
 end
 
 --Character Funcs--
@@ -156,12 +161,28 @@ function Character:SetPillFlag(pillEffect, player, useFlags)
     usedPill[playerDataId] = true
 end
 
+function Character:TrackCoreCharge(player, playerDataId)
+    if not coreCharged[playerDataId] then
+        coreCharged[playerDataId] = {}
+    end
+    coreCharged[playerDataId][1] = coreCharged[playerDataId][0]
+    if player:GetPlayerType() == MechUtil.Players.MECHA then
+        coreCharged[playerDataId][0] = player:NeedsCharge(ActiveSlot.SLOT_POCKET)
+    else
+        coreCharged[playerDataId][0] = false
+    end
+    
+end
+
 function Character:InitLocals(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     mechaTearFireCount[playerDataId] = 0
     highestDamageInstanceThisFrame[playerDataId] = 0
     missileFiredThisFrame[playerDataId] = nil
     checkMissileThisFrame[playerDataId] = false
+    coreCharged[playerDataId] = {}
+    coreCharged[playerDataId][0] = false
+    coreCharged[playerDataId][1] = false
     if(player:GetPlayerType() ~= MechUtil.Players.MECHA) then
         player:GetEffects():RemoveCollectibleEffect(MechUtil.Costumes.ATTENAE, -1)
     end
@@ -181,6 +202,25 @@ function Character:SetSpritesheet(player, cacheFlag)
             s:Load(MechUtil.AnmPaths.MINISAAC, true)
             s:Update()
         end
+    end
+end
+
+function Character:SetPowerCoreLevel(player, playerDataId)
+--Set power core version based on durability modules owned
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA then
+        return
+    end
+    local numModules = player:GetCollectibleNum(MechUtil.Items.DURABILITYMODULE)
+    if numModules <= 0 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE1 then 
+        player:SetPocketActiveItem(MechUtil.Items.POWERCORE1, ActiveSlot.SLOT_POCKET, true)
+    elseif numModules == 1 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE2 then
+        player:SetPocketActiveItem(MechUtil.Items.POWERCORE2, ActiveSlot.SLOT_POCKET, true)
+    elseif numModules == 2 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE3 then
+        player:SetPocketActiveItem(MechUtil.Items.POWERCORE3, ActiveSlot.SLOT_POCKET, true)
+    elseif numModules == 3 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE4 then
+        player:SetPocketActiveItem(MechUtil.Items.POWERCORE4, ActiveSlot.SLOT_POCKET, true)
+    elseif numModules >= 4 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE5 then
+        player:SetPocketActiveItem(MechUtil.Items.POWERCORE5, ActiveSlot.SLOT_POCKET, true)
     end
 end
 
@@ -241,7 +281,7 @@ function Character:HandleFormSwap(player, playerDataId)
         if not wasMecha[playerDataId] then
             wasMecha[playerDataId] = true;
             mechaTearFireCount[playerDataId] = 0
-            player:SetPocketActiveItem(MechUtil.Items.POWERCORE, ActiveSlot.SLOT_POCKET, true)
+            --player:SetPocketActiveItem(MechUtil.Items.POWERCORE, ActiveSlot.SLOT_POCKET, true)
             player:GetEffects():AddCollectibleEffect(MechUtil.Costumes.ATTENAE, 1)
             player.SplatColor = Color(1, 1, 1, 1)
             
@@ -384,6 +424,10 @@ end
 function Character:CanUsePowerPartial(player, playerDataId, slot)
     --Returns false if item can be used normally (at full charge)
     local totalCharge = player:GetBatteryCharge(slot) + player:GetActiveCharge(slot)
+    local item = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot))
+    if item == nil then
+        return false
+    end
     local maxCharge = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).MaxCharges
     local retVal = Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and player:GetCard(0) == 0 and player:GetPill(0) == 0 and not usedCard[playerDataId] and not usedPill[playerDataId] and not usedItem[playerDataId] and (player:GetActiveCharge(slot) == totalCharge and player:GetActiveCharge(slot) < maxCharge)
     return retVal
@@ -484,6 +528,11 @@ end
 function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     --Pocket as Mechasaac
     --Throwable item logic from Aeronaut
+    local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem)
+    if usedCard[playerDataId] or usedPill[playerDataId] then
+        return {Discharge = false, Remove = false, ShowAnim = false}
+    end
+
     if useFlags & UseFlag.USE_CARBATTERY == UseFlag.USE_CARBATTERY then return end
         if not playerUsingItem:GetData().Mechasaac_UsingPowerCore then
             playerUsingItem:GetData().Mechasaac_UsingPowerCore = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
@@ -540,10 +589,10 @@ function Character:TriggerPowerCore(player, playerDataId)
 
         local slot = player:GetData().Mechasaac_PowerCoreActiveSlot
         if slot == ActiveSlot.SLOT_PRIMARY then -- Prevent possible cheese with Schoolbag
-            if player:GetActiveItem(slot) ~= MechUtil.Items.POWERCORE then
+            if player:GetActiveItem(slot) ~= MechUtil.Items.POWERCORE and player:GetActiveItem(slot) ~= MechUtil.Items.POWERCORE1 or player:GetActiveItem(slot) ~= MechUtil.Items.POWERCORE2 or player:GetActiveItem(slot) ~= MechUtil.Items.POWERCORE3 or player:GetActiveItem(slot) ~= MechUtil.Items.POWERCORE4 or player:GetActiveItem(slot) ~= MechUtil.Items.POWERCORE5 then
                 slot = ActiveSlot.SLOT_SECONDARY
             else
-                if player:GetActiveCharge(ActiveSlot.SLOT_PRIMARY) < Isaac.GetItemConfig():GetCollectible(MechUtil.Items.POWERCORE).MaxCharges then
+                if player:GetActiveCharge(ActiveSlot.SLOT_PRIMARY) < Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(ActiveSlot.SLOT_PRIMARY)).MaxCharges then
                     slot = ActiveSlot.SLOT_SECONDARY
                 end
             end
@@ -587,30 +636,39 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
 
 end
 
-function Character:DrainActiveItem(player, amount, slot)
+function Character:DrainActiveItem(player, amount, slot, force)
+    if not force then
+        force = false
+    end
     local totalCharge = player:GetBatteryCharge(slot) + player:GetActiveCharge(slot)
     local chargeType = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).ChargeType
     if chargeType == 1 then
         --timed item--
         amount = amount * 150
     end
-    if totalCharge < amount or chargeType == 2 then
-        return false
+    if not force then
+        if totalCharge < amount or chargeType == 2 then
+            return false
+        end
     end
+    
 
     player:SetActiveCharge(player:GetActiveCharge(slot) + player:GetBatteryCharge(slot) - amount, slot)
 
-    return true
+    return totalCharge >= amount
 end
 
-function Character:ChargeActiveItem(player, amount, slot)
+function Character:ChargeActiveItem(player, amount, slot, force)
+    if not force then
+        force = false
+    end
     local maxCharge = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).MaxCharges
     local chargeType = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).ChargeType
     if chargeType == 1 then
         --timed item--
         amount = amount * 150
     end
-    if chargeType == 2 then
+    if chargeType == 2 and not force then
         return false
     end
     player:SetActiveCharge(player:GetActiveCharge(slot) + player:GetBatteryCharge(slot) + amount, slot)
@@ -629,7 +687,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         local currCharge = player:GetActiveCharge(ActiveSlot.SLOT_POCKET) + player:GetBatteryCharge(ActiveSlot.SLOT_POCKET)
         if (damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~=  DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE) then
-            local newCharge = currCharge - (2 * amount)
+            local newCharge = currCharge - (amount)
             
             local volume = 1
             local pitch = 1
@@ -648,16 +706,20 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             player:SetActiveCharge(math.max(0, newCharge), ActiveSlot.SLOT_POCKET)
             player:SetMinDamageCooldown(dmgCooldown)
 
-            player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
-            SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
+            --player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+            --SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
            
-            if newCharge >= 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
+            if newCharge > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 player:PlayExtraAnimation("Hit")
                 
             else
                 player:PlayExtraAnimation("MechDeath")
+                player:SetMinDamageCooldown(300)
                 SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
                 player.ControlsEnabled = false
+                if player:GetData().Mechasaac_UsingPowerCore then
+                    player:GetData().Mechasaac_UsingPowerCore = false
+                end
             end
             
 
@@ -667,6 +729,39 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             SFXManager():Play(SoundEffect.SOUND_POT_BREAK, .5)
             return false
         end
+    end
+end
+
+--Drain Power core at room clear and check for death
+function Character:CoreRoomDrain(rng, spawnPos)
+    --Clear reward charges item first, need to discharge 2 technically
+    --Doing it this way cause dunno how to make batteries work with special charge without hardcoding charge amounts
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+        if player:GetPlayerType() == MechUtil.Players.MECHA then
+            SFXManager():Stop(SoundEffect.SOUND_BATTERYCHARGE)
+            SFXManager():Stop(SoundEffect.SOUND_BEEP)
+            SFXManager():Play(SoundEffect.SOUND_BEEP, 2 , 0, false, .5)           
+            --If charge was already full, only drain 1
+            if coreCharged[playerDataId][1] == false then
+                Character:DrainActiveItem(player, 1, ActiveSlot.SLOT_POCKET, true)
+            else
+                Character:DrainActiveItem(player, 2, ActiveSlot.SLOT_POCKET, true)
+            end
+            
+             --Explode if charge goes negative
+            if player:GetActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 then
+                player:PlayExtraAnimation("MechDeath")
+                player:SetMinDamageCooldown(300)
+                SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
+                player.ControlsEnabled = false
+                if player:GetData().Mechasaac_UsingPowerCore then
+                    player:GetData().Mechasaac_UsingPowerCore = false
+                end
+            end
+        end   
     end
 end
 
@@ -775,10 +870,16 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
     end
     local player = source.Entity:ToPlayer()
     if player == nil then
-        player = source.Entity.SpawnerEntity:ToPlayer()
-        if player == nil then
+        local sourceEntity = source.Entity.SpawnerEntity
+        if sourceEntity ~= nil then
+            player = sourceEntity:ToPlayer()
+            if player == nil then
+                return nil
+            end
+        else
             return nil
         end
+       
         --if source.Entity:ToTear() == nil then
          --   return nil
         --end

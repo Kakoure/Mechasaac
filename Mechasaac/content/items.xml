@@ -2,7 +2,7 @@
     <passive id="0" name="MinisaacBody"  description="If you picked this up I did something wrong" gfx="MinisaacThumbsUp.png" persistent="true" tags="quest hidden"/>
     <passive id="1" name="MechAttenae"  description="If you picked this up I did something wrong" gfx="MinisaacThumbsUp.png" persistent="true" tags="quest hidden"/>
     <active id="2" name="Call Mech"  description="Mechasaac Reborn" maxcharges = "6" chargetype="normal" initcharge="0" gfx="call_mech.png" tags="quest hidden"/>
-    <active id="3" name="Power Core"  description="Charge = Health" maxcharges = "4" chargetype="special" initcharge="4" gfx="power_core.png" tags="quest hidden"/>
+    <active id="3" name="Power Core"  description="Charge = Health" maxcharges = "4" chargetype="normal" initcharge="4" gfx="power_core.png" tags="quest hidden"/>
     <familiar id="4" name="Robo-Baby 3.0?" description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png" tags="hidden"/>
     <passive id="5" name="Durability Module"  description="Longer Lasting Core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" tags="quest hidden"/>
     <passive id="6" name="Laser Module"  description="More Frequent Lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" tags="quest hidden"/>
@@ -10,5 +10,10 @@
     <passive id="8" name="Harpoon Module"  description="Sharp Addon" gfx="Harpoon Module.png" devilprice="1" shopprice="15" quality="2" tags="quest hidden"/>
     <passive id="9" name="Serendipity Module"  description="Luckier Addons" gfx="Serendipity Module.png" devilprice="1" shopprice="15" quality="2" tags="quest hidden"/>
     <passive id="10" name="Drone Module"  description="Friend Addon" gfx="Drone Module.png" devilprice="1" shopprice="15" quality="2" tags="quest hidden"/>
+    <active id="11" name="Power Core Mk I"  description="Charge = Health" maxcharges = "4" chargetype="normal" initcharge="4" gfx="power_core.png" tags="quest hidden"/>
+    <active id="12" name="Power Core Mk II"  description="Charge = Health" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" tags="quest hidden"/>
+    <active id="13" name="Power Core Mk III"  description="Charge = Health" maxcharges = "8" chargetype="normal" initcharge="8" gfx="power_core.png" tags="quest hidden"/>
+    <active id="14" name="Power Core Mk IV"  description="Charge = Health" maxcharges = "10" chargetype="normal" initcharge="10" gfx="power_core.png" tags="quest hidden"/>
+    <active id="15" name="Power Core Mk V"  description="Charge = Health" maxcharges = "12" chargetype="normal" initcharge="12" gfx="power_core.png" tags="quest hidden"/>
     
 </items>

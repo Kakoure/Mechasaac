@@ -8,7 +8,7 @@ end
 
 
 function PreSpawnCleanAward:main(rng, spawnPos)
-
+    Mechasaac:PreSpawnCleanAward(rng, spawnPos)
 end
 
 

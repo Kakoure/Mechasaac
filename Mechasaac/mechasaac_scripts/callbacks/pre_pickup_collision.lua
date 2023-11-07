@@ -9,7 +9,10 @@ end
 
 
 function PrePickupCollision:main(pickup, collider, low, variant)
-
+    local retVal = Mechasaac:PrePickupCollision(pickup, collider, low, variant)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function PrePickupCollision:mainHeart(pickup, collider, low, variant)
