@@ -15,6 +15,10 @@ local coreCharged = {}
 local checkMissileThisFrame = {}
 local highestDamageInstanceThisFrame = {}
 local missileFiredThisFrame = {}
+local doubleTapDir = {}
+local doubleTapTimer = {}
+local doubleTapCD = {}
+
 
 --Character-related vars--
 local MAX_HEALTH = 12
@@ -67,12 +71,14 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:DropExcessModules(player)
     Character:HandleAnimationEvents(player)
     Character:HandleRevival(player, playerDataId)
+    Character:CheckHarpoonDoubleTap(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
     Character:ResetUsageFlags(player, playerDataId)
 end
 
 function Character:PostPEffectUpdate(player, playerDataId)
     Character:TriggerPowerCore(player, playerDataId)
+    
 end
 
 function Character:PostTearUpdate(Tear)
@@ -131,6 +137,7 @@ function Character:PostGameStarted(isContinued)
 end
 
 function Character:PostNewRoom()
+    Character:ResetActiveHarpoons()
     Character:ReturnPowerCoreOnNewRoom()
 end
 
@@ -174,6 +181,61 @@ function Character:TrackCoreCharge(player, playerDataId)
     
 end
 
+function Character:CheckHarpoonDoubleTap(player, playerDataId)
+    --Check if valid double tap
+    if not doubleTapTimer[playerDataId] then
+        doubleTapTimer[playerDataId] = 0
+    end
+    if not doubleTapCD[playerDataId] then
+        doubleTapCD[playerDataId] = 0
+    end
+    if not player:GetData().Mechasaac_ActiveHarpoons then
+        player:GetData().Mechasaac_ActiveHarpoons = 0
+    end
+    local harpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
+    doubleTapTimer[playerDataId] = doubleTapTimer[playerDataId] - 1
+    doubleTapCD[playerDataId] = doubleTapCD[playerDataId] - 1
+    local harpoonFired = false
+
+    if player:GetPlayerType() == MechUtil.Players.MECHA and doubleTapCD[playerDataId] < 0 then
+
+        --Get tapped info
+        local tappedDir = MechUtil.Funcs:TappedShoot(player.ControllerIndex)
+        if tappedDir then
+            if tappedDir == doubleTapDir[playerDataId] and doubleTapTimer[playerDataId] > 0 then
+                harpoonFired = true
+                doubleTapCD[playerDataId] = MechUtil.HARPOON_CD
+            else
+                doubleTapDir[playerDataId] = tappedDir
+                doubleTapTimer[playerDataId] = 30
+            end
+        end
+        
+    end 
+
+    --Fire the harpoon
+    if harpoonLvl > player:GetData().Mechasaac_ActiveHarpoons then
+        if harpoonFired then
+            local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, player.Position, player:GetAimDirection() * 30 * player.ShotSpeed + player:GetTearMovementInheritance(player:GetAimDirection()), player)
+            harpoon:GetData().MechasaacHarpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
+            player:GetData().Mechasaac_ActiveHarpoons =  player:GetData().Mechasaac_ActiveHarpoons + 1
+        end
+    end
+   
+end
+
+
+
+function Character:ResetActiveHarpoons()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+        player:GetData().Mechasaac_ActiveHarpoons = 0
+    end
+    
+end
+
 function Character:InitLocals(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     mechaTearFireCount[playerDataId] = 0
@@ -183,6 +245,8 @@ function Character:InitLocals(player)
     coreCharged[playerDataId] = {}
     coreCharged[playerDataId][0] = false
     coreCharged[playerDataId][1] = false
+    doubleTapTimer[playerDataId] = 0
+    player:GetData().Mechasaac_ActiveHarpoons = 0
     if(player:GetPlayerType() ~= MechUtil.Players.MECHA) then
         player:GetEffects():RemoveCollectibleEffect(MechUtil.Costumes.ATTENAE, -1)
     end
@@ -624,15 +688,72 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
     color:SetColorize(4, 4, 2, 1)
     poofEffect:GetSprite().Color = color
     SFXManager():Play(SoundEffect.SOUND_BLACK_POOF)
+
+
     --Morph items
     local affectedPickups = Isaac.FindInRadius(effectOrigin, 40, EntityPartition.PICKUP)
     for _, entity in ipairs(affectedPickups) do
         local pickup = entity:ToPickup()
-        if pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL then
-            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, MechUtil.Items.LASERMODULE, true)
-            Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF01, 0, pickup.Position, Vector(0,0), nil)
+        print(pickup:GetData().Mechasaac_OriginalForm)
+        if (pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
+
+            local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
+            local collectibleType = pickup.SubType
+            if not config:HasTags(ItemConfig.TAG_QUEST) and not (MechUtil.Funcs:IsModule(collectibleType) and not pickup:GetData().Mechasaac_OriginalForm) then
+                
+                if pickup:GetData().Mechasaac_OriginalForm then
+
+                    if collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
+                        print("increment")
+                        local tempOrig = pickup:GetData().Mechasaac_OriginalForm
+                        local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
+                        local tempModIndex = pickup:GetData().Mechasaac_ModuleTableIndex + 1
+                        if  tempModIndex > #pickup:GetData().Mechasaac_ModuleTable then
+                            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickup:GetData().Mechasaac_OriginalForm, true)
+                            pickup:GetData().Mechasaac_OriginalForm = tempOrig
+                            pickup:GetData().Mechasaac_ModuleTable = tempModTable
+                            pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
+                        end
+                    else
+                        print("modTableAgain")
+                        local tempOrig = pickup:GetData().Mechasaac_OriginalForm
+                        local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
+                        local tempModIndex = 1
+                        pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[tempModIndex], true)
+                        pickup:GetData().Mechasaac_OriginalForm = tempOrig
+                        pickup:GetData().Mechasaac_ModuleTable = tempModTable
+                        pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
+                    end
+                    
+                elseif config.Type == ItemType.ITEM_ACTIVE then
+                    print("battery")
+                    pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, true)
+                    pickup:GetData().Mechasaac_OriginalForm = collectibleType
+                    pickup:GetData().Mechasaac_ModuleTable = {}
+                    pickup:GetData().Mechasaac_ModuleTableIndex = 1
+                else
+                    print("initMod")
+                    local tempModTable = MechUtil.Funcs:GetModuleMorphList(collectibleType)
+                    pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[1], true)
+                    pickup:GetData().Mechasaac_OriginalForm = collectibleType
+                    pickup:GetData().Mechasaac_ModuleTable = tempModTable
+                    pickup:GetData().Mechasaac_ModuleTableIndex = 1
+                end
+                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF01, 0, pickup.Position, Vector(0,0), nil)
+
+            end
+
+        elseif pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL and pickup:GetData().Mechasaac_OriginalForm then
+            --Revert morphed battery to item
+            print("revert")
+            local tempOrig = pickup:GetData().Mechasaac_OriginalForm
+            local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
+            local tempModIndex = 1
+            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempOrig, true)
         end
     end
+
+
 
 end
 
@@ -744,8 +865,8 @@ function Character:CoreRoomDrain(rng, spawnPos)
             SFXManager():Stop(SoundEffect.SOUND_BATTERYCHARGE)
             SFXManager():Stop(SoundEffect.SOUND_BEEP)
             SFXManager():Play(SoundEffect.SOUND_BEEP, 2 , 0, false, .5)           
-            --If charge was already full, only drain 1
-            if coreCharged[playerDataId][1] == false then
+            --If charge was already full, only drain 1 (4.5 volt has increased drain rate always)
+            if player:GetCollectibleNum(CollectibleType.COLLECTIBLE_4_5_VOLT) == 0 and coreCharged[playerDataId][1] == false then
                 Character:DrainActiveItem(player, 1, ActiveSlot.SLOT_POCKET, true)
             else
                 Character:DrainActiveItem(player, 2, ActiveSlot.SLOT_POCKET, true)
@@ -853,12 +974,12 @@ end
 
 --Prevents collecting cards over the maximum limit
 function Character:DropExcessModules(player) 
-    for _, value in pairs(MechUtil.MechUpgrades) do
-        if player:GetCollectibleNum(value, true) > Character:GetModuleCapacity(player, value) then
+    for key, value in pairs(MechUtil.MechUpgrades) do
+        if player:GetCollectibleNum(key, true) > Character:GetModuleCapacity(player, key) then
    
-            player:RemoveCollectible(value, true)
+            player:RemoveCollectible(key, true)
             SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
-            Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, value, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector(0, 0), nil)
+            Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, key, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector(0, 0), nil)
         end 
     end
 end
@@ -924,16 +1045,16 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
         local bomb = missile:ToBomb()
         if missileType <= 0 then
             bomb.RadiusMultiplier = .3
-            bomb.ExplosionDamage = player.Damage * 2
+            bomb.ExplosionDamage = player.Damage * 3
         elseif missileType == 1 then
             bomb.RadiusMultiplier = .5
             bomb.ExplosionDamage = player.Damage * 5
         elseif missileType == 2 then
             bomb.RadiusMultiplier = .7
-            bomb.ExplosionDamage = player.Damage * 8
+            bomb.ExplosionDamage = player.Damage * 7
         elseif missileType >= 3 then
             bomb.RadiusMultiplier = 1
-            bomb.ExplosionDamage = player.Damage * 15
+            bomb.ExplosionDamage = player.Damage * 10
         end
         
         bomb.Flags = player:GetBombFlags()

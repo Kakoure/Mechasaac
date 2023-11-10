@@ -25,12 +25,12 @@ MechUtil.Items = {
 
 --Mech Card Upgrade Items--
 MechUtil.MechUpgrades = {
-    DURABILITYMODULE = MechUtil.Items.DURABILITYMODULE,
-    LASERMODULE = MechUtil.Items.LASERMODULE,
-    MISSILEMODULE = MechUtil.Items.MISSILEMODULE,
-    DRONEMODULE = MechUtil.Items.DRONEMODULE,
-    HARPOONMODULE = MechUtil.Items.HARPOONMODULE,
-    SERENDIPITYMODULE = MechUtil.Items.SERENDIPITYMODULE,
+    [MechUtil.Items.DURABILITYMODULE] = true,
+    [MechUtil.Items.LASERMODULE] = true,
+    [MechUtil.Items.MISSILEMODULE] = true,
+    [MechUtil.Items.DRONEMODULE] = true,
+    [MechUtil.Items.HARPOONMODULE] = true,
+    [MechUtil.Items.SERENDIPITYMODULE] = true,
 }
 
 
@@ -44,12 +44,19 @@ MechUtil.Costumes = {
 --EntityTypes--
 MechUtil.EnityTypes = {
     MECHA_RUBBLE = Isaac.GetEntityTypeByName("Mecha Rubble"),
+    MECHA_MISSILE = Isaac.GetEntityTypeByName("Mecha Missile"),
+    MECHA_HARPOON = Isaac.GetEntityTypeByName("Mecha Harpoon"),
 }
 
 --EntityVariants--
 MechUtil.EntityVariants = {
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
     MECHA_MISSILE = Isaac.GetEntityVariantByName("Mecha Missile"),
+    MECHA_HARPOON = Isaac.GetEntityVariantByName("Mecha Harpoon"),
+}
+
+MechUtil.EntitySubTypes = {
+    MECHA_HARPOON_CHAIN = 565
 }
 
 --FamiliarVariants--
@@ -70,12 +77,34 @@ MechUtil.AnmPaths = {
     MECHA_MISSILEBASE = "gfx/items/pick ups/bombs/mechaMissile",
 }
 
+MechUtil.WhiteList = {}
+MechUtil.BlackList = {}
+
+MechUtil.WhiteList.DURABILITYMODULE = {
+    [CollectibleType.COLLECTIBLE_MARROW] = true,
+}
+
+MechUtil.BlackList.DURABILITYMODULE = {}
+
+MechUtil.WhiteList.MISSILEMODULE = {}
+
+MechUtil.BlackList.MISSILEMODULE = {}
+
+MechUtil.WhiteList.HARPOONMODULE = {}
+
+MechUtil.BlackList.HARPOONMODULE = {}
+
+MechUtil.WhiteList.LASERMODULE = {}
+
+MechUtil.BlackList.LASERMODULE = {}
 
 MechUtil.RECOMMENDED_SHIFT_IDX = 35
 MechUtil.GRID_TILE_SIZE = 40
+MechUtil.HARPOON_CD = 30
 
 --Utility Functions--
 MechUtil.Funcs = {}
+MechUtil.CallBackFuncs = {}
 
 function MechUtil.Funcs:GetPocketItem(player, slot)
     local card = player:GetCard(slot)
@@ -85,9 +114,30 @@ function MechUtil.Funcs:GetPocketItem(player, slot)
     else return end
   end
 
+local mouseLastFrame = false
+local mouseThisFrame = false
+function MechUtil.Funcs:TappedShoot(controllerIndex)
+    if controllerIndex == 0 and mouseThisFrame == true and mouseLastFrame == false then
+        return Direction.NO_DIRECTION
+    end
+
+    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTDOWN , controllerIndex) then
+        return Direction.DOWN
+    end
+    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTLEFT , controllerIndex) then
+        return Direction.LEFT
+    end
+    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTUP , controllerIndex) then
+        return Direction.UP
+    end
+    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTRIGHT , controllerIndex) then
+        return Direction.RIGHT
+    end
+    return nil
+end
+
 function MechUtil.Funcs:toBits(num, forcedBits)
     forcedBits = forcedBits or 0
-    print("-")
     -- returns a table of bits, least significant first.
     local bits={}
     while num>0 do
@@ -113,6 +163,15 @@ function MechUtil.Funcs:IsAllOnes(number, bitCount)
    return (not hasZero)
 end
 
+function MechUtil.Funcs.tableShallowCopy(t)
+    local t2 = {}
+    for k,v in pairs(t) do
+      t2[k] = v
+    end
+    return t2
+  end
+  
+
 function MechUtil.Funcs:GetPlayerID(player)
     local playerDataId = player:GetCollectibleRNG(CollectibleType.COLLECTIBLE_SAD_ONION):GetSeed()
     return playerDataId
@@ -129,6 +188,66 @@ end
 
 function MechUtil.Funcs:Clamp(value, min, max)
     return math.min(math.max(value, min), max)
+end
+
+function MechUtil.Funcs:IsModule(collectibleType) 
+    return MechUtil.MechUpgrades[collectibleType]
+end
+
+--Gets the modules a given collectibleType can morph into
+function MechUtil.Funcs:GetModuleMorphList(collectibleType)
+    local retList = {}
+    local config = Isaac.GetItemConfig():GetCollectible(collectibleType)
+    --Durability Module rules
+    if MechUtil.WhiteList.DURABILITYMODULE[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
+    else
+        if not MechUtil.BlackList.DURABILITYMODULE[collectibleType] then
+            if config.AddMaxHearts > 0 or config.AddSoulHearts > 0 or config.AddBlackHearts > 0 then
+                retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
+            end
+        end
+    end
+    --Missile Module Rules
+    if MechUtil.WhiteList.MISSILEMODULE[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.MISSILEMODULE
+    else
+        if not MechUtil.BlackList.MISSILEMODULE[collectibleType] then
+            --apparently some ppl make bomb items that dont use the AddBombs value
+            if config.AddBombs > 0 or string.find(config.Name, "Bombs") then
+                retList[#retList+1] = MechUtil.Items.MISSILEMODULE
+            end
+        end
+    end
+    --Harpoon Module Rules
+    if MechUtil.WhiteList.HARPOONMODULE[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.HARPOONMODULE
+    else
+        if not MechUtil.BlackList.HARPOONMODULE[collectibleType] then
+            if config.AddKeys > 0 then
+                retList[#retList+1] = MechUtil.Items.HARPOONMODULE
+            end
+        end
+    end
+
+    --Laser Module Rules
+    if MechUtil.WhiteList.LASERMODULE[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.LASERMODULE
+    else
+        if not MechUtil.BlackList.LASERMODULE[collectibleType] then
+            if #retList <= 0 then
+                retList[#retList+1] = MechUtil.Items.LASERMODULE
+            end
+        end
+    end
+
+    return retList
+end
+
+--Callback Funcs--
+function MechUtil.CallBackFuncs:PostRender()
+    mouseLastFrame = mouseThisFrame
+    mouseThisFrame = Input.IsMouseBtnPressed(Mouse.MOUSE_BUTTON_1)
 end
 
 return MechUtil

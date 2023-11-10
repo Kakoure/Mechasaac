@@ -15,11 +15,9 @@ end
 
 
 function UseItem:main(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
-    print("useItemMain")
 end
 
 function UseItem:mainCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
-    print("useItemCall")
     local retVal = Mechasaac:UseItemCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     if retVal ~= nil then
         return retVal
@@ -27,7 +25,6 @@ function UseItem:mainCallMech(collectibleID, rngObj, playerUsingItem, useFlags, 
 end
 
 function UseItem:mainPowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
-    print("useItemCore")
     local retVal =  Mechasaac:UseItemPowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     if retVal ~= nil then
         return retVal
