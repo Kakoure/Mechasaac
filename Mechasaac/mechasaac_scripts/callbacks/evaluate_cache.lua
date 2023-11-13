@@ -2,6 +2,8 @@ local EvaluateCache = {}
 local MechUtil = require("mechasaac_scripts.common")
 local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local Robobaby3test = require("mechasaac_scripts.items.robobaby3test")
+local MechaDrone = require("mechasaac_scripts.familiars.mechasupportdrone")
+
 
 function EvaluateCache:init(mod)
     mod:AddCallback(ModCallbacks.MC_EVALUATE_CACHE, EvaluateCache.main)
@@ -11,6 +13,7 @@ end
 
 function EvaluateCache:main(player, cacheFlag)
     Robobaby3test:EvaluateCache(player, cacheFlag)
+    MechaDrone:EvaluateCache(player, cacheFlag)
     Mechasaac:EvaluateCache(player, cacheFlag)
 end
 

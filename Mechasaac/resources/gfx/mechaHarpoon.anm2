@@ -1,8 +1,8 @@
 <AnimatedActor>
-	<Info CreatedBy="Erfly" CreatedOn="11/8/2023 3:04:07 PM" Version="21" Fps="45"/>
+	<Info CreatedBy="Erfly" CreatedOn="11/12/2023 8:47:45 PM" Version="22" Fps="45"/>
 	<Content>
 		<Spritesheets>
-			<Spritesheet Path="projectiles\mecha_harpoon.png" Id="0"/>
+			<Spritesheet Path="projectiles\mechaHarpoon\mecha_harpoon.png" Id="0"/>
 		</Spritesheets>
 		<Layers>
 			<Layer Name="body" Id="0" SpritesheetId="0"/>

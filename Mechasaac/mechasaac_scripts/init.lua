@@ -5,6 +5,10 @@ function MechCore:init()
     if not REPENTANCE then return end
     
     local CallbacksToLoad = {
+        "(custom)post_mech_doubletap",
+        "(custom)post_mech_harpoon",
+        "(custom)post_mech_laser",
+        "(custom)post_mech_missile",
         "entity_take_dmg",
         "evaluate_cache",
         "familiar_init",
@@ -13,6 +17,7 @@ function MechCore:init()
         "post_bomb_update",
         "post_effect_init",
         "post_effect_update",
+        "post_familiar_render",
         "post_fire_tear",
         "post_game_started",
         "post_new_room",

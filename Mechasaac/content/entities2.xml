@@ -12,5 +12,8 @@
 <entity name="Mecha Harpoon" anm2path="mechaHarpoon.anm2" id="1000" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="13" friction="1" numGridCollisionPoints="1" shadowSize="11" stageHP="0" tags="noreroll" shutdoors="false">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0"/>
   </entity>
+    <entity anm2path="mechaSupportDrone.anm2" baseHP="0" boss="0" champion="0" collisionDamage=".5" collisionMass="20" collisionRadius="13" friction="1" id="3" name="Mecha Support Drone" numGridCollisionPoints="12" shadowSize="14" stageHP="0">
+      <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
+  </entity>
 
 </entities>

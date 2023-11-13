@@ -213,18 +213,21 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
         
     end 
 
+    if harpoonFired then
+        Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_DOUBLETAP, player, doubleTapDir[playerDataId])
+    end
+
     --Fire the harpoon
-    if harpoonLvl > player:GetData().Mechasaac_ActiveHarpoons then
+    if  harpoonLvl >= 1 and player:GetData().Mechasaac_ActiveHarpoons < 1 then
         if harpoonFired then
             local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, player.Position, player:GetAimDirection() * 30 * player.ShotSpeed + player:GetTearMovementInheritance(player:GetAimDirection()), player)
             harpoon:GetData().MechasaacHarpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
             player:GetData().Mechasaac_ActiveHarpoons =  player:GetData().Mechasaac_ActiveHarpoons + 1
+            Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_HARPOON, player, harpoon)
         end
     end
    
 end
-
-
 
 function Character:ResetActiveHarpoons()
     local playerList = MechUtil.Funcs:GetPlayerList()
@@ -446,7 +449,7 @@ function Character:HandleRevival(player, playerDataId)
 
         --Check if death animation complete, then xplode
         elseif mechaDied[playerDataId] and not player:IsDead() then
-            Game():BombExplosionEffects(player.Position, 100, TearFlags.TEAR_NORMAL, Color.Brown, player, 1, true, true, DamageFlag.DAMAGE_EXPLOSION)
+            Game():BombExplosionEffects(player.Position, 100, TearFlags.TEAR_NORMAL, nil, player, 1, true, true, DamageFlag.DAMAGE_EXPLOSION)
             mechaDied[playerDataId] = false
             player:ChangePlayerType(MechUtil.Players.MINISAAC)
             player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
@@ -567,11 +570,12 @@ function Character:UnstableTechTearEffect(Tear)
                 leftEye = false
             end
 
-            local laser = player:FireTechLaser(player.Position, laserOrigin, Tear.Velocity, leftEye, true)
+            local laser = player:FireTechLaser(player.Position, laserOrigin, Tear.Velocity, leftEye, true)  
             laser.TearFlags = Tear.TearFlags
             laser.SpawnerEntity = player
 
             Tear:Remove()
+            Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_LASER, player, laser)
         end
 
     end
@@ -694,17 +698,20 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
     local affectedPickups = Isaac.FindInRadius(effectOrigin, 40, EntityPartition.PICKUP)
     for _, entity in ipairs(affectedPickups) do
         local pickup = entity:ToPickup()
-        print(pickup:GetData().Mechasaac_OriginalForm)
         if (pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
 
             local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
             local collectibleType = pickup.SubType
             if not config:HasTags(ItemConfig.TAG_QUEST) and not (MechUtil.Funcs:IsModule(collectibleType) and not pickup:GetData().Mechasaac_OriginalForm) then
                 
-                if pickup:GetData().Mechasaac_OriginalForm then
+                --Check if item got swapped, if so regenerate table
+                if not MechUtil.Funcs:IsModule(collectibleType) and collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
+                    pickup:GetData().Mechasaac_OriginalForm = nil
+                end
+
+                if pickup:GetData().Mechasaac_OriginalForm then  
 
                     if collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
-                        print("increment")
                         local tempOrig = pickup:GetData().Mechasaac_OriginalForm
                         local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
                         local tempModIndex = pickup:GetData().Mechasaac_ModuleTableIndex + 1
@@ -715,7 +722,6 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                             pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
                         end
                     else
-                        print("modTableAgain")
                         local tempOrig = pickup:GetData().Mechasaac_OriginalForm
                         local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
                         local tempModIndex = 1
@@ -726,13 +732,11 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                     end
                     
                 elseif config.Type == ItemType.ITEM_ACTIVE then
-                    print("battery")
                     pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, true)
                     pickup:GetData().Mechasaac_OriginalForm = collectibleType
                     pickup:GetData().Mechasaac_ModuleTable = {}
                     pickup:GetData().Mechasaac_ModuleTableIndex = 1
                 else
-                    print("initMod")
                     local tempModTable = MechUtil.Funcs:GetModuleMorphList(collectibleType)
                     pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[1], true)
                     pickup:GetData().Mechasaac_OriginalForm = collectibleType
@@ -745,7 +749,6 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
 
         elseif pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL and pickup:GetData().Mechasaac_OriginalForm then
             --Revert morphed battery to item
-            print("revert")
             local tempOrig = pickup:GetData().Mechasaac_OriginalForm
             local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
             local tempModIndex = 1
@@ -1064,10 +1067,8 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
         missileToEntityVect = missileToEntityVect:Rotated((rng:RandomFloat() * 90) + 135)
         missile.Velocity = missileToEntityVect * 15
 
-     
-        
-        
-        
+        Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_MISSILE, player, missile)
+
     end
     
 

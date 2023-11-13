@@ -62,6 +62,7 @@ MechUtil.EntitySubTypes = {
 --FamiliarVariants--
 MechUtil.FamiliarVariants = {
     ROBOBABY3TEST = Isaac.GetEntityVariantByName("Robo-Baby 3.0?"),
+    MECHA_DRONE = Isaac.GetEntityVariantByName("Mecha Support Drone"),
 }
 
 --SFX--
@@ -75,6 +76,9 @@ MechUtil.AnmPaths = {
     MINISAAC = "gfx/characters/character_Minisaac.anm2",
     MECHA_MISSILE = "gfx/mechaMissile.anm2",
     MECHA_MISSILEBASE = "gfx/items/pick ups/bombs/mechaMissile",
+    MECHA_HARPOONBASE = "gfx/projectiles/mechaHarpoon/mechaHarpoon",
+    MECHA_HARPOONROPEBASE = "gfx/projectiles/mechaHarpoon/mechaHarpoonRope",
+    MECHA_DRONE_EYE = "gfx/mechaSupportDroneEye.anm2"
 }
 
 MechUtil.WhiteList = {}
@@ -102,9 +106,16 @@ MechUtil.RECOMMENDED_SHIFT_IDX = 35
 MechUtil.GRID_TILE_SIZE = 40
 MechUtil.HARPOON_CD = 30
 
+MechUtil.Callbacks = {}
+MechUtil.Callbacks.POST_MECH_DOUBLETAP = {}
+MechUtil.Callbacks.POST_MECH_LASER = {}
+MechUtil.Callbacks.POST_MECH_MISSILE = {}
+MechUtil.Callbacks.POST_MECH_HARPOON = {}
+
 --Utility Functions--
 MechUtil.Funcs = {}
 MechUtil.CallBackFuncs = {}
+
 
 function MechUtil.Funcs:GetPocketItem(player, slot)
     local card = player:GetCard(slot)
@@ -159,7 +170,6 @@ function MechUtil.Funcs:IsAllOnes(number, bitCount)
             hasZero = true
         end
     end
-    print(not hasZero)
    return (not hasZero)
 end
 
@@ -188,6 +198,14 @@ end
 
 function MechUtil.Funcs:Clamp(value, min, max)
     return math.min(math.max(value, min), max)
+end
+
+function MechUtil.Funcs:Lerpf(a, b, t)
+    return a + (b - a) * t
+end
+
+function MechUtil.Funcs:Lerpv(a, b, t)
+    return Vector(MechUtil.Funcs:Lerpf(a.X, b.X, t), MechUtil.Funcs:Lerpf(a.Y, b.Y, t))
 end
 
 function MechUtil.Funcs:IsModule(collectibleType) 
