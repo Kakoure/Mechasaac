@@ -262,7 +262,7 @@ end
 
 function Harpoon:YankOut(effect)
     local state = effect:GetData().MechasaacHarpoonState
-    if state == "stuck" then
+    if state == "stuck" and effect:GetData().MechasaacHarpoonLvl >= 2 then
 
         SFXManager():Play(SoundEffect.SOUND_HEARTOUT)
         SFXManager():Play(SoundEffect.SOUND_WHIP)

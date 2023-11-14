@@ -919,6 +919,10 @@ function Character:HandleHeartPickup(pickup, collider, low, variant)
         return nil
     end
 
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return nil
+    end
+
     if pickup.SubType == HeartSubType.HEART_ETERNAL or pickup.SubType == HeartSubType.HEART_GOLDEN then
         return nil
     end
@@ -964,6 +968,11 @@ end
 --Indicates the capacity for the given cards
 function Character:GetModuleCapacity(player, collectibleType)
     --return 0 by default
+
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return 0
+    end
+
     local capacity = 0
     if(collectibleType == MechUtil.Items.LASERMODULE or collectibleType == MechUtil.Items.MISSILEMODULE or collectibleType == MechUtil.Items.DRONEMODULE or collectibleType == MechUtil.Items.SERENDIPITYMODULE or collectibleType == MechUtil.Items.DURABILITYMODULE or collectibleType == MechUtil.Items.HARPOONMODULE) then
         capacity = 3

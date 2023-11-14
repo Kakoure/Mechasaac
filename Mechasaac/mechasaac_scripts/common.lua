@@ -78,7 +78,9 @@ MechUtil.AnmPaths = {
     MECHA_MISSILEBASE = "gfx/items/pick ups/bombs/mechaMissile",
     MECHA_HARPOONBASE = "gfx/projectiles/mechaHarpoon/mechaHarpoon",
     MECHA_HARPOONROPEBASE = "gfx/projectiles/mechaHarpoon/mechaHarpoonRope",
-    MECHA_DRONE_EYE = "gfx/mechaSupportDroneEye.anm2"
+    MECHA_DRONE_EYE = "gfx/mechaSupportDroneEye.anm2",
+    MECHA_DRONEBASE = "gfx/familiars/MechaDrone/mechaSupportDrone",
+    MECHA_DRONE_EYEBASE = "gfx/familiars/MechaDrone/mechaSupportDroneEye",
 }
 
 MechUtil.WhiteList = {}
@@ -97,6 +99,10 @@ MechUtil.BlackList.MISSILEMODULE = {}
 MechUtil.WhiteList.HARPOONMODULE = {}
 
 MechUtil.BlackList.HARPOONMODULE = {}
+
+MechUtil.WhiteList.DRONEMODULE = {}
+
+MechUtil.BlackList.DRONEMODULE = {}
 
 MechUtil.WhiteList.LASERMODULE = {}
 
@@ -208,6 +214,18 @@ function MechUtil.Funcs:Lerpv(a, b, t)
     return Vector(MechUtil.Funcs:Lerpf(a.X, b.X, t), MechUtil.Funcs:Lerpf(a.Y, b.Y, t))
 end
 
+function MechUtil.Funcs:GetAllGridEntities(room)
+    local retList = {}
+    for i = 0, room:GetGridSize() - 1 do
+        local gridEnt = room:GetGridEntity(i)
+        if gridEnt then
+            retList[#retList+1] = gridEnt
+        end
+    end
+
+    return retList
+end
+
 function MechUtil.Funcs:IsModule(collectibleType) 
     return MechUtil.MechUpgrades[collectibleType]
 end
@@ -244,6 +262,17 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
         if not MechUtil.BlackList.HARPOONMODULE[collectibleType] then
             if config.AddKeys > 0 then
                 retList[#retList+1] = MechUtil.Items.HARPOONMODULE
+            end
+        end
+    end
+
+    --Drone Module Rules
+    if MechUtil.WhiteList.DRONEMODULE[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.DRONEMODULE
+    else
+        if not MechUtil.BlackList.DRONEMODULE[collectibleType] then
+            if config.Type == ItemType.ITEM_FAMILIAR then
+                retList[#retList+1] = MechUtil.Items.DRONEMODULE
             end
         end
     end
