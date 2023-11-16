@@ -65,10 +65,10 @@ end
 
 function Character:PostPlayerUpdate(player, playerDataId)
     Character:HandleFormSwap(player, playerDataId)
+    Character:DropExcessModules(player)
     Character:SetPowerCoreLevel(player, playerDataId)
     Character:TrackCoreCharge(player, playerDataId)
     Character:LimitHealth(player)
-    Character:DropExcessModules(player)
     Character:HandleAnimationEvents(player)
     Character:HandleRevival(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
@@ -490,11 +490,13 @@ end
 
 function Character:CanUsePowerPartial(player, playerDataId, slot)
     --Returns false if item can be used normally (at full charge)
+    
     local totalCharge = player:GetBatteryCharge(slot) + player:GetActiveCharge(slot)
     local item = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot))
     if item == nil then
         return false
     end
+
     local maxCharge = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).MaxCharges
     local retVal = Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and player:GetCard(0) == 0 and player:GetPill(0) == 0 and not usedCard[playerDataId] and not usedPill[playerDataId] and not usedItem[playerDataId] and (player:GetActiveCharge(slot) == totalCharge and player:GetActiveCharge(slot) < maxCharge)
     return retVal

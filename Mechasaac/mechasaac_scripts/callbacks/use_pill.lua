@@ -3,7 +3,7 @@ local MechUtil = require("mechasaac_scripts.common")
 local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 
 function UsePill:init(mod)
-    mod:AddCallback(ModCallbacks.MC_USE_CARD, UsePill.main)
+    mod:AddCallback(ModCallbacks.MC_USE_PILL, UsePill.main)
 end
 
 
