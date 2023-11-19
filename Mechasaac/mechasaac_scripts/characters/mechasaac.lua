@@ -722,6 +722,11 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                             pickup:GetData().Mechasaac_OriginalForm = tempOrig
                             pickup:GetData().Mechasaac_ModuleTable = tempModTable
                             pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
+                        else
+                            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[tempModIndex], true)
+                            pickup:GetData().Mechasaac_OriginalForm = tempOrig
+                            pickup:GetData().Mechasaac_ModuleTable = tempModTable
+                            pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
                         end
                     else
                         local tempOrig = pickup:GetData().Mechasaac_OriginalForm
