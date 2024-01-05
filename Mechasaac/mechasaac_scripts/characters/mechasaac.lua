@@ -1,12 +1,11 @@
 local MechUtil = require("mechasaac_scripts.common")
 local Character = {}
-
 --Local Variables--
 local mechaDied = {}
 local ejectedDied = {}
 local wasMecha = {}
 local wasMini = {}
-local mechaTearFireCount = {}
+local mechaUnstableFired = {}
 local usedPill = {}
 local usedItem = {}
 local usedCard = {}
@@ -35,8 +34,6 @@ local EJECTED_STAT_CHANGES = {
 local seeds = Game():GetSeeds()
 local startSeed = seeds:GetStartSeed()
 local rng = RNG()
-rng:SetSeed(startSeed, MechUtil.RECOMMENDED_SHIFT_IDX)
-
 
 --Callback Funcs--
 function Character:PreUseItem(collectibleType, rng, player, useFlags, slot)
@@ -85,8 +82,20 @@ function Character:PostTearUpdate(Tear)
     Character:ResizeMinisaacTears(Tear)
 end
 
+function Character:PostFireWeapon(wep, fireDir, isShooting, isInterpolated)
+    Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolated)
+end
+
 function Character:PostFireTear(Tear)
-    Character:UnstableTechTearEffect(Tear)
+
+end
+
+function Character:PostFireTechLaser(Laser)
+
+end
+
+function Character:PostFireBrimstone(Laser)
+
 end
 
 function Character:UseItemCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
@@ -118,6 +127,10 @@ function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, coun
     if retVal ~= nil then
         return retVal
     end
+end
+
+function Character:PreAddCollectible(type, charge, firstTime, slot, varData, player)
+    Character:ResetUnstableFlag(player)
 end
 
 function Character:PrePickupCollision(pickup, collider, low, variant)
@@ -166,6 +179,11 @@ end
 function Character:SetPillFlag(pillEffect, player, useFlags)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     usedPill[playerDataId] = true
+end
+
+function Character:ResetUnstableFlag(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    mechaUnstableFired[playerDataId] = nil
 end
 
 function Character:TrackCoreCharge(player, playerDataId)
@@ -241,7 +259,7 @@ end
 
 function Character:InitLocals(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-    mechaTearFireCount[playerDataId] = 0
+    mechaUnstableFired[playerDataId] = nil
     highestDamageInstanceThisFrame[playerDataId] = 0
     missileFiredThisFrame[playerDataId] = nil
     checkMissileThisFrame[playerDataId] = false
@@ -347,7 +365,7 @@ function Character:HandleFormSwap(player, playerDataId)
         --Handle swap to this player type
         if not wasMecha[playerDataId] then
             wasMecha[playerDataId] = true;
-            mechaTearFireCount[playerDataId] = 0
+            mechaUnstableFired[playerDataId] = nil
             --player:SetPocketActiveItem(MechUtil.Items.POWERCORE, ActiveSlot.SLOT_POCKET, true)
             player:GetEffects():AddCollectibleEffect(MechUtil.Costumes.ATTENAE, 1)
             player.SplatColor = Color(1, 1, 1, 1)
@@ -530,9 +548,8 @@ function Character:ResizeMinisaacTears(Tear)
     
 end
 
-function Character:UnstableTechTearEffect(Tear)
-    local player = Tear.SpawnerEntity
-
+function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolated)
+    local player = wep:GetOwner()
     if (player.Type ~= EntityType.ENTITY_PLAYER) then
         return
     end
@@ -541,30 +558,31 @@ function Character:UnstableTechTearEffect(Tear)
 
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-        --Every 5 shots as mech fire a laser instead with random effects, reduced by one for each laser upgrade module
-        mechaTearFireCount[playerDataId] = mechaTearFireCount[playerDataId] + 1
-
-        if mechaTearFireCount[playerDataId] >= 5 - player:GetCollectibleNum(MechUtil.Items.LASERMODULE) then
-            mechaTearFireCount[playerDataId] = 0
+        if (mechaUnstableFired[playerDataId] == nil) then
+            mechaUnstableFired[playerDataId] = wep:GetNumFired()
+        end
+        --Every 5 shots as mech fires a laser with random effects, reduced by one for each laser upgrade module
+        if mechaUnstableFired[playerDataId] ~= wep:GetNumFired() and (wep:GetNumFired() % (5 - player:GetCollectibleNum(MechUtil.Items.LASERMODULE)) == 0) then
             local randInt = rng:RandomInt(8)
             local randEye = rng:RandomInt(2)
             local laserOrigin = LaserOffset.LASER_TECH1_OFFSET
             local leftEye = true
+            local laserFlags = player.TearFlags
 
             if randInt == 1 then
-                Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_ORBIT
+                laserFlags = laserFlags| TearFlags.TEAR_ORBIT
             elseif randInt == 2 then
-                Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_SQUARE
+                laserFlags = laserFlags | TearFlags.TEAR_SQUARE
             elseif randInt == 3 then 
-                Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_WIGGLE
+                laserFlags = laserFlags | TearFlags.TEAR_WIGGLE
             elseif randInt == 4 then
-                Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_BIG_SPIRAL
+                laserFlags = laserFlags | TearFlags.TEAR_BIG_SPIRAL
             elseif randInt == 5 then
-                Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_BOUNCE_WALLSONLY
+                laserFlags = laserFlags | TearFlags.TEAR_BOUNCE_WALLSONLY
             elseif randInt == 6 then
-                Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_SPIRAL
+                laserFlags = laserFlags | TearFlags.TEAR_SPIRAL
             elseif randInt == 7 then
-                Tear.TearFlags = Tear.TearFlags | TearFlags.TEAR_TURN_HORIZONTAL
+                laserFlags = laserFlags | TearFlags.TEAR_TURN_HORIZONTAL
             end
 
             if randEye == 1 then
@@ -572,11 +590,12 @@ function Character:UnstableTechTearEffect(Tear)
                 leftEye = false
             end
 
-            local laser = player:FireTechLaser(player.Position, laserOrigin, Tear.Velocity, leftEye, true)  
-            laser.TearFlags = Tear.TearFlags
+            local directionVect = MechUtil.Funcs:GetShootingDirection(player)
+            local laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, true)  
+            laser.TearFlags = laserFlags
             laser.SpawnerEntity = player
 
-            Tear:Remove()
+            mechaUnstableFired[playerDataId] = wep:GetNumFired()
             Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_LASER, player, laser)
         end
 
@@ -675,17 +694,7 @@ end
 function Character:PowerCoreEffect(player, playerDataId, aimDir)
     --Make a gfx in the aim direction, then morph items into respective chips
     --determine direction used
-    local angle = aimDir:GetAngleDegrees()
-    local directionVect
-    if angle >= -45 and angle <= 45 then
-        directionVect = Vector(1, 0) --Right
-    elseif angle >= 45 and angle <=135 then
-        directionVect = Vector(0, 1) --Down
-    elseif angle >= 135 and angle <= 225 then
-        directionVect = Vector(-1, 0) --Left
-    else 
-        directionVect = Vector(0, -1) --Up
-    end
+    local directionVect = MechUtil.Funcs:GetShootingDirection(player)
     
     local effectOrigin = player.Position + (directionVect * 50)
     --Create effects
@@ -712,7 +721,6 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                 end
 
                 if pickup:GetData().Mechasaac_OriginalForm then  
-
                     if collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
                         local tempOrig = pickup:GetData().Mechasaac_OriginalForm
                         local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)

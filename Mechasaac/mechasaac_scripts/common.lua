@@ -19,7 +19,7 @@ MechUtil.Items = {
     LASERMODULE = Isaac.GetItemIdByName("Laser Module"),
     MISSILEMODULE = Isaac.GetItemIdByName("Missile Module"),
     HARPOONMODULE = Isaac.GetItemIdByName("Harpoon Module"),
-    SERENDIPITYMODULE = Isaac.GetItemIdByName("Serendipity Module"),
+    GREEDMODULE = Isaac.GetItemIdByName("Greed Module"),
     DRONEMODULE = Isaac.GetItemIdByName("Drone Module"),
 }
 
@@ -30,7 +30,7 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.MISSILEMODULE] = true,
     [MechUtil.Items.DRONEMODULE] = true,
     [MechUtil.Items.HARPOONMODULE] = true,
-    [MechUtil.Items.SERENDIPITYMODULE] = true,
+    [MechUtil.Items.GREEDMODULE] = true,
 }
 
 
@@ -86,19 +86,78 @@ MechUtil.AnmPaths = {
 MechUtil.WhiteList = {}
 MechUtil.BlackList = {}
 
+--Should be health related things
 MechUtil.WhiteList.DURABILITYMODULE = {
     [CollectibleType.COLLECTIBLE_MARROW] = true,
+    [CollectibleType.COLLECTIBLE_PJS] = true,
 }
 
 MechUtil.BlackList.DURABILITYMODULE = {}
 
-MechUtil.WhiteList.MISSILEMODULE = {}
+--Should be bomb related items
+MechUtil.WhiteList.MISSILEMODULE = {
+    [CollectibleType.COLLECTIBLE_BOGO_BOMBS] = true,
+    [CollectibleType.COLLECTIBLE_BOMB_BAG] = true,
+    [CollectibleType.COLLECTIBLE_BLANKET] = true,
+    [CollectibleType.COLLECTIBLE_CONE_HEAD] = true,
+    [CollectibleType.COLLECTIBLE_METAL_PLATE] = true,
+}
 
 MechUtil.BlackList.MISSILEMODULE = {}
 
-MechUtil.WhiteList.HARPOONMODULE = {}
+--Should be metal/sharp things
+MechUtil.WhiteList.HARPOONMODULE = {
+    [CollectibleType.COLLECTIBLE_CAT_O_NINE_TAILS] = true,
+    [CollectibleType.COLLECTIBLE_CUPIDS_ARROW] = true,
+    [CollectibleType.COLLECTIBLE_DEATHS_TOUCH] = true,
+    [CollectibleType.COLLECTIBLE_IRON_BAR] = true,
+    [CollectibleType.COLLECTIBLE_LATCH_KEY] = true,
+    [CollectibleType.COLLECTIBLE_MOMS_KNIFE] = true,
+    [CollectibleType.COLLECTIBLE_SACRIFICIAL_DAGGER] = true,
+    [CollectibleType.COLLECTIBLE_SAFETY_PIN] = true,
+    [CollectibleType.COLLECTIBLE_SAGITTARIUS] = true,
+    [CollectibleType.COLLECTIBLE_SAMSONS_CHAINS] = true,
+    [CollectibleType.COLLECTIBLE_SCREW] = true,
+    [CollectibleType.COLLECTIBLE_SHARP_PLUG] = true,
+    [CollectibleType.COLLECTIBLE_WIRE_COAT_HANGER] = true,
+    [CollectibleType.COLLECTIBLE_8_INCH_NAILS] = true,
+    [CollectibleType.COLLECTIBLE_SPEAR_OF_DESTINY] = true,
+    [CollectibleType.COLLECTIBLE_APPLE] = true,
+    [CollectibleType.COLLECTIBLE_BACKSTABBER] = true,
+    [CollectibleType.COLLECTIBLE_DOG_TOOTH] = true,
+    [CollectibleType.COLLECTIBLE_LEAD_PENCIL] = true,
+    [CollectibleType.COLLECTIBLE_MOMS_RAZOR] = true,
+    [CollectibleType.COLLECTIBLE_POINTY_RIB] = true,
+    [CollectibleType.COLLECTIBLE_SHARD_OF_GLASS] = true,
+    [CollectibleType.COLLECTIBLE_SPIRIT_SWORD] = true,
+    [CollectibleType.COLLECTIBLE_STAPLER] = true,
+    [CollectibleType.COLLECTIBLE_TOOTH_AND_NAIL] = true,
+}
 
 MechUtil.BlackList.HARPOONMODULE = {}
+
+--Should be wealth/greed related items
+MechUtil.WhiteList.GREEDMODULE = {
+    [CollectibleType.COLLECTIBLE_HUMBLEING_BUNDLE] = true,
+    [CollectibleType.COLLECTIBLE_LUCKY_FOOT] = true,
+    [CollectibleType.COLLECTIBLE_MIDAS_TOUCH] = true,
+    [CollectibleType.COLLECTIBLE_MONEY_EQUALS_POWER] = true,
+    [CollectibleType.COLLECTIBLE_PAGEANT_BOY] = true,
+    [CollectibleType.COLLECTIBLE_PIGGY_BANK] = true,
+    [CollectibleType.COLLECTIBLE_SACK_OF_PENNIES] = true,
+    [CollectibleType.COLLECTIBLE_STEAM_SALE] = true,
+    [CollectibleType.COLLECTIBLE_DEEP_POCKETS] = true,
+    [CollectibleType.COLLECTIBLE_HEAD_OF_THE_KEEPER] = true,
+    [CollectibleType.COLLECTIBLE_RESTOCK] = true,
+    [CollectibleType.COLLECTIBLE_SACK_HEAD] = true,
+    [CollectibleType.COLLECTIBLE_DADS_LOST_COIN] = true,
+    [CollectibleType.COLLECTIBLE_EYE_OF_GREED] = true,
+    [CollectibleType.COLLECTIBLE_GREEDS_GULLET] = true,
+    [CollectibleType.COLLECTIBLE_SACK_OF_SACKS] = true,
+    [CollectibleType.COLLECTIBLE_STRAW_MAN] = true,
+}
+
+MechUtil.BlackList.GREEDMODULE = {}
 
 MechUtil.WhiteList.DRONEMODULE = {}
 
@@ -214,6 +273,71 @@ function MechUtil.Funcs:Lerpv(a, b, t)
     return Vector(MechUtil.Funcs:Lerpf(a.X, b.X, t), MechUtil.Funcs:Lerpf(a.Y, b.Y, t))
 end
 
+function MechUtil.Funcs:GetShootingDirection(player)
+    if player:GetAimDirection():LengthSquared() < .1 then
+        return MechUtil.Funcs:DirectionToVector(player:GetHeadDirection())
+    end
+
+	if player:HasCollectible(CollectibleType.COLLECTIBLE_MARKED)
+    or player:HasCollectible(CollectibleType.COLLECTIBLE_ANALOG_STICK)
+	or player:HasCollectible(CollectibleType.COLLECTIBLE_EYE_OF_THE_OCCULT)
+	or player:HasCollectible(CollectibleType.COLLECTIBLE_LUDOVICO_TECHNIQUE)
+	or player:HasWeaponType(WeaponType.WEAPON_LUDOVICO_TECHNIQUE)
+	then
+		return player:GetAimDirection()
+	end
+	return MechUtil.Funcs:GetAimBoundedVector(player:GetAimDirection())
+end
+
+function MechUtil.Funcs:GetAimBoundedVector(dirVector)
+    local angle = dirVector:GetAngleDegrees()
+    local directionVect
+--[[ F made this for analog stick only to find out it allows more than 8 directions
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_ANALOG_STICK) then
+        if angle >= -157.5 and angle <= -112.5 then
+            directionVect = Vector.FromAngle(-135) --Up-Left
+        elseif angle >= -112.5 and angle <= -67.5 then
+            directionVect = Vector.FromAngle(-90) --Up
+        elseif angle >= -67.5 and angle <= -22.5 then
+            directionVect = Vector.FromAngle(-45) --Up-Right
+        elseif angle >= -22.5 and angle <= 22.5 then
+            directionVect = Vector.FromAngle(0) --Right
+        elseif angle >= 22.5 and angle <= 67.5 then
+            directionVect = Vector.FromAngle(45) --Down-Right
+        elseif angle >= 67.5 and angle <=112.5 then
+            directionVect = Vector.FromAngle(90) --Down
+        elseif angle >= 112.5 and angle <= 157.5 then
+            directionVect = Vector.FromAngle(135) --Down-Left
+        elseif angle >= 157.5 or angle <= -157.5 then
+            directionVect = Vector.FromAngle(180) --Left
+        end
+    else]]
+        
+    if angle >= -135 and angle <= -45 then
+        directionVect = Vector(0, -1) --Up
+    elseif angle >= -45 and angle <= 45 then
+        directionVect = Vector(1, 0) --Right
+    elseif angle >= 45 and angle <=135 then
+        directionVect = Vector(0, 1) --Down
+    else
+        directionVect = Vector(-1, 0) --Left
+    end
+    return directionVect
+end
+
+function MechUtil.Funcs:DirectionToVector(direction)
+	if direction == Direction.RIGHT then
+		return Vector(1, 0)
+	elseif direction == Direction.LEFT then
+		return Vector(-1, 0)
+	elseif direction == Direction.DOWN then
+		return Vector(0, 1)
+	elseif direction == Direction.UP then
+		return Vector(0, -1)
+	end
+	return Vector.Zero
+end
+
 function MechUtil.Funcs:GetAllGridEntities(room)
     local retList = {}
     for i = 0, room:GetGridSize() - 1 do
@@ -239,7 +363,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
         retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
     else
         if not MechUtil.BlackList.DURABILITYMODULE[collectibleType] then
-            if config.AddMaxHearts > 0 or config.AddSoulHearts > 0 or config.AddBlackHearts > 0 then
+            if config.AddMaxHearts > 0 then
                 retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
             end
         end
@@ -260,8 +384,19 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
         retList[#retList+1] = MechUtil.Items.HARPOONMODULE
     else
         if not MechUtil.BlackList.HARPOONMODULE[collectibleType] then
-            if config.AddKeys > 0 then
+            if config.AddKeys > 0 or string.find(config.Name, "Key") or string.find(config.Name, "Sharp") then
                 retList[#retList+1] = MechUtil.Items.HARPOONMODULE
+            end
+        end
+    end
+
+    --Greed Module Rules
+    if MechUtil.WhiteList.GREEDMODULE[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.GREEDMODULE
+    else
+        if not MechUtil.BlackList.GREEDMODULE[collectibleType] then
+            if config.AddCoins > 0 or string.find(config.Name, "Greed") or string.find(config.Name, "Coin") then
+                retList[#retList+1] = MechUtil.Items.GREEDMODULE
             end
         end
     end

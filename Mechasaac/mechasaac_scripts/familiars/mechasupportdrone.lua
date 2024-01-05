@@ -12,7 +12,6 @@ local DRONE_MAX_CHASE_SPEED = 20
 local seeds = Game():GetSeeds()
 local startSeed = seeds:GetStartSeed()
 local rng = RNG()
-rng:SetSeed(startSeed, MechUtil.RECOMMENDED_SHIFT_IDX)
 
 --Callback Funcs--
 function SupportDrone:FamiliarInitDrone(drone)

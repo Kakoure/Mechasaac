@@ -8,7 +8,7 @@
     <passive id="6" name="Laser Module"  description="More Frequent Lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="7" name="Missile Module"  description="Explosive Addon" gfx="Missile Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="8" name="Harpoon Module"  description="Sharp Addon" gfx="Harpoon Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="9" name="Serendipity Module"  description="Luckier Addons" gfx="Serendipity Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="9" name="Greed Module"  description="Luckier Addons" gfx="Greed Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <familiar id="10" name="Drone Module"  description="Friend Addon" gfx="Drone Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <active id="11" name="Power Core Mk I"  description="Charge = Health" maxcharges = "4" chargetype="normal" initcharge="4" gfx="power_core.png" hidden="true" tags="quest"/>
     <active id="12" name="Power Core Mk II"  description="Charge = Health" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" hidden="true" tags="quest"/>
