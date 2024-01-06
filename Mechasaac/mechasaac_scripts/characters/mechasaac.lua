@@ -1,4 +1,5 @@
 local MechUtil = require("mechasaac_scripts.common")
+local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 local Character = {}
 --Local Variables--
 local mechaDied = {}
@@ -24,10 +25,10 @@ local MAX_HEALTH = 12
 local EJECTED_STAT_CHANGES = {
     speedChange = .2,
     sizeChange = .5,
-    damageChange = .8,
+    damageChange = .85,
     tearSizeChange = .5,
     tearHeightChange = .25,
-    tearRangeChange = .8,
+    tearRangeChange = .85,
 }
 
 --RNG obj--
@@ -65,7 +66,6 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:DropExcessModules(player)
     Character:SetPowerCoreLevel(player, playerDataId)
     Character:TrackCoreCharge(player, playerDataId)
-    Character:LimitHealth(player)
     Character:HandleAnimationEvents(player)
     Character:HandleRevival(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
@@ -116,6 +116,7 @@ end
 
 function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
     Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)
+    Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
 end
 
 function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
@@ -137,10 +138,6 @@ function Character:PrePickupCollision(pickup, collider, low, variant)
 end
 
 function Character:PrePickupCollisionHeart(pickup, collider, low, variant)
-    local retVal = Character:HandleHeartPickup(pickup, collider, low, variant)
-    if retVal ~= nil then
-        return retVal
-    end
 
 end
 
@@ -238,7 +235,7 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     --Fire the harpoon
     if  harpoonLvl >= 1 and player:GetData().Mechasaac_ActiveHarpoons < 1 then
         if harpoonFired then
-            local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, player.Position, player:GetAimDirection() * 30 * player.ShotSpeed + player:GetTearMovementInheritance(player:GetAimDirection()), player)
+            local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, player.Position, MechUtil.Funcs:GetShootingDirection(player) * 30 * player.ShotSpeed + player:GetTearMovementInheritance(MechUtil.Funcs:GetShootingDirection(player)), player)
             harpoon:GetData().MechasaacHarpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
             player:GetData().Mechasaac_ActiveHarpoons =  player:GetData().Mechasaac_ActiveHarpoons + 1
             Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_HARPOON, player, harpoon)
@@ -373,48 +370,6 @@ function Character:HandleFormSwap(player, playerDataId)
         else
             player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
         end
-    end
-end
-
-function Character:LimitHealth(player)
-    --Limit max amount of hearts based on MAX_HEALTH
-    if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
-        local remainingFreeHealth = MAX_HEALTH
-        --Brokenhearts have highest prio
-        local numBroken = player:GetBrokenHearts()
-        if  numBroken > remainingFreeHealth then
-            local diff = numBroken - remainingFreeHealth
-            player:AddBrokenHearts(-diff)
-            numBroken = numBroken - diff
-            player:Die()
-        end
-        remainingFreeHealth = remainingFreeHealth - numBroken
-        --then red
-        local maxRed = player:GetMaxHearts()
-        if  maxRed > remainingFreeHealth then
-            local diff = maxRed - remainingFreeHealth
-            player:AddMaxHearts(-diff)
-            maxRed = maxRed - diff
-        end
-        remainingFreeHealth = remainingFreeHealth - maxRed
-        --Then Bone Hearts
-        local numBone = player:GetBoneHearts() * 2
-        if  numBone > remainingFreeHealth then
-            local diff = numBone - remainingFreeHealth
-            player:AddBoneHearts(-diff)
-            numBone = numBone - diff
-        end
-        remainingFreeHealth = remainingFreeHealth - numBone
-        --Then soul
-        local numSoul = player:GetSoulHearts()
-        if  numSoul > remainingFreeHealth then
-            local diff = numSoul - remainingFreeHealth
-            player:AddSoulHearts(-diff)
-            numSoul = numSoul - diff
-        end
-        remainingFreeHealth = remainingFreeHealth - numSoul
-        --dunno how to handle customehealthAPI health rip
-
     end
 end
 
@@ -926,60 +881,6 @@ function Character:ReturnPowerCoreOnNewRoom()
     end
 end
 
-
---Prevents picking up hearts at max health
-function Character:HandleHeartPickup(pickup, collider, low, variant)
-    local player = collider:ToPlayer()
-    if not player then
-        return nil
-    end
-
-    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
-        return nil
-    end
-
-    if pickup.SubType == HeartSubType.HEART_ETERNAL or pickup.SubType == HeartSubType.HEART_GOLDEN then
-        return nil
-    end
-
-
-    local numBroken = player:GetBrokenHearts()
-    local maxRed = player:GetMaxHearts()
-    local numSoul = player:GetSoulHearts()
-    local numBone = player:GetBoneHearts()
-    local numBlack = player:GetBlackHearts()
-
-    if pickup.SubType == HeartSubType.HEART_BONE then
-        if numBroken + maxRed + (numBone * 2) < MAX_HEALTH then
-            return nil
-        end
-    end
-
-    if pickup.SubType == HeartSubType.HEART_BLACK then
-        if not MechUtil.Funcs:IsAllOnes(numBlack, ((numSoul + 1) // 2)) then
-            return nil
-        end
-    end
-
-    if numBroken + maxRed + numSoul + (numBone * 2) >= MAX_HEALTH then
-
-        if pickup.SubType == HeartSubType.HEART_BLENDED then
-            if player:CanPickRedHearts() then
-                return nil
-            end
-        end
-
-        if pickup.SubType ~= HeartSubType.HEART_DOUBLEPACK and pickup.SubType ~= HeartSubType.HEART_SCARED and pickup.SubType ~= HeartSubType.HEART_FULL and pickup.SubType ~= HeartSubType.HEART_HALF then
-            return false
-        end
-
-        return nil
-    else
-        return nil
-    end
-
-end
-
 --Indicates the capacity for the given cards
 function Character:GetModuleCapacity(player, collectibleType)
     --return 0 by default
@@ -989,7 +890,7 @@ function Character:GetModuleCapacity(player, collectibleType)
     end
 
     local capacity = 0
-    if(collectibleType == MechUtil.Items.LASERMODULE or collectibleType == MechUtil.Items.MISSILEMODULE or collectibleType == MechUtil.Items.DRONEMODULE or collectibleType == MechUtil.Items.SERENDIPITYMODULE or collectibleType == MechUtil.Items.DURABILITYMODULE or collectibleType == MechUtil.Items.HARPOONMODULE) then
+    if(collectibleType == MechUtil.Items.LASERMODULE or collectibleType == MechUtil.Items.MISSILEMODULE or collectibleType == MechUtil.Items.DRONEMODULE or collectibleType == MechUtil.Items.GREEDMODULE or collectibleType == MechUtil.Items.DURABILITYMODULE or collectibleType == MechUtil.Items.HARPOONMODULE) then
         capacity = 3
         if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
             capacity = capacity + 1
@@ -1057,34 +958,12 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
     if numModules > 0 and rng:RandomFloat() <= .10 then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, player.Position, Vector(0,0), player)
        
-        --Give missile different appearance based on number of modules
         local missileType = MechUtil.Funcs:Clamp(numModules - 1, 0, 3)
-        local sprite = missile:GetSprite()
-        local missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. missileType .. ".anm2"
-        sprite:Load(missileAnmPath, true)
-        if(missileType < 2) then
-            SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_TINY)
-        else
-            SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_SHORT)
-        end
+        local bomb = missile:ToBomb()
         --Set some missile data
         missileFiredThisFrame[playerDataId] = missile
-        local bomb = missile:ToBomb()
-        if missileType <= 0 then
-            bomb.RadiusMultiplier = .3
-            bomb.ExplosionDamage = player.Damage * 3
-        elseif missileType == 1 then
-            bomb.RadiusMultiplier = .5
-            bomb.ExplosionDamage = player.Damage * 5
-        elseif missileType == 2 then
-            bomb.RadiusMultiplier = .7
-            bomb.ExplosionDamage = player.Damage * 7
-        elseif missileType >= 3 then
-            bomb.RadiusMultiplier = 1
-            bomb.ExplosionDamage = player.Damage * 10
-        end
+        MechMissile:InitPlayerLvl(bomb, player, missileType)
         
-        bomb.Flags = player:GetBombFlags()
         missile:GetData().Mechasaac_MechMissileLevel = missileType
         missile:GetData().Mechasaac_MechaMissileTarget = entity
         local missileToEntityVect = (entity.Position - missile.Position):Normalized()
@@ -1096,6 +975,85 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
     end
     
 
+
+end
+
+function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
+    if not entity:HasMortalDamage() and entity.HitPoints > amount then
+        --No kill no drop
+        return nil
+    end
+    if entity:IsEnemy() == false then
+        return nil
+    end
+    --check if killed by mecha
+    local player = nil
+    if source.Entity == nil then
+        return nil
+    end
+    if source.Type == EntityType.ENTITY_PLAYER then
+        player = source.Entity:ToPlayer()
+    elseif source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:ToPlayer() then
+        player = source.Entity.SpawnerEntity:ToPlayer()
+    elseif source.Entity:GetLastParent() ~= nil and source.Entity:GetLastParent():ToPlayer() then
+        player = source.Entity:GetLastParent():ToPlayer()
+    elseif source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:GetLastParent() ~= nil and source.Entity.SpawnerEntity:GetLastParent():ToPlayer() then
+        player = source.Entity.SpawnerEntity:GetLastParent():ToPlayer()
+    end
+
+    if player == nil or player:GetPlayerType() ~= MechUtil.Players.MECHA then
+        return nil
+    end
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    --I will let 2+ mechs increase drop rate by killing on the same frame
+    if source.Entity:GetData().Mechasaac_GreedModuleChecked == nil or source.Entity:GetData().Mechasaac_GreedModuleChecked[playerDataId] == nil then
+        if source.Entity:GetData().Mechasaac_GreedModuleChecked == nil then
+            source.Entity:GetData().Mechasaac_GreedModuleChecked = {}
+            source.Entity:GetData().Mechasaac_GreedModuleChecked[playerDataId] = true
+        end
+        --Do the check
+        local moduleCount = player:GetCollectibleNum(MechUtil.Items.GREEDMODULE)
+        if moduleCount > 0 then
+            local rng = player:GetCollectibleRNG(MechUtil.Items.GREEDMODULE)
+            local outcome = rng:RandomFloat()
+            local willSpawnBattery = false
+            local willSpawnBigBattery = false
+            print(outcome)
+            if moduleCount <= 1 then
+                if outcome <= .1 then
+                    willSpawnBattery = true
+                end
+            elseif moduleCount == 2 then
+                if outcome <= .15 then
+                    willSpawnBattery = true
+                end
+            elseif moduleCount == 3 then 
+                if outcome <= .2 then
+                    willSpawnBattery = true
+                end
+            elseif moduleCount >= 4 then
+                if outcome <= .05 then
+                    willSpawnBigBattery = true
+                elseif outcome <= .25 then
+                    willSpawnBattery = true
+                end
+            end
+
+            if willSpawnBigBattery then
+                local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, entity.Position, rng:RandomVector() * 1.5, player)
+                local pickup = battery:ToPickup()
+                pickup:AppearFast()
+                pickup.Timeout = 90
+            elseif willSpawnBattery then
+                local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_MICRO, entity.Position, rng:RandomVector() * 1.5, player)
+                local pickup = battery:ToPickup()
+                pickup:AppearFast()
+                pickup.Timeout = 90
+            end
+
+        end
+
+    end
 
 end
 

@@ -113,5 +113,33 @@ function Missile:ExplodeMissile(bomb, targetPos)
     --bomb:Remove()
 end
 
+function Missile:InitPlayerLvl(bomb, player, level)
+    local sprite = bomb:GetSprite()
+    local missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. level .. ".anm2"
+    sprite:Load(missileAnmPath, true)
+    if(level < 2) then
+        SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_TINY)
+    else
+        SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_SHORT)
+    end
+
+    if level <= -1 then
+        bomb.RadiusMultiplier = .2
+        bomb.ExplosionDamage = player.Damage * 1.5
+    elseif level <= 0 then
+        bomb.RadiusMultiplier = .3
+        bomb.ExplosionDamage = player.Damage * 3
+    elseif level == 1 then
+        bomb.RadiusMultiplier = .5
+        bomb.ExplosionDamage = player.Damage * 5
+    elseif level == 2 then
+        bomb.RadiusMultiplier = .7
+        bomb.ExplosionDamage = player.Damage * 7
+    elseif level >= 3 then
+        bomb.RadiusMultiplier = 1
+        bomb.ExplosionDamage = player.Damage * 10
+    end
+    bomb.Flags = player:GetBombFlags()
+end
 
 return Missile

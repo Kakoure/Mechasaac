@@ -142,10 +142,11 @@ function Harpoon:HandleState(effect)
             effect:GetData().MechasaacHarpoonHitOffset = (hitTarget.Position - hitTarget.Position)
 
             if effect:GetData().MechasaacHarpoonLvl >= 1 then
-                hitTarget:AddVelocity(effect.Velocity * 1.5)
+                hitTarget:AddKnockback(EntityRef(effect), effect.Velocity * .75, 5, false)
                 hitTarget:TakeDamage(Harpoon:GetPlayer(effect).Damage,  0, EntityRef(effect), 10)
             else
                 hitTarget:AddVelocity(effect.Velocity * .75)
+                hitTarget:AddKnockback(EntityRef(effect), effect.Velocity * .25, 5, false)
                 hitTarget:TakeDamage(Harpoon:GetPlayer(effect).Damage / 2,  0, EntityRef(effect), 10)
             end
 
@@ -159,9 +160,11 @@ function Harpoon:HandleState(effect)
             if effect:GetData().MechasaacHarpoonLvl >= 2 then
                 hitTarget:AddConfusion(EntityRef(effect), 30, false)
             end
+
             if effect:GetData().MechasaacHarpoonLvl >= 4 then
-                hitTarget:AddEntityFlags(EntityFlag.FLAG_WEAKNESS)
+                hitTarget:AddWeakness(EntityRef(effect), 30)
             end
+
             return
         end
 
@@ -181,9 +184,6 @@ function Harpoon:HandleState(effect)
         if not target:Exists() or not target:IsVulnerableEnemy() or Harpoon:IsTimedOut(effect) then
             SFXManager():Play(SoundEffect.SOUND_HEARTOUT)
             effect:GetData().MechasaacHarpoonState = "returning"
-            if effect:GetData().MechasaacHarpoonLvl >= 4 then
-                target:ClearEntityFlags(EntityFlag.FLAG_WEAKNESS)
-            end
             return
         end
 
@@ -200,7 +200,7 @@ function Harpoon:HandleState(effect)
             
            
             if effect:GetData().MechasaacHarpoonLvl >= 4 then
-                target:AddEntityFlags(EntityFlag.FLAG_WEAKNESS)
+                target:AddWeakness(EntityRef(effect), 30)
             end
         end
 
@@ -282,10 +282,7 @@ function Harpoon:YankOut(effect)
 
 
             if effect:GetData().MechasaacHarpoonLvl >= 3 then
-                target:AddEntityFlags(EntityFlag.FLAG_BLEED_OUT)
-            end
-            if effect:GetData().MechasaacHarpoonLvl >= 4 then
-                target:ClearEntityFlags(EntityFlag.FLAG_WEAKNESS)
+                target:AddBleeding(EntityRef(effect), 120)
             end
         end
 

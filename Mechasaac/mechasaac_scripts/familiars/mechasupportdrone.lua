@@ -1,4 +1,5 @@
 local MechUtil = require("mechasaac_scripts.common")
+local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 local SupportDrone = {}
 
 
@@ -7,6 +8,10 @@ local DRONE_CENTER_OFFSET = Vector(0, -21)
 local DRONE_LOOK_OFFSET = Vector(6, 6)
 
 local DRONE_MAX_CHASE_SPEED = 20
+local DRONE_STASISRAY_CD = 60
+local DRONE_STASISRAY_COUNT = 5
+local DRONE_STASISRAY_SHOOTCD = 3
+local DRONE_LV4_STASISRAY_COUNT_BONUS = 3
 
 --RNG obj--
 local seeds = Game():GetSeeds()
@@ -24,12 +29,14 @@ function SupportDrone:FamiliarUpdateDrone(drone)
     SupportDrone:HandleLevelChange(drone)
     SupportDrone:IdentifyTarget(drone)
     SupportDrone:UpdateDronePos(drone)
+    SupportDrone:HandleStasisSalvo(drone)
 end
 
 function SupportDrone:FamiliarRenderDrone(drone)
     SupportDrone:RenderBody(drone)
     SupportDrone:RenderEye(drone)
     SupportDrone:ApplyMovementLean(drone)
+    SupportDrone:RenderLaserImpact(drone)
 end
 
 function SupportDrone:EvaluateCache(player, cacheFlag)
@@ -182,6 +189,7 @@ function SupportDrone:RenderEye(drone)
     finalPos = eyeCenter + lookOffset
 
     data.Mechasaac_DroneEye_LastLook = lookOffset
+    data.Mechasaac_DroneEye_Position = finalPos
     eye:Update()
 
 
@@ -201,6 +209,21 @@ function SupportDrone:RenderEye(drone)
     
 
     eye:Render(Isaac.WorldToScreen(finalPos))
+end
+
+function SupportDrone:RenderLaserImpact(drone)
+    local data = drone:GetData()
+    if data.Mechasaac_DroneLaser ~= nil then
+        local droneLaser = data.Mechasaac_DroneLaser
+        if droneLaser.FrameCount == 1 then
+            local laserImpact = droneLaser:GetLastChild()
+            laserImpact.Color = Color(.8, .8, 1, 1, 0, 0, 0)
+            local impactSprite = laserImpact:GetSprite()
+            impactSprite:ReplaceSpritesheet(0, "gfx/effects/mechaDroneSlowLaserImpact.png")
+            impactSprite:LoadGraphics()
+        end
+    end
+
 end
 
 function SupportDrone:UpdateDronePos(drone)
@@ -360,10 +383,19 @@ function SupportDrone:FireLaser(drone, player, laser)
     local dirToTarget
     if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() then
         dirToTarget = (data.Mechasaac_DroneTarget.Position - drone.Position)
-        local droneLaser = player:FireTechLaser(drone.Position, LaserOffset.LASER_SHOOP_OFFSET, dirToTarget, true, true, drone, .5)
+        local damageMultiplier = .5
+        if data.Mechasaac_DroneLvl >= 4 then
+            damageMultiplier = 1
+        end
+        local droneLaser = player:FireTechLaser(drone.Position, LaserOffset.LASER_SHOOP_OFFSET, dirToTarget, true, true, drone, damageMultiplier)
         droneLaser.TearFlags = laser.TearFlags
+        
+
         data.Mechasaac_DroneEye:Play("Fire", true)
         drone:GetSprite():Play("Attack", true)
+
+
+        drone:AddKnockback(EntityRef(drone), dirToTarget:Normalized() * -SupportDrone:GetRecoilMagnitude(drone), 2, false)
     end
     
 end
@@ -372,23 +404,27 @@ function SupportDrone:FireMissile(drone, player, missile)
     local data = drone:GetData()
     if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() and data.Mechasaac_DroneLvl >= 2 then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, drone.Position, Vector(0,0), drone)
-       
-        --Shoot min lvl missile
-        local sprite = missile:GetSprite()
-        local missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. -1 .. ".anm2"
-        sprite:Load(missileAnmPath, true)
-        SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_TINY)
-        --Set some missile data
         local bomb = missile:ToBomb()
-        bomb.RadiusMultiplier = .2
-        bomb.ExplosionDamage = player.Damage * 1.5
+        local missileLvl = -1
+        if data.Mechasaac_DroneLvl < 4 then
+            missileLvl = -1
+            missile:GetData().Mechasaac_MechMissileLevel = missileLvl
+        else
+            missileLvl = 0
+            missile:GetData().Mechasaac_MechMissileLevel = missileLvl
+        end
+        --Shoot min lvl missile
+        MechMissile:InitPlayerLvl(bomb, player, missileLvl)        
+
+       
         
-        bomb.Flags = player:GetBombFlags()
-        missile:GetData().Mechasaac_MechMissileLevel = -1
         missile:GetData().Mechasaac_MechaMissileTarget = data.Mechasaac_DroneTarget
         local missileToEntityVect = (data.Mechasaac_DroneTarget.Position - missile.Position):Normalized()
         missileToEntityVect = missileToEntityVect:Rotated((rng:RandomFloat() * 90) + 135)
         missile.Velocity = missileToEntityVect * 15
+
+
+        drone:AddKnockback(EntityRef(drone), missileToEntityVect:Normalized() * -SupportDrone:GetRecoilMagnitude(drone) * .5, 2, false)
     end
    
 
@@ -400,7 +436,7 @@ function SupportDrone:FireHarpoon(drone, player)
     if data.Mechasaac_ActiveHarpoons >= 1 or not data.Mechasaac_DroneTarget then
         return nil
     end
-
+    
     if player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE, false) < 1 or data.Mechasaac_DroneLvl < 2 then
         return nil
     end
@@ -408,8 +444,15 @@ function SupportDrone:FireHarpoon(drone, player)
     local aimDir = (data.Mechasaac_DroneTarget.Position - drone.Position):Normalized()
 
     local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, drone.Position, aimDir * 30 * player.ShotSpeed, drone)
-    harpoon:GetData().MechasaacHarpoonLvl = 0
+    if data.Mechasaac_DroneLvl < 4 then
+        harpoon:GetData().MechasaacHarpoonLvl = 0
+    else
+        harpoon:GetData().MechasaacHarpoonLvl = 1
+    end
+    
     data.Mechasaac_ActiveHarpoons = data.Mechasaac_ActiveHarpoons + 1
+
+    drone:AddKnockback(EntityRef(drone), aimDir:Normalized() * -SupportDrone:GetRecoilMagnitude(drone) * 1.5, 2, false)
 
 end
 
@@ -417,5 +460,107 @@ end
 function SupportDrone:ResetActiveHarpoons(drone)
     drone:GetData().Mechasaac_ActiveHarpoons = 0
 end
+
+function SupportDrone:GetRecoilMagnitude(drone)
+    if drone.Player.Damage < 10 then
+        return drone.Player.Damage
+    elseif drone.Player.Damage < 50 then
+        return 10 + ((drone.Player.Damage-10) / 2)
+    else
+        return 30 + ((drone.Player.Damage- 50) / 4)
+    end
+end
+
+function SupportDrone:HandleStasisSalvo(drone)
+    local data = drone:GetData()
+    if data.Mechasaac_DroneLvl <= 2 then
+        return nil
+    end
+
+    if drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA then
+        return nil
+    end
+
+
+    if data.Mechasaac_DroneStasisLastFrame == nil then
+        data.Mechasaac_DroneStasisLastFrame = 0
+    end
+    if Game():GetFrameCount() % 10 == 0 and Game():GetFrameCount() - data.Mechasaac_DroneStasisLastFrame > DRONE_STASISRAY_CD then
+        --Prepare salvo targets
+            data.Mechasaac_DroneStasisTarget = SupportDrone:GetClosestValidProjectile(drone.Position)
+            if data.Mechasaac_DroneStasisTarget ~= nil then
+                data.Mechasaac_DroneStasisLastFrame = Game():GetFrameCount()
+            end
+    end
+        
+    local timeSinceSalvoStart = Game():GetFrameCount() -  data.Mechasaac_DroneStasisLastFrame
+
+    if timeSinceSalvoStart < SupportDrone:GetStasisRayCount(drone) * DRONE_STASISRAY_SHOOTCD then
+        if timeSinceSalvoStart % DRONE_STASISRAY_SHOOTCD ~= 0 then
+            return nil
+        end
+
+        --Fire a laser this frame
+        local target = SupportDrone:GetClosestValidProjectile(drone.Position)
+        if target == nil or not target:Exists() then
+            return nil
+        end
+        local dirToTarget = (target.Position - drone.Position)
+        local droneLaser = EntityLaser.ShootAngle(2, data.Mechasaac_DroneEye_Position, dirToTarget:GetAngleDegrees(), 10, Vector.Zero, drone)
+        droneLaser.MaxDistance = dirToTarget:Length()
+        droneLaser.TearFlags = TearFlags.TEAR_SPECTRAL
+        droneLaser.CollisionDamage = 0
+        droneLaser.DisableFollowParent = true
+        droneLaser:SetScale(.5)
+
+        local laserSprite = droneLaser:GetSprite()
+        laserSprite:ReplaceSpritesheet(0, "gfx/effects/mechaDroneSlowLaser.png")
+        laserSprite:LoadGraphics()
+        droneLaser.Color = Color(.8, .8, 1, 1, 0, 0, 0)
+        data.Mechasaac_DroneLaser = droneLaser
+        
+
+        data.Mechasaac_DroneEye:Play("Fire", true)
+        drone:GetSprite():Play("Attack", true)
+        
+        target.Velocity = Vector.Zero
+        target:AddFallingAccel(2)
+        target.Damage = 0
+        target:GetData().Mechasaac_DroneProjTargeted = true
+
+
+        drone:AddKnockback(EntityRef(drone), dirToTarget:Normalized() * -SupportDrone:GetRecoilMagnitude(drone), 2, false)
+
+    end
+
+
+end
+
+
+function SupportDrone:GetClosestValidProjectile(point)
+    local projectiles = Isaac.FindByType(EntityType.ENTITY_PROJECTILE, -1, -1, false, true)
+    local closest = nil
+    for _, entity in ipairs(projectiles) do
+        local proj = entity:ToProjectile()
+        if proj:GetData().Mechasaac_DroneProjTargeted ~= true then
+            if closest == nil then
+                closest = proj
+            elseif (proj.Position - point):LengthSquared() < (closest.Position - point):LengthSquared()then
+                closest = proj
+            end
+        end       
+    end 
+
+    return closest
+end
+
+function SupportDrone:GetStasisRayCount(drone)
+    local data = drone:GetData()
+    if data.Mechasaac_DroneLvl < 4 then
+        return DRONE_STASISRAY_COUNT
+    end
+    return DRONE_STASISRAY_COUNT + DRONE_LV4_STASISRAY_COUNT_BONUS
+end
+
 
 return SupportDrone
