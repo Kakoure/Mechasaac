@@ -37,18 +37,23 @@ local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt a
 local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt as mecha
 local OVERHEATCHARGEMOD = 1 --Impact of overheat on charge drain per level, per frame
 local overChargePercent = {} --Percentage Call mech was overcharged on usage
-local MINICHARGETIMEOUT = 60 --Frames wihtout dealing dmg before mini stops gaining charge to prevent stalling too hard
+local MINICHARGETIMEOUT = 30 --Frames wihtout dealing dmg before mini stops gaining charge to prevent stalling too hard
 local miniLastDmgFrame = {} --Last frame mini dealt dmg
+
+local OVERHEAT_STAT_CHANGES = {
+    damageChange = 1.05,
+
+}
 
 --Character-related vars--
 local MAX_HEALTH = 12
 local EJECTED_STAT_CHANGES = {
     speedChange = .2,
     sizeChange = .5,
-    damageChange = .85,
+    damageChange = .75,
     tearSizeChange = .5,
     tearHeightChange = .25,
-    tearRangeChange = .85,
+    tearRangeChange = .75,
 }
 
 --RNG obj--
@@ -81,6 +86,7 @@ end
 
 function Character:EvaluateCacheLate(player, cacheFlag)
     Character:EjectionStats(player, cacheFlag)
+    Character:OverheatStats(player, cacheFlag)
 end
 
 function Character:PostFireBrimstone(Laser)
@@ -375,6 +381,17 @@ function Character:EjectionStats(player, cacheFlag)
 
 end
 
+function Character:OverheatStats(player, cacheFlag)
+    if player:GetPlayerType() == MechUtil.Players.MECHA then
+        local overheat = Character:GetMechaOverheat(player, MechUtil.Funcs:GetPlayerID(player))
+        if overheat > 0 then
+            if(cacheFlag & CacheFlag.CACHE_DAMAGE == CacheFlag.CACHE_DAMAGE) then
+                player.Damage = player.Damage * (OVERHEAT_STAT_CHANGES.damageChange * overheat)
+            end
+        end
+    end
+end
+
 function Character:HandleFormSwap(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MINISAAC then
         --Handle swap from this player type
@@ -476,13 +493,13 @@ function Character:HandleRevival(player, playerDataId)
         elseif mechaDied[playerDataId] and not player:IsDead() then
 
             if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
-                Game():BombExplosionEffects(player.Position, 100, TearFlags.TEAR_NORMAL, nil, player, 1, true, false, DamageFlag.DAMAGE_EXPLOSION)
+                Game():BombExplosionEffects(player.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .8, true, false, DamageFlag.DAMAGE_EXPLOSION)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
-                Game():BombExplosionEffects(player.Position, 150, player.TearFlags, nil, player, 1.25, true, false, DamageFlag.DAMAGE_EXPLOSION)
+                Game():BombExplosionEffects(player.Position, 100, player.TearFlags, nil, player, 1, true, false, DamageFlag.DAMAGE_EXPLOSION)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) == 3 then
-                Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 1.5, true, false, DamageFlag.DAMAGE_EXPLOSION)
+                Game():BombExplosionEffects(player.Position, 150, player.TearFlags, nil, player, 1.5, true, false, DamageFlag.DAMAGE_EXPLOSION)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
-                Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 2, true, false, DamageFlag.DAMAGE_EXPLOSION)
+                --Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 2, true, false, DamageFlag.DAMAGE_EXPLOSION)
                 Game():GetRoom():MamaMegaExplosion(player.Position)
             end
 
@@ -1074,7 +1091,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
    end
 
-    if player:GetPlayerType() == MechUtil.Players.MECHA and not Game():GetRoom():IsClear() and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
+    if player:GetPlayerType() == MechUtil.Players.MECHA and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
         local overheat = Character:GetMechaOverheat(player, playerDataId)
         --Drain charge normally
         player:AddActiveCharge(-(CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD), ActiveSlot.SLOT_POCKET, false, false, false)
@@ -1089,7 +1106,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
                 player:GetData().Mechasaac_UsingPowerCore = false
             end
         end
-    elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and not Game():GetRoom():IsClear() then
+    elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
         --Gain charge normally removed to add dealing dmg as alternative to stalling
         if Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT then
             player:AddActiveCharge(CHARGEGAINRATE, ActiveSlot.SLOT_POCKET, false, false, false)
@@ -1132,16 +1149,16 @@ function Character:GetMechaOverheat(player, playerDataId)
             return 3
         end
     else 
-        if mechaCombatFrames[playerDataId] < 600  then
+        if mechaCombatFrames[playerDataId] < 450  then
             return 0       
         end
-        if mechaCombatFrames[playerDataId] < 1200  then
+        if mechaCombatFrames[playerDataId] < 900  then
             return 1
         end
-        if mechaCombatFrames[playerDataId] < 1800  then
+        if mechaCombatFrames[playerDataId] < 1350  then
             return 2       
         end
-        if mechaCombatFrames[playerDataId] < 2400  then
+        if mechaCombatFrames[playerDataId] < 1800  then
             return 3
         end
     end
