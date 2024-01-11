@@ -21,6 +21,7 @@ MechUtil.Items = {
     HARPOONMODULE = Isaac.GetItemIdByName("Harpoon Module"),
     GREEDMODULE = Isaac.GetItemIdByName("Greed Module"),
     DRONEMODULE = Isaac.GetItemIdByName("Drone Module"),
+    SELFDESTRUCTMODULE = Isaac.GetItemIdByName("Self-Destruct Module"),
 }
 
 --Mech Card Upgrade Items--
@@ -31,6 +32,7 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.DRONEMODULE] = true,
     [MechUtil.Items.HARPOONMODULE] = true,
     [MechUtil.Items.GREEDMODULE] = true,
+    [MechUtil.Items.SELFDESTRUCTMODULE] = true,
 }
 
 
@@ -90,6 +92,11 @@ MechUtil.BlackList = {}
 MechUtil.WhiteList.DURABILITYMODULE = {
     [CollectibleType.COLLECTIBLE_MARROW] = true,
     [CollectibleType.COLLECTIBLE_PJS] = true,
+    [CollectibleType.COLLECTIBLE_CANCER] = true,
+    [CollectibleType.COLLECTIBLE_METAL_PLATE] = true,
+    [CollectibleType.COLLECTIBLE_CONE_HEAD] = true,
+    [CollectibleType.COLLECTIBLE_JELLY_BELLY] = true,
+    [CollectibleType.COLLECTIBLE_BLANKET] = true,
 }
 
 MechUtil.BlackList.DURABILITYMODULE = {}
@@ -97,10 +104,7 @@ MechUtil.BlackList.DURABILITYMODULE = {}
 --Should be bomb related items
 MechUtil.WhiteList.MISSILEMODULE = {
     [CollectibleType.COLLECTIBLE_BOGO_BOMBS] = true,
-    [CollectibleType.COLLECTIBLE_BOMB_BAG] = true,
-    [CollectibleType.COLLECTIBLE_BLANKET] = true,
-    [CollectibleType.COLLECTIBLE_CONE_HEAD] = true,
-    [CollectibleType.COLLECTIBLE_METAL_PLATE] = true,
+    [CollectibleType.COLLECTIBLE_BOMB_BAG] = true,    
 }
 
 MechUtil.BlackList.MISSILEMODULE = {}
@@ -155,9 +159,48 @@ MechUtil.WhiteList.GREEDMODULE = {
     [CollectibleType.COLLECTIBLE_GREEDS_GULLET] = true,
     [CollectibleType.COLLECTIBLE_SACK_OF_SACKS] = true,
     [CollectibleType.COLLECTIBLE_STRAW_MAN] = true,
+    [CollectibleType.COLLECTIBLE_FANNY_PACK] = true,
 }
 
 MechUtil.BlackList.GREEDMODULE = {}
+
+MechUtil.WhiteList.SELFDESTRUCTMODULE = {
+    [CollectibleType.COLLECTIBLE_ANEMIC] = true,
+    [CollectibleType.COLLECTIBLE_BEST_BUD] = true,
+    [CollectibleType.COLLECTIBLE_BLOODY_LUST] = true,
+    [CollectibleType.COLLECTIBLE_DEAD_BIRD] = true,
+    [CollectibleType.COLLECTIBLE_FANNY_PACK] = true,
+    [CollectibleType.COLLECTIBLE_GIMPY] = true,
+    [CollectibleType.COLLECTIBLE_HABIT] = true,
+    [CollectibleType.COLLECTIBLE_INFESTATION] = true,
+    [CollectibleType.COLLECTIBLE_MISSING_PAGE_2] = true,
+    [CollectibleType.COLLECTIBLE_OLD_BANDAGE] = true,
+    [CollectibleType.COLLECTIBLE_PIGGY_BANK] = true,
+    [CollectibleType.COLLECTIBLE_SPIDERBABY] = true,
+    [CollectibleType.COLLECTIBLE_BLACK_BEAN] = true,
+    [CollectibleType.COLLECTIBLE_CURSE_OF_THE_TOWER] = true,
+    [CollectibleType.COLLECTIBLE_MILK] = true,
+    [CollectibleType.COLLECTIBLE_HALLOWED_GROUND] = true,
+    [CollectibleType.COLLECTIBLE_LEPROSY] = true,
+    [CollectibleType.COLLECTIBLE_MARBLES] = true,
+    [CollectibleType.COLLECTIBLE_MYSTERY_EGG] = true,
+    [CollectibleType.COLLECTIBLE_SHARD_OF_GLASS] = true,
+    [CollectibleType.COLLECTIBLE_VARICOSE_VEINS] = true,
+    [CollectibleType.COLLECTIBLE_ASTRAL_PROJECTION] = true,
+    [CollectibleType.COLLECTIBLE_BIRD_CAGE] = true,
+    [CollectibleType.COLLECTIBLE_BLOODY_GUST] = true,
+    [CollectibleType.COLLECTIBLE_CRACKED_ORB] = true,
+    [CollectibleType.COLLECTIBLE_GIANT_CELL] = true,
+    [CollectibleType.COLLECTIBLE_HYPERCOAGULATION] = true,
+    [CollectibleType.COLLECTIBLE_IT_HURTS] = true,
+    [CollectibleType.COLLECTIBLE_SALVATION] = true,
+    [CollectibleType.COLLECTIBLE_VENGEFUL_SPIRIT] = true,
+    [CollectibleType.COLLECTIBLE_CELTIC_CROSS] = true,
+    [CollectibleType.COLLECTIBLE_VIRGO] = true,
+    [CollectibleType.COLLECTIBLE_CAMBION_CONCEPTION] = true,
+}
+
+MechUtil.BlackList.SELFDESTRUCTMODULE = {}
 
 MechUtil.WhiteList.DRONEMODULE = {}
 
@@ -380,6 +423,7 @@ end
 function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     local retList = {}
     local config = Isaac.GetItemConfig():GetCollectible(collectibleType)
+    
     --Durability Module rules
     if MechUtil.WhiteList.DURABILITYMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
@@ -390,6 +434,18 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
             end
         end
     end
+
+    --Drone Module Rules
+    if MechUtil.WhiteList.DRONEMODULE[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.DRONEMODULE
+    else
+        if not MechUtil.BlackList.DRONEMODULE[collectibleType] then
+            if config.Type == ItemType.ITEM_FAMILIAR then
+                retList[#retList+1] = MechUtil.Items.DRONEMODULE
+            end
+        end
+    end
+
     --Missile Module Rules
     if MechUtil.WhiteList.MISSILEMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.MISSILEMODULE
@@ -401,6 +457,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
             end
         end
     end
+
     --Harpoon Module Rules
     if MechUtil.WhiteList.HARPOONMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.HARPOONMODULE
@@ -423,14 +480,12 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
         end
     end
 
-    --Drone Module Rules
-    if MechUtil.WhiteList.DRONEMODULE[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.DRONEMODULE
+    --SelfDestruct Module Rules
+    if MechUtil.WhiteList.SELFDESTRUCTMODULE[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.SELFDESTRUCTMODULE
     else
-        if not MechUtil.BlackList.DRONEMODULE[collectibleType] then
-            if config.Type == ItemType.ITEM_FAMILIAR then
-                retList[#retList+1] = MechUtil.Items.DRONEMODULE
-            end
+        if not MechUtil.BlackList.SELFDESTRUCTMODULE[collectibleType] then
+            --No idea how to make a general condition for this one folks
         end
     end
 

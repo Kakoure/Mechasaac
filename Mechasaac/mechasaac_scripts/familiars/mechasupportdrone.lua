@@ -155,6 +155,9 @@ function SupportDrone:RenderEye(drone)
     local finalPos
 
     local lookOffset = Vector.Zero
+    if eye == nil then
+        return nil
+    end
 
 
     --If no target, look towards move dir
@@ -383,9 +386,9 @@ function SupportDrone:FireLaser(drone, player, laser)
     local dirToTarget
     if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() then
         dirToTarget = (data.Mechasaac_DroneTarget.Position - drone.Position)
-        local damageMultiplier = .5
+        local damageMultiplier = 1
         if data.Mechasaac_DroneLvl >= 4 then
-            damageMultiplier = 1
+            damageMultiplier = 2
         end
         local droneLaser = player:FireTechLaser(drone.Position, LaserOffset.LASER_SHOOP_OFFSET, dirToTarget, true, true, drone, damageMultiplier)
         droneLaser.TearFlags = laser.TearFlags
@@ -403,7 +406,7 @@ end
 function SupportDrone:FireMissile(drone, player, missile)
     local data = drone:GetData()
     if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() and data.Mechasaac_DroneLvl >= 2 then
-        local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, drone.Position, Vector(0,0), drone)
+        local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, drone.Position, Vector.Zero, drone)
         local bomb = missile:ToBomb()
         local missileLvl = -1
         if data.Mechasaac_DroneLvl < 4 then

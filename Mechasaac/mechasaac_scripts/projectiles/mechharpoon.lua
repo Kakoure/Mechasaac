@@ -80,7 +80,7 @@ end
 function Harpoon:HandleChain(effect)
     if not effect:GetData().MechasaacHarpoonChain then
 
-		local rope = Isaac.Spawn(EntityType.ENTITY_EVIS, 10, MechUtil.EntitySubTypes.MECHA_HARPOON_CHAIN, effect.Position, Vector(0, 0), effect)
+		local rope = Isaac.Spawn(EntityType.ENTITY_EVIS, 10, MechUtil.EntitySubTypes.MECHA_HARPOON_CHAIN, effect.Position, Vector.Zero, effect)
 		effect:GetData().MechasaacHarpoonChain = rope
 
 		rope.Parent = effect.SpawnerEntity

@@ -81,7 +81,7 @@ end
 
 function Missile:ExhaustFX(bomb)
     if(bomb.FrameCount >= 10 and math.fmod(bomb.FrameCount, 2) == 0) then
-        local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DARK_BALL_SMOKE_PARTICLE, -1, bomb.Position + Vector(0, -10), Vector(0, 0), bomb):ToEffect()
+        local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DARK_BALL_SMOKE_PARTICLE, -1, bomb.Position + Vector(0, -10), Vector.Zero, bomb):ToEffect()
         cloud.Timeout = 30
     end
 end

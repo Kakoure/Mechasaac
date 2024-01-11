@@ -1,8 +1,8 @@
 <players nameimageroot="gfx/ui/boss/" portraitroot="gfx/ui/stage/" root="gfx/characters/costumes/">
-	<player heartcontainers="2" redhearts="2" healthlimit="6" birthright="Card Capacity Up" name="Mechasaac"
+	<player heartcontainers="2" redhearts="2" healthlimit="12" birthright="Card Capacity Up" name="Mechasaac"
 	nameimage="playername_mechasaac.png" portrait="playerportrait_mechasaac.png" skin="character_mechasaac.png" skinColor="5" costumeSuffix="mechasaac" costume="33"
 	/>
-	<player heartcontainers="2" redhearts="2" healthlimit="6" birthright="Card Capacity Up" name="Minisaac"
+	<player heartcontainers="2" redhearts="2" healthlimit="12" birthright="Card Capacity Up" name="Minisaac"
 	nameimage="playername_minisaac.png" portrait="playerportrait_minisaac.png" skin="character_minisaac.png" skinColor="-1" costumeSuffix="minisaac" hidden="true"
 	completionparent="Mechasaac"
 	/>

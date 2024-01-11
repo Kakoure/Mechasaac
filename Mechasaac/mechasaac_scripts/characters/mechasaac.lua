@@ -18,7 +18,8 @@ local missileFiredThisFrame = {}
 local doubleTapDir = {}
 local doubleTapTimer = {}
 local doubleTapCD = {}
-
+local DEAD_NUDGE_FREQ = 10
+local DEAD_NUDGE_STR = 2.5
 
 --Character-related vars--
 local MAX_HEALTH = 12
@@ -37,20 +38,20 @@ local startSeed = seeds:GetStartSeed()
 local rng = RNG()
 
 --Callback Funcs--
-function Character:PreUseItem(collectibleType, rng, player, useFlags, slot)
-    Character:SetItemFlag(collectibleType, rng, player, useFlags, slot)
+function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)
+    Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
 end
 
-function Character:UseCard(card, player, useFlags)
-    Character:SetCardFlag(card, player, useFlags)
-end
-
-function Character:UsePill(pillEffect, player, useFlags)
-    Character:SetPillFlag(pillEffect, player, useFlags)
-end
-
-function Character:PostPlayerInit(player)
-    Character:InitLocals(player)
+function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
+    local retVal = Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
+    local retVal = Character:ReturnPowerCoreWhenDamaged(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function Character:EvaluateCache(player, cacheFlag)
@@ -59,6 +60,41 @@ end
 
 function Character:EvaluateCacheLate(player, cacheFlag)
     Character:EjectionStats(player, cacheFlag)
+end
+
+function Character:PostFireBrimstone(Laser)
+
+end
+
+function Character:PostFireTear(Tear)
+
+end
+
+function Character:PostFireTechLaser(Laser)
+
+end
+
+function Character:PostGameStarted(isContinued) 
+    Character:InitRNG()
+   
+end
+
+function Character:PostNewRoom()
+    Character:ResetActiveHarpoons()
+    Character:ReturnPowerCoreOnNewRoom()
+end
+
+function Character:PostNPCDeath(npc)
+    Character:CheckRubbleDeath(npc)
+end
+
+function Character:PostPEffectUpdate(player, playerDataId)
+    Character:TriggerPowerCore(player, playerDataId)
+    
+end
+
+function Character:PostPlayerInit(player)
+    Character:InitLocals(player)
 end
 
 function Character:PostPlayerUpdate(player, playerDataId)
@@ -73,29 +109,39 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:ResetUsageFlags(player, playerDataId)
 end
 
-function Character:PostPEffectUpdate(player, playerDataId)
-    Character:TriggerPowerCore(player, playerDataId)
-    
-end
-
 function Character:PostTearUpdate(Tear)
     Character:ResizeMinisaacTears(Tear)
 end
 
-function Character:PostFireWeapon(wep, fireDir, isShooting, isInterpolated)
+function Character:PostWeaponFire(wep, fireDir, isShooting, isInterpolated)
     Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolated)
 end
 
-function Character:PostFireTear(Tear)
+function Character:PreAddCollectible(type, charge, firstTime, slot, varData, player)
+    Character:ResetUnstableFlag(player)
+end
+
+function Character:PrePickupCollision(pickup, collider, low, variant)
+end
+
+function Character:PrePickupCollisionHeart(pickup, collider, low, variant)
 
 end
 
-function Character:PostFireTechLaser(Laser)
-
+function Character:PreRoomExit(player, newLevel)
+    Character:UnmorphModules(player, newLevel)
 end
 
-function Character:PostFireBrimstone(Laser)
+function Character:PreSpawnCleanAward(rng, spawnPos)
+    Character:CoreRoomDrain(rng, spawnPos)
+end
 
+function Character:PreUseItem(collectibleType, rng, player, useFlags, slot)
+    Character:SetItemFlag(collectibleType, rng, player, useFlags, slot)
+end
+
+function Character:UseCard(card, player, useFlags)
+    Character:SetCardFlag(card, player, useFlags)
 end
 
 function Character:UseItemCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
@@ -114,47 +160,9 @@ function Character:UseItemPowerCore(collectibleID, rngObj, playerUsingItem, useF
 
 end
 
-function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
-    Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)
-    Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
+function Character:UsePill(pillEffect, player, useFlags)
+    Character:SetPillFlag(pillEffect, player, useFlags)
 end
-
-function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
-    local retVal = Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdownframes)
-    if retVal ~= nil then
-        return retVal
-    end
-    local retVal = Character:ReturnPowerCoreWhenDamaged(entity, amount, damageFlags, source, countdownframes)
-    if retVal ~= nil then
-        return retVal
-    end
-end
-
-function Character:PreAddCollectible(type, charge, firstTime, slot, varData, player)
-    Character:ResetUnstableFlag(player)
-end
-
-function Character:PrePickupCollision(pickup, collider, low, variant)
-end
-
-function Character:PrePickupCollisionHeart(pickup, collider, low, variant)
-
-end
-
-function Character:PostGameStarted(isContinued) 
-    Character:InitRNG()
-   
-end
-
-function Character:PostNewRoom()
-    Character:ResetActiveHarpoons()
-    Character:ReturnPowerCoreOnNewRoom()
-end
-
-function Character:PreSpawnCleanAward(rng, spawnPos)
-    Character:CoreRoomDrain(rng, spawnPos)
-end
-
 --Character Funcs--
 function Character:InitRNG()
     local seeds = Game():GetSeeds()
@@ -212,7 +220,7 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     doubleTapCD[playerDataId] = doubleTapCD[playerDataId] - 1
     local harpoonFired = false
 
-    if player:GetPlayerType() == MechUtil.Players.MECHA and doubleTapCD[playerDataId] < 0 then
+    if player:GetPlayerType() == MechUtil.Players.MECHA and doubleTapCD[playerDataId] < 0 and player.ControlsEnabled then
 
         --Get tapped info
         local tappedDir = MechUtil.Funcs:TappedShoot(player.ControllerIndex)
@@ -420,9 +428,30 @@ function Character:HandleRevival(player, playerDataId)
         if(s:IsPlaying("MechDeath") or s:IsPlaying("Death") or s:IsPlaying("HoleDeath") or s:IsPlaying("LostDeath")) then
             mechaDied[playerDataId] = true
 
+            --Allow death nudges with self destruct modules
+            if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 3 then
+                if Game():GetFrameCount() % DEAD_NUDGE_FREQ == 0 then                   
+                    if player:GetMovementInput():Length() > .25 then
+                        player:AddKnockback(EntityRef(player), player:GetMovementInput() * DEAD_NUDGE_STR, DEAD_NUDGE_FREQ // 2, false)
+                    end
+                end
+            end
+
         --Check if death animation complete, then xplode
         elseif mechaDied[playerDataId] and not player:IsDead() then
-            Game():BombExplosionEffects(player.Position, 100, TearFlags.TEAR_NORMAL, nil, player, 1, true, true, DamageFlag.DAMAGE_EXPLOSION)
+
+            if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
+                Game():BombExplosionEffects(player.Position, 100, TearFlags.TEAR_NORMAL, nil, player, 1, true, false, DamageFlag.DAMAGE_EXPLOSION)
+            elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
+                Game():BombExplosionEffects(player.Position, 150, player.TearFlags, nil, player, 1.25, true, false, DamageFlag.DAMAGE_EXPLOSION)
+            elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) == 3 then
+                Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 1.5, true, false, DamageFlag.DAMAGE_EXPLOSION)
+            elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
+                Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 2, true, false, DamageFlag.DAMAGE_EXPLOSION)
+                Game():GetRoom():MamaMegaExplosion(player.Position)
+            end
+
+            
             mechaDied[playerDataId] = false
             player:ChangePlayerType(MechUtil.Players.MINISAAC)
             player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
@@ -436,7 +465,7 @@ function Character:HandleRevival(player, playerDataId)
 
             player:EvaluateItems()
                 
-            local rubble = Isaac.Spawn(MechUtil.EnityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector(0,0), nil)
+            local rubble = Isaac.Spawn(MechUtil.EnityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
             rubble.SplatColor = Color(0, 0, 0, 1)
             rubble:AddEntityFlags(EntityFlag.FLAG_NO_SPIKE_DAMAGE)
 
@@ -450,6 +479,103 @@ function Character:HandleRevival(player, playerDataId)
 
         ejectedDied[playerDataId] = player:IsDead()
     end
+end
+
+function Character:CheckRubbleDeath(npc)
+    if npc.Type ~= MechUtil.EnityTypes.MECHA_RUBBLE then
+        return nil
+    end
+    if npc.Variant ~= MechUtil.EntityVariants.MECHA_RUBBLE then
+        return nil
+    end
+    if npc.SpawnerEntity == nil then
+        return nil
+    end
+    local player = npc.SpawnerEntity:ToPlayer()
+    if player == nil then
+        return nil
+    end
+    if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
+        --Drop goodies
+        local rng = player:GetCollectibleRNG(MechUtil.Items.SELFDESTRUCTMODULE)
+        local wop = WeightedOutcomePicker()
+        --No drop
+        wop:AddOutcomeWeight(1, 75)
+        --Micro battery
+        wop:AddOutcomeWeight(2, 75)
+        --AAA battery
+        wop:AddOutcomeWeight(3, 1)
+        --Cartridge
+        wop:AddOutcomeWeight(4, 1)
+        --Watch battery
+        wop:AddOutcomeWeight(5, 1)
+        --Dim Bulb
+        wop:AddOutcomeWeight(6, .5)
+        --Vibrant Bulb
+        wop:AddOutcomeWeight(7, .5)
+        --Extension Chord
+        wop:AddOutcomeWeight(8, 1)
+        --Duct Tape
+        wop:AddOutcomeWeight(9, 1)
+        --Hairpin
+        wop:AddOutcomeWeight(10, 1)
+        --Extension pack
+        wop:AddOutcomeWeight(11, 1)
+        --Old capacitor
+        wop:AddOutcomeWeight(12, 1)
+
+        local outcome = wop:PickOutcome(rng)
+
+        if outcome == 1 then
+            --No drop bozo
+        elseif outcome == 2 then
+            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_MICRO, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = battery:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 3 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_AAA_BATTERY, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 4 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_CARTRIDGE, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 5 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_WATCH_BATTERY, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 6 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DIM_BULB, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 7 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_VIBRANT_BULB, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 8 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXTENSION_CORD, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 9 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DUCT_TAPE, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 10 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_HAIRPIN, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 11 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXPANSION_PACK, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 12 then
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_OLD_CAPACITOR, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        end
+
+    end
+
 end
 
 function Character:CheckPowerCoreUsage(player, playerDataId)
@@ -517,7 +643,7 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
             mechaUnstableFired[playerDataId] = wep:GetNumFired()
         end
         --Every 5 shots as mech fires a laser with random effects, reduced by one for each laser upgrade module
-        if mechaUnstableFired[playerDataId] ~= wep:GetNumFired() and (wep:GetNumFired() % (5 - player:GetCollectibleNum(MechUtil.Items.LASERMODULE)) == 0) then
+        if mechaUnstableFired[playerDataId] ~= wep:GetNumFired() and (wep:GetNumFired() % (8 - player:GetCollectibleNum(MechUtil.Items.LASERMODULE)) == 0) then
             local randInt = rng:RandomInt(8)
             local randEye = rng:RandomInt(2)
             local laserOrigin = LaserOffset.LASER_TECH1_OFFSET
@@ -653,7 +779,7 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
     
     local effectOrigin = player.Position + (directionVect * 50)
     --Create effects
-    local poofEffect = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF02, 0, effectOrigin, Vector(0,0), player)
+    local poofEffect = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF02, 0, effectOrigin, Vector.Zero, player)
     local color = Color(1, 1, 1, 1, 0, 0, 0)
     color:SetColorize(4, 4, 2, 1)
     poofEffect:GetSprite().Color = color
@@ -669,7 +795,9 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
             local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
             local collectibleType = pickup.SubType
             if not config:HasTags(ItemConfig.TAG_QUEST) and not (MechUtil.Funcs:IsModule(collectibleType) and not pickup:GetData().Mechasaac_OriginalForm) then
-                
+
+
+
                 --Check if item got swapped, if so regenerate table
                 if not MechUtil.Funcs:IsModule(collectibleType) and collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
                     pickup:GetData().Mechasaac_OriginalForm = nil
@@ -713,8 +841,12 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                     pickup:GetData().Mechasaac_ModuleTable = tempModTable
                     pickup:GetData().Mechasaac_ModuleTableIndex = 1
                 end
-                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF01, 0, pickup.Position, Vector(0,0), nil)
+                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF01, 0, pickup.Position, Vector.Zero, nil)
 
+                --Remove collectible Cycle if it has
+                if pickup:GetCollectibleCycle() ~= nil then
+                    pickup:RemoveCollectibleCycle()
+                end
             end
 
         elseif pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL and pickup:GetData().Mechasaac_OriginalForm then
@@ -728,6 +860,23 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
 
 
 
+end
+
+function Character:UnmorphModules(player, newLevel)
+    local affectedPickups = Isaac.FindByType(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, nil, false, false)
+    for _, entity in ipairs(affectedPickups) do
+        local pickup = entity:ToPickup()
+        if pickup.SubType == CollectibleType.COLLECTIBLE_NULL then
+            return nil
+        end
+        local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
+        local collectibleType = pickup.SubType
+        if not config:HasTags(ItemConfig.TAG_QUEST) and (MechUtil.Funcs:IsModule(collectibleType) and pickup:GetData().Mechasaac_OriginalForm) then
+            --Unmorph this one
+            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickup:GetData().Mechasaac_OriginalForm, true)
+        end
+
+    end
 end
 
 function Character:DrainActiveItem(player, amount, slot, force)
@@ -791,10 +940,10 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 volume = 1.5
                 pitch = .5
                 dmgCooldown = 120
-                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X + 5, player.Position.Y - 75), Vector(0,0), player)
-                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X - 5, player.Position.Y - 75), Vector(0,0), player)
+                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X + 5, player.Position.Y - 75), Vector.Zero, player)
+                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X - 5, player.Position.Y - 75), Vector.Zero, player)
             else
-                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector(0,0), player)
+                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
 
             player:SetActiveCharge(math.max(0, newCharge), ActiveSlot.SLOT_POCKET)
@@ -890,7 +1039,7 @@ function Character:GetModuleCapacity(player, collectibleType)
     end
 
     local capacity = 0
-    if(collectibleType == MechUtil.Items.LASERMODULE or collectibleType == MechUtil.Items.MISSILEMODULE or collectibleType == MechUtil.Items.DRONEMODULE or collectibleType == MechUtil.Items.GREEDMODULE or collectibleType == MechUtil.Items.DURABILITYMODULE or collectibleType == MechUtil.Items.HARPOONMODULE) then
+    if(collectibleType == MechUtil.Items.LASERMODULE or collectibleType == MechUtil.Items.MISSILEMODULE or collectibleType == MechUtil.Items.DRONEMODULE or collectibleType == MechUtil.Items.GREEDMODULE or collectibleType == MechUtil.Items.DURABILITYMODULE or collectibleType == MechUtil.Items.HARPOONMODULE or collectibleType == MechUtil.Items.SELFDESTRUCTMODULE) then
         capacity = 3
         if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
             capacity = capacity + 1
@@ -907,7 +1056,7 @@ function Character:DropExcessModules(player)
    
             player:RemoveCollectible(key, true)
             SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
-            Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, key, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector(0, 0), nil)
+            Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, key, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
         end 
     end
 end
@@ -956,7 +1105,7 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
    
     --Spawn the missile
     if numModules > 0 and rng:RandomFloat() <= .10 then
-        local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, player.Position, Vector(0,0), player)
+        local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, player.Position, Vector.Zero, player)
        
         local missileType = MechUtil.Funcs:Clamp(numModules - 1, 0, 3)
         local bomb = missile:ToBomb()
@@ -991,6 +1140,10 @@ function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, cou
     if source.Entity == nil then
         return nil
     end
+    if source.Type == EntityType.ENTITY_FIREPLACE then
+        return nil
+    end
+
     if source.Type == EntityType.ENTITY_PLAYER then
         player = source.Entity:ToPlayer()
     elseif source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:ToPlayer() then
@@ -1016,25 +1169,35 @@ function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, cou
         if moduleCount > 0 then
             local rng = player:GetCollectibleRNG(MechUtil.Items.GREEDMODULE)
             local outcome = rng:RandomFloat()
+            local outcomeMultiplier = 1
             local willSpawnBattery = false
             local willSpawnBigBattery = false
-            print(outcome)
+           
+            if entity.SpawnerEntity ~= nil then
+                outcomeMultiplier = outcomeMultiplier / 2
+            end
+            if entity:ToNPC() ~= nil and entity:ToNPC():IsBoss() then
+                outcomeMultiplier = outcomeMultiplier * 2
+            end
+
+            outcome = outcome * outcomeMultiplier
+
             if moduleCount <= 1 then
-                if outcome <= .1 then
+                if outcome <= .5 then
                     willSpawnBattery = true
                 end
             elseif moduleCount == 2 then
-                if outcome <= .15 then
+                if outcome <= .1 then
                     willSpawnBattery = true
                 end
             elseif moduleCount == 3 then 
-                if outcome <= .2 then
+                if outcome <= .15 then
                     willSpawnBattery = true
                 end
             elseif moduleCount >= 4 then
                 if outcome <= .05 then
                     willSpawnBigBattery = true
-                elseif outcome <= .25 then
+                elseif outcome <= .2 then
                     willSpawnBattery = true
                 end
             end

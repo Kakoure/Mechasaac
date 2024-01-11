@@ -8,7 +8,7 @@ end
 
 
 function PostWeaponFire:main(wep, fireDir, isShooting, isInterpolated)
-    Mechasaac:PostFireWeapon(wep, fireDir, isShooting, isInterpolated)
+    Mechasaac:PostWeaponFire(wep, fireDir, isShooting, isInterpolated)
 end
 
 

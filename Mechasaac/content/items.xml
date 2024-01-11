@@ -1,19 +1,20 @@
 <items gfxroot = "gfx/items/" version="1">
     <passive id="0" name="MinisaacBody"  description="If you picked this up I did something wrong" gfx="MinisaacThumbsUp.png" persistent="true" hidden="true" tags="quest"/>
     <passive id="1" name="MechAttenae"  description="If you picked this up I did something wrong" gfx="MinisaacThumbsUp.png" persistent="true" hidden="true" tags="quest"/>
-    <active id="2" name="Call Mech"  description="Mechasaac Reborn" maxcharges = "6" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
-    <active id="3" name="Power Core"  description="Charge = Health" maxcharges = "4" chargetype="normal" initcharge="4" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="2" name="Call Mech"  description="Mechasaac Reborn" maxcharges = "4" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
+    <active id="3" name="Power Core"  description="Charge = Health" maxcharges = "3" chargetype="normal" initcharge="4" gfx="power_core.png" hidden="true" tags="quest"/>
     <familiar id="4" name="Robo-Baby 3.0?" description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png" hidden="true"/>
-    <passive id="5" name="Durability Module"  description="Longer Lasting Core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="6" name="Laser Module"  description="More Frequent Lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="7" name="Missile Module"  description="Explosive Addon" gfx="Missile Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="5" name="Durability Module"  description="Beefier Core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="6" name="Laser Module"  description="Bonus Lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="7" name="Missile Module"  description="Heavy Artillery" gfx="Missile Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="8" name="Harpoon Module"  description="Sharp Addon" gfx="Harpoon Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="9" name="Greed Module"  description="Luckier Addons" gfx="Greed Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <familiar id="10" name="Drone Module"  description="Friend Addon" gfx="Drone Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <active id="11" name="Power Core Mk I"  description="Charge = Health" maxcharges = "4" chargetype="normal" initcharge="4" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="12" name="Power Core Mk II"  description="Charge = Health" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="13" name="Power Core Mk III"  description="Charge = Health" maxcharges = "8" chargetype="normal" initcharge="8" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="14" name="Power Core Mk IV"  description="Charge = Health" maxcharges = "10" chargetype="normal" initcharge="10" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="15" name="Power Core Mk V"  description="Charge = Health" maxcharges = "12" chargetype="normal" initcharge="12" gfx="power_core.png" hidden="true" tags="quest"/>
+    <passive id="9" name="Greed Module"  description="Greedier Mecha" gfx="Greed Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <familiar id="10" name="Drone Module"  description="Mecha Friend" gfx="Drone Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="11" name="Self-Destruct Module"  description="Explosive Exit" gfx="Self-Destruct Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <active id="12" name="Power Core Mk I"  description="Charge = Health" maxcharges = "3" chargetype="normal" initcharge="4" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="13" name="Power Core Mk II"  description="Charge = Health" maxcharges = "4" chargetype="normal" initcharge="6" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="14" name="Power Core Mk III"  description="Charge = Health" maxcharges = "5" chargetype="normal" initcharge="8" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="15" name="Power Core Mk IV"  description="Charge = Health" maxcharges = "6" chargetype="normal" initcharge="10" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="16" name="Power Core Mk V"  description="Charge = Health" maxcharges = "8" chargetype="normal" initcharge="12" gfx="power_core.png" hidden="true" tags="quest"/>
     
 </items>
