@@ -326,6 +326,26 @@ function MechUtil.Funcs:GetPlayerList()
     return playerList
 end
 
+function MechUtil.Funcs:GetPlayerFromSource(source)
+    --check if entity is in some way related to player
+    local player = nil
+    if source.Entity == nil then
+        return nil
+    end
+
+    if source.Type == EntityType.ENTITY_PLAYER then
+        player = source.Entity:ToPlayer()
+    elseif source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:ToPlayer() then
+        player = source.Entity.SpawnerEntity:ToPlayer()
+    elseif source.Entity:GetLastParent() ~= nil and source.Entity:GetLastParent():ToPlayer() then
+        player = source.Entity:GetLastParent():ToPlayer()
+    elseif source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:GetLastParent() ~= nil and source.Entity.SpawnerEntity:GetLastParent():ToPlayer() then
+        player = source.Entity.SpawnerEntity:GetLastParent():ToPlayer()
+    end
+
+    return player
+end
+
 function MechUtil.Funcs:Clamp(value, min, max)
     return math.min(math.max(value, min), max)
 end

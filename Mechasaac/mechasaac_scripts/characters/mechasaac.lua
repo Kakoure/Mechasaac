@@ -1,25 +1,44 @@
 local MechUtil = require("mechasaac_scripts.common")
 local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 local Character = {}
---Local Variables--
+--####Local Variables###--
+--Mech Revival Stuff
 local mechaDied = {}
 local ejectedDied = {}
 local wasMecha = {}
 local wasMini = {}
+--Laser Passive Stuff
 local mechaUnstableFired = {}
+--PowerCore Morph Stuff
 local usedPill = {}
 local usedItem = {}
 local usedCard = {}
 local usedPowerCore = {}
-local coreCharged = {}
+--Missile Vars
 local checkMissileThisFrame = {}
 local highestDamageInstanceThisFrame = {}
 local missileFiredThisFrame = {}
+--Harpoon Vars
 local doubleTapDir = {}
 local doubleTapTimer = {}
 local doubleTapCD = {}
-local DEAD_NUDGE_FREQ = 10
+--Self Destruct Vars
+local DEAD_NUDGE_FREQ = 10 --The frame cooldown between movement nudges while downed
 local DEAD_NUDGE_STR = 2.5
+--PowerCore Charge Mechanic Stuff
+local coreCharged = {} 
+local lastCoreCharge = {} --Amount of charge last time it was checked
+local mechaCombatFrames = {} --Frames in active room as mecha
+local CHARGETOCOREMULT = 150 --How much timed core charge one charge pip is worth for mecha
+local CHARGETOCALLMULT = 150 --How much timed core charge one charge pip is worth for mini
+local CHARGEDRAINRATE = 2 --Charge drain per frame as mecha
+local CHARGEGAINRATE = 1 --Charge gain per frame as mini
+local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
+local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt as mecha
+local OVERHEATCHARGEMOD = 1 --Impact of overheat on charge drain per level, per frame
+local overChargePercent = {} --Percentage Call mech was overcharged on usage
+local MINICHARGETIMEOUT = 60 --Frames wihtout dealing dmg before mini stops gaining charge to prevent stalling too hard
+local miniLastDmgFrame = {} --Last frame mini dealt dmg
 
 --Character-related vars--
 local MAX_HEALTH = 12
@@ -41,6 +60,8 @@ local rng = RNG()
 function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
     Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)
     Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
+    Character:AddChargeVamp(entity, amount, damageFlags, source, countdownframes)
+    Character:RegisterMiniDmg(entity, amount, damageFlags, source, countdownframes)
 end
 
 function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
@@ -101,7 +122,7 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:HandleFormSwap(player, playerDataId)
     Character:DropExcessModules(player)
     Character:SetPowerCoreLevel(player, playerDataId)
-    Character:TrackCoreCharge(player, playerDataId)
+    Character:HandleMechaCoreActiveDrain(player, playerDataId)
     Character:HandleAnimationEvents(player)
     Character:HandleRevival(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
@@ -133,7 +154,7 @@ function Character:PreRoomExit(player, newLevel)
 end
 
 function Character:PreSpawnCleanAward(rng, spawnPos)
-    Character:CoreRoomDrain(rng, spawnPos)
+
 end
 
 function Character:PreUseItem(collectibleType, rng, player, useFlags, slot)
@@ -271,11 +292,9 @@ function Character:InitLocals(player)
     coreCharged[playerDataId] = {}
     coreCharged[playerDataId][0] = false
     coreCharged[playerDataId][1] = false
+    mechaCombatFrames[playerDataId] = 0
     doubleTapTimer[playerDataId] = 0
     player:GetData().Mechasaac_ActiveHarpoons = 0
-    if(player:GetPlayerType() ~= MechUtil.Players.MECHA) then
-        player:GetEffects():RemoveCollectibleEffect(MechUtil.Costumes.ATTENAE, -1)
-    end
 end
 
 
@@ -301,17 +320,34 @@ function Character:SetPowerCoreLevel(player, playerDataId)
         return
     end
     local numModules = player:GetCollectibleNum(MechUtil.Items.DURABILITYMODULE)
+    local changed = false
     if numModules <= 0 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE1 then 
         player:SetPocketActiveItem(MechUtil.Items.POWERCORE1, ActiveSlot.SLOT_POCKET, true)
+        changed = true
     elseif numModules == 1 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE2 then
         player:SetPocketActiveItem(MechUtil.Items.POWERCORE2, ActiveSlot.SLOT_POCKET, true)
+        changed = true
     elseif numModules == 2 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE3 then
         player:SetPocketActiveItem(MechUtil.Items.POWERCORE3, ActiveSlot.SLOT_POCKET, true)
+        changed = true
     elseif numModules == 3 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE4 then
         player:SetPocketActiveItem(MechUtil.Items.POWERCORE4, ActiveSlot.SLOT_POCKET, true)
+        changed = true
     elseif numModules >= 4 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE5 then
         player:SetPocketActiveItem(MechUtil.Items.POWERCORE5, ActiveSlot.SLOT_POCKET, true)
+        changed = true
     end
+    if changed then
+        if overChargePercent[playerDataId] == nil then
+            overChargePercent[playerDataId] = 0
+        end
+        if overChargePercent[playerDataId] ~= 0 then
+            player:AddActiveCharge(overChargePercent[playerDataId] * player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET), ActiveSlot.SLOT_POCKET, false, true, true)
+            overChargePercent[playerDataId] = 0
+        end
+        lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+    end
+   
 end
 
 function Character:EjectionStats(player, cacheFlag)
@@ -343,7 +379,6 @@ function Character:HandleFormSwap(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MINISAAC then
         --Handle swap from this player type
         if wasMecha[playerDataId] then
-            player:GetEffects():RemoveCollectibleEffect(MechUtil.Costumes.ATTENAE, -1)
             wasMecha[playerDataId] = false
         end
         if mechaDied[playerDataId] then
@@ -354,6 +389,7 @@ function Character:HandleFormSwap(player, playerDataId)
             wasMini[playerDataId] = true;
             player.SplatColor = Color(1, 0, 0, 1)
             player:SetPocketActiveItem(MechUtil.Items.CALLMECH, ActiveSlot.SLOT_POCKET, true)
+            lastCoreCharge[playerDataId] = 0
         end   
        
     end
@@ -371,8 +407,7 @@ function Character:HandleFormSwap(player, playerDataId)
         if not wasMecha[playerDataId] then
             wasMecha[playerDataId] = true;
             mechaUnstableFired[playerDataId] = nil
-            --player:SetPocketActiveItem(MechUtil.Items.POWERCORE, ActiveSlot.SLOT_POCKET, true)
-            player:GetEffects():AddCollectibleEffect(MechUtil.Costumes.ATTENAE, 1)
+            mechaCombatFrames[playerDataId] = 0
             player.SplatColor = Color(1, 1, 1, 1)
             
         else
@@ -643,7 +678,7 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
             mechaUnstableFired[playerDataId] = wep:GetNumFired()
         end
         --Every 5 shots as mech fires a laser with random effects, reduced by one for each laser upgrade module
-        if mechaUnstableFired[playerDataId] ~= wep:GetNumFired() and (wep:GetNumFired() % (8 - player:GetCollectibleNum(MechUtil.Items.LASERMODULE)) == 0) then
+        if mechaUnstableFired[playerDataId] ~= wep:GetNumFired() and (wep:GetNumFired() % (5 - player:GetCollectibleNum(MechUtil.Items.LASERMODULE)) == 0) then
             local randInt = rng:RandomInt(8)
             local randEye = rng:RandomInt(2)
             local laserOrigin = LaserOffset.LASER_TECH1_OFFSET
@@ -691,6 +726,9 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         playerUsingItem:SetMinDamageCooldown(180)
         playerUsingItem:PlayExtraAnimation("CallMech")
         playerUsingItem.ControlsEnabled = false
+        --Record excess charge
+        local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem)
+        overChargePercent[playerDataId] = playerUsingItem:GetBatteryCharge(activeSlot) / playerUsingItem:GetActiveMaxCharge(activeSlot)
         return
     end
 end
@@ -928,10 +966,10 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
     end
     
     if player:GetPlayerType() == MechUtil.Players.MECHA then
-        local currCharge = player:GetActiveCharge(ActiveSlot.SLOT_POCKET) + player:GetBatteryCharge(ActiveSlot.SLOT_POCKET)
-        if (damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~=  DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE) then
-            local newCharge = currCharge - (amount)
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+        if (not mechaDied[playerDataId] and damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~=  DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE) then
             
+            local overheat = Character:GetMechaOverheat(player, playerDataId)
             local volume = 1
             local pitch = 1
             local dmgCooldown = 60
@@ -946,16 +984,17 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
 
-            player:SetActiveCharge(math.max(0, newCharge), ActiveSlot.SLOT_POCKET)
+            player:AddActiveCharge((-amount * CHARGETOCOREMULT * CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD * CHARGETOCOREMULT), ActiveSlot.SLOT_POCKET, true, false, true)
+            lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
             player:SetMinDamageCooldown(dmgCooldown)
 
             --player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
             --SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
            
-            if newCharge > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
-                player:PlayExtraAnimation("Hit")
-                
+            if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
+                player:PlayExtraAnimation("Hit")          
             else
+                player:DischargeActiveItem(ActiveSlot.SLOT_POCKET)
                 player:PlayExtraAnimation("MechDeath")
                 player:SetMinDamageCooldown(300)
                 SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
@@ -1006,6 +1045,198 @@ function Character:CoreRoomDrain(rng, spawnPos)
             end
         end   
     end
+end
+
+--Drains the Core Over time in uncleared rooms
+--Checks if charge was changed by external sources, multiplies change in charge accordingly
+--Charge drain increases the longer mecha form has lasted
+function Character:HandleMechaCoreActiveDrain(player, playerDataId)
+    if  lastCoreCharge[playerDataId] == nil then
+        lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+    end
+    if  mechaCombatFrames[playerDataId] == nil then
+        mechaCombatFrames[playerDataId] = 0
+    end
+    if miniLastDmgFrame[playerDataId] == nil then
+        miniLastDmgFrame[playerDataId] = Game():GetFrameCount()
+    end
+
+    if player:GetPlayerType() == MechUtil.Players.MECHA then
+         --Handle external charge change (battery, room clear, etc.)
+         local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
+         local chargeToAdd = (chargeDiff * CHARGETOCOREMULT * CHARGEDRAINRATE) - chargeDiff
+         player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
+    end
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        --Handle external charge change (battery, room clear, etc.)
+        local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
+        local chargeToAdd = (chargeDiff * CHARGETOCALLMULT) - chargeDiff
+        player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
+   end
+
+    if player:GetPlayerType() == MechUtil.Players.MECHA and not Game():GetRoom():IsClear() and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
+        local overheat = Character:GetMechaOverheat(player, playerDataId)
+        --Drain charge normally
+        player:AddActiveCharge(-(CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD), ActiveSlot.SLOT_POCKET, false, false, false)
+        mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] + 1
+        --Check for out of charge, die
+        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 then
+            player:PlayExtraAnimation("MechDeath")
+            player:SetMinDamageCooldown(300)
+            SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
+            player.ControlsEnabled = false
+            if player:GetData().Mechasaac_UsingPowerCore then
+                player:GetData().Mechasaac_UsingPowerCore = false
+            end
+        end
+    elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and not Game():GetRoom():IsClear() then
+        --Gain charge normally removed to add dealing dmg as alternative to stalling
+        if Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT then
+            player:AddActiveCharge(CHARGEGAINRATE, ActiveSlot.SLOT_POCKET, false, false, false)
+        end        
+    elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 then
+        --Prevent locking up as mecha
+        if not mechaDied[playerDataId] then
+            player:PlayExtraAnimation("MechDeath")
+            player:SetMinDamageCooldown(300)
+            SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
+            player.ControlsEnabled = false
+            if player:GetData().Mechasaac_UsingPowerCore then
+                player:GetData().Mechasaac_UsingPowerCore = false
+            end
+        end
+       
+    end
+
+    lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+end
+
+--Determines level of overheat (Higher level = faster charge drain)
+function Character:GetMechaOverheat(player, playerDataId)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA then
+        return 0
+    end
+
+    --Slower ramp at 4 dur mods
+    if player:GetCollectibleNum(MechUtil.Items.DURABILITYMODULE) >= 4 then
+        if mechaCombatFrames[playerDataId] < 900  then
+            return 0       
+        end
+        if mechaCombatFrames[playerDataId] < 1800  then
+            return 1
+        end
+        if mechaCombatFrames[playerDataId] < 2700  then
+            return 2       
+        end
+        if mechaCombatFrames[playerDataId] < 3600  then
+            return 3
+        end
+    else 
+        if mechaCombatFrames[playerDataId] < 600  then
+            return 0       
+        end
+        if mechaCombatFrames[playerDataId] < 1200  then
+            return 1
+        end
+        if mechaCombatFrames[playerDataId] < 1800  then
+            return 2       
+        end
+        if mechaCombatFrames[playerDataId] < 2400  then
+            return 3
+        end
+    end
+
+end
+
+--Mini and mech gain pocket charge when dealing dmg
+function Character:AddChargeVamp(entity, amount, damageFlags, source, countdownframes)
+    if entity:IsEnemy() == false then
+        return nil
+    end
+    if entity.Type == EntityType.ENTITY_FIREPLACE then
+        return nil
+    end
+    local player = MechUtil.Funcs:GetPlayerFromSource(source)
+    if player == nil or (player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC) then
+       return nil 
+    end
+    local chargeToAdd = 0
+    local voltCollMult = 2 * player:GetCollectibleNum(CollectibleType.COLLECTIBLE_4_5_VOLT)
+    local dmgDone = amount
+    if entity.HitPoints < amount then
+        dmgDone = entity.HitPoints
+    end
+   
+   
+    if player:GetPlayerType() == MechUtil.Players.MECHA then
+        chargeToAdd = math.ceil(Character:GetChargeVampMult() * CHARGEDMGGAINRATEMECHA * dmgDone * voltCollMult)
+    end
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        chargeToAdd = math.ceil(Character:GetChargeVampMult() * CHARGEDMGGAINRATEMINI * dmgDone * voltCollMult)
+    end
+    player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, false, false, false)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+
+end
+
+function Character:RegisterMiniDmg(entity, amount, damageFlags, source, countdownframes)
+    if entity:IsEnemy() == false then
+        return nil
+    end
+    if entity.Type == EntityType.ENTITY_FIREPLACE then
+        return nil
+    end
+    local player = MechUtil.Funcs:GetPlayerFromSource(source)
+    if player == nil or (player:GetPlayerType() ~= MechUtil.Players.MINISAAC) then
+        return nil 
+    end
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    miniLastDmgFrame[playerDataId] = Game():GetFrameCount()
+end
+
+--Get multiplier to charge vamp based on stage
+function Character:GetChargeVampMult()
+    local stage = Game():GetLevel():GetStage()
+    
+    if stage == LevelStage.STAGE_NULL then
+        return 5
+    end
+
+    if stage == LevelStage.STAGE1_1 or stage == LevelStage.STAGE1_GREED then
+        return 8
+    end
+    if stage == LevelStage.STAGE1_2 then
+        return 7.5
+    end
+    if stage == LevelStage.STAGE2_1 or stage == LevelStage.STAGE2_GREED then
+        return 7
+    end
+    if stage == LevelStage.STAGE2_2 then
+        return 6.5
+    end
+    if stage == LevelStage.STAGE3_1 or stage == LevelStage.STAGE3_GREED then
+        return 6
+    end
+    if stage == LevelStage.STAGE3_2 then
+        return 5.5
+    end
+    if stage == LevelStage.STAGE4_1 or stage == LevelStage.STAGE4_GREED then
+        return 4
+    end
+    if stage == LevelStage.STAGE4_2 then
+        return 3.5
+    end
+    if stage == LevelStage.STAGE5 or stage == LevelStage.STAGE5_GREED then
+        return 3
+    end
+    if stage == LevelStage.STAGE6 or stage == LevelStage.STAGE6_GREED then
+        return 3
+    end
+    if stage == LevelStage.STAGE7 or stage == LevelStage.STAGE8 or stage == LevelStage.STAGE7_GREED then
+        return 3
+    end
+    return 5
 end
 
 --ThrowableItemLogic by Aeronaut
@@ -1135,25 +1366,11 @@ function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, cou
     if entity:IsEnemy() == false then
         return nil
     end
+    if entity.Type == EntityType.ENTITY_FIREPLACE then
+        return nil
+    end
     --check if killed by mecha
-    local player = nil
-    if source.Entity == nil then
-        return nil
-    end
-    if source.Type == EntityType.ENTITY_FIREPLACE then
-        return nil
-    end
-
-    if source.Type == EntityType.ENTITY_PLAYER then
-        player = source.Entity:ToPlayer()
-    elseif source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:ToPlayer() then
-        player = source.Entity.SpawnerEntity:ToPlayer()
-    elseif source.Entity:GetLastParent() ~= nil and source.Entity:GetLastParent():ToPlayer() then
-        player = source.Entity:GetLastParent():ToPlayer()
-    elseif source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:GetLastParent() ~= nil and source.Entity.SpawnerEntity:GetLastParent():ToPlayer() then
-        player = source.Entity.SpawnerEntity:GetLastParent():ToPlayer()
-    end
-
+    local player = MechUtil.Funcs:GetPlayerFromSource(source)
     if player == nil or player:GetPlayerType() ~= MechUtil.Players.MECHA then
         return nil
     end
