@@ -23,14 +23,15 @@ local doubleTapDir = {}
 local doubleTapTimer = {}
 local doubleTapCD = {}
 --Self Destruct Vars
-local DEAD_NUDGE_FREQ = 10 --The frame cooldown between movement nudges while downed
-local DEAD_NUDGE_STR = 2.5
+local DEAD_NUDGE_FREQ = 20 --The frame cooldown between movement nudges while downed
+local DEAD_NUDGE_STR = 4
 --PowerCore Charge Mechanic Stuff
 local coreCharged = {} 
 local lastCoreCharge = {} --Amount of charge last time it was checked
+local lastCoreOverheat = {}
 local mechaCombatFrames = {} --Frames in active room as mecha
 local CHARGETOCOREMULT = 150 --How much timed core charge one charge pip is worth for mecha
-local CHARGETOCALLMULT = 150 --How much timed core charge one charge pip is worth for mini
+local CHARGETOCALLMULT = 100 --How much timed core charge one charge pip is worth for mini
 local CHARGEDRAINRATE = 2 --Charge drain per frame as mecha
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
@@ -39,9 +40,13 @@ local OVERHEATCHARGEMOD = 1 --Impact of overheat on charge drain per level, per 
 local overChargePercent = {} --Percentage Call mech was overcharged on usage
 local MINICHARGETIMEOUT = 30 --Frames wihtout dealing dmg before mini stops gaining charge to prevent stalling too hard
 local miniLastDmgFrame = {} --Last frame mini dealt dmg
+local mechLastBeepFrame = {} --Last frame beeped
+local lastCallMechReady = {} --Was call mech usable last frame
+local lastChargePercentage = {} --Amount of charge in core last frame
+local DYINGSLOWSTART = .2 --Percentage move slow starts when mech dying
 
 local OVERHEAT_STAT_CHANGES = {
-    damageChange = 1.05,
+    damageChange = 1.1,
 
 }
 
@@ -70,11 +75,14 @@ function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownf
 end
 
 function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
-    local retVal = Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdownframes)
+    local retVal = Character:ReturnPowerCoreWhenDamaged(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end
-    local retVal = Character:ReturnPowerCoreWhenDamaged(entity, amount, damageFlags, source, countdownframes)
+end
+
+function Character:EntityTakeDmgPlayerEarly(entity, amount, damageFlags, source, countdownframes)
+    local retVal = Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end
@@ -129,6 +137,9 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:DropExcessModules(player)
     Character:SetPowerCoreLevel(player, playerDataId)
     Character:HandleMechaCoreActiveDrain(player, playerDataId)
+    Character:CoreDyingStats(player, playerDataId)
+    Character:LowCoreSoundWarning(player, playerDataId)
+    Character:CallReadySoundIndicator(player, playerDataId)
     Character:HandleAnimationEvents(player)
     Character:HandleRevival(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
@@ -299,6 +310,7 @@ function Character:InitLocals(player)
     coreCharged[playerDataId][0] = false
     coreCharged[playerDataId][1] = false
     mechaCombatFrames[playerDataId] = 0
+    lastChargePercentage[playerDataId] = nil
     doubleTapTimer[playerDataId] = 0
     player:GetData().Mechasaac_ActiveHarpoons = 0
 end
@@ -352,6 +364,9 @@ function Character:SetPowerCoreLevel(player, playerDataId)
             overChargePercent[playerDataId] = 0
         end
         lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+        lastChargePercentage[playerDataId] = 1
+        player:AddCacheFlags(CacheFlag.CACHE_SPEED)
+        player:EvaluateItems()
     end
    
 end
@@ -388,6 +403,15 @@ function Character:OverheatStats(player, cacheFlag)
             if(cacheFlag & CacheFlag.CACHE_DAMAGE == CacheFlag.CACHE_DAMAGE) then
                 player.Damage = player.Damage * (OVERHEAT_STAT_CHANGES.damageChange * overheat)
             end
+        end
+    end
+end
+
+function Character:CoreDyingStats(player, playerDataId)
+    if player:GetPlayerType() == MechUtil.Players.MECHA then
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+        if(lastChargePercentage[playerDataId] ~= nil and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= 0 and lastChargePercentage[playerDataId] < DYINGSLOWSTART) then
+            player.MoveSpeed = math.max(player.MoveSpeed * (lastChargePercentage[playerDataId] / DYINGSLOWSTART) * (lastChargePercentage[playerDataId] / DYINGSLOWSTART), .001)
         end
     end
 end
@@ -991,6 +1015,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             local pitch = 1
             local dmgCooldown = 60
 
+
             if amount >= 2 then
                 volume = 1.5
                 pitch = .5
@@ -1000,13 +1025,19 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             else
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
-
-            player:AddActiveCharge((-amount * CHARGETOCOREMULT * CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD * CHARGETOCOREMULT), ActiveSlot.SLOT_POCKET, true, false, true)
+            local chargeToAdd = (-amount * CHARGETOCOREMULT * CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD * CHARGETOCOREMULT)
+            if player:GetCollectibleNum(MechUtil.Items.PAINMODULE) >= 2 then
+                chargeToAdd = chargeToAdd // 2
+            end
+            player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
             lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
             player:SetMinDamageCooldown(dmgCooldown)
 
-            --player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
-            --SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
+            if player:GetCollectibleNum(MechUtil.Items.PAINMODULE) > 0 then
+                player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+                SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
+            end
+            
            
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 player:PlayExtraAnimation("Hit")          
@@ -1071,11 +1102,17 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
     if  lastCoreCharge[playerDataId] == nil then
         lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
     end
+    if lastCoreOverheat[playerDataId] == nil then
+        lastCoreOverheat[playerDataId] = Character:GetMechaOverheat(player, playerDataId)
+    end
     if  mechaCombatFrames[playerDataId] == nil then
         mechaCombatFrames[playerDataId] = 0
     end
     if miniLastDmgFrame[playerDataId] == nil then
         miniLastDmgFrame[playerDataId] = Game():GetFrameCount()
+    end
+    if lastChargePercentage[playerDataId] == nil then
+        lastChargePercentage[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
     end
 
     if player:GetPlayerType() == MechUtil.Players.MECHA then
@@ -1093,9 +1130,17 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
 
     if player:GetPlayerType() == MechUtil.Players.MECHA and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
         local overheat = Character:GetMechaOverheat(player, playerDataId)
+        local chargePercentage = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
         --Drain charge normally
         player:AddActiveCharge(-(CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD), ActiveSlot.SLOT_POCKET, false, false, false)
         mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] + 1
+        if lastCoreOverheat[playerDataId] ~= overheat then
+            player:AddCacheFlags(CacheFlag.CACHE_DAMAGE)
+            player:EvaluateItems()
+           
+        end
+
+        lastChargePercentage[playerDataId] = chargePercentage
         --Check for out of charge, die
         if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 then
             player:PlayExtraAnimation("MechDeath")
@@ -1125,13 +1170,68 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
        
     end
 
+    if player:GetPlayerType() == MechUtil.Players.MECHA and mechaDied[playerDataId] and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
+        player:DischargeActiveItem(ActiveSlot.SLOT_POCKET)
+    end
+
     lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+end
+
+--Beeps as health depletes
+function Character:LowCoreSoundWarning(player, playerDataId)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA or (Game():GetRoom():IsClear() and not Game():GetRoom():IsAmbushActive()) or mechaDied[playerDataId] then
+        return nil
+    end
+    local curFrame = Game():GetFrameCount()
+    if mechLastBeepFrame[playerDataId] == nil then
+        mechLastBeepFrame[playerDataId] = curFrame
+    end
+    local timeSinceBeep = curFrame - mechLastBeepFrame[playerDataId]
+    local percentCharge = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
+
+    if percentCharge < .10 then
+        if timeSinceBeep > 2 then
+            Character:DoBeep(player, playerDataId)
+        end
+    end
+    if percentCharge < .25 then
+        if timeSinceBeep > 10 then
+            Character:DoBeep(player, playerDataId)
+        end
+    end
+    if percentCharge < .50 then
+        if timeSinceBeep > 30 then
+            Character:DoBeep(player, playerDataId)
+        end
+    end
+end
+
+function Character:DoBeep(player, playerDataId)
+    SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_LEFT, 1.5, 0, false, .8)
+    mechLastBeepFrame[playerDataId] = Game():GetFrameCount()
+end
+
+function Character:CallReadySoundIndicator(player, playerDataId)
+    if player:GetPlayerType() ~= MechUtil.Players.MINISAAC or (Game():GetRoom():IsClear() and not Game():GetRoom():IsAmbushActive()) then
+        return nil
+    end
+    if lastCallMechReady[playerDataId] == nil then
+        lastCallMechReady[playerDataId] = false
+    end
+    local isReady = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET)
+    if isReady and not lastCallMechReady[playerDataId] then
+        SFXManager():Play(SoundEffect.SOUND_ITEMRECHARGE)
+    end
+    lastCallMechReady[playerDataId] = isReady
 end
 
 --Determines level of overheat (Higher level = faster charge drain)
 function Character:GetMechaOverheat(player, playerDataId)
     if player:GetPlayerType() ~= MechUtil.Players.MECHA then
         return 0
+    end
+    if mechaCombatFrames[playerDataId] == nil then
+        mechaCombatFrames[playerDataId] = 0
     end
 
     --Slower ramp at 4 dur mods
@@ -1162,7 +1262,7 @@ function Character:GetMechaOverheat(player, playerDataId)
             return 3
         end
     end
-
+    return 5
 end
 
 --Mini and mech gain pocket charge when dealing dmg
@@ -1287,7 +1387,16 @@ function Character:GetModuleCapacity(player, collectibleType)
     end
 
     local capacity = 0
-    if(collectibleType == MechUtil.Items.LASERMODULE or collectibleType == MechUtil.Items.MISSILEMODULE or collectibleType == MechUtil.Items.DRONEMODULE or collectibleType == MechUtil.Items.GREEDMODULE or collectibleType == MechUtil.Items.DURABILITYMODULE or collectibleType == MechUtil.Items.HARPOONMODULE or collectibleType == MechUtil.Items.SELFDESTRUCTMODULE) then
+    if(MechUtil.SpecialMechUpgrades[collectibleType] == true) then
+        print("test1")
+        capacity = 1
+        if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
+            capacity = capacity + 1
+        end
+    end
+
+    if(MechUtil.CommonMechUpgrades[collectibleType] == true) then
+        print("test2")
         capacity = 3
         if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
             capacity = capacity + 1
@@ -1299,14 +1408,46 @@ end
 
 --Prevents collecting cards over the maximum limit
 function Character:DropExcessModules(player) 
-    for key, value in pairs(MechUtil.MechUpgrades) do
+    local total = 0
+    for key, value in pairs(MechUtil.SpecialMechUpgrades) do
+        total = total + player:GetCollectibleNum(key, true)
+        while(total > Character:GetModuleCapacity(player, key)) do 
+            --Drop oldest special mod
+            local oldest = Character:GetOldestSpecialUpgrade(player)
+            if oldest ~= nil then
+                player:RemoveCollectible(oldest, true)
+                SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
+                Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, oldest, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
+            end
+            total = total - 1
+        end      
+    end
+    for key, value in pairs(MechUtil.CommonMechUpgrades) do
         if player:GetCollectibleNum(key, true) > Character:GetModuleCapacity(player, key) then
-   
             player:RemoveCollectible(key, true)
             SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
             Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, key, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
         end 
     end
+end
+
+function Character:GetOldestSpecialUpgrade(player)
+    local historyItems = player:GetHistory():GetCollectiblesHistory()
+    local oldestID = nil
+    local oldestTime = nil
+    for _, value in pairs(historyItems) do
+        if MechUtil.SpecialMechUpgrades[value:GetItemID()] == true then
+            if oldestID == nil then           
+            oldestID = value:GetItemID()
+            oldestTime = value:GetTime()
+            elseif oldestTime > value:GetTime() then
+                oldestID = value:GetItemID()
+                oldestTime = value:GetTime()
+            end
+
+        end
+    end
+    return oldestID
 end
 
 function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)

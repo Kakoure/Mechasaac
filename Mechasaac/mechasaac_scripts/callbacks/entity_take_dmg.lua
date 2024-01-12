@@ -7,6 +7,7 @@ local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 function EntityTakeDmg:init(mod)
     mod:AddCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, EntityTakeDmg.main)
     mod:AddCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, EntityTakeDmg.mainPlayer, EntityType.ENTITY_PLAYER)
+    mod:AddPriorityCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, CallbackPriority.IMPORTANT, EntityTakeDmg.mainPlayerEarly, EntityType.ENTITY_PLAYER)
 end
 
 
@@ -23,6 +24,13 @@ end
 
 function EntityTakeDmg:mainPlayer(entity, amount, damageFlags, source, countdownframes)
     local retVal = Mechasaac:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function EntityTakeDmg:mainPlayerEarly(entity, amount, damageFlags, source, countdownframes)
+    local retVal = Mechasaac:EntityTakeDmgPlayerEarly(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end

@@ -22,6 +22,14 @@ MechUtil.Items = {
     GREEDMODULE = Isaac.GetItemIdByName("Greed Module"),
     DRONEMODULE = Isaac.GetItemIdByName("Drone Module"),
     SELFDESTRUCTMODULE = Isaac.GetItemIdByName("Self-Destruct Module"),
+    PAINMODULE = Isaac.GetItemIdByName("Pain Module"),
+    ANGELICMODULE = Isaac.GetItemIdByName("Angelic Module"),
+    DEMONICMODULE = Isaac.GetItemIdByName("Demonic Module"),
+    IMPLOSIONMODULE = Isaac.GetItemIdByName("Implosion Module"),
+    DICEMODULE = Isaac.GetItemIdByName("Dice Module"),
+    ARCADEMODULE = Isaac.GetItemIdByName("Arcade Module"),
+    ERRORMODULE = Isaac.GetItemIdByName("3rRor_M0dule"),
+    OLDDATA = Isaac.GetItemIdByName("OLD_DATA"),
 }
 
 --Mech Card Upgrade Items--
@@ -33,6 +41,37 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.HARPOONMODULE] = true,
     [MechUtil.Items.GREEDMODULE] = true,
     [MechUtil.Items.SELFDESTRUCTMODULE] = true,
+    [MechUtil.Items.PAINMODULE] = true,
+    [MechUtil.Items.ANGELICMODULE] = true,
+    [MechUtil.Items.DEMONICMODULE] = true,
+    [MechUtil.Items.DEMONICMODULE] = true,
+    [MechUtil.Items.IMPLOSIONMODULE] = true,
+    [MechUtil.Items.DICEMODULE] = true,
+    [MechUtil.Items.ARCADEMODULE] = true,
+    [MechUtil.Items.ERRORMODULE] = true,
+    [MechUtil.Items.OLDDATA] = true,
+}
+
+MechUtil.CommonMechUpgrades = {
+    [MechUtil.Items.DURABILITYMODULE] = true,
+    [MechUtil.Items.LASERMODULE] = true,
+    [MechUtil.Items.MISSILEMODULE] = true,
+    [MechUtil.Items.DRONEMODULE] = true,
+    [MechUtil.Items.HARPOONMODULE] = true,
+    [MechUtil.Items.GREEDMODULE] = true,
+    [MechUtil.Items.SELFDESTRUCTMODULE] = true,
+}
+
+MechUtil.SpecialMechUpgrades = {
+    [MechUtil.Items.PAINMODULE] = true,
+    [MechUtil.Items.ANGELICMODULE] = true,
+    [MechUtil.Items.DEMONICMODULE] = true,
+    [MechUtil.Items.DEMONICMODULE] = true,
+    [MechUtil.Items.IMPLOSIONMODULE] = true,
+    [MechUtil.Items.DICEMODULE] = true,
+    [MechUtil.Items.ARCADEMODULE] = true,
+    [MechUtil.Items.ERRORMODULE] = true,
+    [MechUtil.Items.OLDDATA] = true,
 }
 
 
@@ -443,7 +482,12 @@ end
 function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     local retList = {}
     local config = Isaac.GetItemConfig():GetCollectible(collectibleType)
-    
+    local curRoomType = Game():GetRoom():GetType()
+    --Pain module rules
+    if curRoomType == RoomType.ROOM_SACRIFICE or curRoomType == RoomType.ROOM_CURSE then
+        retList[#retList+1] = MechUtil.Items.PAINMODULE
+    end
+
     --Durability Module rules
     if MechUtil.WhiteList.DURABILITYMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
