@@ -222,7 +222,7 @@ function SupportDrone:RenderLaserImpact(drone)
             local laserImpact = droneLaser:GetLastChild()
             laserImpact.Color = Color(.8, .8, 1, 1, 0, 0, 0)
             local impactSprite = laserImpact:GetSprite()
-            impactSprite:ReplaceSpritesheet(0, "gfx/effects/mechaDroneSlowLaserImpact.png")
+            impactSprite:ReplaceSpritesheet(0, MechUtil.ImagePaths.DRONELASERIMPACT)
             impactSprite:LoadGraphics()
         end
     end
@@ -517,7 +517,7 @@ function SupportDrone:HandleStasisSalvo(drone)
         droneLaser:SetScale(.5)
 
         local laserSprite = droneLaser:GetSprite()
-        laserSprite:ReplaceSpritesheet(0, "gfx/effects/mechaDroneSlowLaser.png")
+        laserSprite:ReplaceSpritesheet(0, MechUtil.ImagePaths.DRONELASER)
         laserSprite:LoadGraphics()
         droneLaser.Color = Color(.8, .8, 1, 1, 0, 0, 0)
         data.Mechasaac_DroneLaser = droneLaser

@@ -124,6 +124,16 @@ MechUtil.AnmPaths = {
     MECHA_DRONE_EYE = "gfx/mechaSupportDroneEye.anm2",
     MECHA_DRONEBASE = "gfx/familiars/MechaDrone/mechaSupportDrone",
     MECHA_DRONE_EYEBASE = "gfx/familiars/MechaDrone/mechaSupportDroneEye",
+    STATICLASER = "gfx/mechaStaticLaser.anm2",
+    STATICLASERLARGE = "gfx/mechaStaticLaserLarge.anm2",
+}
+
+--PngPaths--
+MechUtil.ImagePaths = {
+    DRONELASER = "gfx/effects/mechaDroneSlowLaser.png",
+    DRONELASERIMPACT = "gfx/effects/mechaDroneSlowLaserImpact.png",
+    STATICLASER = "gfx/effects/mechaStaticLaser.png",
+    STATICLASERLARGE = "gfx/effects/mechaStaticBigLaser.png",
 }
 
 MechUtil.WhiteList = {}
@@ -488,6 +498,26 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     --Pain module rules
     if curRoomType == RoomType.ROOM_SACRIFICE or curRoomType == RoomType.ROOM_CURSE then
         retList[#retList+1] = MechUtil.Items.PAINMODULE
+    end
+
+    --Arcade module rules
+    if curRoomType == RoomType.ROOM_ARCADE or curRoomType == RoomType.ROOM_LIBRARY then
+        retList[#retList+1] = MechUtil.Items.ARCADEMODULE
+    end
+
+    --Implosion module rules
+    if curRoomType == RoomType.ROOM_PLANETARIUM then
+        retList[#retList+1] = MechUtil.Items.IMPLOSIONMODULE
+    end
+
+    --Angelic module rules
+    if curRoomType == RoomType.ROOM_ANGEL then
+        retList[#retList+1] = MechUtil.Items.ANGELICMODULE
+    end
+
+    --Demonic module rules
+    if curRoomType == RoomType.ROOM_DEVIL then
+        retList[#retList+1] = MechUtil.Items.DEMONICMODULE
     end
 
     --Durability Module rules

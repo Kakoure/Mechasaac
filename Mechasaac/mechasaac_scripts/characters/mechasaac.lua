@@ -9,6 +9,8 @@ local wasMecha = {}
 local wasMini = {}
 --Laser Passive Stuff
 local mechaUnstableFired = {}
+local mechaUnstableTotalFired = {}
+local mechaUnstableStaticLaser = {}
 --PowerCore Morph Stuff
 local usedPill = {}
 local usedItem = {}
@@ -25,6 +27,7 @@ local doubleTapCD = {}
 --Self Destruct Vars
 local DEAD_NUDGE_FREQ = 20 --The frame cooldown between movement nudges while downed
 local DEAD_NUDGE_STR = 4
+local implosionBlackHole = {}
 --PowerCore Charge Mechanic Stuff
 local coreCharged = {} 
 local lastCoreCharge = {} --Amount of charge last time it was checked
@@ -413,7 +416,7 @@ function Character:CoreDyingStats(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         local playerDataId = MechUtil.Funcs:GetPlayerID(player)
         if(lastChargePercentage[playerDataId] ~= nil and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= 0 and lastChargePercentage[playerDataId] < DYINGSLOWSTART) then
-            player.MoveSpeed = math.max(player.MoveSpeed * (lastChargePercentage[playerDataId] / DYINGSLOWSTART) * (lastChargePercentage[playerDataId] / DYINGSLOWSTART), .001)
+            player.MoveSpeed = math.max(player.MoveSpeed * (lastChargePercentage[playerDataId] / DYINGSLOWSTART) * (lastChargePercentage[playerDataId] / DYINGSLOWSTART), .01)
         end
     end
 end
@@ -528,7 +531,17 @@ function Character:HandleRevival(player, playerDataId)
                 --Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 2, true, false, DamageFlag.DAMAGE_EXPLOSION)
                 Game():GetRoom():MamaMegaExplosion(player.Position)
             end
-
+            
+            if player:GetCollectibleNum(MechUtil.Items.IMPLOSIONMODULE) >= 1 then
+                implosionBlackHole[playerDataId] = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLACK_HOLE, 0, player.Position, Vector.Zero, player)
+                if player:GetCollectibleNum(MechUtil.Items.IMPLOSIONMODULE) == 1 then
+                    --End black hole early
+                    Isaac.CreateTimer(function() implosionBlackHole[playerDataId]:ToEffect():SetTimeout(30) end, 90, 1, false)
+                else 
+                    --Tried to make it last longer not sure if its working tho
+                    Isaac.CreateTimer(function() implosionBlackHole[playerDataId]:ToEffect():SetTimeout(120) end, 120, 1, false)
+                end 
+            end
             
             mechaDied[playerDataId] = false
             player:ChangePlayerType(MechUtil.Players.MINISAAC)
@@ -722,6 +735,23 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
         end
         --Every 5 shots as mech fires a laser with random effects, reduced by one for each laser upgrade module
         if mechaUnstableFired[playerDataId] ~= wep:GetNumFired() and (wep:GetNumFired() % (5 - player:GetCollectibleNum(MechUtil.Items.LASERMODULE)) == 0) then
+            if not mechaUnstableTotalFired[playerDataId] then
+                mechaUnstableTotalFired[playerDataId] = 1
+            else 
+                mechaUnstableTotalFired[playerDataId] = mechaUnstableTotalFired[playerDataId] + 1
+            end
+
+            local angelMod = false
+            local demonMod = false
+            if player:GetCollectibleNum(MechUtil.Items.ANGELICMODULE) == 1 and mechaUnstableTotalFired[playerDataId] % 10 == 0 then
+                angelMod = true
+            elseif player:GetCollectibleNum(MechUtil.Items.ANGELICMODULE) >= 2 and mechaUnstableTotalFired[playerDataId] % 5 == 0 then
+                angelMod = true
+            end
+            if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 1 and mechaUnstableTotalFired[playerDataId] % 10 == 0 then
+                demonMod = true
+            end
+
             local randInt = rng:RandomInt(8)
             local randEye = rng:RandomInt(2)
             local laserOrigin = LaserOffset.LASER_TECH1_OFFSET
@@ -750,7 +780,56 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
             end
 
             local directionVect = MechUtil.Funcs:GetShootingDirection(player)
-            local laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, true)  
+            local laser = nil
+            --local laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, true)
+            if angelMod and demonMod then
+                if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 2 then
+                    laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    laser.CollisionDamage = player.Damage * 2
+                    mechaUnstableStaticLaser[playerDataId] = laser
+                    Isaac.CreateTimer(function() 
+                        SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
+                        SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, 1.2, 20, false, .8)
+                        laser:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASERLARGE) 
+                        local color = Color(1, 1, 1, 1)
+                        color:SetColorize(10, 10, 10, 1)
+                        laser:GetSprite().Color = color
+                        laser:GetSprite():LoadGraphics()
+                       
+                    end, 1, 1, false)
+                else
+                    laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    laser.CollisionDamage = player.Damage
+                    mechaUnstableStaticLaser[playerDataId] = laser   
+                    Isaac.CreateTimer(function() 
+                        SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
+                        SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT)
+                        laser:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASER)
+                        local color = Color(1, 1, 1, 1)
+                        color:SetColorize(10, 10, 10, 1)
+                        laser:GetSprite().Color = color
+                        laser:GetSprite():LoadGraphics()
+                    end, 1, 1, false)
+                end
+            elseif angelMod then
+                laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
+                laser.CollisionDamage = player.Damage
+            elseif demonMod then
+                if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 2 then
+                    laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    laser.CollisionDamage = player.Damage * 2
+                else
+                    laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    laser.CollisionDamage = player.Damage
+                end
+                
+            else
+                laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
+                laser.CollisionDamage = player.Damage
+                laser:SetDisableFollowParent(true)
+                laser:SetOneHit(true)
+            end
+            
             laser.TearFlags = laserFlags
             laser.SpawnerEntity = player
 
