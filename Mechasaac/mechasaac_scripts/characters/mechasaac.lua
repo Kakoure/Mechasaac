@@ -94,7 +94,7 @@ end
 
 function Character:EvaluateCacheLate(player, cacheFlag)
     Character:EjectionStats(player, cacheFlag)
-    Character:OverheatStats(player, cacheFlag)
+    --Character:OverheatStats(player, cacheFlag)
 end
 
 function Character:PostFireBrimstone(Laser)
@@ -254,6 +254,7 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
         player:GetData().Mechasaac_ActiveHarpoons = 0
     end
     local harpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
+    local arcadeLvl = player:GetCollectibleNum(MechUtil.Items.ARCADEMODULE)
     doubleTapTimer[playerDataId] = doubleTapTimer[playerDataId] - 1
     doubleTapCD[playerDataId] = doubleTapCD[playerDataId] - 1
     local harpoonFired = false
@@ -279,10 +280,11 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     end
 
     --Fire the harpoon
-    if  harpoonLvl >= 1 and player:GetData().Mechasaac_ActiveHarpoons < 1 then
+    if  (harpoonLvl >= 1 or arcadeLvl >= 1) and player:GetData().Mechasaac_ActiveHarpoons < 1 then
         if harpoonFired then
             local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, player.Position, MechUtil.Funcs:GetShootingDirection(player) * 30 * player.ShotSpeed + player:GetTearMovementInheritance(MechUtil.Funcs:GetShootingDirection(player)), player)
             harpoon:GetData().MechasaacHarpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
+            harpoon:GetData().MechasaacHarpoonArcadeLvl = player:GetCollectibleNum(MechUtil.Items.ARCADEMODULE)
             player:GetData().Mechasaac_ActiveHarpoons =  player:GetData().Mechasaac_ActiveHarpoons + 1
             Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_HARPOON, player, harpoon)
         end
@@ -1207,7 +1209,7 @@ function Character:LowCoreSoundWarning(player, playerDataId)
 end
 
 function Character:DoBeep(player, playerDataId)
-    SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_LEFT, 1.5, 0, false, .8)
+    SFXManager():Play(MechUtil.SFX.WARNBEEP, 3, 0, false, 1)
     mechLastBeepFrame[playerDataId] = Game():GetFrameCount()
 end
 
@@ -1388,7 +1390,6 @@ function Character:GetModuleCapacity(player, collectibleType)
 
     local capacity = 0
     if(MechUtil.SpecialMechUpgrades[collectibleType] == true) then
-        print("test1")
         capacity = 1
         if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
             capacity = capacity + 1
@@ -1396,7 +1397,6 @@ function Character:GetModuleCapacity(player, collectibleType)
     end
 
     if(MechUtil.CommonMechUpgrades[collectibleType] == true) then
-        print("test2")
         capacity = 3
         if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
             capacity = capacity + 1

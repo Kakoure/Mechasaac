@@ -109,6 +109,8 @@ MechUtil.FamiliarVariants = {
 --SFX--
 MechUtil.SFX = {
     DISCORDPING = Isaac.GetSoundIdByName("discord_ping"),
+    WARNBEEP = Isaac.GetSoundIdByName("mech_warn_beep"),
+    ARCADEBEEP = Isaac.GetSoundIdByName("mech_arcade_beep"),
 }
 
 --anm2Paths--

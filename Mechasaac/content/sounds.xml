@@ -2,5 +2,10 @@
     <sound name="discord_ping">
         <sample weight="1" path="discord_ping_sound_effect.wav" />
     </sound>
-
+    <sound name="mech_warn_beep">
+        <sample weight="1" path="mechWarnBeep.wav" />
+    </sound>
+    <sound name="mech_arcade_beep">
+        <sample weight="1" path="mechArcadeBeep.wav" />
+    </sound>
 </sounds>
