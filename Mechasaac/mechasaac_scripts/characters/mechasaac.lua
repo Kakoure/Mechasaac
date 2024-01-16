@@ -131,6 +131,10 @@ function Character:PostPEffectUpdate(player, playerDataId)
     
 end
 
+function Character:PostPickupInit(pickup)
+    Character:DiceModuleEffect(pickup)
+end
+
 function Character:PostPlayerInit(player)
     Character:InitLocals(player)
 end
@@ -1674,5 +1678,61 @@ function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, cou
 
 end
 
+function Character:DiceModuleEffect(pickup)
+    if not pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE then
+        return nil
+    end
+    local data = pickup:GetData()
+    if data.Mechasaac_DiceOptions then
+        return nil
+    end
+    local rng = RNG()
+    rng:SetSeed(pickup.InitSeed)
+    local picker = WeightedOutcomePicker()
+    picker:AddOutcomeWeight(0, 1)
+    picker:AddOutcomeWeight(1, 1)
+    picker:AddOutcomeWeight(2, 1)
+    picker:AddOutcomeWeight(3, 1)
+    picker:AddOutcomeWeight(4, 1)
+    picker:AddOutcomeWeight(5, 1)
+    picker:AddOutcomeWeight(6, 1)
+    local counter = 0
+    local modCount = 0
+    --Find player with most dice mods
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        modCount = modCount + player:GetCollectibleNum(MechUtil.Items.DICEMODULE)
+    end
+    while counter < modCount and picker:GetNumOutcomes() > 0 do
+        counter = counter + 1
+        local outcome = picker:PickOutcome(rng)
+        local modOption = CollectibleType.COLLECTIBLE_NULL
+        if outcome == 0  then
+            modOption = MechUtil.Items.LASERMODULE
+            picker:RemoveOutcome(0)
+        elseif outcome == 1 then
+            modOption = MechUtil.Items.MISSILEMODULE
+            picker:RemoveOutcome(1)
+        elseif outcome == 2 then
+            modOption = MechUtil.Items.HARPOONMODULE
+            picker:RemoveOutcome(2)
+        elseif outcome == 3 then
+            modOption = MechUtil.Items.DRONEMODULE
+            picker:RemoveOutcome(3)
+        elseif outcome == 4 then
+            modOption = MechUtil.Items.GREEDMODULE
+            picker:RemoveOutcome(4)
+        elseif outcome == 5 then
+            modOption = MechUtil.Items.DURABILITYMODULE
+            picker:RemoveOutcome(5)
+        elseif outcome == 6 then
+            modOption = MechUtil.Items.SELFDESTRUCTMODULE
+            picker:RemoveOutcome(6)
+        end
+        local added = pickup:AddCollectibleCycle(modOption)
+    end
+    data.Mechasaac_DiceOptions = true
+end
 
 return Character

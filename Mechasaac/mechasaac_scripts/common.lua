@@ -505,6 +505,11 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
         retList[#retList+1] = MechUtil.Items.ARCADEMODULE
     end
 
+    --Dice module rules
+    if curRoomType == RoomType.ROOM_DICE then
+        retList[#retList+1] = MechUtil.Items.DICEMODULE
+    end
+
     --Implosion module rules
     if curRoomType == RoomType.ROOM_PLANETARIUM then
         retList[#retList+1] = MechUtil.Items.IMPLOSIONMODULE
