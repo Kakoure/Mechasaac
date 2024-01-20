@@ -30,6 +30,7 @@ MechUtil.Items = {
     ARCADEMODULE = Isaac.GetItemIdByName("Arcade Module"),
     ERRORMODULE = Isaac.GetItemIdByName("3rRor_M0dule"),
     OLDDATA = Isaac.GetItemIdByName("OLD_DATA"),
+    LOCKEDMODULE = Isaac.GetItemIdByName("Locked Module"),
 }
 
 --Mech Card Upgrade Items--
@@ -50,6 +51,7 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.ARCADEMODULE] = true,
     [MechUtil.Items.ERRORMODULE] = true,
     [MechUtil.Items.OLDDATA] = true,
+    [MechUtil.Items.LOCKEDMODULE] = true,
 }
 
 MechUtil.CommonMechUpgrades = {
@@ -72,6 +74,7 @@ MechUtil.SpecialMechUpgrades = {
     [MechUtil.Items.ARCADEMODULE] = true,
     [MechUtil.Items.ERRORMODULE] = true,
     [MechUtil.Items.OLDDATA] = true,
+    [MechUtil.Items.LOCKEDMODULE] = true,
 }
 
 
@@ -508,6 +511,11 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     --Dice module rules
     if curRoomType == RoomType.ROOM_DICE then
         retList[#retList+1] = MechUtil.Items.DICEMODULE
+    end
+
+    --Locked module rules
+    if curRoomType == RoomType.ROOM_CHEST then
+        retList[#retList+1] = MechUtil.Items.LOCKEDMODULE
     end
 
     --Implosion module rules

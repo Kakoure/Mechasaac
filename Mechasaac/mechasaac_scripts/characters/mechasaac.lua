@@ -262,6 +262,7 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     end
     local harpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
     local arcadeLvl = player:GetCollectibleNum(MechUtil.Items.ARCADEMODULE)
+    local lockedLvl = player:GetCollectibleNum(MechUtil.Items.LOCKEDMODULE)
     doubleTapTimer[playerDataId] = doubleTapTimer[playerDataId] - 1
     doubleTapCD[playerDataId] = doubleTapCD[playerDataId] - 1
     local harpoonFired = false
@@ -287,11 +288,12 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     end
 
     --Fire the harpoon
-    if  (harpoonLvl >= 1 or arcadeLvl >= 1) and player:GetData().Mechasaac_ActiveHarpoons < 1 then
+    if  (harpoonLvl >= 1 or arcadeLvl >= 1 or lockedLvl >= 1) and player:GetData().Mechasaac_ActiveHarpoons < 1 then
         if harpoonFired then
             local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, player.Position, MechUtil.Funcs:GetShootingDirection(player) * 30 * player.ShotSpeed + player:GetTearMovementInheritance(MechUtil.Funcs:GetShootingDirection(player)), player)
             harpoon:GetData().MechasaacHarpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
             harpoon:GetData().MechasaacHarpoonArcadeLvl = player:GetCollectibleNum(MechUtil.Items.ARCADEMODULE)
+            harpoon:GetData().MechasaacHarpoonLockedLvl = player:GetCollectibleNum(MechUtil.Items.LOCKEDMODULE)
             player:GetData().Mechasaac_ActiveHarpoons =  player:GetData().Mechasaac_ActiveHarpoons + 1
             Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_HARPOON, player, harpoon)
         end

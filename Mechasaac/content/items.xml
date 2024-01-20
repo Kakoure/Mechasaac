@@ -24,4 +24,5 @@
     <passive id="22" name="Dice Module"  description="Upgrade Options" gfx="Dice Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="23" name="3rRor_M0dule"  description="ACCESS_VIOLATION: 0XFFFFFFFFFFFFFFFF" gfx="Error Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="24" name="OLD_DATA"  description="IAMLRNED2MCH" gfx="OLD_DATA.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="25" name="Locked Module"  description="Chain Harpoons" gfx="Locked Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
 </items>
