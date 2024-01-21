@@ -498,6 +498,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     local retList = {}
     local config = Isaac.GetItemConfig():GetCollectible(collectibleType)
     local curRoomType = Game():GetRoom():GetType()
+    local normalModAdded = false
     --Pain module rules
     if curRoomType == RoomType.ROOM_SACRIFICE or curRoomType == RoomType.ROOM_CURSE then
         retList[#retList+1] = MechUtil.Items.PAINMODULE
@@ -536,10 +537,12 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     --Durability Module rules
     if MechUtil.WhiteList.DURABILITYMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
+        normalModAdded = true
     else
         if not MechUtil.BlackList.DURABILITYMODULE[collectibleType] then
             if config.AddMaxHearts > 0 then
                 retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
+                normalModAdded = true
             end
         end
     end
@@ -547,10 +550,12 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     --Drone Module Rules
     if MechUtil.WhiteList.DRONEMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.DRONEMODULE
+        normalModAdded = true
     else
         if not MechUtil.BlackList.DRONEMODULE[collectibleType] then
             if config.Type == ItemType.ITEM_FAMILIAR then
                 retList[#retList+1] = MechUtil.Items.DRONEMODULE
+                normalModAdded = true
             end
         end
     end
@@ -558,11 +563,13 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     --Missile Module Rules
     if MechUtil.WhiteList.MISSILEMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.MISSILEMODULE
+        normalModAdded = true
     else
         if not MechUtil.BlackList.MISSILEMODULE[collectibleType] then
             --apparently some ppl make bomb items that dont use the AddBombs value
             if config.AddBombs > 0 or string.find(config.Name, "Bombs") then
                 retList[#retList+1] = MechUtil.Items.MISSILEMODULE
+                normalModAdded = true
             end
         end
     end
@@ -570,10 +577,12 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     --Harpoon Module Rules
     if MechUtil.WhiteList.HARPOONMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.HARPOONMODULE
+        normalModAdded = true
     else
         if not MechUtil.BlackList.HARPOONMODULE[collectibleType] then
             if config.AddKeys > 0 or string.find(config.Name, "Key") or string.find(config.Name, "Sharp") then
                 retList[#retList+1] = MechUtil.Items.HARPOONMODULE
+                normalModAdded = true
             end
         end
     end
@@ -581,10 +590,12 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     --Greed Module Rules
     if MechUtil.WhiteList.GREEDMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.GREEDMODULE
+        normalModAdded = true
     else
         if not MechUtil.BlackList.GREEDMODULE[collectibleType] then
             if config.AddCoins > 0 or string.find(config.Name, "Greed") or string.find(config.Name, "Coin") then
                 retList[#retList+1] = MechUtil.Items.GREEDMODULE
+                normalModAdded = true
             end
         end
     end
@@ -592,6 +603,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     --SelfDestruct Module Rules
     if MechUtil.WhiteList.SELFDESTRUCTMODULE[collectibleType] then
         retList[#retList+1] = MechUtil.Items.SELFDESTRUCTMODULE
+        normalModAdded = true
     else
         if not MechUtil.BlackList.SELFDESTRUCTMODULE[collectibleType] then
             --No idea how to make a general condition for this one folks
@@ -603,7 +615,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
         retList[#retList+1] = MechUtil.Items.LASERMODULE
     else
         if not MechUtil.BlackList.LASERMODULE[collectibleType] then
-            if #retList <= 0 then
+            if normalModAdded == false then
                 retList[#retList+1] = MechUtil.Items.LASERMODULE
             end
         end

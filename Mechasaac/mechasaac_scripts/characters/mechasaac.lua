@@ -178,7 +178,7 @@ function Character:PreRoomExit(player, newLevel)
 end
 
 function Character:PreSpawnCleanAward(rng, spawnPos)
-
+    Character:UpdateSpeed(rng, spawnPos)
 end
 
 function Character:PreUseItem(collectibleType, rng, player, useFlags, slot)
@@ -1262,6 +1262,18 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
     end
 
     lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+end
+
+--Resets move speed penalty from low core health after room clear
+function Character:UpdateSpeed(rng, spawnPos)
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        if player:GetPlayerType() == MechUtil.Players.MECHA then
+            player:AddCacheFlags(CacheFlag.CACHE_SPEED)
+            player:EvaluateItems()
+        end
+    end
 end
 
 --Beeps as health depletes
