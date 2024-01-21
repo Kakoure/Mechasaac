@@ -419,7 +419,7 @@ function Character:OverheatStats(player, cacheFlag)
 end
 
 function Character:CoreDyingStats(player, playerDataId)
-    if player:GetPlayerType() == MechUtil.Players.MECHA then
+    if player:GetPlayerType() == MechUtil.Players.MECHA and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
         local playerDataId = MechUtil.Funcs:GetPlayerID(player)
         if(lastChargePercentage[playerDataId] ~= nil and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= 0 and lastChargePercentage[playerDataId] < DYINGSLOWSTART) then
             player.MoveSpeed = math.max(player.MoveSpeed * (lastChargePercentage[playerDataId] / DYINGSLOWSTART) * (lastChargePercentage[playerDataId] / DYINGSLOWSTART), .01)
@@ -607,9 +607,9 @@ function Character:CheckRubbleDeath(npc)
         --Watch battery
         wop:AddOutcomeWeight(5, 1)
         --Dim Bulb
-        wop:AddOutcomeWeight(6, .5)
+        wop:AddOutcomeWeight(6, 1)
         --Vibrant Bulb
-        wop:AddOutcomeWeight(7, .5)
+        wop:AddOutcomeWeight(7, 1)
         --Extension Chord
         wop:AddOutcomeWeight(8, 1)
         --Duct Tape
@@ -1643,21 +1643,21 @@ function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, cou
             outcome = outcome * outcomeMultiplier
 
             if moduleCount <= 1 then
-                if outcome <= .5 then
+                if outcome <= .2 then
                     willSpawnBattery = true
                 end
             elseif moduleCount == 2 then
-                if outcome <= .1 then
+                if outcome <= .4 then
                     willSpawnBattery = true
                 end
             elseif moduleCount == 3 then 
-                if outcome <= .15 then
+                if outcome <= .6 then
                     willSpawnBattery = true
                 end
             elseif moduleCount >= 4 then
-                if outcome <= .05 then
+                if outcome <= .2 then
                     willSpawnBigBattery = true
-                elseif outcome <= .2 then
+                elseif outcome <= .8 then
                     willSpawnBattery = true
                 end
             end
