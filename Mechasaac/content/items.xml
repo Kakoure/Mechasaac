@@ -1,6 +1,4 @@
 <items gfxroot = "gfx/items/" version="1">
-    <passive id="0" name="MinisaacBody"  description="If you picked this up I did something wrong" gfx="MinisaacThumbsUp.png" persistent="true" hidden="true" tags="quest"/>
-    <passive id="1" name="MechAttenae"  description="If you picked this up I did something wrong" gfx="MinisaacThumbsUp.png" persistent="true" hidden="true" tags="quest"/>
     <active id="2" name="Call Mech"  description="Call in the big guns" maxcharges = "600" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
     <active id="3" name="Power Core"  description="Charge = Health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
     <familiar id="4" name="Robo-Baby 3.0?" description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png" hidden="true"/>

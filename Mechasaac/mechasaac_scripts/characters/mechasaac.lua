@@ -2,6 +2,8 @@ local MechUtil = require("mechasaac_scripts.common")
 local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 local Character = {}
 --####Local Variables###--
+--Custom coop ghost--
+local localGhostSpritesheetChanged = {}
 --Mech Revival Stuff
 local mechaDied = {}
 local ejectedDied = {}
@@ -140,6 +142,7 @@ function Character:PostPlayerInit(player)
 end
 
 function Character:PostPlayerUpdate(player, playerDataId)
+    --Character:HandleLocalGhost(player, playerDataId)
     Character:HandleFormSwap(player, playerDataId)
     Character:DropExcessModules(player)
     Character:SetPowerCoreLevel(player, playerDataId)
@@ -323,11 +326,15 @@ function Character:InitLocals(player)
     mechaCombatFrames[playerDataId] = 0
     lastChargePercentage[playerDataId] = nil
     doubleTapTimer[playerDataId] = 0
+    localGhostSpritesheetChanged[playerDataId] = false
     player:GetData().Mechasaac_ActiveHarpoons = 0
 end
 
 
 function Character:SetSpritesheet(player, cacheFlag)
+    if player:IsCoopGhost() then
+        return
+    end
     local s = player:GetSprite()
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         if s:GetFilename() ~= MechUtil.AnmPaths.MECHA then
@@ -427,6 +434,22 @@ function Character:CoreDyingStats(player, playerDataId)
     end
 end
 
+function Character:HandleLocalGhost(player, playerDataId) 
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC and player:IsCoopGhost() then
+        player:ChangePlayerType(MechUtil.Players.MECHA)
+    end
+
+    if player:GetPlayerType() == MechUtil.Players.MECHA then
+        if not localGhostSpritesheetChanged[playerDataId] then
+            player:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.MECHALOCALGHOST) 
+            player:GetSprite():LoadGraphics()
+            player:AddCacheFlags(CacheFlag.CACHE_SIZE)
+            player:EvaluateItems()
+            localGhostSpritesheetChanged[playerDataId] = true
+        end
+    end
+end
+
 function Character:HandleFormSwap(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MINISAAC then
         --Handle swap from this player type
@@ -461,6 +484,7 @@ function Character:HandleFormSwap(player, playerDataId)
             mechaUnstableFired[playerDataId] = nil
             mechaCombatFrames[playerDataId] = 0
             player.SplatColor = Color(1, 1, 1, 1)
+            localGhostSpritesheetChanged[playerDataId] = false
             
         else
             player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
@@ -502,6 +526,11 @@ function Character:HandleAnimationEvents(player)
     
 end
 
+function Character:PlayingDeathAnim(player)
+    local s = player:GetSprite()
+    return (s:IsPlaying("MechDeath") or s:IsPlaying("Death") or s:IsPlaying("HoleDeath") or s:IsPlaying("LostDeath"))
+end
+
 function Character:HandleRevival(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         if(wasMecha[playerDataId])then
@@ -512,11 +541,11 @@ function Character:HandleRevival(player, playerDataId)
         local s = player:GetSprite()
         player:GetEffects():AddNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
         --Check if revival happening
-        if(s:IsPlaying("MechDeath") or s:IsPlaying("Death") or s:IsPlaying("HoleDeath") or s:IsPlaying("LostDeath")) then
+        if(Character:PlayingDeathAnim(player)) then
             mechaDied[playerDataId] = true
 
             --Allow death nudges with self destruct modules
-            if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 3 then
+            if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
                 if Game():GetFrameCount() % DEAD_NUDGE_FREQ == 0 then                   
                     if player:GetMovementInput():Length() > .25 then
                         player:AddKnockback(EntityRef(player), player:GetMovementInput() * DEAD_NUDGE_STR, DEAD_NUDGE_FREQ // 2, false)
@@ -527,12 +556,13 @@ function Character:HandleRevival(player, playerDataId)
         --Check if death animation complete, then xplode
         elseif mechaDied[playerDataId] and not player:IsDead() then
 
+            local destructSizeMult = math.max(1, player.SpriteScale:Length())
             if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
-                Game():BombExplosionEffects(player.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .8, true, false, DamageFlag.DAMAGE_EXPLOSION)
+                Game():BombExplosionEffects(player.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .8 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
-                Game():BombExplosionEffects(player.Position, 100, player.TearFlags, nil, player, 1, true, false, DamageFlag.DAMAGE_EXPLOSION)
+                Game():BombExplosionEffects(player.Position, 100, player.TearFlags, nil, player, 1 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) == 3 then
-                Game():BombExplosionEffects(player.Position, 150, player.TearFlags, nil, player, 1.5, true, false, DamageFlag.DAMAGE_EXPLOSION)
+                Game():BombExplosionEffects(player.Position, 150, player.TearFlags, nil, player, 1.5 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
                 --Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 2, true, false, DamageFlag.DAMAGE_EXPLOSION)
                 Game():GetRoom():MamaMegaExplosion(player.Position)
@@ -592,14 +622,14 @@ function Character:CheckRubbleDeath(npc)
     if player == nil then
         return nil
     end
-    if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
+    if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 3 then
         --Drop goodies
         local rng = player:GetCollectibleRNG(MechUtil.Items.SELFDESTRUCTMODULE)
         local wop = WeightedOutcomePicker()
         --No drop
-        wop:AddOutcomeWeight(1, 75)
+        wop:AddOutcomeWeight(1, 50)
         --Micro battery
-        wop:AddOutcomeWeight(2, 75)
+        wop:AddOutcomeWeight(2, 100)
         --AAA battery
         wop:AddOutcomeWeight(3, 1)
         --Cartridge
@@ -620,6 +650,8 @@ function Character:CheckRubbleDeath(npc)
         wop:AddOutcomeWeight(11, 1)
         --Old capacitor
         wop:AddOutcomeWeight(12, 1)
+        --Lil Battery
+        wop:AddOutcomeWeight(13, 10)
 
         local outcome = wop:PickOutcome(rng)
 
@@ -668,6 +700,10 @@ function Character:CheckRubbleDeath(npc)
         elseif outcome == 12 then
             local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_OLD_CAPACITOR, npc.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
+            pickup:AppearFast()
+        elseif outcome == 13 then
+            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, npc.Position, rng:RandomVector() * 1.5, player)
+            local pickup = battery:ToPickup()
             pickup:AppearFast()
         end
 
@@ -831,7 +867,12 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
                 
             else
                 laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
-                laser.CollisionDamage = player.Damage
+                if player:IsCoopGhost() then
+                    laser.CollisionDamage = player.Damage / 4
+                else
+                    laser.CollisionDamage = player.Damage
+                end
+                
                 laser:SetDisableFollowParent(true)
                 laser:SetOneHit(true)
             end
@@ -849,7 +890,7 @@ end
 
 function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     --Pocket as Minisaac
-    if playerUsingItem:GetPlayerType() == MechUtil.Players.MINISAAC then
+    if playerUsingItem:GetPlayerType() == MechUtil.Players.MINISAAC and playerUsingItem.ControlsEnabled then
         playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
         playerUsingItem:SetMinDamageCooldown(180)
         playerUsingItem:PlayExtraAnimation("CallMech")
@@ -865,7 +906,7 @@ function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags
     --Pocket as Mechasaac
     --Throwable item logic from Aeronaut
     local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem)
-    if usedCard[playerDataId] or usedPill[playerDataId] then
+    if usedCard[playerDataId] or usedPill[playerDataId] or not playerUsingItem.ControlsEnabled then
         return {Discharge = false, Remove = false, ShowAnim = false}
     end
 
@@ -1116,15 +1157,16 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             if player:GetCollectibleNum(MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
-            player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
-            lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
-            player:SetMinDamageCooldown(dmgCooldown)
 
             if player:GetCollectibleNum(MechUtil.Items.PAINMODULE) > 0 then
                 player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
                 SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
             end
             
+            player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
+            lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+            player:SetMinDamageCooldown(dmgCooldown)
+
            
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 player:PlayExtraAnimation("Hit")          
@@ -1186,6 +1228,9 @@ end
 --Checks if charge was changed by external sources, multiplies change in charge accordingly
 --Charge drain increases the longer mecha form has lasted
 function Character:HandleMechaCoreActiveDrain(player, playerDataId)
+    if player:IsCoopGhost() or mechaDied[playerDataId] then
+        return
+    end
     if  lastCoreCharge[playerDataId] == nil then
         lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
     end

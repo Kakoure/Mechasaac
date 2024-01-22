@@ -352,7 +352,7 @@ function SupportDrone:IdentifyTarget(drone)
         data.Mechasaac_DronePOI = nil
         for _, entity in ipairs(potentialTargets) do
             local door = entity:ToDoor()
-            if ((entity:GetType() == GridEntityType.GRID_ROCKT or entity:GetType() == GridEntityType.GRID_ROCK_SS) and entity.State ~= 2) or (door and door.TargetRoomType == RoomType.ROOM_SECRET and door:CanBlowOpen() and level:GetRoomByIdx(door.TargetRoomIndex, -1).DisplayFlags == 0) or (entity:GetGridIndex() == room:GetDungeonRockIdx()) then
+            if ((entity:GetType() == GridEntityType.GRID_ROCKT or entity:GetType() == GridEntityType.GRID_ROCK_SS) and entity.State ~= 2) or (door and door.TargetRoomType == RoomType.ROOM_SECRET and door:CanBlowOpen() and level:GetRoomByIdx(door.TargetRoomIndex, -1).DisplayFlags == 0) or (entity:GetGridIndex() == room:GetDungeonRockIdx() and entity:ToRock() ~= nil) then
                 local dist = (entity.Position - drone.Player.Position):LengthSquared()
                 if not data.Mechasaac_DronePOI then
                     data.Mechasaac_DronePOI = entity

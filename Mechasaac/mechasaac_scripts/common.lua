@@ -137,6 +137,7 @@ MechUtil.ImagePaths = {
     DRONELASERIMPACT = "gfx/effects/mechaDroneSlowLaserImpact.png",
     STATICLASER = "gfx/effects/mechaStaticLaser.png",
     STATICLASERLARGE = "gfx/effects/mechaStaticBigLaser.png",
+    MECHALOCALGHOST = "gfx/extra/mechaCoopGhost.png"
 }
 
 MechUtil.WhiteList = {}
@@ -218,7 +219,9 @@ MechUtil.WhiteList.GREEDMODULE = {
 
 MechUtil.BlackList.GREEDMODULE = {}
 
+--Should be on damaged on on contact related items
 MechUtil.WhiteList.SELFDESTRUCTMODULE = {
+    --On damaged
     [CollectibleType.COLLECTIBLE_ANEMIC] = true,
     [CollectibleType.COLLECTIBLE_BEST_BUD] = true,
     [CollectibleType.COLLECTIBLE_BLOODY_LUST] = true,
@@ -252,6 +255,14 @@ MechUtil.WhiteList.SELFDESTRUCTMODULE = {
     [CollectibleType.COLLECTIBLE_CELTIC_CROSS] = true,
     [CollectibleType.COLLECTIBLE_VIRGO] = true,
     [CollectibleType.COLLECTIBLE_CAMBION_CONCEPTION] = true,
+
+    --On contact
+    [CollectibleType.COLLECTIBLE_VIRUS] = true,
+    [CollectibleType.COLLECTIBLE_SERPENTS_KISS] = true,
+    [CollectibleType.COLLECTIBLE_MOMS_HEELS] = true,
+    [CollectibleType.COLLECTIBLE_MIDAS_TOUCH] = true,
+    [CollectibleType.COLLECTIBLE_E_COLI] = true,
+
 }
 
 MechUtil.BlackList.SELFDESTRUCTMODULE = {}
@@ -454,7 +465,7 @@ function MechUtil.Funcs:GetAimBoundedVector(dirVector)
         
     if angle >= -135 and angle <= -45 then
         directionVect = Vector(0, -1) --Up
-    elseif angle >= -45 and angle <= 45 then
+    elseif angle > -45 and angle < 45 then
         directionVect = Vector(1, 0) --Right
     elseif angle >= 45 and angle <=135 then
         directionVect = Vector(0, 1) --Down
@@ -487,6 +498,25 @@ function MechUtil.Funcs:GetAllGridEntities(room)
     end
 
     return retList
+end
+
+--movable as in can grapple hook it 
+function MechUtil.Funcs:IsMovablePickup(pickup)
+    if pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_BED or pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_SHOPITEM or pickup.Variant == PickupVariant.PICKUP_TROPHY or MechUtil.Funcs:IsChestPickup(pickup) then
+        return false
+    end
+
+
+    return true
+end
+
+function MechUtil.Funcs:IsChestPickup(pickup)
+    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_BIGCHEST or pickup.Variant == PickupVariant.PICKUP_BOMBCHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_ETERNALCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_OLDCHEST or  pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or  pickup.Variant == PickupVariant.PICKUP_MEGACHEST or  pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or  pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or  pickup.Variant == PickupVariant.PICKUP_MOMSCHEST then
+        return true
+    end
+
+
+    return false
 end
 
 function MechUtil.Funcs:IsModule(collectibleType) 
@@ -567,7 +597,9 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     else
         if not MechUtil.BlackList.MISSILEMODULE[collectibleType] then
             --apparently some ppl make bomb items that dont use the AddBombs value
-            if config.AddBombs > 0 or string.find(config.Name, "Bombs") then
+            --allcap for vanilla (blood bombs falls under this category and uses localized thing for string)
+            if config.AddBombs > 0 or string.find(string.lower(config.Name), "bombs") then
+                
                 retList[#retList+1] = MechUtil.Items.MISSILEMODULE
                 normalModAdded = true
             end
