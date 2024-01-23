@@ -209,7 +209,7 @@ function Harpoon:HandleState(effect)
             local closestLen = nil
             for _, entity in ipairs(potentialTargets) do
                 local pickup = entity:ToPickup()
-                if pickup ~= nil and MechUtil.Funcs:IsMovablePickup(pickup) and not baseData.MechasaacHarpoonHitTable[GetPtrHash(entity)] then
+                if pickup ~= nil and MechUtil.Funcs:IsHarpoonablePickup(pickup) and not (MechUtil.Funcs:IsChestPickup(pickup) and pickup.SubType == ChestSubType.CHEST_OPENED) and not baseData.MechasaacHarpoonHitTable[GetPtrHash(entity)] then
                     if not closestLen or (entity.Position - effect.Position):LengthSquared() < closestLen then
                         closestLen = (entity.Position - effect.Position):LengthSquared()
                         hitTarget = entity
@@ -218,8 +218,23 @@ function Harpoon:HandleState(effect)
             end
             --pickup hit
             if hitTarget ~= nil then
-                effect:GetData().MechasaacHarpoonHitPickup = hitTarget
-                SFXManager():Play(SoundEffect.SOUND_FETUS_LAND)
+                if MechUtil.Funcs:IsChestPickup(hitTarget:ToPickup()) then
+                    if MechUtil.Funcs:IsFreeChestPickup(hitTarget:ToPickup()) then
+                        if hitTarget:ToPickup():TryOpenChest(Harpoon:GetPlayer(effect)) then
+                            SFXManager():Play(SoundEffect.SOUND_FETUS_LAND)
+                        else 
+                            SFXManager():Play(SoundEffect.SOUND_SCYTHE_BREAK)
+                        end
+                    else
+                        SFXManager():Play(SoundEffect.SOUND_SCYTHE_BREAK)
+                    end
+                   
+                    
+                else
+                    effect:GetData().MechasaacHarpoonHitPickup = hitTarget
+                    SFXManager():Play(SoundEffect.SOUND_FETUS_LAND)
+                end             
+                
                 effect:GetSprite():Play("Impact", true)
                 baseData.MechasaacHarpoonHitTable[GetPtrHash(hitTarget)] = true
                 effect:GetData().MechasaacHarpoonState = "returning"

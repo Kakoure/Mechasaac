@@ -500,9 +500,9 @@ function MechUtil.Funcs:GetAllGridEntities(room)
     return retList
 end
 
---movable as in can grapple hook it 
-function MechUtil.Funcs:IsMovablePickup(pickup)
-    if pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_BED or pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_SHOPITEM or pickup.Variant == PickupVariant.PICKUP_TROPHY or MechUtil.Funcs:IsChestPickup(pickup) then
+--hook em longhorns
+function MechUtil.Funcs:IsHarpoonablePickup(pickup)
+    if pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_BIGCHEST or pickup.Variant == PickupVariant.PICKUP_BED or pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_SHOPITEM or pickup.Variant == PickupVariant.PICKUP_TROPHY then
         return false
     end
 
@@ -511,7 +511,16 @@ function MechUtil.Funcs:IsMovablePickup(pickup)
 end
 
 function MechUtil.Funcs:IsChestPickup(pickup)
-    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_BIGCHEST or pickup.Variant == PickupVariant.PICKUP_BOMBCHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_ETERNALCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_OLDCHEST or  pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or  pickup.Variant == PickupVariant.PICKUP_MEGACHEST or  pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or  pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or  pickup.Variant == PickupVariant.PICKUP_MOMSCHEST then
+    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_BOMBCHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_ETERNALCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_OLDCHEST or pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or  pickup.Variant == PickupVariant.PICKUP_MEGACHEST or  pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or  pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or  pickup.Variant == PickupVariant.PICKUP_MOMSCHEST or pickup.Variant == PickupVariant.PICKUP_REDCHEST then
+        return true
+    end
+
+
+    return false
+end
+
+function MechUtil.Funcs:IsFreeChestPickup(pickup)
+    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or  pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or pickup.Variant == PickupVariant.PICKUP_MOMSCHEST or pickup.Variant == PickupVariant.PICKUP_REDCHEST then
         return true
     end
 

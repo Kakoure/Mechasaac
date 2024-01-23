@@ -1352,6 +1352,7 @@ end
 
 function Character:DoBeep(player, playerDataId)
     SFXManager():Play(MechUtil.SFX.WARNBEEP, 3, 0, false, 1)
+    player:SetColor(Color(1, .6, .05, 1), 15, 1, true, false)
     mechLastBeepFrame[playerDataId] = Game():GetFrameCount()
 end
 

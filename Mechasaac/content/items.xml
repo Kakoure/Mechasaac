@@ -1,26 +1,26 @@
-<items gfxroot = "gfx/items/" version="1">
-    <active id="2" name="Call Mech"  description="Call in the big guns" maxcharges = "600" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
-    <active id="3" name="Power Core"  description="Charge = Health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
-    <familiar id="4" name="Robo-Baby 3.0?" description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png" hidden="true"/>
-    <passive id="5" name="Durability Module"  description="Beefier Core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="6" name="Laser Module"  description="Bonus Lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="7" name="Missile Module"  description="Heavy Artillery" gfx="Missile Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="8" name="Harpoon Module"  description="Sharp Addon" gfx="Harpoon Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="9" name="Greed Module"  description="Greedier Mecha" gfx="Greed Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <familiar id="10" name="Drone Module"  description="Mecha Friend" gfx="Drone Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="11" name="Self-Destruct Module"  description="Explosive Exit" gfx="Self-Destruct Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <active id="12" name="Power Core Mk I"  description="Charge = Health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="13" name="Power Core Mk II"  description="Charge = Health" maxcharges = "1800" chargetype="normal" initcharge="1800" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="14" name="Power Core Mk III"  description="Charge = Health" maxcharges = "2400" chargetype="normal" initcharge="2400" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="15" name="Power Core Mk IV"  description="Charge = Health" maxcharges = "3000" chargetype="normal" initcharge="3000" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="16" name="Power Core Mk V"  description="Charge = Health" maxcharges = "3600" chargetype="normal" initcharge="3600" gfx="power_core.png" hidden="true" tags="quest"/>
-    <passive id="17" name="Pain Module"  description="Synthetic Suffering" gfx="Pain Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="18" name="Angelic Module"  description="Holy Lasers" gfx="Angelic Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="19" name="Demonic Module"  description="Unholy Lasers" gfx="Demonic Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="20" name="Implosion Module"  description="Black Hole Explosion" gfx="Implosion Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="21" name="Arcade Module"  description="RC Harpoons" gfx="Arcade Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="22" name="Dice Module"  description="Upgrade Options" gfx="Dice Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="23" name="3rRor_M0dule"  description="ACCESS_VIOLATION: 0XFFFFFFFFFFFFFFFF" gfx="Error Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="24" name="OLD_DATA"  description="IAMLRNED2MCH" gfx="OLD_DATA.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="25" name="Locked Module"  description="Chain Harpoons" gfx="Locked Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+<items gfxroot = "gfx/items/" deathanm2="gfx/death_items.anm2" version="1">
+    <active id="0" name="Call Mech"  description="Call in the big guns" maxcharges = "600" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
+    <active id="1" name="Power Core"  description="Charge = Health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
+    <familiar id="2" name="Robo-Baby 3.0?" description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png" hidden="true"/>
+    <passive id="3" name="Durability Module"  description="Beefier Core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="4" name="Laser Module"  description="Bonus Lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="5" name="Missile Module"  description="Heavy Artillery" gfx="Missile Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="6" name="Harpoon Module"  description="Sharp Addon" gfx="Harpoon Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="7" name="Greed Module"  description="Greedier Mecha" gfx="Greed Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <familiar id="8" name="Drone Module"  description="Mecha Friend" gfx="Drone Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="9" name="Self-Destruct Module"  description="Explosive Exit" gfx="Self-Destruct Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <active id="10" name="Power Core Mk I"  description="Charge = Health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="11" name="Power Core Mk II"  description="Charge = Health" maxcharges = "1800" chargetype="normal" initcharge="1800" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="12" name="Power Core Mk III"  description="Charge = Health" maxcharges = "2400" chargetype="normal" initcharge="2400" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="13" name="Power Core Mk IV"  description="Charge = Health" maxcharges = "3000" chargetype="normal" initcharge="3000" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="14" name="Power Core Mk V"  description="Charge = Health" maxcharges = "3600" chargetype="normal" initcharge="3600" gfx="power_core.png" hidden="true" tags="quest"/>
+    <passive id="15" name="Pain Module"  description="Synthetic Suffering" gfx="Pain Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="16" name="Angelic Module"  description="Holy Lasers" gfx="Angelic Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="17" name="Demonic Module"  description="Unholy Lasers" gfx="Demonic Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="18" name="Implosion Module"  description="Black Hole Explosion" gfx="Implosion Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="19" name="Arcade Module"  description="RC Harpoons" gfx="Arcade Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="20" name="Dice Module"  description="Upgrade Options" gfx="Dice Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="21" name="3rRor_M0dule"  description="ACCESS_VIOLATION: 0XFFFFFFFFFFFFFFFF" gfx="Error Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="22" name="OLD_DATA"  description="IAMLRNED2MCH" gfx="OLD_DATA.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="23" name="Locked Module"  description="Chain Harpoons" gfx="Locked Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
 </items>
