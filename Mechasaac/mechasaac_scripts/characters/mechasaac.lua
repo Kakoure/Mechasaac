@@ -9,6 +9,7 @@ local mechaDied = {}
 local ejectedDied = {}
 local wasMecha = {}
 local wasMini = {}
+local callMechTriggered = {}
 --Laser Passive Stuff
 local mechaUnstableFired = {}
 local mechaUnstableTotalFired = {}
@@ -122,6 +123,7 @@ end
 function Character:PostNewRoom()
     Character:ResetActiveHarpoons()
     Character:ReturnPowerCoreOnNewRoom()
+    Character:ForceSpawnMecha()
 end
 
 function Character:PostNPCDeath(npc)
@@ -599,12 +601,31 @@ function Character:HandleRevival(player, playerDataId)
         end
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC then
          --Revive as mech if revival items are used
-         if ejectedDied[playerDataId] and not player:IsDead() then
-            player:ChangePlayerType(MechUtil.Players.MECHA)
+        if ejectedDied[playerDataId] and not player:IsDead() then
+            --player:ChangePlayerType(MechUtil.Players.MECHA)
         end
 
 
         ejectedDied[playerDataId] = player:IsDead()
+    end
+end
+--prevents bug preventing transform if anim skipped by changing rooms
+function Character:ForceSpawnMecha()
+    for i = 0, Game():GetNumPlayers() - 1 do
+        local player = Isaac.GetPlayer(i)
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+        if callMechTriggered[playerDataId] == nil then
+            callMechTriggered[playerDataId] = false
+        end
+        if callMechTriggered[playerDataId] then
+            player:ChangePlayerType(MechUtil.Players.MECHA)
+            SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
+            player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+            SFXManager():Stop(SoundEffect.SOUND_FART)
+            Game():ShakeScreen(30)
+            Game():MakeShockwave(player.Position, .1, .025, 10)
+            callMechTriggered[playerDataId] = false
+        end
     end
 end
 
@@ -891,6 +912,7 @@ end
 function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     --Pocket as Minisaac
     if playerUsingItem:GetPlayerType() == MechUtil.Players.MINISAAC and playerUsingItem.ControlsEnabled then
+        
         playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
         playerUsingItem:SetMinDamageCooldown(180)
         playerUsingItem:PlayExtraAnimation("CallMech")
@@ -898,6 +920,8 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         --Record excess charge
         local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem)
         overChargePercent[playerDataId] = playerUsingItem:GetBatteryCharge(activeSlot) / playerUsingItem:GetActiveMaxCharge(activeSlot)
+        --prevent bug out on change room fast
+        callMechTriggered[playerDataId] = true
         return
     end
 end

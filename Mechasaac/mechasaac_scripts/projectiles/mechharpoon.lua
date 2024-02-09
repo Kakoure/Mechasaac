@@ -225,6 +225,9 @@ function Harpoon:HandleState(effect)
                         else 
                             SFXManager():Play(SoundEffect.SOUND_SCYTHE_BREAK)
                         end
+                    elseif MechUtil.Funcs:IsSmallChestPickup(hitTarget:ToPickup()) then
+                        effect:GetData().MechasaacHarpoonHitPickup = hitTarget
+                        SFXManager():Play(SoundEffect.SOUND_FETUS_LAND)
                     else
                         SFXManager():Play(SoundEffect.SOUND_SCYTHE_BREAK)
                     end

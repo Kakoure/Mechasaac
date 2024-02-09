@@ -159,7 +159,9 @@ MechUtil.BlackList.DURABILITYMODULE = {}
 --Should be bomb related items
 MechUtil.WhiteList.MISSILEMODULE = {
     [CollectibleType.COLLECTIBLE_BOGO_BOMBS] = true,
-    [CollectibleType.COLLECTIBLE_BOMB_BAG] = true,    
+    [CollectibleType.COLLECTIBLE_BOMB_BAG] = true,
+    [CollectibleType.COLLECTIBLE_DR_FETUS] = true,
+    [CollectibleType.COLLECTIBLE_EPIC_FETUS] = true,
 }
 
 MechUtil.BlackList.MISSILEMODULE = {}
@@ -219,7 +221,7 @@ MechUtil.WhiteList.GREEDMODULE = {
 
 MechUtil.BlackList.GREEDMODULE = {}
 
---Should be on damaged on on contact related items
+--Should be on damaged on on contact related items, or kamikaze thingies
 MechUtil.WhiteList.SELFDESTRUCTMODULE = {
     --On damaged
     [CollectibleType.COLLECTIBLE_ANEMIC] = true,
@@ -262,6 +264,11 @@ MechUtil.WhiteList.SELFDESTRUCTMODULE = {
     [CollectibleType.COLLECTIBLE_MOMS_HEELS] = true,
     [CollectibleType.COLLECTIBLE_MIDAS_TOUCH] = true,
     [CollectibleType.COLLECTIBLE_E_COLI] = true,
+
+    --Kamikaze buds
+    [CollectibleType.COLLECTIBLE_BOBS_BRAIN] = true,
+    [CollectibleType.COLLECTIBLE_BBF] = true,
+    [CollectibleType.COLLECTIBLE_FIRE_MIND] = true, --u are the kamikaze bud in this instance
 
 }
 
@@ -511,12 +518,18 @@ function MechUtil.Funcs:IsHarpoonablePickup(pickup)
 end
 
 function MechUtil.Funcs:IsChestPickup(pickup)
-    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_BOMBCHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_ETERNALCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_OLDCHEST or pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or  pickup.Variant == PickupVariant.PICKUP_MEGACHEST or  pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or  pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or  pickup.Variant == PickupVariant.PICKUP_MOMSCHEST or pickup.Variant == PickupVariant.PICKUP_REDCHEST then
+    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_BOMBCHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_ETERNALCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_OLDCHEST or pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or pickup.Variant == PickupVariant.PICKUP_MEGACHEST or pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or pickup.Variant == PickupVariant.PICKUP_MOMSCHEST or pickup.Variant == PickupVariant.PICKUP_REDCHEST then
         return true
     end
 
 
     return false
+end
+
+function MechUtil.Funcs:IsSmallChestPickup(pickup)
+    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_BOMBCHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_ETERNALCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_OLDCHEST or pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or  pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or pickup.Variant == PickupVariant.PICKUP_REDCHEST then
+        return true
+    end
 end
 
 function MechUtil.Funcs:IsFreeChestPickup(pickup)
