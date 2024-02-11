@@ -9,7 +9,8 @@ local mechaDied = {}
 local ejectedDied = {}
 local wasMecha = {}
 local wasMini = {}
-local callMechTriggered = {}
+local mechTransformStarted = {}
+local mechLandingTriggered = {}
 --Laser Passive Stuff
 local mechaUnstableFired = {}
 local mechaUnstableTotalFired = {}
@@ -527,17 +528,16 @@ function Character:HandleAnimationEvents(player, playerDataId)
         end
         --Check for mech landed
         if player:GetSprite():IsEventTriggered("Impact") then
-            SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
-            player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
-            SFXManager():Stop(SoundEffect.SOUND_FART)
-            Game():ShakeScreen(30)
-            Game():MakeShockwave(player.Position, .1, .025, 10)
-            callMechTriggered[playerDataId] = false
+            Character:TriggerMechLanding(player)
         end
 
         if player:GetSprite():IsEventTriggered("SwapComplete") then
-            player.ControlsEnabled = true
-            player:ClearEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
+            Character:FinishMechTransform(player)
+        end
+
+        --failsafe for bulb shenanegains 
+        if mechTransformStarted[playerDataId] and player:IsExtraAnimationFinished() then
+            Character:FinishMechTransform(player)
         end
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC then
         --Check for mech call
@@ -549,9 +549,45 @@ function Character:HandleAnimationEvents(player, playerDataId)
             player:ChangePlayerType(MechUtil.Players.MECHA)
             player:PlayExtraAnimation("MechReturn")
         end
+
+        --failsafe for bulb shenanegains 
+        if mechTransformStarted[playerDataId] and player:IsExtraAnimationFinished() then
+            player:ChangePlayerType(MechUtil.Players.MECHA)
+            player:PlayExtraAnimation("MechReturn")
+        end
     end
 
     
+end
+
+function Character:TriggerMechLanding(player)
+    SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
+    player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+    SFXManager():Stop(SoundEffect.SOUND_FART)
+    Game():ShakeScreen(30)
+    Game():MakeShockwave(player.Position, .1, .025, 10)
+    mechLandingTriggered[MechUtil.Funcs:GetPlayerID(player)] = true
+end
+
+function Character:FinishMechTransform(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if not mechLandingTriggered[(MechUtil.Funcs:GetPlayerID(player))] then
+        Character:TriggerMechLanding(player)
+    end
+    player.ControlsEnabled = true
+    player:ClearEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
+    player:FullCharge(ActiveSlot.SLOT_POCKET, true)
+    mechTransformStarted[playerDataId] = false
+end
+
+function Character:StartMechDeath(player)
+    player:PlayExtraAnimation("MechDeath")
+    player:SetMinDamageCooldown(300)
+    SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
+    player.ControlsEnabled = false
+    if player:GetData().Mechasaac_UsingPowerCore then
+        player:GetData().Mechasaac_UsingPowerCore = false
+    end
 end
 
 function Character:PlayingDeathAnim(player)
@@ -642,17 +678,12 @@ function Character:ForceSpawnMecha()
     for i = 0, Game():GetNumPlayers() - 1 do
         local player = Isaac.GetPlayer(i)
         local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-        if callMechTriggered[playerDataId] == nil then
-            callMechTriggered[playerDataId] = false
+        if mechTransformStarted[playerDataId] == nil then
+            mechTransformStarted[playerDataId] = false
+            mechLandingTriggered[playerDataId] = true
         end
-        if callMechTriggered[playerDataId] then
-            player:ChangePlayerType(MechUtil.Players.MECHA)
-            SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
-            player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
-            SFXManager():Stop(SoundEffect.SOUND_FART)
-            Game():ShakeScreen(30)
-            Game():MakeShockwave(player.Position, .1, .025, 10)
-            callMechTriggered[playerDataId] = false
+        if mechTransformStarted[playerDataId] then
+            Character:FinishMechTransform(player)
         end
     end
 end
@@ -949,7 +980,8 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem)
         overChargePercent[playerDataId] = playerUsingItem:GetBatteryCharge(activeSlot) / playerUsingItem:GetActiveMaxCharge(activeSlot)
         --prevent bug out on change room fast
-        callMechTriggered[playerDataId] = true
+        mechTransformStarted[playerDataId] = true
+        mechLandingTriggered[playerDataId] = false
         return
     end
 end
@@ -1229,14 +1261,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 player:PlayExtraAnimation("Hit")          
             else
-                player:DischargeActiveItem(ActiveSlot.SLOT_POCKET)
-                player:PlayExtraAnimation("MechDeath")
-                player:SetMinDamageCooldown(300)
-                SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
-                player.ControlsEnabled = false
-                if player:GetData().Mechasaac_UsingPowerCore then
-                    player:GetData().Mechasaac_UsingPowerCore = false
-                end
+                Character:StartMechDeath(player)
             end
             
 
@@ -1270,13 +1295,7 @@ function Character:CoreRoomDrain(rng, spawnPos)
             
              --Explode if charge goes negative
             if player:GetActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 then
-                player:PlayExtraAnimation("MechDeath")
-                player:SetMinDamageCooldown(300)
-                SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
-                player.ControlsEnabled = false
-                if player:GetData().Mechasaac_UsingPowerCore then
-                    player:GetData().Mechasaac_UsingPowerCore = false
-                end
+                Character:StartMechDeath(player)
             end
         end   
     end
@@ -1310,6 +1329,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
          local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
          local chargeToAdd = (chargeDiff * CHARGETOCOREMULT * CHARGEDRAINRATE) - chargeDiff
          player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
+
     end
     if player:GetPlayerType() == MechUtil.Players.MINISAAC then
         --Handle external charge change (battery, room clear, etc.)
@@ -1327,35 +1347,22 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         if lastCoreOverheat[playerDataId] ~= overheat then
             player:AddCacheFlags(CacheFlag.CACHE_DAMAGE)
             player:EvaluateItems()
-           
         end
 
         lastChargePercentage[playerDataId] = chargePercentage
-        --Check for out of charge, die
-        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 then
-            player:PlayExtraAnimation("MechDeath")
-            player:SetMinDamageCooldown(300)
-            SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
-            player.ControlsEnabled = false
-            if player:GetData().Mechasaac_UsingPowerCore then
-                player:GetData().Mechasaac_UsingPowerCore = false
-            end
+        --Check for out of charge, die (not during transform tho)
+        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 and not mechTransformStarted[playerDataId] then
+            Character:StartMechDeath(player)
         end
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
         --Gain charge normally removed to add dealing dmg as alternative to stalling
         if Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT then
             player:AddActiveCharge(CHARGEGAINRATE, ActiveSlot.SLOT_POCKET, false, false, false)
         end        
-    elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 then
+    elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] then
         --Prevent locking up as mecha
         if not mechaDied[playerDataId] then
-            player:PlayExtraAnimation("MechDeath")
-            player:SetMinDamageCooldown(300)
-            SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
-            player.ControlsEnabled = false
-            if player:GetData().Mechasaac_UsingPowerCore then
-                player:GetData().Mechasaac_UsingPowerCore = false
-            end
+            Character:StartMechDeath(player)
         end
        
     end
