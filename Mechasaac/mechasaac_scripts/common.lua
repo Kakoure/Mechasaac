@@ -156,10 +156,6 @@ MechUtil.WhiteList.DURABILITYMODULE = {
     [CollectibleType.COLLECTIBLE_MARROW] = true,
     [CollectibleType.COLLECTIBLE_PJS] = true,
     [CollectibleType.COLLECTIBLE_CANCER] = true,
-    [CollectibleType.COLLECTIBLE_METAL_PLATE] = true,
-    [CollectibleType.COLLECTIBLE_CONE_HEAD] = true,
-    [CollectibleType.COLLECTIBLE_JELLY_BELLY] = true,
-    [CollectibleType.COLLECTIBLE_BLANKET] = true,
 }
 
 MechUtil.BlackList.DURABILITYMODULE = {}
@@ -225,6 +221,8 @@ MechUtil.WhiteList.GREEDMODULE = {
     [CollectibleType.COLLECTIBLE_SACK_OF_SACKS] = true,
     [CollectibleType.COLLECTIBLE_STRAW_MAN] = true,
     [CollectibleType.COLLECTIBLE_FANNY_PACK] = true,
+    [CollectibleType.COLLECTIBLE_KEEPERS_SACK] = true,
+    [CollectibleType.COLLECTIBLE_KEEPERS_KIN] = true,
 }
 
 MechUtil.BlackList.GREEDMODULE = {}
@@ -265,6 +263,7 @@ MechUtil.WhiteList.SELFDESTRUCTMODULE = {
     [CollectibleType.COLLECTIBLE_CELTIC_CROSS] = true,
     [CollectibleType.COLLECTIBLE_VIRGO] = true,
     [CollectibleType.COLLECTIBLE_CAMBION_CONCEPTION] = true,
+    [CollectibleType.COLLECTIBLE_CANCER] = true,
 
     --On contact
     [CollectibleType.COLLECTIBLE_VIRUS] = true,
