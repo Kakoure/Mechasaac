@@ -1,5 +1,6 @@
 local MechUtil = require("mechasaac_scripts.common")
 local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
+local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local SupportDrone = {}
 
 
@@ -76,6 +77,16 @@ function SupportDrone:PostMechDoubleTap(player, dir)
         end
     end
 
+end
+
+function SupportDrone:PostMechSelfDestruct(player)
+    local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, false, false)
+    for _, entity in ipairs(familiars) do
+        local familiar = entity:ToFamiliar()
+        if GetPtrHash(familiar.Player) == GetPtrHash(player) then
+            SupportDrone:BlowUp(familiar, player)
+        end
+    end
 end
 
 function SupportDrone:PostNewRoom()
@@ -249,6 +260,12 @@ function SupportDrone:UpdateDronePos(drone)
         end
         local dirEnemyToPlayer = (drone.Player.Position - data.Mechasaac_DroneTarget.Position):Normalized()
         local droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * (data.Mechasaac_DroneTarget.Size + drone.Size) * 2)
+        --If mech dying go ontop of target if can self destruct
+        if drone.Player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and data.Mechasaac_DroneLvl >= 2 then
+            if Mechasaac:PlayingDeathAnim(drone.Player) or drone.Player:IsDead() then
+                droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * .2)
+            end
+        end
         drone.Velocity = MechUtil.Funcs:Lerpv(drone.Velocity, (droneTargetPos - drone.Position) * .5, .2)
 
         if drone.Velocity:Length() > DRONE_MAX_CHASE_SPEED then
@@ -300,7 +317,7 @@ function SupportDrone:IdentifyTarget(drone)
         local potentialTargets = Isaac.FindInRadius(drone.Player.Position, 1000, EntityPartition.ENEMY)
         local closestDist
         for _, entity in ipairs(potentialTargets) do
-            if entity:IsVulnerableEnemy() then
+            if entity:IsVulnerableEnemy() and not entity:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and entity.Type ~= MechUtil.EntityTypes.MECHA_RUBBLE then
                 local dist = (entity.Position - drone.Player.Position):LengthSquared()
                 if not data.Mechasaac_DroneTarget then
                     data.Mechasaac_DroneTarget = entity
@@ -459,6 +476,19 @@ function SupportDrone:FireHarpoon(drone, player)
 
 end
 
+function SupportDrone:BlowUp(drone, player)
+    local data = drone:GetData()
+    if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE, false) < 1 or data.Mechasaac_DroneLvl < 2 then
+        return nil
+    end
+    if data.Mechasaac_DroneLvl <= 3 then
+        Game():BombExplosionEffects(drone.Position, 25, TearFlags.TEAR_NORMAL, nil, drone, .5, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+    else 
+        Game():BombExplosionEffects(drone.Position, 50, TearFlags.TEAR_NORMAL, nil, drone, .8, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+    end
+    
+
+end
 
 function SupportDrone:ResetActiveHarpoons(drone)
     drone:GetData().Mechasaac_ActiveHarpoons = 0

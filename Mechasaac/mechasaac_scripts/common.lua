@@ -31,6 +31,7 @@ MechUtil.Items = {
     ERRORMODULE = Isaac.GetItemIdByName("3rRor_M0dule"),
     OLDDATA = Isaac.GetItemIdByName("OLD_DATA"),
     LOCKEDMODULE = Isaac.GetItemIdByName("Locked Module"),
+    DEFENSEMODULE = Isaac.GetItemIdByName("Defense Module"),
 }
 
 --Mech Card Upgrade Items--
@@ -52,6 +53,8 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.ERRORMODULE] = true,
     [MechUtil.Items.OLDDATA] = true,
     [MechUtil.Items.LOCKEDMODULE] = true,
+    [MechUtil.Items.DEFENSEMODULE] = true,
+
 }
 
 MechUtil.CommonMechUpgrades = {
@@ -62,6 +65,7 @@ MechUtil.CommonMechUpgrades = {
     [MechUtil.Items.HARPOONMODULE] = true,
     [MechUtil.Items.GREEDMODULE] = true,
     [MechUtil.Items.SELFDESTRUCTMODULE] = true,
+    [MechUtil.Items.DEFENSEMODULE] = true,
 }
 
 MechUtil.SpecialMechUpgrades = {
@@ -86,7 +90,7 @@ MechUtil.Costumes = {
 }
 
 --EntityTypes--
-MechUtil.EnityTypes = {
+MechUtil.EntityTypes = {
     MECHA_RUBBLE = Isaac.GetEntityTypeByName("Mecha Rubble"),
     MECHA_MISSILE = Isaac.GetEntityTypeByName("Mecha Missile"),
     MECHA_HARPOON = Isaac.GetEntityTypeByName("Mecha Harpoon"),
@@ -107,6 +111,7 @@ MechUtil.EntitySubTypes = {
 MechUtil.FamiliarVariants = {
     ROBOBABY3TEST = Isaac.GetEntityVariantByName("Robo-Baby 3.0?"),
     MECHA_DRONE = Isaac.GetEntityVariantByName("Mecha Support Drone"),
+    MECHA_DEFENSE_DRONE = Isaac.GetEntityVariantByName("Mecha Defense Drone")
 }
 
 --SFX--
@@ -126,7 +131,10 @@ MechUtil.AnmPaths = {
     MECHA_HARPOONROPEBASE = "gfx/projectiles/mechaHarpoon/mechaHarpoonRope",
     MECHA_DRONE_EYE = "gfx/mechaSupportDroneEye.anm2",
     MECHA_DRONEBASE = "gfx/familiars/MechaDrone/mechaSupportDrone",
+    MECHA_DEFENSE_DRONE_EYE = "gfx/mechaDefenseDroneEye.anm2",
     MECHA_DRONE_EYEBASE = "gfx/familiars/MechaDrone/mechaSupportDroneEye",
+    MECHA_DEFENSE_DRONEBASE = "gfx/familiars/MechaDefenseDrone/mechaDefenseDrone",
+    MECHA_DEFENSE_DRONE_EYEBASE = "gfx/familiars/MechaDefenseDrone/mechaDefenseDroneEye",
     STATICLASER = "gfx/mechaStaticLaser.anm2",
     STATICLASERLARGE = "gfx/mechaStaticLaserLarge.anm2",
 }
@@ -282,6 +290,10 @@ MechUtil.WhiteList.LASERMODULE = {}
 
 MechUtil.BlackList.LASERMODULE = {}
 
+MechUtil.WhiteList.DEFENSEMODULE = {}
+
+MechUtil.BlackList.DEFENSEMODULE = {}
+
 MechUtil.RECOMMENDED_SHIFT_IDX = 35
 MechUtil.GRID_TILE_SIZE = 40
 MechUtil.HARPOON_CD = 30
@@ -291,6 +303,7 @@ MechUtil.Callbacks.POST_MECH_DOUBLETAP = {}
 MechUtil.Callbacks.POST_MECH_LASER = {}
 MechUtil.Callbacks.POST_MECH_MISSILE = {}
 MechUtil.Callbacks.POST_MECH_HARPOON = {}
+MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT = {}
 
 --Utility Functions--
 MechUtil.Funcs = {}
@@ -669,8 +682,20 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
         retList[#retList+1] = MechUtil.Items.LASERMODULE
     else
         if not MechUtil.BlackList.LASERMODULE[collectibleType] then
-            if normalModAdded == false then
+            if normalModAdded == false and config:HasTags(ItemConfig.TAG_OFFENSIVE) then
                 retList[#retList+1] = MechUtil.Items.LASERMODULE
+                normalModAdded = true
+            end
+        end
+    end
+
+    --Defense Module Rules
+    if MechUtil.WhiteList.DEFENSEMODULE[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.DEFENSEMODULE
+    else
+        if not MechUtil.BlackList.DEFENSEMODULE[collectibleType] then
+            if normalModAdded == false then
+                retList[#retList+1] = MechUtil.Items.DEFENSEMODULE
             end
         end
     end

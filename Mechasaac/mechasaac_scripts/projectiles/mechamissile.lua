@@ -107,10 +107,10 @@ function Missile:HandleCollision(bomb, collider, low)
 end
 
 function Missile:ExplodeMissile(bomb, targetPos) 
-    bomb:SetExplosionCountdown(0)
-    --targetPos = targetPos or bomb.Position
-    --Game():BombExplosionEffects(targetPos, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
-    --bomb:Remove()
+    --bomb:SetExplosionCountdown(0)
+    targetPos = targetPos or bomb.Position
+    Game():BombExplosionEffects(targetPos, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
+    bomb:Remove()
 end
 
 function Missile:InitPlayerLvl(bomb, player, level)

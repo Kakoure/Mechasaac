@@ -42,6 +42,7 @@ local CHARGEDRAINRATE = 2 --Charge drain per frame as mecha
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
 local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt as mecha
+local COMBATFRAMESONDMG = 90 --How much taking dmg accelerates overheat gague
 local OVERHEATCHARGEMOD = 1 --Impact of overheat on charge drain per level, per frame
 local overChargePercent = {} --Percentage Call mech was overcharged on usage
 local MINICHARGETIMEOUT = 30 --Frames wihtout dealing dmg before mini stops gaining charge to prevent stalling too hard
@@ -152,7 +153,7 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:CoreDyingStats(player, playerDataId)
     Character:LowCoreSoundWarning(player, playerDataId)
     Character:CallReadySoundIndicator(player, playerDataId)
-    Character:HandleAnimationEvents(player)
+    Character:HandleAnimationEvents(player, playerDataId)
     Character:HandleRevival(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
@@ -476,6 +477,30 @@ function Character:HandleFormSwap(player, playerDataId)
         --Handle swap from this player type
         if wasMini[playerDataId] then
             wasMini[playerDataId] = false
+            --spawn defense drones
+            local droneDroneNeeded = (player:GetCollectibleNum(MechUtil.Items.DRONEMODULE) >= 1) --very reasonable and easy to understand variable name yes
+            local defDronesNeeded = player:GetCollectibleNum(MechUtil.Items.DEFENSEMODULE)
+            local droneDronesToSpawn = 0
+            if droneDroneNeeded then
+                droneDronesToSpawn = defDronesNeeded
+                defDronesNeeded = defDronesNeeded * 2
+            end
+            local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, defDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
+            for _, value in pairs(newDrones) do
+                if droneDronesToSpawn > 0 then
+                    if player:GetCollectibleNum(MechUtil.Items.DRONEMODULE) <= 3 then
+                        value.SubType = 0
+                    else 
+                        value.SubType = 11
+                    end
+                    
+                    droneDronesToSpawn = droneDronesToSpawn - 1
+                elseif player:GetCollectibleNum(MechUtil.Items.DEFENSEMODULE) >= 4 then
+                    value.SubType = 2
+                else
+                    value.SubType = 1
+                end         
+            end
         end
         if ejectedDied[playerDataId] then
             ejectedDied[playerDataId] = false
@@ -494,7 +519,7 @@ function Character:HandleFormSwap(player, playerDataId)
     end
 end
 
-function Character:HandleAnimationEvents(player)
+function Character:HandleAnimationEvents(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         --Check for death Tick
         if player:GetSprite():IsEventTriggered("DeathTicking") then
@@ -507,6 +532,7 @@ function Character:HandleAnimationEvents(player)
             SFXManager():Stop(SoundEffect.SOUND_FART)
             Game():ShakeScreen(30)
             Game():MakeShockwave(player.Position, .1, .025, 10)
+            callMechTriggered[playerDataId] = false
         end
 
         if player:GetSprite():IsEventTriggered("SwapComplete") then
@@ -569,6 +595,8 @@ function Character:HandleRevival(player, playerDataId)
                 --Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 2, true, false, DamageFlag.DAMAGE_EXPLOSION)
                 Game():GetRoom():MamaMegaExplosion(player.Position)
             end
+            Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
+
             
             if player:GetCollectibleNum(MechUtil.Items.IMPLOSIONMODULE) >= 1 then
                 implosionBlackHole[playerDataId] = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLACK_HOLE, 0, player.Position, Vector.Zero, player)
@@ -594,7 +622,7 @@ function Character:HandleRevival(player, playerDataId)
 
             player:EvaluateItems()
                 
-            local rubble = Isaac.Spawn(MechUtil.EnityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
+            local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
             rubble.SplatColor = Color(0, 0, 0, 1)
             rubble:AddEntityFlags(EntityFlag.FLAG_NO_SPIKE_DAMAGE)
 
@@ -630,7 +658,7 @@ function Character:ForceSpawnMecha()
 end
 
 function Character:CheckRubbleDeath(npc)
-    if npc.Type ~= MechUtil.EnityTypes.MECHA_RUBBLE then
+    if npc.Type ~= MechUtil.EntityTypes.MECHA_RUBBLE then
         return nil
     end
     if npc.Variant ~= MechUtil.EntityVariants.MECHA_RUBBLE then
@@ -1167,7 +1195,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             local pitch = 1
             local dmgCooldown = 60
 
-
+            --Show charge drain icons
             if amount >= 2 then
                 volume = 1.5
                 pitch = .5
@@ -1177,21 +1205,27 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             else
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
+            --calculate charge drain
             local chargeToAdd = (-amount * CHARGETOCOREMULT * CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD * CHARGETOCOREMULT)
             if player:GetCollectibleNum(MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
-
+            --Speed up overheat
+            if mechaCombatFrames[playerDataId] == nil then
+                mechaCombatFrames[playerDataId] = 0
+            end
+            mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] + COMBATFRAMESONDMG
+            --Pain module effect
             if player:GetCollectibleNum(MechUtil.Items.PAINMODULE) > 0 then
                 player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
                 SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
             end
-            
+            --Do the charge drain, set last core charge as this is internal charge change
             player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
             lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
             player:SetMinDamageCooldown(dmgCooldown)
 
-           
+           --Die if hit 0 or lost curse otherwise do hit fx
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 player:PlayExtraAnimation("Hit")          
             else
@@ -1762,6 +1796,17 @@ function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, cou
 
 end
 
+function Character:GetSupportDrone(player)
+    local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, false, false)
+    for _, entity in ipairs(familiars) do
+        local familiar = entity:ToFamiliar()
+        if familiar.Variant == MechUtil.FamiliarVariants.MECHA_DRONE and GetPtrHash(familiar.Player) == GetPtrHash(player) then
+            return familiar
+        end
+    end
+    return nil
+end
+
 function Character:DiceModuleEffect(pickup)
     if not pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE then
         return nil
@@ -1780,6 +1825,7 @@ function Character:DiceModuleEffect(pickup)
     picker:AddOutcomeWeight(4, 1)
     picker:AddOutcomeWeight(5, 1)
     picker:AddOutcomeWeight(6, 1)
+    picker:AddOutcomeWeight(7, 1)
     local counter = 0
     local modCount = 0
     --Find player with most dice mods
@@ -1813,6 +1859,9 @@ function Character:DiceModuleEffect(pickup)
         elseif outcome == 6 then
             modOption = MechUtil.Items.SELFDESTRUCTMODULE
             picker:RemoveOutcome(6)
+        elseif outcome == 7 then
+            modOption = MechUtil.Items.DEFENSEMODULE
+            picker:RemoveOutcome(7)
         end
         local added = pickup:AddCollectibleCycle(modOption)
     end

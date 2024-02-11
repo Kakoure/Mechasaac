@@ -1,0 +1,294 @@
+local MechUtil = require("mechasaac_scripts.common")
+local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
+local DefenseDrone = {}
+
+local MINATTACKLOOPTIME = 15
+local DRONE_CENTER_OFFSET = Vector(0, -18)
+local DAMAGE_COOLDOWN = 30
+local DEALDMG_COOLDOWN = 30
+
+--Callback Funcs--
+
+function DefenseDrone:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, countdownframes)
+    local retVal = DefenseDrone:IgnoreCertainDamageTypes(entity, amount, damageFlags, source, countdownframes)
+    return retVal
+end
+
+function DefenseDrone:FamiliarInitDrone(drone)
+    DefenseDrone:GetDrone(drone)
+end
+
+function DefenseDrone:FamiliarUpdateDrone(drone)
+    DefenseDrone:HandleLevelChange(drone)
+    DefenseDrone:UpdateDronePos(drone)
+    DefenseDrone:FindNearbyThreats(drone)
+    DefenseDrone:HitThreats(drone)
+    DefenseDrone:UpdateDroneAnim(drone)
+end
+
+function DefenseDrone:FamiliarRenderDrone(drone)
+    DefenseDrone:RenderBody(drone)
+    DefenseDrone:RenderEye(drone)
+end
+
+function DefenseDrone:PostMechSelfDestruct(player)
+    local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, -1, false, false)
+    for _, entity in ipairs(familiars) do
+        local familiar = entity:ToFamiliar()
+        if GetPtrHash(familiar.Player) == GetPtrHash(player) then
+            DefenseDrone:BlowUp(familiar, player)
+        end
+    end
+end
+
+--Drone Funcs--
+function DefenseDrone:GetDrone(drone)
+    local data = drone:GetData()
+    local sprite = drone:GetSprite()
+    sprite:Play("Idle", true)
+    drone.SplatColor = Color(1, 1, 1, 1)
+    drone:AddEntityFlags(EntityFlag.FLAG_NO_SPIKE_DAMAGE)
+    --drone eye stuff
+    data.Mechasaac_DroneEye = Sprite()
+    data.Mechasaac_DroneEye:Load(MechUtil.AnmPaths.MECHA_DRONE_EYE, true)
+    data.Mechasaac_DroneEye:Play("Idle", true)
+end
+
+function DefenseDrone:UpdateDronePos(drone)
+    local data = drone:GetData()
+    if drone.OrbitLayer == -1 then
+        return
+    end
+    local player = drone.Player
+
+    if drone.SubType ~= 0 and drone.SubType ~= 11 then
+        drone.OrbitDistance = Vector(50, 50)
+        drone.DepthOffset = -1
+        drone.Velocity = drone:GetOrbitPosition(player.Position + player.Velocity) - drone.Position
+    else
+        --orbit drone if type 0 or 11(special type for lvl 4 supp drone)
+        if data.Mechasaac_DroneOrbiting == nil or not data.Mechasaac_DroneOrbiting:Exists() then
+            data.Mechasaac_DroneOrbiting = Mechasaac:GetSupportDrone(player)
+            if data.Mechasaac_DroneOrbiting == nil then
+                drone:Die()
+                return
+            end
+        end
+
+        drone.OrbitDistance = Vector(25, 25)
+        drone.DepthOffset = -1
+        drone.Velocity = drone:GetOrbitPosition(data.Mechasaac_DroneOrbiting.Position + data.Mechasaac_DroneOrbiting.Velocity) - drone.Position
+    end
+   
+end
+
+function DefenseDrone:FindNearbyThreats(drone)
+    local data = drone:GetData()
+    local radius = 30
+    --radius based on drone lvl
+    if drone.SubType <= 0 then
+        radius = 15
+    elseif drone.SubType == 1 or drone.SubType == 11 then
+        radius = 30
+    elseif drone.SubType >= 2 then
+        radius = 45
+    end
+    local nearbyEnemies = Isaac.FindInRadius(drone.Position, radius, EntityPartition.ENEMY)
+    local nearbyProjectiles = Isaac.FindInRadius(drone.Position, radius, EntityPartition.BULLET)
+    data.Mechasaac_DefDroneNearbyEnemies = nearbyEnemies
+    data.Mechasaac_DefDroneNearbyProjectiles = nearbyProjectiles
+end
+
+function DefenseDrone:UpdateDroneAnim(drone)
+    local data = drone:GetData()
+    local eye = data.Mechasaac_DroneEye
+    local sprite = drone:GetSprite()
+    if sprite:IsFinished("Attack Start") then
+        sprite:Play("Attack Loop")
+        data.Mechasaac_AttackLoopStart = Game():GetFrameCount()
+        return
+    end
+    if sprite:IsFinished("Attack End") then
+        sprite:Play("Idle")
+        eye:Play("Idle")
+        return
+    end
+    --Check if enemies nearby
+    local nearbyEnemies = data.Mechasaac_DefDroneNearbyEnemies
+    local nearbyProjectiles = data.Mechasaac_DefDroneNearbyProjectiles
+
+    if #nearbyEnemies == 0 and #nearbyProjectiles == 0 then
+        if sprite:IsPlaying("Attack Loop") and Game():GetFrameCount() - data.Mechasaac_AttackLoopStart > MINATTACKLOOPTIME then
+            sprite:Play("Attack End", true)
+        end
+    else
+        if sprite:IsPlaying("Idle") then
+            sprite:Play("Attack Start", true)
+            eye:Play("Angry")
+        end
+    end
+end
+
+function DefenseDrone:HandleLevelChange(drone)
+    local data = drone:GetData()
+    local level = drone.SubType
+    if level == nil then
+        return
+    end
+    if not data.Mechasaac_DroneLvl or data.Mechasaac_DroneLvl ~= level then
+        data.Mechasaac_DroneLvl = level
+
+        local droneType = MechUtil.Funcs:Clamp(level, 0, 2)
+        if drone.SubType == 11 then --subtype 11 is special type for lvl 4 support drone, equivalent to lvl 1 but knwos to orbit drone instead
+            droneType = 1
+        end
+
+        local droneAnimPath = MechUtil.AnmPaths.MECHA_DEFENSE_DRONEBASE .. droneType .. ".anm2"
+        drone:GetSprite():Load(droneAnimPath, true)
+        drone:GetSprite():Play("Idle", true)
+
+
+        local droneEyeAnimPath = MechUtil.AnmPaths.MECHA_DEFENSE_DRONE_EYEBASE .. droneType .. ".anm2"
+        data.Mechasaac_DroneEye:Load(droneEyeAnimPath, true)
+        data.Mechasaac_DroneEye:Play("Idle", true)
+
+        if drone.OrbitLayer ~= -1 then
+            drone:RecalculateOrbitOffset(drone.OrbitLayer, true)
+        end
+
+        if droneType <= 0 then
+            drone.MaxHitPoints = 3
+            drone.HitPoints = 3
+            drone:AddToOrbit(7)
+        elseif droneType == 1 then
+            drone.MaxHitPoints = 3
+            drone.HitPoints = 3
+            if drone.SubType == 11  then
+                drone:AddToOrbit(7)
+            else
+                drone:AddToOrbit(6)
+            end
+        elseif droneType >= 2 then
+            drone.MaxHitPoints = 5
+            drone.HitPoints = 5
+            drone:AddToOrbit(6)
+        end
+       
+        
+        drone:RecalculateOrbitOffset(drone.OrbitLayer, true)
+    end
+
+end
+
+function DefenseDrone:RenderBody(drone)
+
+end
+
+function DefenseDrone:RenderEye(drone)
+    local data = drone:GetData()
+    local eye = data.Mechasaac_DroneEye
+    local finalPos = drone.Position + DRONE_CENTER_OFFSET
+
+    eye:Update()
+    eye:Render(Isaac.WorldToScreen(finalPos))
+end
+
+function DefenseDrone:PlayDeflectSound(drone)
+    -- play deflect sound
+    local pitch = (drone.Player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE):RandomFloat() * .2) + 1.1
+    SFXManager():Play(SoundEffect.SOUND_BEEP, 1 , 4, false, pitch)
+end
+
+function DefenseDrone:HitThreats(drone)
+    local data = drone:GetData()
+    local nearbyEnemies = data.Mechasaac_DefDroneNearbyEnemies
+    local nearbyProjectiles = data.Mechasaac_DefDroneNearbyProjectiles
+    for _, v in pairs(nearbyProjectiles) do
+        if (v.SpawnerEntity ~= nil and v.SpawnerEntity:ToPlayer() ~= nil) then
+            --No action for this one
+        else
+            DefenseDrone:PlayDeflectSound(drone)
+            v:Die()
+            drone:TakeDamage(.5, 0, EntityRef(v), DAMAGE_COOLDOWN)
+        end
+       
+    end
+
+    for _, v in pairs(nearbyEnemies) do
+
+        if v.Type == EntityType.ENTITY_FIREPLACE or (v.SpawnerEntity ~= nil and v.SpawnerEntity:ToPlayer() ~= nil) or v:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) or (not v:IsVulnerableEnemy() and (v:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) or v:HasEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK))) then
+            --No action for this one
+        else
+            DefenseDrone:PlayDeflectSound(drone)
+
+            local dmg = 3
+            if drone.SubType <= 0 then
+                dmg = 1.5
+            elseif drone.SubType == 1 or drone.SubType == 11 then
+                dmg = 3.5
+            elseif drone.SubType >= 2 then
+                dmg = 10
+            end
+            local dirFromPlayer = v.Position - drone.Player.Position
+            v:AddKnockback(EntityRef(drone), dirFromPlayer:Normalized() * 10, 1, false)
+            drone:TakeDamage(1, 0, EntityRef(v), DAMAGE_COOLDOWN)
+
+            if data.Mechasaac_DefDroneHitEnemies == nil then
+                data.Mechasaac_DefDroneHitEnemies = {}
+            end
+
+            --dmg has cd
+            if data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] == nil or Game():GetFrameCount() - data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] > DEALDMG_COOLDOWN then
+                v:TakeDamage(dmg, 0, EntityRef(drone), 30)
+                data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] = Game():GetFrameCount()
+            else
+
+            end     
+            
+        end
+    end
+
+    --HandleDeath
+    if drone:HasMortalDamage() then
+        drone:RecalculateOrbitOffset(drone.OrbitLayer, false)
+        drone:RemoveFromOrbit()
+    end
+end
+
+function DefenseDrone:IgnoreCertainDamageTypes(entity, amount, damageFlags, source, countdownframes)
+    local drone = entity:ToFamiliar()
+    if drone == nil or entity.Variant ~= MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE then
+        return nil
+    end
+    local data = drone:GetData()
+    if data.Mechasaac_DefDroneLastDmg == nil then
+        data.Mechasaac_DefDroneLastDmg = 0
+    end 
+    local entity = source.Entity
+    if  entity == nil or Game():GetFrameCount() - data.Mechasaac_DefDroneLastDmg < DAMAGE_COOLDOWN then
+        return false
+    end
+    --Only take dmg from enemies and projectiles
+    local projectile = entity:ToProjectile()
+    local enemy = entity:ToNPC()
+    if projectile == nil and enemy == nil then
+        return nil
+    end
+    data.Mechasaac_DefDroneLastDmg = Game():GetFrameCount()
+    if projectile then
+
+        
+    elseif enemy then
+        if enemy.Type == EntityType.ENTITY_FIREPLACE then
+            return nil
+        end
+    end
+
+end
+
+function DefenseDrone:BlowUp(familiar, player) 
+    Game():BombExplosionEffects(familiar.Position, 10, TearFlags.TEAR_NORMAL, nil, familiar, .2, true, false, DamageFlag.DAMAGE_EXPLOSION)
+    familiar:Die()
+end
+
+return DefenseDrone

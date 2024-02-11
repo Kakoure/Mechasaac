@@ -9,6 +9,7 @@ function MechCore:init()
         "(custom)post_mech_harpoon",
         "(custom)post_mech_laser",
         "(custom)post_mech_missile",
+        "(custom)post_mech_self_destruct",
         "entity_take_dmg",
         "evaluate_cache",
         "familiar_init",
