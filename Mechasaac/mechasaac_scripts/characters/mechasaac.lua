@@ -24,6 +24,7 @@ local usedPowerCore = {}
 local checkMissileThisFrame = {}
 local highestDamageInstanceThisFrame = {}
 local missileFiredThisFrame = {}
+local lastMissileFiredFrame = {}
 --Harpoon Vars
 local doubleTapDir = {}
 local doubleTapTimer = {}
@@ -58,6 +59,10 @@ local OVERHEAT_STAT_CHANGES = {
 
 }
 
+--Render HUD related things
+local playerHUDsRenderedFrame = 0
+local numHUDSRenderedAtFrame = 0
+
 --Character-related vars--
 local MAX_HEALTH = 12
 local EJECTED_STAT_CHANGES = {
@@ -75,6 +80,35 @@ local startSeed = seeds:GetStartSeed()
 local rng = RNG()
 
 --Callback Funcs--
+function Character:PostPlayerHUDRenderHearts(offset, heartSprite, position, unknown, player)
+    local frame = Isaac.GetFrameCount()
+    if playerHUDsRenderedFrame ~= frame then
+        playerHUDsRenderedFrame = frame
+        numHUDSRenderedAtFrame = 0
+    end
+    Isaac.RenderText(tostring(numHUDSRenderedAtFrame), position.X, position.Y, 1, 1, 1, 1)
+    numHUDSRenderedAtFrame = numHUDSRenderedAtFrame + 1
+     --[[
+    if Game():GetFrameCount() % 30 == 0 then
+        
+            print("---")
+            print("Frame: " .. Game():GetFrameCount())
+            print(offset)
+            print(heartSprite:GetFilename())
+            print(position)
+            print(unknown)
+            print(player)
+            print("---")
+        ending
+   
+
+        
+    ]]
+    
+    
+end
+
+
 function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
     Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)
     Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
@@ -324,6 +358,7 @@ function Character:InitLocals(player)
     highestDamageInstanceThisFrame[playerDataId] = 0
     missileFiredThisFrame[playerDataId] = nil
     checkMissileThisFrame[playerDataId] = false
+    lastMissileFiredFrame[playerDataId] = 0
     coreCharged[playerDataId] = {}
     coreCharged[playerDataId][0] = false
     coreCharged[playerDataId][1] = false
@@ -526,6 +561,11 @@ function Character:HandleAnimationEvents(player, playerDataId)
         if player:GetSprite():IsEventTriggered("DeathTicking") then
             SFXManager():Play(SoundEffect.SOUND_WAR_BOMB_TICK, 1.5)
         end
+
+        if player:GetSprite():IsEventTriggered("DropStuff") then
+            Character:EjectFromMech(player)
+        end
+        
         --Check for mech landed
         if player:GetSprite():IsEventTriggered("Impact") then
             Character:TriggerMechLanding(player)
@@ -561,9 +601,27 @@ function Character:HandleAnimationEvents(player, playerDataId)
 end
 
 function Character:TriggerMechLanding(player)
-    SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
-    player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
-    SFXManager():Stop(SoundEffect.SOUND_FART)
+    SFXManager():Play(SoundEffect.SOUND_FORESTBOSS_STOMPS)
+    --Pushback nearby enemies and projectiles
+    local nearbyEnemies = Isaac.FindInRadius(player.Position, 80, EntityPartition.ENEMY)
+    local nearbyProjectiles = Isaac.FindInRadius(player.Position, 80, EntityPartition.BULLET)
+
+    for _, v in pairs(nearbyEnemies) do
+        local dirFromPlayer = v.Position - player.Position
+        v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * 40, 5, true)
+    end
+
+    for _, v in pairs(nearbyProjectiles) do
+        local dirFromPlayer = v.Position - player.Position
+        local projectile = v:ToProjectile()
+        if projectile ~= nil then
+            projectile:AddProjectileFlags(ProjectileFlags.HIT_ENEMIES)
+            projectile.Velocity = dirFromPlayer:Normalized() * projectile.Velocity:Length()
+        else
+            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * 20, 1, true)
+        end
+    end
+
     Game():ShakeScreen(30)
     Game():MakeShockwave(player.Position, .1, .025, 10)
     mechLandingTriggered[MechUtil.Funcs:GetPlayerID(player)] = true
@@ -582,12 +640,43 @@ end
 
 function Character:StartMechDeath(player)
     player:PlayExtraAnimation("MechDeath")
-    player:SetMinDamageCooldown(300)
+    player:SetMinDamageCooldown(60)
     SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
     player.ControlsEnabled = false
     if player:GetData().Mechasaac_UsingPowerCore then
         player:GetData().Mechasaac_UsingPowerCore = false
     end
+end
+
+function Character:EjectFromMech(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    mechaDied[playerDataId] = false
+    local playerSize = player.SpriteScale
+    player:ChangePlayerType(MechUtil.Players.MINISAAC)
+    player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
+    player.SplatColor = Color(1, 0, 0, 1)
+    player:PlayExtraAnimation("Jump")
+    player:SetMinDamageCooldown(60)
+    player:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
+    Isaac.CreateTimer(function() 
+        player:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
+     end, 60, 1, true)
+    player.ControlsEnabled = true
+    SFXManager():Play(SoundEffect.SOUND_CHEST_OPEN)
+    player:AddCacheFlags(CacheFlag.CACHE_ALL)
+    player:EvaluateItems()
+        
+    --Spawn exploding mech remains
+    local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
+    rubble.SplatColor = Color(0, 0, 0, 1)
+    rubble:AddEntityFlags(EntityFlag.FLAG_NO_SPIKE_DAMAGE)
+    rubble:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
+    rubble:GetSprite():Play("MechaDeath", true)
+    rubble.SpriteScale = playerSize
+    --rubble:SetSize(playerSize.X, Vector(1, 1), 24)
+    rubble:GetSprite().Scale = playerSize
+    rubble:GetData().Mechasaac_RubbleSize = playerSize
+
 end
 
 function Character:PlayingDeathAnim(player)
@@ -660,6 +749,7 @@ function Character:HandleRevival(player, playerDataId)
                 
             local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
             rubble.SplatColor = Color(0, 0, 0, 1)
+            rubble.SpriteScale = player.SpriteScale
             rubble:AddEntityFlags(EntityFlag.FLAG_NO_SPIKE_DAMAGE)
 
         end
@@ -952,7 +1042,7 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
                 else
                     laser.CollisionDamage = player.Damage
                 end
-                
+                laser:GetSprite().Color = player.LaserColor
                 laser:SetDisableFollowParent(true)
                 laser:SetOneHit(true)
             end
@@ -973,7 +1063,7 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
     if playerUsingItem:GetPlayerType() == MechUtil.Players.MINISAAC and playerUsingItem.ControlsEnabled then
         
         playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
-        playerUsingItem:SetMinDamageCooldown(180)
+        playerUsingItem:SetMinDamageCooldown(150)
         playerUsingItem:PlayExtraAnimation("CallMech")
         playerUsingItem.ControlsEnabled = false
         --Record excess charge
@@ -1701,13 +1791,14 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
     checkMissileThisFrame[MechUtil.Funcs:GetPlayerID(player)] = true
    
     --Spawn the missile
-    if numModules > 0 and rng:RandomFloat() <= .10 then
+    if numModules > 0 and rng:RandomFloat() <= Character:GetMissileChance(player) then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, player.Position, Vector.Zero, player)
        
         local missileType = MechUtil.Funcs:Clamp(numModules - 1, 0, 3)
         local bomb = missile:ToBomb()
         --Set some missile data
         missileFiredThisFrame[playerDataId] = missile
+        lastMissileFiredFrame[playerDataId] = Game():GetFrameCount()
         MechMissile:InitPlayerLvl(bomb, player, missileType)
         
         missile:GetData().Mechasaac_MechMissileLevel = missileType
@@ -1721,6 +1812,35 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
     end
     
 
+
+end
+
+function Character:GetMissileChance(player)
+    local baseChance = 0
+    local numModules = player:GetCollectibleNum(MechUtil.Items.MISSILEMODULE)
+    if numModules <= 0 then
+        baseChance = 0
+    elseif numModules == 1 then
+        baseChance = .15
+    elseif numModules == 2 then
+        baseChance = .175
+    elseif numModules == 3 then
+        baseChance = .2
+    elseif numModules >= 4 then
+        baseChance = .25
+    end
+    --Chance decays immediately after firing missile
+    local DECAY_DURATION = 60
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if lastMissileFiredFrame[playerDataId] == nil then
+        lastMissileFiredFrame[playerDataId] = Game():GetFrameCount()
+    end
+
+    local timeSinceFire = Game():GetFrameCount() - lastMissileFiredFrame[playerDataId]
+    local decayMult = MechUtil.Funcs:Clamp((timeSinceFire / DECAY_DURATION), 0, 1)
+
+    local finalChance = baseChance * decayMult
+    return finalChance
 
 end
 

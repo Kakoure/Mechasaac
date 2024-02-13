@@ -1,5 +1,5 @@
 <AnimatedActor>
-	<Info CreatedBy="robot" CreatedOn="1/11/2024 9:32:16 PM" Version="189" Fps="30"/>
+	<Info CreatedBy="robot" CreatedOn="2/12/2024 3:15:16 PM" Version="190" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="costumes\character_mechasaac.png" Id="0"/>

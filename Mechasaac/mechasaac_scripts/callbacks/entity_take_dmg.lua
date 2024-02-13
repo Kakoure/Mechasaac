@@ -3,6 +3,7 @@ local MechUtil = require("mechasaac_scripts.common")
 local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 local MechaDefenseDrone = require("mechasaac_scripts.familiars.mechadefensedrone")
+local MechRubble = require("mechasaac_scripts.npcs.mechrubble")
 
 
 function EntityTakeDmg:init(mod)
@@ -14,7 +15,8 @@ end
 
 
 function EntityTakeDmg:main(entity, amount, damageFlags, source, countdownframes)
-    local retVal = MechMissile:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    local retVal = MechRubble:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    retVal = MechMissile:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end
