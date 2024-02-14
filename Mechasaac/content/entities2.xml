@@ -1,5 +1,5 @@
 <entities anm2root="gfx/" version="5">
-  <entity anm2path="objects/mechasaac_rubble.anm2" baseHP="10" boss="0" champion="0" collisionDamage="0" collisionMass="10" collisionRadius="16" friction=".5" id="5" variant="505" name="Mecha Rubble" numGridCollisionPoints="12" shadowSize="24" stageHP="0" reroll="false" bestiary="false" shutdoors="false">
+  <entity anm2path="objects/mechasaac_rubble.anm2" baseHP="5" boss="0" champion="0" collisionDamage="0" collisionMass="10" collisionRadius="16" friction=".5" id="5" variant="505" name="Mecha Rubble" numGridCollisionPoints="12" shadowSize="24" stageHP="0" reroll="false" bestiary="false" shutdoors="false">
     <gibs amount="10" rock="1" rock_small="1" />
   </entity>
   <entity anm2path="robobaby3.anm2" tags="cansacrifice" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="20" collisionRadius="13" friction="1" id="3" name="Robo-Baby 3.0?" numGridCollisionPoints="12" shadowSize="14" stageHP="0">

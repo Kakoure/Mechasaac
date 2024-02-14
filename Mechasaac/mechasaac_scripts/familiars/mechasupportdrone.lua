@@ -31,6 +31,7 @@ function SupportDrone:FamiliarUpdateDrone(drone)
     SupportDrone:IdentifyTarget(drone)
     SupportDrone:UpdateDronePos(drone)
     SupportDrone:HandleStasisSalvo(drone)
+    SupportDrone:WarningBeep(drone)
 end
 
 function SupportDrone:FamiliarRenderDrone(drone)
@@ -246,12 +247,18 @@ function SupportDrone:UpdateDronePos(drone)
 
     
     if (not data.Mechasaac_DroneTarget or not data.Mechasaac_DroneTarget:Exists()) and not data.Mechasaac_DronePOI then
-        --follow player if no target or POI
-        if not drone.IsFollower then
-            drone:AddToFollowers()
-            drone.IsFollower = true
+        if data.Mechasaac_MechExploding then
+            --dont go to player if gonna blow
+            drone.Velocity = Vector.Zero
+        else
+            --follow player if no target or POI
+            if not drone.IsFollower then
+                drone:AddToFollowers()
+                drone.IsFollower = true
+            end
+            drone:FollowParent()
         end
-        drone:FollowParent()
+       
     elseif data.Mechasaac_DroneTarget then
         --get between player and target
         if drone.IsFollower then
@@ -262,7 +269,7 @@ function SupportDrone:UpdateDronePos(drone)
         local droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * (data.Mechasaac_DroneTarget.Size + drone.Size) * 2)
         --If mech dying go ontop of target if can self destruct
         if drone.Player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and data.Mechasaac_DroneLvl >= 2 then
-            if Mechasaac:PlayingDeathAnim(drone.Player) or drone.Player:IsDead() then
+            if Mechasaac:PlayingDeathAnim(drone.Player) or drone.Player:IsDead() or data.Mechasaac_MechExploding then
                 droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * .2)
             end
         end
@@ -301,7 +308,7 @@ end
 function SupportDrone:IdentifyTarget(drone)
     local data = drone:GetData()
 
-    if drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA then
+    if drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and not data.Mechasaac_MechExploding then
         data.Mechasaac_DroneTarget = nil
         data.Mechasaac_DronePOI = nil
         return
@@ -396,6 +403,7 @@ function SupportDrone:ResetRoomFlags(drone)
     local data = drone:GetData()
     data.Mechasaac_DronePOI = nil
     data.Mechasaac_DroneTarget = nil
+    data.Mechasaac_MechExploding = false
 end
 
 function SupportDrone:FireLaser(drone, player, laser)
@@ -476,6 +484,16 @@ function SupportDrone:FireHarpoon(drone, player)
 
 end
 
+function SupportDrone:WarningBeep(drone)
+    --Flash if gonna blow
+    local data = drone:GetData()
+    if  data.Mechasaac_MechExploding and Game():GetFrameCount() % 10 == 0 then
+        drone:SetColor(Color(1, .3, .05, 1), 5, 1, true, false)
+    end
+    
+
+end
+
 function SupportDrone:BlowUp(drone, player)
     local data = drone:GetData()
     if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE, false) < 1 or data.Mechasaac_DroneLvl < 2 then
@@ -487,7 +505,7 @@ function SupportDrone:BlowUp(drone, player)
         Game():BombExplosionEffects(drone.Position, 50, TearFlags.TEAR_NORMAL, nil, drone, .8, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     end
     
-
+    data.Mechasaac_MechExploding = false
 end
 
 function SupportDrone:ResetActiveHarpoons(drone)

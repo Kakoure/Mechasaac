@@ -689,6 +689,8 @@ function Character:EjectFromMech(player)
     rubble:GetData().Mechasaac_RubbleSize = playerSize
     rubble:GetData().Mechasaac_NoExplodeAnim = false
     rubble:GetData().Mechasaac_FirstSpawn = true
+
+    Character:GetSupportDrone(player):GetData().Mechasaac_MechExploding = true
 end
 
 function Character:PlayingDeathAnim(player)

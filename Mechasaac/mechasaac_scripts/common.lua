@@ -146,7 +146,8 @@ MechUtil.ImagePaths = {
     DRONELASERIMPACT = "gfx/effects/mechaDroneSlowLaserImpact.png",
     STATICLASER = "gfx/effects/mechaStaticLaser.png",
     STATICLASERLARGE = "gfx/effects/mechaStaticBigLaser.png",
-    MECHALOCALGHOST = "gfx/extra/mechaCoopGhost.png"
+    MECHALOCALGHOST = "gfx/extra/mechaCoopGhost.png",
+    MECHRUBBLEGIBS = "gfx/effects/mechRubbleGibs.png",
 }
 
 MechUtil.WhiteList = {}

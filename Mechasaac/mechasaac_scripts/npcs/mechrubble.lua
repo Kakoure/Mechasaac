@@ -122,7 +122,9 @@ function Rubble:HandleAnimationEvents(rubble)
             else
                 sprite:Play("MechaDeath", true)
             end
-            
+            if rubble.SpawnerEntity ~= nil and rubble.SpawnerEntity:ToPlayer() ~= nil and rubble.SpawnerEntity:ToPlayer():GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
+                rubble:AddMagnetized(EntityRef(rubble.SpawnerEntity), 60)
+            end
         end
 
     end
@@ -173,6 +175,15 @@ end
 function Rubble:CheckRubbleDeath(rubble)
     if rubble.HitPoints <= 0 then
         Mechasaac:CheckRubbleDeath(rubble)
+        local rng = rubble:GetDropRNG()
+        for i=0,3 do 
+            local offset = rng:RandomVector()
+            local offsetLen = rng:RandomFloat() * 3
+            local velocity = rng:RandomVector()
+            local velocityMag = rng:RandomFloat() * 2
+            local rubbleDeathFX = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOP_PARTICLE, 0, rubble.Position + (offset * offsetLen), velocity * velocityMag, rubble)
+            rubbleDeathFX:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.MECHRUBBLEGIBS, true)
+        end
         SFXManager():Play(SoundEffect.SOUND_ROCK_CRUMBLE) 
         rubble:Remove()
     end
