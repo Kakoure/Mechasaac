@@ -141,7 +141,7 @@ function Rubble:BlowUp(rubble)
             Game():BombExplosionEffects(rubble.Position, 150, player.TearFlags, nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
         elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
             Game():BombExplosionEffects(rubble.Position, 150, player.TearFlags, nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-            Game():GetRoom():MamaMegaExplosion(player.Position)
+            Game():GetRoom():MamaMegaExplosion(rubble.Position)
         end
         Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
 
