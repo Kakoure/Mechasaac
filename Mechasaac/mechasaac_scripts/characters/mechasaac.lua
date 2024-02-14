@@ -11,6 +11,8 @@ local wasMecha = {}
 local wasMini = {}
 local mechTransformStarted = {}
 local mechLandingTriggered = {}
+local LANDMAXKB = 40
+local LANDKBRANGE = 80
 --Laser Passive Stuff
 local mechaUnstableFired = {}
 local mechaUnstableTotalFired = {}
@@ -163,7 +165,7 @@ function Character:PostNewRoom()
 end
 
 function Character:PostNPCDeath(npc)
-    Character:CheckRubbleDeath(npc)
+    --Character:CheckRubbleDeath(npc)
 end
 
 function Character:PostPEffectUpdate(player, playerDataId)
@@ -601,26 +603,41 @@ function Character:HandleAnimationEvents(player, playerDataId)
 end
 
 function Character:TriggerMechLanding(player)
-    SFXManager():Play(SoundEffect.SOUND_FORESTBOSS_STOMPS)
-    --Pushback nearby enemies and projectiles
-    local nearbyEnemies = Isaac.FindInRadius(player.Position, 80, EntityPartition.ENEMY)
-    local nearbyProjectiles = Isaac.FindInRadius(player.Position, 80, EntityPartition.BULLET)
-
-    for _, v in pairs(nearbyEnemies) do
-        local dirFromPlayer = v.Position - player.Position
-        v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * 40, 5, true)
-    end
-
-    for _, v in pairs(nearbyProjectiles) do
-        local dirFromPlayer = v.Position - player.Position
-        local projectile = v:ToProjectile()
-        if projectile ~= nil then
-            projectile:AddProjectileFlags(ProjectileFlags.HIT_ENEMIES)
-            projectile.Velocity = dirFromPlayer:Normalized() * projectile.Velocity:Length()
-        else
-            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * 20, 1, true)
+    if player:HasPlayerForm(PlayerForm.PLAYERFORM_STOMPY) or player:HasCollectible(CollectibleType.COLLECTIBLE_THUNDER_THIGHS) or player:HasCollectible(CollectibleType.COLLECTIBLE_BUCKET_OF_LARD) then
+        SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
+        player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+        SFXManager():Stop(SoundEffect.SOUND_FART)
+    else
+        SFXManager():Play(SoundEffect.SOUND_FORESTBOSS_STOMPS)
+        --Pushback nearby enemies and projectiles
+        local nearbyEnemies = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.ENEMY)
+        local nearbyProjectiles = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.BULLET)
+        local nearbyPickups = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.PICKUP)
+    
+        for _, v in pairs(nearbyEnemies) do
+            local dirFromPlayer = v.Position - player.Position
+            local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
+            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
+        end
+    
+        for _, v in pairs(nearbyProjectiles) do
+            local dirFromPlayer = v.Position - player.Position
+            local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
+            local projectile = v:ToProjectile()
+            if projectile ~= nil then
+                projectile:AddProjectileFlags(ProjectileFlags.HIT_ENEMIES)
+                projectile.Velocity = dirFromPlayer:Normalized() * projectile.Velocity:Length()
+            else
+                v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 1, true)
+            end
+        end
+        for _, v in pairs(nearbyPickups) do
+            local dirFromPlayer = v.Position - player.Position
+            local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
+            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
         end
     end
+
 
     Game():ShakeScreen(30)
     Game():MakeShockwave(player.Position, .1, .025, 10)
@@ -635,6 +652,7 @@ function Character:FinishMechTransform(player)
     player.ControlsEnabled = true
     player:ClearEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
     player:FullCharge(ActiveSlot.SLOT_POCKET, true)
+    SFXManager():Stop(SoundEffect.SOUND_BATTERYCHARGE)
     mechTransformStarted[playerDataId] = false
 end
 
@@ -668,15 +686,9 @@ function Character:EjectFromMech(player)
         
     --Spawn exploding mech remains
     local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
-    rubble.SplatColor = Color(0, 0, 0, 1)
-    rubble:AddEntityFlags(EntityFlag.FLAG_NO_SPIKE_DAMAGE)
-    rubble:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
-    rubble:GetSprite():Play("MechaDeath", true)
-    rubble.SpriteScale = playerSize
-    --rubble:SetSize(playerSize.X, Vector(1, 1), 24)
-    rubble:GetSprite().Scale = playerSize
     rubble:GetData().Mechasaac_RubbleSize = playerSize
-
+    rubble:GetData().Mechasaac_NoExplodeAnim = false
+    rubble:GetData().Mechasaac_FirstSpawn = true
 end
 
 function Character:PlayingDeathAnim(player)
@@ -698,6 +710,7 @@ function Character:HandleRevival(player, playerDataId)
             mechaDied[playerDataId] = true
 
             --Allow death nudges with self destruct modules
+            --[[
             if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
                 if Game():GetFrameCount() % DEAD_NUDGE_FREQ == 0 then                   
                     if player:GetMovementInput():Length() > .25 then
@@ -705,11 +718,11 @@ function Character:HandleRevival(player, playerDataId)
                     end
                 end
             end
-
+            ]]
         --Check if death animation complete, then xplode
         elseif mechaDied[playerDataId] and not player:IsDead() then
-
-            local destructSizeMult = math.max(1, player.SpriteScale:Length())
+            local playerSize = player.SpriteScale
+            local destructSizeMult = math.max(1, playerSize:Length())
             if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
                 Game():BombExplosionEffects(player.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .8 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
@@ -748,9 +761,10 @@ function Character:HandleRevival(player, playerDataId)
             player:EvaluateItems()
                 
             local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
-            rubble.SplatColor = Color(0, 0, 0, 1)
-            rubble.SpriteScale = player.SpriteScale
-            rubble:AddEntityFlags(EntityFlag.FLAG_NO_SPIKE_DAMAGE)
+            rubble:GetData().Mechasaac_RubbleSize = playerSize
+            rubble:GetData().Mechasaac_NoExplodeAnim = true
+            rubble:GetData().Mechasaac_FirstSpawn = true
+
 
         end
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC then
@@ -778,17 +792,17 @@ function Character:ForceSpawnMecha()
     end
 end
 
-function Character:CheckRubbleDeath(npc)
-    if npc.Type ~= MechUtil.EntityTypes.MECHA_RUBBLE then
+function Character:CheckRubbleDeath(rubble)
+    if rubble.Type ~= MechUtil.EntityTypes.MECHA_RUBBLE then
         return nil
     end
-    if npc.Variant ~= MechUtil.EntityVariants.MECHA_RUBBLE then
+    if rubble.Variant ~= MechUtil.EntityVariants.MECHA_RUBBLE then
         return nil
     end
-    if npc.SpawnerEntity == nil then
+    if rubble.SpawnerEntity == nil then
         return nil
     end
-    local player = npc.SpawnerEntity:ToPlayer()
+    local player = rubble.SpawnerEntity:ToPlayer()
     if player == nil then
         return nil
     end
@@ -828,51 +842,51 @@ function Character:CheckRubbleDeath(npc)
         if outcome == 1 then
             --No drop bozo
         elseif outcome == 2 then
-            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_MICRO, npc.Position, rng:RandomVector() * 1.5, player)
+            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_MICRO, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = battery:ToPickup()
             pickup:AppearFast()
         elseif outcome == 3 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_AAA_BATTERY, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_AAA_BATTERY, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 4 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_CARTRIDGE, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_CARTRIDGE, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 5 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_WATCH_BATTERY, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_WATCH_BATTERY, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 6 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DIM_BULB, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DIM_BULB, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 7 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_VIBRANT_BULB, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_VIBRANT_BULB, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 8 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXTENSION_CORD, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXTENSION_CORD, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 9 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DUCT_TAPE, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DUCT_TAPE, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 10 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_HAIRPIN, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_HAIRPIN, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 11 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXPANSION_PACK, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXPANSION_PACK, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 12 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_OLD_CAPACITOR, npc.Position, rng:RandomVector() * 1.5, player)
+            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_OLD_CAPACITOR, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = trinket:ToPickup()
             pickup:AppearFast()
         elseif outcome == 13 then
-            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, npc.Position, rng:RandomVector() * 1.5, player)
+            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, rubble.Position, rng:RandomVector() * 1.5, player)
             local pickup = battery:ToPickup()
             pickup:AppearFast()
         end

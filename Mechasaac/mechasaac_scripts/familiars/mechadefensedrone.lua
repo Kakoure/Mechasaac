@@ -95,8 +95,24 @@ function DefenseDrone:FindNearbyThreats(drone)
     end
     local nearbyEnemies = Isaac.FindInRadius(drone.Position, radius, EntityPartition.ENEMY)
     local nearbyProjectiles = Isaac.FindInRadius(drone.Position, radius, EntityPartition.BULLET)
+
+    for k, v in pairs(nearbyEnemies) do 
+        if v.Type == EntityType.ENTITY_FIREPLACE or (v.SpawnerEntity ~= nil and v.SpawnerEntity:ToPlayer() ~= nil) or v:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) or (not v:IsVulnerableEnemy() and (v:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) or v:HasEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK))) then
+            nearbyEnemies[k] = nil
+        end
+    end
+
+    for k, v in pairs(nearbyProjectiles) do 
+        if (v.SpawnerEntity ~= nil and v.SpawnerEntity:ToPlayer() ~= nil) then
+            nearbyProjectiles[k] = nil
+        end
+    end
+
+    
     data.Mechasaac_DefDroneNearbyEnemies = nearbyEnemies
     data.Mechasaac_DefDroneNearbyProjectiles = nearbyProjectiles
+
+    
 end
 
 function DefenseDrone:UpdateDroneAnim(drone)
@@ -204,48 +220,39 @@ function DefenseDrone:HitThreats(drone)
     local nearbyEnemies = data.Mechasaac_DefDroneNearbyEnemies
     local nearbyProjectiles = data.Mechasaac_DefDroneNearbyProjectiles
     for _, v in pairs(nearbyProjectiles) do
-        if (v.SpawnerEntity ~= nil and v.SpawnerEntity:ToPlayer() ~= nil) then
-            --No action for this one
-        else
-            DefenseDrone:PlayDeflectSound(drone)
-            v:Die()
-            drone:TakeDamage(.5, 0, EntityRef(v), DAMAGE_COOLDOWN)
-        end
+        DefenseDrone:PlayDeflectSound(drone)
+        v:Die()
+        drone:TakeDamage(.5, 0, EntityRef(v), DAMAGE_COOLDOWN)
        
     end
 
     for _, v in pairs(nearbyEnemies) do
 
-        if v.Type == EntityType.ENTITY_FIREPLACE or (v.SpawnerEntity ~= nil and v.SpawnerEntity:ToPlayer() ~= nil) or v:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) or (not v:IsVulnerableEnemy() and (v:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) or v:HasEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK))) then
-            --No action for this one
-        else
-            DefenseDrone:PlayDeflectSound(drone)
+        DefenseDrone:PlayDeflectSound(drone)
 
-            local dmg = 3
-            if drone.SubType <= 0 then
-                dmg = 1.5
-            elseif drone.SubType == 1 or drone.SubType == 11 then
-                dmg = 3.5
-            elseif drone.SubType >= 2 then
-                dmg = 10
-            end
-            local dirFromPlayer = v.Position - drone.Player.Position
-            v:AddKnockback(EntityRef(drone), dirFromPlayer:Normalized() * 10, 1, false)
-            drone:TakeDamage(1, 0, EntityRef(v), DAMAGE_COOLDOWN)
-
-            if data.Mechasaac_DefDroneHitEnemies == nil then
-                data.Mechasaac_DefDroneHitEnemies = {}
-            end
-
-            --dmg has cd
-            if data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] == nil or Game():GetFrameCount() - data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] > DEALDMG_COOLDOWN then
-                v:TakeDamage(dmg, 0, EntityRef(drone), 30)
-                data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] = Game():GetFrameCount()
-            else
-
-            end     
-            
+        local dmg = 3
+        if drone.SubType <= 0 then
+            dmg = 1.5
+        elseif drone.SubType == 1 or drone.SubType == 11 then
+            dmg = 3.5
+        elseif drone.SubType >= 2 then
+            dmg = 10
         end
+        local dirFromPlayer = v.Position - drone.Player.Position
+        v:AddKnockback(EntityRef(drone), dirFromPlayer:Normalized() * 10, 1, false)
+        drone:TakeDamage(1, 0, EntityRef(v), DAMAGE_COOLDOWN)
+
+        if data.Mechasaac_DefDroneHitEnemies == nil then
+            data.Mechasaac_DefDroneHitEnemies = {}
+        end
+
+        --dmg has cd
+        if data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] == nil or Game():GetFrameCount() - data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] > DEALDMG_COOLDOWN then
+            v:TakeDamage(dmg, 0, EntityRef(drone), 30)
+            data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] = Game():GetFrameCount()
+        else
+
+        end     
     end
 
     --HandleDeath

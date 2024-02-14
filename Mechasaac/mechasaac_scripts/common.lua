@@ -111,7 +111,8 @@ MechUtil.EntitySubTypes = {
 MechUtil.FamiliarVariants = {
     ROBOBABY3TEST = Isaac.GetEntityVariantByName("Robo-Baby 3.0?"),
     MECHA_DRONE = Isaac.GetEntityVariantByName("Mecha Support Drone"),
-    MECHA_DEFENSE_DRONE = Isaac.GetEntityVariantByName("Mecha Defense Drone")
+    MECHA_DEFENSE_DRONE = Isaac.GetEntityVariantByName("Mecha Defense Drone"),
+    MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
 }
 
 --SFX--

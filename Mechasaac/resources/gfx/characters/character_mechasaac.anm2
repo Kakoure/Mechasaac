@@ -1,5 +1,5 @@
 <AnimatedActor>
-	<Info CreatedBy="robot" CreatedOn="2/12/2024 3:15:16 PM" Version="190" Fps="30"/>
+	<Info CreatedBy="robot" CreatedOn="2/14/2024 12:55:36 AM" Version="192" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="costumes\character_mechasaac.png" Id="0"/>
@@ -259,7 +259,6 @@
 			</NullAnimations>
 			<Triggers>
 				<Trigger EventId="2" AtFrame="8"/>
-				<Trigger EventId="4" AtFrame="12"/>
 			</Triggers>
 		</Animation>
 		<Animation Name="Sad" FrameNum="27" Loop="false">

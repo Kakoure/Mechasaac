@@ -3,6 +3,7 @@ local MechUtil = require("mechasaac_scripts.common")
 local Robobaby3test = require("mechasaac_scripts.items.robobaby3test")
 local MechaDrone = require("mechasaac_scripts.familiars.mechasupportdrone")
 local MechaDefenseDrone = require("mechasaac_scripts.familiars.mechadefensedrone")
+local MechRubble = require("mechasaac_scripts.npcs.mechrubble")
 
 function FamiliarUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.main)
@@ -27,7 +28,6 @@ end
 function FamiliarUpdate:mainDefenseDrone(baby)
     MechaDefenseDrone:FamiliarUpdateDrone(baby)
 end
-
 
 
 return FamiliarUpdate
