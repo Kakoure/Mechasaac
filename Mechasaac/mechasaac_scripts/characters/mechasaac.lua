@@ -724,11 +724,11 @@ function Character:HandleRevival(player, playerDataId)
             local playerSize = player.SpriteScale
             local destructSizeMult = math.max(1, playerSize:Length())
             if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
-                Game():BombExplosionEffects(player.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .8 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+                Game():BombExplosionEffects(player.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
                 Game():BombExplosionEffects(player.Position, 100, player.TearFlags, nil, player, 1 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) == 3 then
-                Game():BombExplosionEffects(player.Position, 150, player.TearFlags, nil, player, 1.5 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+                Game():BombExplosionEffects(player.Position, 150, player.TearFlags, nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
                 --Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 2, true, false, DamageFlag.DAMAGE_EXPLOSION)
                 Game():GetRoom():MamaMegaExplosion(player.Position)

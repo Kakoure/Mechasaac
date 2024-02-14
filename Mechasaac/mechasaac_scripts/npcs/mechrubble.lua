@@ -134,13 +134,13 @@ function Rubble:BlowUp(rubble)
         local destructSizeMult = math.max(1, player.SpriteScale:Length())
         local playerDataId = MechUtil.Funcs:GetPlayerID(player)
         if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
-            Game():BombExplosionEffects(rubble.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .8 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+            Game():BombExplosionEffects(rubble.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
         elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
             Game():BombExplosionEffects(rubble.Position, 100, player.TearFlags, nil, player, 1 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
         elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) == 3 then
-            Game():BombExplosionEffects(rubble.Position, 150, player.TearFlags, nil, player, 1.5 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+            Game():BombExplosionEffects(rubble.Position, 150, player.TearFlags, nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
         elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
-            Game():BombExplosionEffects(rubble.Position, 150, player.TearFlags, nil, player, 1.5 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+            Game():BombExplosionEffects(rubble.Position, 150, player.TearFlags, nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
             Game():GetRoom():MamaMegaExplosion(player.Position)
         end
         Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
