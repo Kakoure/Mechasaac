@@ -690,7 +690,11 @@ function Character:EjectFromMech(player)
     rubble:GetData().Mechasaac_NoExplodeAnim = false
     rubble:GetData().Mechasaac_FirstSpawn = true
 
-    Character:GetSupportDrone(player):GetData().Mechasaac_MechExploding = true
+    local drone = Character:GetSupportDrone(player)
+    if drone then
+        drone:GetData().Mechasaac_MechExploding = true
+    end
+    
 end
 
 function Character:PlayingDeathAnim(player)
