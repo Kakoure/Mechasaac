@@ -691,7 +691,7 @@ function Character:EjectFromMech(player)
     rubble:GetData().Mechasaac_FirstSpawn = true
 
     local drone = Character:GetSupportDrone(player)
-    if drone then
+    if drone  and player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 1 then
         drone:GetData().Mechasaac_MechExploding = true
     end
     

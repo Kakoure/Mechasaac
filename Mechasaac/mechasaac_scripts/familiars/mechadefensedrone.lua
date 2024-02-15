@@ -177,16 +177,16 @@ function DefenseDrone:HandleLevelChange(drone)
             drone.HitPoints = 3
             drone:AddToOrbit(7)
         elseif droneType == 1 then
-            drone.MaxHitPoints = 3
-            drone.HitPoints = 3
+            drone.MaxHitPoints = 4
+            drone.HitPoints = 4
             if drone.SubType == 11  then
                 drone:AddToOrbit(7)
             else
                 drone:AddToOrbit(6)
             end
         elseif droneType >= 2 then
-            drone.MaxHitPoints = 5
-            drone.HitPoints = 5
+            drone.MaxHitPoints = 6
+            drone.HitPoints = 6
             drone:AddToOrbit(6)
         end
        
