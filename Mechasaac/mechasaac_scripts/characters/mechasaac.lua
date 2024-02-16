@@ -1012,64 +1012,94 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
                 leftEye = false
             end
 
-            local directionVect = MechUtil.Funcs:GetShootingDirection(player)
             local laser = nil
+            local multiShotParams = player:GetMultiShotParams()
+            local lasersToFire = multiShotParams:GetNumTears()
+            local fireVect = MechUtil.Funcs:GetShootingDirection(player)
             --local laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, true)
+            mechaUnstableStaticLaser[playerDataId] = {}
             if angelMod and demonMod then
+                for i = 1,lasersToFire do
+                    local directionVect = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams).Velocity
+                    if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 2 then
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser.CollisionDamage = player.Damage * 2
+                        mechaUnstableStaticLaser[i] = laser
+                    else
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser.CollisionDamage = player.Damage
+                        mechaUnstableStaticLaser[i] = laser
+                    end
+                    laser.TearFlags = laserFlags
+                    laser.SpawnerEntity = player
+                end
                 if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 2 then
-                    laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
-                    laser.CollisionDamage = player.Damage * 2
-                    mechaUnstableStaticLaser[playerDataId] = laser
                     Isaac.CreateTimer(function() 
-                        SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
-                        SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, 1.2, 20, false, .8)
-                        laser:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASERLARGE) 
-                        local color = Color(1, 1, 1, 1)
-                        color:SetColorize(10, 10, 10, 1)
-                        laser:GetSprite().Color = color
-                        laser:GetSprite():LoadGraphics()
+                        for i = 1, #mechaUnstableStaticLaser do
+                            SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
+                            SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, 1.2, 20, false, .8)
+                            mechaUnstableStaticLaser[i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASERLARGE) 
+                            local color = Color(1, 1, 1, 1)
+                            color:SetColorize(10, 10, 10, 1)
+                            mechaUnstableStaticLaser[i]:GetSprite().Color = color
+                            mechaUnstableStaticLaser[i]:GetSprite():LoadGraphics()
+                        end
                        
                     end, 1, 1, false)
                 else
-                    laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
-                    laser.CollisionDamage = player.Damage
-                    mechaUnstableStaticLaser[playerDataId] = laser   
                     Isaac.CreateTimer(function() 
-                        SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
-                        SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT)
-                        laser:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASER)
-                        local color = Color(1, 1, 1, 1)
-                        color:SetColorize(10, 10, 10, 1)
-                        laser:GetSprite().Color = color
-                        laser:GetSprite():LoadGraphics()
+                        for i = 1, #mechaUnstableStaticLaser do
+                            SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
+                            SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT)
+                            mechaUnstableStaticLaser[i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASER) 
+                            local color = Color(1, 1, 1, 1)
+                            color:SetColorize(10, 10, 10, 1)
+                            mechaUnstableStaticLaser[i]:GetSprite().Color = color
+                            mechaUnstableStaticLaser[i]:GetSprite():LoadGraphics()
+                        end
+                       
                     end, 1, 1, false)
                 end
             elseif angelMod then
-                laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
-                laser.CollisionDamage = player.Damage
-            elseif demonMod then
-                if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 2 then
-                    laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
-                    laser.CollisionDamage = player.Damage * 2
-                else
-                    laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
+                for i = 1,lasersToFire do
+                    local directionVect = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams).Velocity
+                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
                     laser.CollisionDamage = player.Damage
+                    laser.TearFlags = laserFlags
+                    laser.SpawnerEntity = player
                 end
+            elseif demonMod then
+                for i = 1,lasersToFire do
+                    local directionVect = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams).Velocity
+                    if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 2 then
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser.CollisionDamage = player.Damage * 2
+                    else
+                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser.CollisionDamage = player.Damage
+                    end
+                    laser.TearFlags = laserFlags
+                    laser.SpawnerEntity = player
+                end   
                 
             else
-                laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
-                if player:IsCoopGhost() then
-                    laser.CollisionDamage = player.Damage / 4
-                else
-                    laser.CollisionDamage = player.Damage
-                end
-                laser:GetSprite().Color = player.LaserColor
-                laser:SetDisableFollowParent(true)
-                laser:SetOneHit(true)
+                for i = 1,lasersToFire do
+                    local directionVect = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams).Velocity
+                    laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    if player:IsCoopGhost() then
+                        laser.CollisionDamage = player.Damage / 4
+                    else
+                        laser.CollisionDamage = player.Damage
+                    end
+                    laser.TearFlags = laserFlags
+                    laser.SpawnerEntity = player
+                    laser:GetSprite().Color = player.LaserColor
+                    laser:SetDisableFollowParent(true)
+                    laser:SetOneHit(true)
+                end     
             end
             
-            laser.TearFlags = laserFlags
-            laser.SpawnerEntity = player
+           
 
             mechaUnstableFired[playerDataId] = wep:GetNumFired()
             Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_LASER, player, laser)
