@@ -403,6 +403,10 @@ function MechUtil.Funcs:GetPlayerID(player)
     return playerDataId
 end
 
+function MechUtil.Funcs:GetTearsPerSecond(maxFireDelay)
+    return 30 / (maxFireDelay + 1)
+end
+
 function MechUtil.Funcs:GetPlayerList()
     local count = Game():GetNumPlayers()
     local playerList = {}
@@ -523,7 +527,7 @@ end
 
 --hook em longhorns
 function MechUtil.Funcs:IsHarpoonablePickup(pickup)
-    if pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_BIGCHEST or pickup.Variant == PickupVariant.PICKUP_BED or pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_SHOPITEM or pickup.Variant == PickupVariant.PICKUP_TROPHY then
+    if pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_BIGCHEST or pickup.Variant == PickupVariant.PICKUP_BED or pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE or pickup.Variant == PickupVariant.PICKUP_SHOPITEM or pickup.Variant == PickupVariant.PICKUP_TROPHY or pickup.Variant == MechUtil.EntityVariants.MECHA_RUBBLE then
         return false
     end
 

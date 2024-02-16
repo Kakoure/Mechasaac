@@ -10,6 +10,7 @@ end
 function Missile:PostBombUpdateMechMissile(bomb)
 
    Missile:SetupFirstFrameParams(bomb)
+   Missile:ValidateTarget(bomb)
    Missile:RotateTowardsDir(bomb)
    Missile:AccelerateTowardsTarget(bomb)
    Missile:ExhaustFX(bomb)
@@ -52,6 +53,36 @@ function Missile:SetupFirstFrameParams(bomb)
     --cleanup bombs on room change
     if(bomb:GetData().Mechasaac_MechaMissileTarget == nil) then
         bomb:Remove()
+    end
+end
+
+function Missile:ValidateTarget(bomb)
+    local target = bomb:GetData().Mechasaac_MechaMissileTarget
+    if  bomb:GetData().Mechasaac_MechaMissileNoTargets then
+        return
+    end
+
+    if target == nil or target:IsDead() or target:HasMortalDamage() or not target:Exists() or not target:IsVulnerableEnemy() then
+        --see if can target next nearest enemy
+        local nearbyEnemies = Isaac.FindInRadius(bomb.Position, 10000, EntityPartition.ENEMY)
+        local hitTarget = nil
+        local closestLen = nil
+        for k, v in pairs(nearbyEnemies) do 
+            if not v:Exists() or v:IsDead() or v:HasMortalDamage() or not v:IsVulnerableEnemy() or v.Type == EntityType.ENTITY_FIREPLACE or (v.SpawnerEntity ~= nil and v.SpawnerEntity:ToPlayer() ~= nil) or v:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) then
+                --not valid target
+                print("invalid")
+            else
+                if not closestLen or (v.Position - bomb.Position):LengthSquared() < closestLen then
+                    closestLen = (v.Position - bomb.Position):LengthSquared()
+                    hitTarget = v
+                end
+            end
+        end
+        if hitTarget == nil then
+            --Don't try to find targets if none left
+            bomb:GetData().Mechasaac_MechaMissileNoTargets = true
+        end
+        bomb:GetData().Mechasaac_MechaMissileTarget = hitTarget
     end
 end
 

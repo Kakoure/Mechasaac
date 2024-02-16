@@ -88,7 +88,7 @@ function Character:PostPlayerHUDRenderHearts(offset, heartSprite, position, unkn
         playerHUDsRenderedFrame = frame
         numHUDSRenderedAtFrame = 0
     end
-    Isaac.RenderText(tostring(numHUDSRenderedAtFrame), position.X, position.Y, 1, 1, 1, 1)
+    --Isaac.RenderText(tostring(numHUDSRenderedAtFrame), position.X, position.Y, 1, 1, 1, 1)
     numHUDSRenderedAtFrame = numHUDSRenderedAtFrame + 1
      --[[
     if Game():GetFrameCount() % 30 == 0 then
@@ -603,7 +603,8 @@ function Character:HandleAnimationEvents(player, playerDataId)
 end
 
 function Character:TriggerMechLanding(player)
-    if player:HasPlayerForm(PlayerForm.PLAYERFORM_STOMPY) or player:HasCollectible(CollectibleType.COLLECTIBLE_THUNDER_THIGHS) or player:HasCollectible(CollectibleType.COLLECTIBLE_BUCKET_OF_LARD) then
+    --shockwaves for fat mechs
+    if player:CanCrushRocks() then
         SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
         player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
         SFXManager():Stop(SoundEffect.SOUND_FART)

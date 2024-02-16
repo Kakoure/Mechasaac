@@ -59,6 +59,7 @@ function Harpoon:SetHarpoonParams(effect)
     effect:GetSprite():Play("Fly", true)
     effect:GetData().MechasaacHarpoonState = "flying"
     effect:GetData().MechasaacHarpoonChildren = {}
+    effect:GetData().MechasaacHarpoonFramesSinceDmg = 0
     SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
 end
 
@@ -129,6 +130,7 @@ function Harpoon:HandleState(effect)
     local state = effect:GetData().MechasaacHarpoonState
     local baseHarpoon = Harpoon:GetBaseHarpoon(effect)
     local baseData = baseHarpoon:GetData()
+    local player = Harpoon:GetPlayer(effect)
     if state == "flying" then
         Harpoon:RotateTowardsDir(effect)
         --check for hit enemy
@@ -150,11 +152,11 @@ function Harpoon:HandleState(effect)
 
             if effect:GetData().MechasaacHarpoonLvl >= 1 then
                 hitTarget:AddKnockback(EntityRef(effect), effect.Velocity * .75, 5, false)
-                hitTarget:TakeDamage(Harpoon:GetPlayer(effect).Damage,  0, EntityRef(effect), 10)
+                hitTarget:TakeDamage(player.Damage * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)
             else
                 hitTarget:AddVelocity(effect.Velocity * .75)
                 hitTarget:AddKnockback(EntityRef(effect), effect.Velocity * .25, 5, false)
-                hitTarget:TakeDamage(Harpoon:GetPlayer(effect).Damage / 2,  0, EntityRef(effect), 10)
+                hitTarget:TakeDamage((player.Damage / 2) * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)
             end
 
             
@@ -166,7 +168,7 @@ function Harpoon:HandleState(effect)
             baseData.MechasaacHarpoonHitTable[GetPtrHash(hitTarget)] = true
         
             if effect:GetData().MechasaacHarpoonLvl >= 2 then
-                hitTarget:AddConfusion(EntityRef(effect), 30, false)
+                --hitTarget:AddConfusion(EntityRef(effect), 30, false)
             end
 
             if effect:GetData().MechasaacHarpoonLvl >= 4 then
@@ -176,7 +178,6 @@ function Harpoon:HandleState(effect)
             if effect:GetData().MechasaacHarpoonLockedLvl >= 1 then
                 --fire 2 more harpoons with one less locked lvl
                 for i = 1,2 do
-                    local player = Harpoon:GetPlayer(effect)
                     local target = Harpoon:GetValidChainTarget(effect)
                     if target ~= nil then
                         local dirToTarget = (target.Position - effect.Position):Normalized()
@@ -220,7 +221,7 @@ function Harpoon:HandleState(effect)
             if hitTarget ~= nil then
                 if MechUtil.Funcs:IsChestPickup(hitTarget:ToPickup()) then
                     if MechUtil.Funcs:IsFreeChestPickup(hitTarget:ToPickup()) then
-                        if hitTarget:ToPickup():TryOpenChest(Harpoon:GetPlayer(effect)) then
+                        if hitTarget:ToPickup():TryOpenChest(player) then
                             SFXManager():Play(SoundEffect.SOUND_FETUS_LAND)
                         else 
                             SFXManager():Play(SoundEffect.SOUND_SCYTHE_BREAK)
@@ -246,7 +247,6 @@ function Harpoon:HandleState(effect)
                 if effect:GetData().MechasaacHarpoonLockedLvl >= 1 then
                     --fire 2 more harpoons with one less locked lvl
                     for i = 1,2 do
-                        local player = Harpoon:GetPlayer(effect)
                         local target = Harpoon:GetValidChainTarget(effect)
                         if target ~= nil then
                             local dirToTarget = (target.Position - effect.Position):Normalized()
@@ -300,19 +300,22 @@ function Harpoon:HandleState(effect)
 
         effect.Position = target.Position + effect:GetData().MechasaacHarpoonHitOffset
 
-
-        if effect.FrameCount % 30 == 0 then
+        
+        if effect:GetData().MechasaacHarpoonFramesSinceDmg > (player.MaxFireDelay * 2) then
 
             if effect:GetData().MechasaacHarpoonLvl >= 1 then
-                target:TakeDamage(Harpoon:GetPlayer(effect).Damage / 2,  0, EntityRef(effect), 10)
+                target:TakeDamage(player.Damage / 2,  0, EntityRef(effect), 10)
             else
-                target:TakeDamage(Harpoon:GetPlayer(effect).Damage / 4,  0, EntityRef(effect), 10)
+                target:TakeDamage(player.Damage / 4,  0, EntityRef(effect), 10)
             end
             
            
             if effect:GetData().MechasaacHarpoonLvl >= 4 then
                 target:AddWeakness(EntityRef(effect), 30)
             end
+            effect:GetData().MechasaacHarpoonFramesSinceDmg = 0
+        else 
+            effect:GetData().MechasaacHarpoonFramesSinceDmg = effect:GetData().MechasaacHarpoonFramesSinceDmg + 1
         end
 
         return
@@ -409,13 +412,14 @@ end
 
 function Harpoon:YankOut(effect)
     local state = effect:GetData().MechasaacHarpoonState
+    local player = Harpoon:GetPlayer(effect)
     if state == "stuck" then
         if effect:GetData().MechasaacHarpoonArcadeLvl >= 1 then
             --arcade effect, shoves target
             SFXManager():Play(MechUtil.SFX.ARCADEBEEP, 5)
     
             local target = effect:GetData().MechasaacHarpoonHitTarget
-            local player = effect.SpawnerEntity:ToPlayer()
+
             if target and player then
                 local shoveDir = MechUtil.Funcs:GetShootingDirection(player)
                 if effect:GetData().MechasaacHarpoonArcadeLvl >= 2 then
@@ -423,13 +427,13 @@ function Harpoon:YankOut(effect)
                 end
                 if effect:GetData().MechasaacHarpoonLvl >= 2 then
                     target:AddKnockback(EntityRef(effect), shoveDir * 25, 15, false)
-                    target:TakeDamage(Harpoon:GetPlayer(effect).Damage * 1.5,  0, EntityRef(effect), 10)    
+                    target:TakeDamage(player.Damage * 2 * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)    
                 elseif effect:GetData().MechasaacHarpoonLvl >= 1 then
                     target:AddKnockback(EntityRef(effect), shoveDir * 25, 15, false)
-                    target:TakeDamage(Harpoon:GetPlayer(effect).Damage,  0, EntityRef(effect), 10)    
+                    target:TakeDamage(player.Damage * 1.5 * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)    
                 else
                     target:AddKnockback(EntityRef(effect), shoveDir * 15, 15, false)
-                    target:TakeDamage(Harpoon:GetPlayer(effect).Damage / 2,  0, EntityRef(effect), 10)    
+                    target:TakeDamage(player.Damage * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)    
                 end
     
     
@@ -452,10 +456,10 @@ function Harpoon:YankOut(effect)
                
                 if effect:GetData().MechasaacHarpoonLvl >= 1 then
                     target:AddVelocity(dirToSpawner * 25)
-                    target:TakeDamage(Harpoon:GetPlayer(effect).Damage,  0, EntityRef(effect), 10)    
+                    target:TakeDamage(player.Damage * 1.5 * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3 ,  0, EntityRef(effect), 10)    
                 else
                     target:AddVelocity(dirToSpawner * 15)
-                    target:TakeDamage(Harpoon:GetPlayer(effect).Damage / 2,  0, EntityRef(effect), 10)    
+                    target:TakeDamage(player.Damage * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)    
                 end
     
     
