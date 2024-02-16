@@ -45,6 +45,14 @@ function Rubble:CheckForDmg(rubble)
             rubble.HitPoints = rubble.HitPoints - 1
             rubble:SetColor(Color(1, 0, 0, 1, 255, 0, 0), 1, 1, false, false)
             data.Mechasaac_RubbleLastDmg = Game():GetFrameCount()
+            local player = v:ToPlayer()
+            if player == nil and v.SpawnerEntity ~= nil then
+                player = v.SpawnerEntity:ToPlayer()
+            end
+            if player ~= nil then
+                Mechasaac:MiniDidDmg(player)
+            end
+
         end
 
         if v.GridCollisionClass == EntityGridCollisionClass.GRIDCOLL_BULLET then
@@ -138,11 +146,11 @@ function Rubble:BlowUp(rubble)
         if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
             Game():BombExplosionEffects(rubble.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
         elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
-            Game():BombExplosionEffects(rubble.Position, 100, player.TearFlags, nil, player, 1 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+            Game():BombExplosionEffects(rubble.Position, 100, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
         elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) == 3 then
-            Game():BombExplosionEffects(rubble.Position, 150, player.TearFlags, nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+            Game():BombExplosionEffects(rubble.Position, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
         elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
-            Game():BombExplosionEffects(rubble.Position, 150, player.TearFlags, nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+            Game():BombExplosionEffects(rubble.Position, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
             Game():GetRoom():MamaMegaExplosion(rubble.Position)
         end
         Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)

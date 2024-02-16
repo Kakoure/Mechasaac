@@ -120,6 +120,7 @@ MechUtil.SFX = {
     DISCORDPING = Isaac.GetSoundIdByName("discord_ping"),
     WARNBEEP = Isaac.GetSoundIdByName("mech_warn_beep"),
     ARCADEBEEP = Isaac.GetSoundIdByName("mech_arcade_beep"),
+    MINIJUMP = Isaac.GetSoundIdByName("mini_jump"),
 }
 
 --anm2Paths--
@@ -446,6 +447,17 @@ end
 
 function MechUtil.Funcs:Lerpv(a, b, t)
     return Vector(MechUtil.Funcs:Lerpf(a.X, b.X, t), MechUtil.Funcs:Lerpf(a.Y, b.Y, t))
+end
+
+function MechUtil.Funcs:ShootActionPressed(player)
+    local controller = player.ControllerIndex
+    if not player.ControlsEnabled then
+        return false
+    end
+    if Input.IsActionPressed(ButtonAction.ACTION_SHOOTDOWN, controller) or Input.IsActionPressed(ButtonAction.ACTION_SHOOTLEFT, controller) or Input.IsActionPressed(ButtonAction.ACTION_SHOOTRIGHT, controller) or Input.IsActionPressed(ButtonAction.ACTION_SHOOTUP, controller) then
+        return true
+    end
+    return false
 end
 
 function MechUtil.Funcs:GetShootingDirection(player)

@@ -17,6 +17,9 @@ local LANDKBRANGE = 80
 local mechaUnstableFired = {}
 local mechaUnstableTotalFired = {}
 local mechaUnstableStaticLaser = {}
+local mechaUnstableFiredFrame = {}
+local UNSTABLELASERCOOLDOWN = 5
+local LASERMODREDUCTION = 1
 --PowerCore Morph Stuff
 local usedPill = {}
 local usedItem = {}
@@ -195,6 +198,7 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
     Character:ResetUsageFlags(player, playerDataId)
+    Character:UnstableTechTearEffect(player, playerDataId)
 end
 
 function Character:PostTearUpdate(Tear)
@@ -202,7 +206,7 @@ function Character:PostTearUpdate(Tear)
 end
 
 function Character:PostWeaponFire(wep, fireDir, isShooting, isInterpolated)
-    Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolated)
+   
 end
 
 function Character:PreAddCollectible(type, charge, firstTime, slot, varData, player)
@@ -674,14 +678,14 @@ function Character:EjectFromMech(player)
     player:ChangePlayerType(MechUtil.Players.MINISAAC)
     player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
     player.SplatColor = Color(1, 0, 0, 1)
-    player:PlayExtraAnimation("Jump")
+    player:PlayExtraAnimation("JumpMech")
     player:SetMinDamageCooldown(60)
     player:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
     Isaac.CreateTimer(function() 
         player:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
      end, 60, 1, true)
     player.ControlsEnabled = true
-    SFXManager():Play(SoundEffect.SOUND_CHEST_OPEN)
+    SFXManager():Play(MechUtil.SFX.MINIJUMP, 3, 1, false, .75)
     player:AddCacheFlags(CacheFlag.CACHE_ALL)
     player:EvaluateItems()
         
@@ -733,11 +737,11 @@ function Character:HandleRevival(player, playerDataId)
             if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
                 Game():BombExplosionEffects(player.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
-                Game():BombExplosionEffects(player.Position, 100, player.TearFlags, nil, player, 1 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+                Game():BombExplosionEffects(player.Position, 100, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) == 3 then
-                Game():BombExplosionEffects(player.Position, 150, player.TearFlags, nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+                Game():BombExplosionEffects(player.Position, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
             elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
-                --Game():BombExplosionEffects(player.Position, 200, player.TearFlags, nil, player, 2, true, false, DamageFlag.DAMAGE_EXPLOSION)
+                Game():BombExplosionEffects(player.Position, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION)
                 Game():GetRoom():MamaMegaExplosion(player.Position)
             end
             Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
@@ -953,21 +957,26 @@ function Character:ResizeMinisaacTears(Tear)
     
 end
 
-function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolated)
-    local player = wep:GetOwner()
-    if (player.Type ~= EntityType.ENTITY_PLAYER) then
+function Character:UnstableTechTearEffect(player, playerDataId)
+    if not MechUtil.Funcs:ShootActionPressed(player) then
         return
     end
-
-    player = player:ToPlayer()
-
+    local wep = player:GetWeapon(1)
+    if wep == nil then
+        return
+    end
     if player:GetPlayerType() == MechUtil.Players.MECHA then
-        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
         if (mechaUnstableFired[playerDataId] == nil) then
             mechaUnstableFired[playerDataId] = wep:GetNumFired()
         end
+        if (mechaUnstableFiredFrame[playerDataId] == nil) then
+            mechaUnstableFiredFrame[playerDataId] = Game():GetFrameCount()
+        end
+        local timeSinceFired = Game():GetFrameCount() - mechaUnstableFiredFrame[playerDataId]
+        local laserTotalCooldown = (UNSTABLELASERCOOLDOWN - (LASERMODREDUCTION * player:GetCollectibleNum(MechUtil.Items.LASERMODULE))) * (player.MaxFireDelay + 1) - 1
         --Every 5 shots as mech fires a laser with random effects, reduced by one for each laser upgrade module
-        if mechaUnstableFired[playerDataId] ~= wep:GetNumFired() and (wep:GetNumFired() % (5 - player:GetCollectibleNum(MechUtil.Items.LASERMODULE)) == 0) then
+        if timeSinceFired > laserTotalCooldown then
+            mechaUnstableFiredFrame[playerDataId] = Game():GetFrameCount()
             if not mechaUnstableTotalFired[playerDataId] then
                 mechaUnstableTotalFired[playerDataId] = 1
             else 
@@ -1037,7 +1046,8 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
                     Isaac.CreateTimer(function() 
                         for i = 1, #mechaUnstableStaticLaser do
                             SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
-                            SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, 1.2, 20, false, .8)
+                            SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
+                            SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, .5, 20, false, .8)
                             mechaUnstableStaticLaser[i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASERLARGE) 
                             local color = Color(1, 1, 1, 1)
                             color:SetColorize(10, 10, 10, 1)
@@ -1050,7 +1060,8 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
                     Isaac.CreateTimer(function() 
                         for i = 1, #mechaUnstableStaticLaser do
                             SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
-                            SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT)
+                            SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
+                            SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, .3)
                             mechaUnstableStaticLaser[i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASER) 
                             local color = Color(1, 1, 1, 1)
                             color:SetColorize(10, 10, 10, 1)
@@ -1085,7 +1096,8 @@ function Character:UnstableTechTearEffect(wep, fireDir, isShooting, isInterpolat
             else
                 for i = 1,lasersToFire do
                     local directionVect = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams).Velocity
-                    laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    --laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, false, player, 1)
                     if player:IsCoopGhost() then
                         laser.CollisionDamage = player.Damage / 4
                     else
@@ -1659,8 +1671,14 @@ function Character:RegisterMiniDmg(entity, amount, damageFlags, source, countdow
     if player == nil or (player:GetPlayerType() ~= MechUtil.Players.MINISAAC) then
         return nil 
     end
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-    miniLastDmgFrame[playerDataId] = Game():GetFrameCount()
+    Character:MiniDidDmg(player)
+end
+
+function Character:MiniDidDmg(player)
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+        miniLastDmgFrame[playerDataId] = Game():GetFrameCount()
+    end
 end
 
 --Get multiplier to charge vamp based on stage
