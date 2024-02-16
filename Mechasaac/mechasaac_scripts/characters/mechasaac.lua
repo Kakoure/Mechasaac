@@ -1097,6 +1097,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 for i = 1,lasersToFire do
                     local directionVect = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams).Velocity
                     --laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    --Using this function allows laser to hit grid objects
                     laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, false, player, 1)
                     if player:IsCoopGhost() then
                         laser.CollisionDamage = player.Damage / 4
