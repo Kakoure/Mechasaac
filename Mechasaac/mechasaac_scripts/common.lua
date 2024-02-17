@@ -32,6 +32,7 @@ MechUtil.Items = {
     OLDDATA = Isaac.GetItemIdByName("OLD_DATA"),
     LOCKEDMODULE = Isaac.GetItemIdByName("Locked Module"),
     DEFENSEMODULE = Isaac.GetItemIdByName("Defense Module"),
+    MIRRORMODULE = Isaac.GetItemIdByName("Mirror Module"),
 }
 
 --Mech Card Upgrade Items--
@@ -54,6 +55,8 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.OLDDATA] = true,
     [MechUtil.Items.LOCKEDMODULE] = true,
     [MechUtil.Items.DEFENSEMODULE] = true,
+    [MechUtil.Items.MIRRORMODULE] = true,
+
 
 }
 
@@ -79,6 +82,7 @@ MechUtil.SpecialMechUpgrades = {
     [MechUtil.Items.ERRORMODULE] = true,
     [MechUtil.Items.OLDDATA] = true,
     [MechUtil.Items.LOCKEDMODULE] = true,
+    [MechUtil.Items.MIRRORMODULE] = true,
 }
 
 
@@ -299,6 +303,7 @@ MechUtil.BlackList.DEFENSEMODULE = {}
 MechUtil.RECOMMENDED_SHIFT_IDX = 35
 MechUtil.GRID_TILE_SIZE = 40
 MechUtil.HARPOON_CD = 30
+MechUtil.SHOTSPEEDVELMULT = 7.5
 
 MechUtil.Callbacks = {}
 MechUtil.Callbacks.POST_MECH_DOUBLETAP = {}
@@ -580,7 +585,13 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     local retList = {}
     local config = Isaac.GetItemConfig():GetCollectible(collectibleType)
     local curRoomType = Game():GetRoom():GetType()
+    local curRoom = Game():GetRoom()
     local normalModAdded = false
+    --Mirror module rules
+    if curRoom:IsMirrorWorld() then
+        retList[#retList+1] = MechUtil.Items.MIRRORMODULE
+    end
+
     --Pain module rules
     if curRoomType == RoomType.ROOM_SACRIFICE or curRoomType == RoomType.ROOM_CURSE then
         retList[#retList+1] = MechUtil.Items.PAINMODULE

@@ -211,6 +211,7 @@ end
 
 function Character:PreAddCollectible(type, charge, firstTime, slot, varData, player)
     Character:ResetUnstableFlag(player)
+    Character:BirthrightSpawnModule(type, charge, firstTime, slot, varData, player)
 end
 
 function Character:PrePickupCollision(pickup, collider, low, variant)
@@ -1136,7 +1137,7 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         --prevent bug out on change room fast
         mechTransformStarted[playerDataId] = true
         mechLandingTriggered[playerDataId] = false
-        return
+        return {Discharge = false, Remove = false, ShowAnim = false} -- Dont discharge to hopefully prevent shenanegains with items that have effects based on active charge amount (cough cough excelsior with hundreds of fireworks)
     end
 end
 
@@ -2063,6 +2064,19 @@ function Character:DiceModuleEffect(pickup)
         local added = pickup:AddCollectibleCycle(modOption)
     end
     data.Mechasaac_DiceOptions = true
+end
+
+function Character:BirthrightSpawnModule(type, charge, firstTime, slot, varData, player)
+    if type == CollectibleType.COLLECTIBLE_BIRTHRIGHT and player:GetPlayerType() == MechUtil.Players.MECHA then
+        --spawn module rotating between all normal modules
+        local pedestal = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, MechUtil.Items.LASERMODULE, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
+        local pickup = pedestal:ToPickup()
+        for key, value in pairs(MechUtil.CommonMechUpgrades) do
+            if key ~= MechUtil.Items.LASERMODULE then
+                pickup:AddCollectibleCycle(key)
+            end
+        end
+    end
 end
 
 return Character
