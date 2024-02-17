@@ -122,6 +122,10 @@ function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownf
 end
 
 function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
+    local retVal = Character:SharpPlugPocketImmunity(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
     local retVal = Character:ReturnPowerCoreWhenDamaged(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
@@ -172,8 +176,7 @@ function Character:PostNPCDeath(npc)
 end
 
 function Character:PostPEffectUpdate(player, playerDataId)
-    Character:TriggerPowerCore(player, playerDataId)
-    
+    Character:TriggerPowerCore(player, playerDataId) 
 end
 
 function Character:PostPickupInit(pickup)
@@ -197,8 +200,8 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:HandleRevival(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
-    Character:ResetUsageFlags(player, playerDataId)
     Character:UnstableTechTearEffect(player, playerDataId)
+    Character:ResetUsageFlags(player, playerDataId)
 end
 
 function Character:PostTearUpdate(Tear)
@@ -215,6 +218,13 @@ function Character:PreAddCollectible(type, charge, firstTime, slot, varData, pla
 end
 
 function Character:PrePickupCollision(pickup, collider, low, variant)
+end
+
+function Character:PrePlayerCollision(player, collider, low)
+    local retVal = Character:NoCollideOnTransform(player, collider, low)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function Character:PrePickupCollisionHeart(pickup, collider, low, variant)
@@ -938,6 +948,7 @@ function Character:ResetUsageFlags(player, playerDataId)
     checkMissileThisFrame[playerDataId] = false
     highestDamageInstanceThisFrame[playerDataId] = 0
     missileFiredThisFrame[playerDataId] = nil
+
 end
 
 
@@ -966,7 +977,12 @@ function Character:UnstableTechTearEffect(player, playerDataId)
     if wep == nil then
         return
     end
-    if player:GetPlayerType() == MechUtil.Players.MECHA then
+    local playerSprite = player:GetSprite()
+    if not player:GetData().Mechasaac_PowerCoreTriggeredFrame then
+        player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+    end
+    print(Game():GetFrameCount() - player:GetData().Mechasaac_PowerCoreTriggeredFrame)
+    if player:GetPlayerType() == MechUtil.Players.MECHA and Game():GetFrameCount() - player:GetData().Mechasaac_PowerCoreTriggeredFrame > 10 then
         if (mechaUnstableFired[playerDataId] == nil) then
             mechaUnstableFired[playerDataId] = wep:GetNumFired()
         end
@@ -1158,6 +1174,7 @@ function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags
             playerUsingItem:GetData().Mechasaac_UsingPowerCore = false
             playerUsingItem:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
         end
+        playerUsingItem:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
         return {Discharge = false, Remove = false, ShowAnim = false} -- stops the item from discharging unless something actually shoots out
 
     --[[ Old functionality of transfering charge
@@ -1215,6 +1232,7 @@ function Character:TriggerPowerCore(player, playerDataId)
         end
         --player:DischargeActiveItem(slot) -- Since the item was used successfully, actually discharge the item
         player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
     end
 end
 
@@ -1380,13 +1398,13 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             local overheat = Character:GetMechaOverheat(player, playerDataId)
             local volume = 1
             local pitch = 1
-            local dmgCooldown = 60
+            local dmgCooldown = 30
 
             --Show charge drain icons
             if amount >= 2 then
                 volume = 1.5
                 pitch = .5
-                dmgCooldown = 120
+                dmgCooldown = 60
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X + 5, player.Position.Y - 75), Vector.Zero, player)
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X - 5, player.Position.Y - 75), Vector.Zero, player)
             else
@@ -1426,6 +1444,24 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             SFXManager():Play(SoundEffect.SOUND_POT_BREAK, .5)
             return false
         end
+    end
+end
+
+function Character:SharpPlugPocketImmunity(entity, amount, damageFlags, source, countdownframes)
+    local player = entity:ToPlayer()
+    if not player then
+        return nil
+    end
+
+    if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        --check exact damage flags of sharp plug
+        if damageFlags == DamageFlag.DAMAGE_RED_HEARTS | DamageFlag.DAMAGE_INVINCIBLE | DamageFlag.DAMAGE_IV_BAG | DamageFlag.DAMAGE_NOKILL | DamageFlag.DAMAGE_ISSAC_HEART | DamageFlag.DAMAGE_NO_MODIFIERS then
+            --prob very rare cases where this will negate damage uninentionally
+            if Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) then
+                return false
+            end
+        end
+
     end
 end
 
@@ -1735,6 +1771,7 @@ function Character:ReturnPowerCoreWhenDamaged(entity, _, _, _, _)
     if player:GetData().Mechasaac_UsingPowerCore then
         player:GetData().Mechasaac_UsingPowerCore = false
         player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
     end
 end
 
@@ -1745,6 +1782,7 @@ function Character:ReturnPowerCoreOnNewRoom()
         if player:GetData().Mechasaac_UsingPowerCore then
             player:GetData().Mechasaac_UsingPowerCore = false
             player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+            player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
         end
     end
 end
@@ -2075,6 +2113,15 @@ function Character:BirthrightSpawnModule(type, charge, firstTime, slot, varData,
             if key ~= MechUtil.Items.LASERMODULE then
                 pickup:AddCollectibleCycle(key)
             end
+        end
+    end
+end
+
+function Character:NoCollideOnTransform(player, collider, low)
+    if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        local sprite = player:GetSprite()
+        if sprite:IsPlaying("MechDeath") or sprite:IsPlaying("JumpMech") or sprite:IsPlaying("MechReturn") or sprite:IsPlaying("CallMech") then
+            return true
         end
     end
 end

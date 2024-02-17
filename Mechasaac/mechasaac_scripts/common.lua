@@ -592,9 +592,19 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
         retList[#retList+1] = MechUtil.Items.MIRRORMODULE
     end
 
+    --Error module rules
+    if curRoomType == RoomType.ROOM_ERROR then
+        retList[#retList+1] = MechUtil.Items.ERRORMODULE
+    end
+
     --Pain module rules
     if curRoomType == RoomType.ROOM_SACRIFICE or curRoomType == RoomType.ROOM_CURSE then
         retList[#retList+1] = MechUtil.Items.PAINMODULE
+    end
+
+    --OLD data rules
+    if curRoomType == RoomType.ROOM_ULTRASECRET then
+        retList[#retList+1] = MechUtil.Items.OLDDATA
     end
 
     --Arcade module rules

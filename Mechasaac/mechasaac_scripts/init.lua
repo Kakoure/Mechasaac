@@ -43,6 +43,7 @@ function MechCore:init()
         "pre_entity_spawn",
         "pre_npc_update",
         "pre_pickup_collision",
+        "pre_player_collision",
         "pre_room_exit",
         "pre_spawn_clean_award",
         "pre_use_item",
