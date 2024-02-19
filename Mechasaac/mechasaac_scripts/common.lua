@@ -107,6 +107,12 @@ MechUtil.EntityVariants = {
     MECHA_HARPOON = Isaac.GetEntityVariantByName("Mecha Harpoon"),
 }
 
+--EffectVariants--
+MechUtil.EffectVarants = {
+    MECHA_MISSILE_GTRAIL = Isaac.GetEntityVariantByName("Mecha Missile Glitched Trail Particle"),
+    MECHA_MISSILE_GEXP = Isaac.GetEntityVariantByName("Mecha Missile Glitched Explosion"),
+}
+
 MechUtil.EntitySubTypes = {
     MECHA_HARPOON_CHAIN = 565
 }
@@ -125,6 +131,8 @@ MechUtil.SFX = {
     WARNBEEP = Isaac.GetSoundIdByName("mech_warn_beep"),
     ARCADEBEEP = Isaac.GetSoundIdByName("mech_arcade_beep"),
     MINIJUMP = Isaac.GetSoundIdByName("mini_jump"),
+    INSCRYPTGLITCH = Isaac.GetSoundIdByName("inscrypt_glitch"),
+    INSCRYPTGLITCHFIRE = Isaac.GetSoundIdByName("inscrypt_glitch_fire"),
 }
 
 --anm2Paths--
@@ -603,7 +611,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     end
 
     --OLD data rules
-    if curRoomType == RoomType.ROOM_ULTRASECRET then
+    if curRoomType == RoomType.ROOM_ULTRASECRET or Game():GetLevel():GetCurrentRoomDesc().Flags & RoomDescriptor.FLAG_RED_ROOM == RoomDescriptor.FLAG_RED_ROOM then
         retList[#retList+1] = MechUtil.Items.OLDDATA
     end
 

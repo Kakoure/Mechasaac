@@ -54,6 +54,10 @@ function Missile:SetupFirstFrameParams(bomb)
     if(bomb:GetData().Mechasaac_MechaMissileTarget == nil) then
         bomb:Remove()
     end
+    local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+    if glitched then
+        bomb.SpriteScale = Vector(.5, .5)
+    end
 end
 
 function Missile:ValidateTarget(bomb)
@@ -70,7 +74,6 @@ function Missile:ValidateTarget(bomb)
         for k, v in pairs(nearbyEnemies) do 
             if not v:Exists() or v:IsDead() or v:HasMortalDamage() or not v:IsVulnerableEnemy() or v.Type == EntityType.ENTITY_FIREPLACE or (v.SpawnerEntity ~= nil and v.SpawnerEntity:ToPlayer() ~= nil) or v:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) then
                 --not valid target
-                print("invalid")
             else
                 if not closestLen or (v.Position - bomb.Position):LengthSquared() < closestLen then
                     closestLen = (v.Position - bomb.Position):LengthSquared()
@@ -87,8 +90,10 @@ function Missile:ValidateTarget(bomb)
 end
 
 function Missile:RotateTowardsDir(bomb) 
-    local dir = bomb.Velocity:GetAngleDegrees()
-    bomb:GetSprite().Rotation = dir
+    if not bomb:GetData().Mechasaac_MechaMissileGlitched then
+        local dir = bomb.Velocity:GetAngleDegrees()
+        bomb:GetSprite().Rotation = dir
+    end
 end
 
 function Missile:AccelerateTowardsTarget(bomb)
@@ -112,8 +117,17 @@ end
 
 function Missile:ExhaustFX(bomb)
     if(bomb.FrameCount >= 10 and math.fmod(bomb.FrameCount, 2) == 0) then
-        local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DARK_BALL_SMOKE_PARTICLE, -1, bomb.Position + Vector(0, -10), Vector.Zero, bomb):ToEffect()
-        cloud.Timeout = 30
+        local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+        local rng = bomb:GetDropRNG()
+        if glitched then
+            local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MECHA_MISSILE_GTRAIL, 0, bomb.Position + Vector(rng:RandomFloat() * 5, rng:RandomFloat() * 5), -bomb.Velocity:Normalized() + Vector(rng:RandomFloat() * 2, rng:RandomFloat() * 2), nil):ToEffect()
+            cloud:SetTimeout(15)
+            local size = rng:RandomFloat() * .5 + .25
+            cloud.SpriteScale = Vector(size, size)
+        else
+            local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DARK_BALL_SMOKE_PARTICLE, -1, bomb.Position + Vector(0, -10), Vector.Zero, bomb):ToEffect()
+            cloud.Timeout = 30
+        end
     end
 end
 
@@ -132,7 +146,7 @@ function Missile:HandleCollision(bomb, collider, low)
         return true
     else
         --explode on contact
-        Missile:ExplodeMissile(bomb)
+        Missile:ExplodeMissile(bomb, collider.Position)
     end
 
 end
@@ -140,18 +154,57 @@ end
 function Missile:ExplodeMissile(bomb, targetPos) 
     --bomb:SetExplosionCountdown(0)
     targetPos = targetPos or bomb.Position
-    Game():BombExplosionEffects(targetPos, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
-    bomb:Remove()
+    local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+    if glitched then
+        local missleExp = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MECHA_MISSILE_GEXP, 0, targetPos, Vector.Zero, bomb)
+        SFXManager():Play(MechUtil.SFX.INSCRYPTGLITCH, 3)
+        missleExp.SpriteScale = Vector.One * bomb.RadiusMultiplier * 2
+        Missile:GlitchExplosionEffect(bomb, targetPos)
+        bomb:Remove()
+    else
+        Game():BombExplosionEffects(targetPos, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
+        bomb:Remove()
+    end
+ 
+end
+
+function Missile:GlitchExplosionEffect(bomb, expPos)
+    expPos = expPos or bomb.Position
+    --Convert nearby non boss enemies into cards, do dmg to bosses
+    local nearbyEntities = Isaac.FindInRadius(expPos, bomb.RadiusMultiplier * 1.5 * MechUtil.GRID_TILE_SIZE, EntityPartition.ENEMY)
+    for _, e in pairs(nearbyEntities) do
+        local enemy = e:ToNPC()
+        if enemy == nil or not enemy:Exists() or not enemy:IsActiveEnemy() then
+            
+        elseif enemy:IsBoss() then
+            enemy:TakeDamage(bomb.ExplosionDamage * 3, DamageFlag.DAMAGE_SPAWN_CARD, EntityRef(bomb), 30)
+        else
+            local cardType = Game():GetItemPool():GetCard(enemy:GetDropRNG():Next(), true, false, false)
+            local card = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TAROTCARD, cardType, enemy.Position, Vector.Zero, bomb)
+            card:ToPickup():AppearFast()
+            enemy:Remove()
+        end
+
+
+    end
+
 end
 
 function Missile:InitPlayerLvl(bomb, player, level)
     local sprite = bomb:GetSprite()
     local missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. level .. ".anm2"
-    sprite:Load(missileAnmPath, true)
-    if(level < 2) then
-        SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_TINY)
+    local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+    if glitched then
+        missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. "Glitched" .. ".anm2"
+        sprite:Load(missileAnmPath, true)
+        SFXManager():Play(MechUtil.SFX.INSCRYPTGLITCHFIRE, 2)
     else
-        SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_SHORT)
+        sprite:Load(missileAnmPath, true)
+        if(level < 2) then
+            SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_TINY)
+        else
+            SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_SHORT)
+        end
     end
 
     if level <= -1 then

@@ -1,4 +1,4 @@
-<sounds root="sfx/">
+<sounds root="sfx/mechasaacSounds/">
     <sound name="discord_ping">
         <sample weight="1" path="discord_ping_sound_effect.wav" />
     </sound>
@@ -8,7 +8,13 @@
     <sound name="mech_arcade_beep">
         <sample weight="1" path="mechArcadeBeep.wav" />
     </sound>
-        <sound name="mini_jump">
+    <sound name="mini_jump">
         <sample weight="1" path="miniJump.wav" />
+    </sound>
+    <sound name="inscrypt_glitch">
+        <sample weight="1" path="inscryptGlitch.wav" />
+    </sound>
+    <sound name="inscrypt_glitch_fire">
+        <sample weight="1" path="inscryptGlitchFire.wav" />
     </sound>
 </sounds>

@@ -981,7 +981,6 @@ function Character:UnstableTechTearEffect(player, playerDataId)
     if not player:GetData().Mechasaac_PowerCoreTriggeredFrame then
         player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
     end
-    print(Game():GetFrameCount() - player:GetData().Mechasaac_PowerCoreTriggeredFrame)
     if player:GetPlayerType() == MechUtil.Players.MECHA and Game():GetFrameCount() - player:GetData().Mechasaac_PowerCoreTriggeredFrame > 10 then
         if (mechaUnstableFired[playerDataId] == nil) then
             mechaUnstableFired[playerDataId] = wep:GetNumFired()
@@ -1890,6 +1889,7 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
     end
 
     local numModules = player:GetCollectibleNum(MechUtil.Items.MISSILEMODULE)
+    local oldDataCount =  player:GetCollectibleNum(MechUtil.Items.OLDDATA)
 
     if checkMissileThisFrame[playerDataId] == true then
         return nil
@@ -1900,15 +1900,15 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
     checkMissileThisFrame[MechUtil.Funcs:GetPlayerID(player)] = true
    
     --Spawn the missile
-    if numModules > 0 and rng:RandomFloat() <= Character:GetMissileChance(player) then
+    if (numModules > 0 or oldDataCount > 0) and rng:RandomFloat() <= Character:GetMissileChance(player) then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, player.Position, Vector.Zero, player)
        
-        local missileType = MechUtil.Funcs:Clamp(numModules - 1, 0, 3)
+        local missileType = MechUtil.Funcs:Clamp(numModules - 1, -1, 3)
         local bomb = missile:ToBomb()
         --Set some missile data
         missileFiredThisFrame[playerDataId] = missile
         lastMissileFiredFrame[playerDataId] = Game():GetFrameCount()
-        MechMissile:InitPlayerLvl(bomb, player, missileType)
+        
         
         missile:GetData().Mechasaac_MechMissileLevel = missileType
         missile:GetData().Mechasaac_MechaMissileTarget = entity
@@ -1916,6 +1916,15 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
         missileToEntityVect = missileToEntityVect:Rotated((rng:RandomFloat() * 90) + 135)
         missile.Velocity = missileToEntityVect * 15
 
+        --Old data effect
+        if oldDataCount > 0 then
+            local glitchChance = oldDataCount * .15
+            if rng:RandomFloat() <= glitchChance then
+                missile:GetData().Mechasaac_MechaMissileGlitched = true
+            end
+        end
+
+        MechMissile:InitPlayerLvl(bomb, player, missileType)
         Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_MISSILE, player, missile)
 
     end
@@ -1928,7 +1937,7 @@ function Character:GetMissileChance(player)
     local baseChance = 0
     local numModules = player:GetCollectibleNum(MechUtil.Items.MISSILEMODULE)
     if numModules <= 0 then
-        baseChance = 0
+        baseChance = .1
     elseif numModules == 1 then
         baseChance = .15
     elseif numModules == 2 then
@@ -1950,7 +1959,6 @@ function Character:GetMissileChance(player)
 
     local finalChance = baseChance * decayMult
     return finalChance
-
 end
 
 function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
