@@ -58,6 +58,8 @@ local mechLastBeepFrame = {} --Last frame beeped
 local lastCallMechReady = {} --Was call mech usable last frame
 local lastChargePercentage = {} --Amount of charge in core last frame
 local DYINGSLOWSTART = .2 --Percentage move slow starts when mech dying
+--Error Module Stuff
+local errorModEffects = {}
 
 local OVERHEAT_STAT_CHANGES = {
     damageChange = 1.1,
@@ -148,6 +150,11 @@ function Character:EvaluateCacheLate(player, cacheFlag)
     --Character:OverheatStats(player, cacheFlag)
 end
 
+function Character:PostAddCollectible(type, charge, firstTime, slot, varData, player)
+    Character:BirthrightSpawnModule(type, charge, firstTime, slot, varData, player)
+    Character:GenerateErrorModuleTable(player, MechUtil.Funcs:GetPlayerID(player), true)
+end
+
 function Character:PostFireBrimstone(Laser)
 
 end
@@ -162,13 +169,14 @@ end
 
 function Character:PostGameStarted(isContinued) 
     Character:InitRNG()
-   
+    Character:GenerateErrorModuleTables(false) 
 end
 
 function Character:PostNewRoom()
     Character:ResetActiveHarpoons()
     Character:ReturnPowerCoreOnNewRoom()
     Character:ForceSpawnMecha()
+    Character:GenerateErrorModuleTables(true) 
 end
 
 function Character:PostNPCDeath(npc)
@@ -214,7 +222,6 @@ end
 
 function Character:PreAddCollectible(type, charge, firstTime, slot, varData, player)
     Character:ResetUnstableFlag(player)
-    Character:BirthrightSpawnModule(type, charge, firstTime, slot, varData, player)
 end
 
 function Character:PrePickupCollision(pickup, collider, low, variant)
@@ -318,9 +325,9 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     if not player:GetData().Mechasaac_ActiveHarpoons then
         player:GetData().Mechasaac_ActiveHarpoons = 0
     end
-    local harpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
-    local arcadeLvl = player:GetCollectibleNum(MechUtil.Items.ARCADEMODULE)
-    local lockedLvl = player:GetCollectibleNum(MechUtil.Items.LOCKEDMODULE)
+    local harpoonLvl = Character:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE)
+    local arcadeLvl = Character:GetModuleLevelValue(player, MechUtil.Items.ARCADEMODULE)
+    local lockedLvl = Character:GetModuleLevelValue(player, MechUtil.Items.LOCKEDMODULE)
     doubleTapTimer[playerDataId] = doubleTapTimer[playerDataId] - 1
     doubleTapCD[playerDataId] = doubleTapCD[playerDataId] - 1
     local harpoonFired = false
@@ -349,9 +356,9 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     if  (harpoonLvl >= 1 or arcadeLvl >= 1 or lockedLvl >= 1) and player:GetData().Mechasaac_ActiveHarpoons < 1 then
         if harpoonFired then
             local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, player.Position, MechUtil.Funcs:GetShootingDirection(player) * 30 * player.ShotSpeed + player:GetTearMovementInheritance(MechUtil.Funcs:GetShootingDirection(player)), player)
-            harpoon:GetData().MechasaacHarpoonLvl = player:GetCollectibleNum(MechUtil.Items.HARPOONMODULE)
-            harpoon:GetData().MechasaacHarpoonArcadeLvl = player:GetCollectibleNum(MechUtil.Items.ARCADEMODULE)
-            harpoon:GetData().MechasaacHarpoonLockedLvl = player:GetCollectibleNum(MechUtil.Items.LOCKEDMODULE)
+            harpoon:GetData().MechasaacHarpoonLvl = harpoonLvl
+            harpoon:GetData().MechasaacHarpoonArcadeLvl = arcadeLvl
+            harpoon:GetData().MechasaacHarpoonLockedLvl = lockedLvl
             player:GetData().Mechasaac_ActiveHarpoons =  player:GetData().Mechasaac_ActiveHarpoons + 1
             Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_HARPOON, player, harpoon)
         end
@@ -411,7 +418,7 @@ function Character:SetPowerCoreLevel(player, playerDataId)
     if player:GetPlayerType() ~= MechUtil.Players.MECHA then
         return
     end
-    local numModules = player:GetCollectibleNum(MechUtil.Items.DURABILITYMODULE)
+    local numModules = Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE)
     local changed = false
     if numModules <= 0 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE1 then 
         player:SetPocketActiveItem(MechUtil.Items.POWERCORE1, ActiveSlot.SLOT_POCKET, true)
@@ -531,8 +538,8 @@ function Character:HandleFormSwap(player, playerDataId)
         if wasMini[playerDataId] then
             wasMini[playerDataId] = false
             --spawn defense drones
-            local droneDroneNeeded = (player:GetCollectibleNum(MechUtil.Items.DRONEMODULE) >= 1) --very reasonable and easy to understand variable name yes
-            local defDronesNeeded = player:GetCollectibleNum(MechUtil.Items.DEFENSEMODULE)
+            local droneDroneNeeded = (Character:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 1) --very reasonable and easy to understand variable name yes
+            local defDronesNeeded = Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE)
             local droneDronesToSpawn = 0
             if droneDroneNeeded then
                 droneDronesToSpawn = defDronesNeeded
@@ -541,14 +548,14 @@ function Character:HandleFormSwap(player, playerDataId)
             local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, defDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
             for _, value in pairs(newDrones) do
                 if droneDronesToSpawn > 0 then
-                    if player:GetCollectibleNum(MechUtil.Items.DRONEMODULE) <= 3 then
+                    if Character:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) <= 3 then
                         value.SubType = 0
                     else 
                         value.SubType = 11
                     end
                     
                     droneDronesToSpawn = droneDronesToSpawn - 1
-                elseif player:GetCollectibleNum(MechUtil.Items.DEFENSEMODULE) >= 4 then
+                elseif Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 4 then
                     value.SubType = 2
                 else
                     value.SubType = 1
@@ -707,7 +714,7 @@ function Character:EjectFromMech(player)
     rubble:GetData().Mechasaac_FirstSpawn = true
 
     local drone = Character:GetSupportDrone(player)
-    if drone and player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and player:GetCollectibleNum(MechUtil.Items.DRONEMODULE) >= 2 then
+    if drone and Character:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and Character:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 2 then
         drone:GetData().Mechasaac_MechExploding = true
     end
     
@@ -744,30 +751,8 @@ function Character:HandleRevival(player, playerDataId)
         --Check if death animation complete, then xplode
         elseif mechaDied[playerDataId] and not player:IsDead() then
             local playerSize = player.SpriteScale
-            local destructSizeMult = math.max(1, playerSize:Length())
-            if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
-                Game():BombExplosionEffects(player.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-            elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
-                Game():BombExplosionEffects(player.Position, 100, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-            elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) == 3 then
-                Game():BombExplosionEffects(player.Position, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-            elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
-                Game():BombExplosionEffects(player.Position, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION)
-                Game():GetRoom():MamaMegaExplosion(player.Position)
-            end
-            Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
-
-            
-            if player:GetCollectibleNum(MechUtil.Items.IMPLOSIONMODULE) >= 1 then
-                implosionBlackHole[playerDataId] = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLACK_HOLE, 0, player.Position, Vector.Zero, player)
-                if player:GetCollectibleNum(MechUtil.Items.IMPLOSIONMODULE) == 1 then
-                    --End black hole early
-                    Isaac.CreateTimer(function() implosionBlackHole[playerDataId]:ToEffect():SetTimeout(30) end, 90, 1, false)
-                else 
-                    --Tried to make it last longer not sure if its working tho
-                    Isaac.CreateTimer(function() implosionBlackHole[playerDataId]:ToEffect():SetTimeout(120) end, 120, 1, false)
-                end 
-            end
+           
+            Character:TriggerSelfDestruct(player, player.Position)
             
             mechaDied[playerDataId] = false
             player:ChangePlayerType(MechUtil.Players.MINISAAC)
@@ -799,6 +784,42 @@ function Character:HandleRevival(player, playerDataId)
         ejectedDied[playerDataId] = player:IsDead()
     end
 end
+--Triggers self destruct effects of mech
+function Character:TriggerSelfDestruct(player, expPosition)
+    local destructSizeMult = math.max(1, player.SpriteScale:Length())
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    local selfDestructLevel = Character:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE)
+    if selfDestructLevel <= 0 then
+        Game():BombExplosionEffects(expPosition, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+    elseif selfDestructLevel <= 2 then
+        Game():BombExplosionEffects(expPosition, 100, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+    elseif selfDestructLevel == 3 then
+        Game():BombExplosionEffects(expPosition, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+    elseif selfDestructLevel >= 4 then
+        Game():BombExplosionEffects(expPosition, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+        Game():GetRoom():MamaMegaExplosion(expPosition)
+    end
+    Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
+    
+    if player:GetCollectibleNum(MechUtil.Items.IMPLOSIONMODULE) >= 1 then
+        implosionBlackHole[playerDataId] = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLACK_HOLE, 0, expPosition, Vector.Zero, player)
+        if player:GetCollectibleNum(MechUtil.Items.IMPLOSIONMODULE) == 1 then
+            --End black hole early
+            Isaac.CreateTimer(function() 
+                    if implosionBlackHole[playerDataId]:Exists() then
+                        implosionBlackHole[playerDataId]:ToEffect():SetTimeout(30)
+                    end
+                 end, 90, 1, false)
+        else 
+            --Tried to make it last longer not sure if its working tho
+            Isaac.CreateTimer(function() 
+                if implosionBlackHole[playerDataId]:Exists() then
+                    implosionBlackHole[playerDataId]:ToEffect():SetTimeout(120)
+                end
+             end, 120, 1, false)
+        end 
+    end
+end
 --prevents bug preventing transform if anim skipped by changing rooms
 function Character:ForceSpawnMecha()
     for i = 0, Game():GetNumPlayers() - 1 do
@@ -828,7 +849,7 @@ function Character:CheckRubbleDeath(rubble)
     if player == nil then
         return nil
     end
-    if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 3 then
+    if Character:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE) >= 3 then
         --Drop goodies
         local rng = player:GetCollectibleRNG(MechUtil.Items.SELFDESTRUCTMODULE)
         local wop = WeightedOutcomePicker()
@@ -989,7 +1010,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             mechaUnstableFiredFrame[playerDataId] = Game():GetFrameCount()
         end
         local timeSinceFired = Game():GetFrameCount() - mechaUnstableFiredFrame[playerDataId]
-        local laserTotalCooldown = (UNSTABLELASERCOOLDOWN - (LASERMODREDUCTION * player:GetCollectibleNum(MechUtil.Items.LASERMODULE))) * (player.MaxFireDelay + 1) - 1
+        local laserTotalCooldown = (UNSTABLELASERCOOLDOWN - (LASERMODREDUCTION * Character:GetModuleLevelValue(player, MechUtil.Items.LASERMODULE))) * (player.MaxFireDelay + 1) - 1
         --Every 5 shots as mech fires a laser with random effects, reduced by one for each laser upgrade module
         if timeSinceFired > laserTotalCooldown then
             mechaUnstableFiredFrame[playerDataId] = Game():GetFrameCount()
@@ -1001,12 +1022,12 @@ function Character:UnstableTechTearEffect(player, playerDataId)
 
             local angelMod = false
             local demonMod = false
-            if player:GetCollectibleNum(MechUtil.Items.ANGELICMODULE) == 1 and mechaUnstableTotalFired[playerDataId] % 10 == 0 then
+            if Character:GetModuleLevelValue(player, MechUtil.Items.ANGELICMODULE) == 1 and mechaUnstableTotalFired[playerDataId] % 10 == 0 then
                 angelMod = true
-            elseif player:GetCollectibleNum(MechUtil.Items.ANGELICMODULE) >= 2 and mechaUnstableTotalFired[playerDataId] % 5 == 0 then
+            elseif Character:GetModuleLevelValue(player, MechUtil.Items.ANGELICMODULE) >= 2 and mechaUnstableTotalFired[playerDataId] % 5 == 0 then
                 angelMod = true
             end
-            if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 1 and mechaUnstableTotalFired[playerDataId] % 10 == 0 then
+            if Character:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 1 and mechaUnstableTotalFired[playerDataId] % 10 == 0 then
                 demonMod = true
             end
 
@@ -1046,7 +1067,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             if angelMod and demonMod then
                 for i = 1,lasersToFire do
                     local directionVect = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams).Velocity
-                    if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 2 then
+                    if Character:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage * 2
                         mechaUnstableStaticLaser[i] = laser
@@ -1058,7 +1079,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
                 end
-                if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 2 then
+                if Character:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                     Isaac.CreateTimer(function() 
                         for i = 1, #mechaUnstableStaticLaser do
                             SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
@@ -1098,7 +1119,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             elseif demonMod then
                 for i = 1,lasersToFire do
                     local directionVect = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams).Velocity
-                    if player:GetCollectibleNum(MechUtil.Items.DEMONICMODULE) >= 2 then
+                    if Character:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage * 2
                     else
@@ -1411,7 +1432,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             end
             --calculate charge drain
             local chargeToAdd = (-amount * CHARGETOCOREMULT * CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD * CHARGETOCOREMULT)
-            if player:GetCollectibleNum(MechUtil.Items.PAINMODULE) >= 2 then
+            if Character:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
             --Speed up overheat
@@ -1420,7 +1441,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             end
             mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] + COMBATFRAMESONDMG
             --Pain module effect
-            if player:GetCollectibleNum(MechUtil.Items.PAINMODULE) > 0 then
+            if Character:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) > 0 then
                 player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
                 SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
             end
@@ -1635,7 +1656,7 @@ function Character:GetMechaOverheat(player, playerDataId)
     end
 
     --Slower ramp at 4 dur mods
-    if player:GetCollectibleNum(MechUtil.Items.DURABILITYMODULE) >= 4 then
+    if Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) >= 4 then
         if mechaCombatFrames[playerDataId] < 900  then
             return 0       
         end
@@ -1888,8 +1909,8 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
         highestDamageInstanceThisFrame[playerDataId] = math.max(highestDamageInstanceThisFrame[playerDataId], amount)
     end
 
-    local numModules = player:GetCollectibleNum(MechUtil.Items.MISSILEMODULE)
-    local oldDataCount =  player:GetCollectibleNum(MechUtil.Items.OLDDATA)
+    local numModules = Character:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE)
+    local oldDataCount =  Character:GetModuleLevelValue(player, MechUtil.Items.OLDDATA)
 
     if checkMissileThisFrame[playerDataId] == true then
         return nil
@@ -1935,7 +1956,7 @@ end
 
 function Character:GetMissileChance(player)
     local baseChance = 0
-    local numModules = player:GetCollectibleNum(MechUtil.Items.MISSILEMODULE)
+    local numModules = Character:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE)
     if numModules <= 0 then
         baseChance = .1
     elseif numModules == 1 then
@@ -1985,7 +2006,7 @@ function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, cou
             source.Entity:GetData().Mechasaac_GreedModuleChecked[playerDataId] = true
         end
         --Do the check
-        local moduleCount = player:GetCollectibleNum(MechUtil.Items.GREEDMODULE)
+        local moduleCount = Character:GetModuleLevelValue(player, MechUtil.Items.GREEDMODULE)
         if moduleCount > 0 then
             local rng = player:GetCollectibleRNG(MechUtil.Items.GREEDMODULE)
             local outcome = rng:RandomFloat()
@@ -2076,7 +2097,7 @@ function Character:DiceModuleEffect(pickup)
     local playerList = MechUtil.Funcs:GetPlayerList()
     for i = 0, #playerList do
         local player = playerList[i]
-        modCount = modCount + player:GetCollectibleNum(MechUtil.Items.DICEMODULE)
+        modCount = modCount + Character:GetModuleLevelValue(player, MechUtil.Items.DICEMODULE)
     end
     while counter < modCount and picker:GetNumOutcomes() > 0 do
         counter = counter + 1
@@ -2132,6 +2153,95 @@ function Character:NoCollideOnTransform(player, collider, low)
             return true
         end
     end
+end
+
+function Character:GenerateErrorModuleTables(force) 
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+        Character:GenerateErrorModuleTable(player, playerDataId, force)
+    end
+end
+
+function Character:GenerateErrorModuleTable(player, playerDataId, force)
+    local playerDataId = playerDataId or MechUtil.Funcs:GetPlayerID(player)
+    local modCount = Character:GetModuleLevelValue(player, MechUtil.Items.ERRORMODULE)
+    if modCount <= 0 then
+        return
+    end
+    local rng = RNG()
+    rng:SetSeed(Game():GetLevel():GetCurrentRoomDesc().SpawnSeed,MechUtil.RECOMMENDED_SHIFT_IDX)
+    if errorModEffects[playerDataId] ~= nil and errorModEffects[playerDataId] ~= {} and not force then
+        return
+    end
+    errorModEffects[playerDataId] = {}
+    for i = 1,modCount do 
+        local picker = WeightedOutcomePicker()
+        picker:AddOutcomeWeight(0, 1)
+        picker:AddOutcomeWeight(1, 1)
+        picker:AddOutcomeWeight(2, 1)
+        picker:AddOutcomeWeight(3, 1)
+        picker:AddOutcomeWeight(4, 1)
+        picker:AddOutcomeWeight(5, 1)
+        picker:AddOutcomeWeight(6, 1)
+        picker:AddOutcomeWeight(7, 1)
+        picker:AddOutcomeWeight(8, 1)    
+        local counter = 0
+        while counter < 2 and picker:GetNumOutcomes() > 0 do
+            counter = counter + 1
+            local outcome = picker:PickOutcome(rng)
+            local modOption = CollectibleType.COLLECTIBLE_NULL
+            if outcome == 0  then
+                modOption = MechUtil.Items.PAINMODULE
+                picker:RemoveOutcome(0)
+            elseif outcome == 1 then
+                modOption = MechUtil.Items.ANGELICMODULE
+                picker:RemoveOutcome(1)
+            elseif outcome == 2 then
+                modOption = MechUtil.Items.DEMONICMODULE
+                picker:RemoveOutcome(2)
+            elseif outcome == 3 then
+                modOption = MechUtil.Items.IMPLOSIONMODULE
+                picker:RemoveOutcome(3)
+            elseif outcome == 4 then
+                modOption = MechUtil.Items.DICEMODULE
+                picker:RemoveOutcome(4)
+            elseif outcome == 5 then
+                modOption = MechUtil.Items.ARCADEMODULE
+                picker:RemoveOutcome(5)
+            elseif outcome == 6 then
+                modOption = MechUtil.Items.LOCKEDMODULE
+                picker:RemoveOutcome(6)
+            elseif outcome == 7 then
+                modOption = MechUtil.Items.OLDDATA
+                picker:RemoveOutcome(7)
+            elseif outcome == 8 then
+                modOption = MechUtil.Items.MIRRORMODULE
+                picker:RemoveOutcome(8)
+            end
+            if errorModEffects[playerDataId][modOption] == nil then
+                errorModEffects[playerDataId][modOption] = 1
+            else
+                errorModEffects[playerDataId][modOption] = errorModEffects[playerDataId][modOption] + 1
+            end
+            
+        end
+    end
+    player:AddCacheFlags(CacheFlag.CACHE_FAMILIARS)
+    player:EvaluateItems()
+end
+
+function Character:GetModuleLevelValue(player, moduleType)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if errorModEffects[playerDataId] == nil then
+        errorModEffects[playerDataId] = {}
+    end
+    local errorModBonus = 0
+    if errorModEffects[playerDataId][moduleType] then
+        errorModBonus = errorModEffects[playerDataId][moduleType]
+    end
+    return player:GetCollectibleNum(moduleType) + errorModBonus
 end
 
 return Character

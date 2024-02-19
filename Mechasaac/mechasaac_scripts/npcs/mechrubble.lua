@@ -130,7 +130,7 @@ function Rubble:HandleAnimationEvents(rubble)
             else
                 sprite:Play("MechaDeath", true)
             end
-            if rubble.SpawnerEntity ~= nil and rubble.SpawnerEntity:ToPlayer() ~= nil and rubble.SpawnerEntity:ToPlayer():GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
+            if rubble.SpawnerEntity ~= nil and rubble.SpawnerEntity:ToPlayer() ~= nil and Mechasaac:GetModuleLevelValue(rubble.SpawnerEntity:ToPlayer(), MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
                 rubble:AddMagnetized(EntityRef(rubble.SpawnerEntity), 60)
             end
         end
@@ -141,39 +141,7 @@ end
 function Rubble:BlowUp(rubble)
     local player = rubble.SpawnerEntity:ToPlayer()
     if player ~= nil then
-        local destructSizeMult = math.max(1, player.SpriteScale:Length())
-        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-        if player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 0 then
-            Game():BombExplosionEffects(rubble.Position, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-        elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) <= 2 then
-            Game():BombExplosionEffects(rubble.Position, 100, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-        elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) == 3 then
-            Game():BombExplosionEffects(rubble.Position, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-        elseif player:GetCollectibleNum(MechUtil.Items.SELFDESTRUCTMODULE) >= 4 then
-            Game():BombExplosionEffects(rubble.Position, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-            Game():GetRoom():MamaMegaExplosion(rubble.Position)
-        end
-        Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
-
-        
-        if player:GetCollectibleNum(MechUtil.Items.IMPLOSIONMODULE) >= 1 then
-            implosionBlackHole[playerDataId] = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLACK_HOLE, 0, rubble.Position, Vector.Zero, player)
-            if player:GetCollectibleNum(MechUtil.Items.IMPLOSIONMODULE) == 1 then
-                --End black hole early
-                Isaac.CreateTimer(function() 
-                        if implosionBlackHole[playerDataId]:Exists() then
-                            implosionBlackHole[playerDataId]:ToEffect():SetTimeout(30)
-                        end
-                     end, 90, 1, false)
-            else 
-                --Tried to make it last longer not sure if its working tho
-                Isaac.CreateTimer(function() 
-                    if implosionBlackHole[playerDataId]:Exists() then
-                        implosionBlackHole[playerDataId]:ToEffect():SetTimeout(120)
-                    end
-                 end, 120, 1, false)
-            end 
-        end
+        Mechasaac:TriggerSelfDestruct(player, rubble.Position)
     else
         Game():BombExplosionEffects(rubble.Position, 50, TearFlags.TEAR_NORMAL, nil, rubble, .8, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     end

@@ -75,7 +75,6 @@ MechUtil.SpecialMechUpgrades = {
     [MechUtil.Items.PAINMODULE] = true,
     [MechUtil.Items.ANGELICMODULE] = true,
     [MechUtil.Items.DEMONICMODULE] = true,
-    [MechUtil.Items.DEMONICMODULE] = true,
     [MechUtil.Items.IMPLOSIONMODULE] = true,
     [MechUtil.Items.DICEMODULE] = true,
     [MechUtil.Items.ARCADEMODULE] = true,
