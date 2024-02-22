@@ -1,5 +1,6 @@
 local PostUpdate = {}
 local MechUtil = require("mechasaac_scripts.common")
+local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 
 function PostUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_UPDATE, PostUpdate.main)
@@ -7,6 +8,7 @@ end
 
 
 function PostUpdate:main()
+    Mechasaac:PostUpdate()
 end
 
 

@@ -1,7 +1,9 @@
+local SaveManager = require("mechasaac_scripts.util.save_manager")
 local MechCore = {}
 
 function MechCore:init()
     local MechMod = RegisterMod("Mechasaac", 1)
+    SaveManager.Init(MechMod)
     if not REPENTANCE then return end
     
     local CallbacksToLoad = {

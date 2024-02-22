@@ -408,7 +408,7 @@ end
 
 function SupportDrone:FireMissile(drone, player, missile)
     local data = drone:GetData()
-    if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() and data.Mechasaac_DroneLvl >= 2 then
+    if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() and data.Mechasaac_DroneLvl >= 2 and Mechasaac:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE) >= 1 then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, drone.Position, Vector.Zero, drone)
         local bomb = missile:ToBomb()
         local missileLvl = -1

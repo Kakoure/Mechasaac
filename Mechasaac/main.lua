@@ -20,14 +20,14 @@ end
 -- mod. This cannot be a local variable because the state of any local variables is lost when the
 -- "luamod" command is executed. Rename the variable to correspond with the name of your mod.
 local function initGlobalVariable()
-  if __MY_MOD_REQUIRED_PATHS == nil then
-    __MY_MOD_REQUIRED_PATHS = {} -- This must be a global variable
+  if __MECHASAAC_REQUIRED_PATHS == nil then
+    __MECHASAAC_REQUIRED_PATHS = {} -- This must be a global variable
   end
 end
 
 -- Reference the global variable to reset the caching status for every path used in the mod.
 local function unloadEverything()
-  for k, v in pairs(__MY_MOD_REQUIRED_PATHS) do
+  for k, v in pairs(__MECHASAAC_REQUIRED_PATHS) do
     package.loaded[k] = nil
   end
 end
@@ -37,7 +37,9 @@ local vanillaRequire = require
 
 -- Define a custom require function that will keep track of which paths are required.
 local function patchedRequire(file)
-  __MY_MOD_REQUIRED_PATHS[file] = true
+  if file ~= "json" then --I have issues with luamod breaking when using standard requirements so Imma ignore those
+    __MECHASAAC_REQUIRED_PATHS[file] = true
+  end
   return vanillaRequire(file)
 end
 

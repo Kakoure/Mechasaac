@@ -5,11 +5,17 @@
     <sound name="mech_warn_beep">
         <sample weight="1" path="mechWarnBeep.wav" />
     </sound>
+    <sound name="mech_use_pip">
+        <sample weight="1" path="mechUsePip.wav" />
+    </sound>
     <sound name="mech_arcade_beep">
         <sample weight="1" path="mechArcadeBeep.wav" />
     </sound>
     <sound name="mini_jump">
         <sample weight="1" path="miniJump.wav" />
+    </sound>
+    <sound name="mini_land">
+        <sample weight="1" path="miniLand.wav" />
     </sound>
     <sound name="inscrypt_glitch">
         <sample weight="1" path="inscryptGlitch.wav" />

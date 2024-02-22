@@ -1,5 +1,10 @@
 local MechUtil = {}
 
+--PersistentData--
+local persistentData = {
+
+}
+
 --Players--
 MechUtil.Players = {
     MECHA = Isaac.GetPlayerTypeByName("Mechasaac"),
@@ -129,7 +134,9 @@ MechUtil.SFX = {
     DISCORDPING = Isaac.GetSoundIdByName("discord_ping"),
     WARNBEEP = Isaac.GetSoundIdByName("mech_warn_beep"),
     ARCADEBEEP = Isaac.GetSoundIdByName("mech_arcade_beep"),
+    USEPIP = Isaac.GetSoundIdByName("mech_use_pip"),
     MINIJUMP = Isaac.GetSoundIdByName("mini_jump"),
+    MINILAND = Isaac.GetSoundIdByName("mini_land"),
     INSCRYPTGLITCH = Isaac.GetSoundIdByName("inscrypt_glitch"),
     INSCRYPTGLITCHFIRE = Isaac.GetSoundIdByName("inscrypt_glitch_fire"),
 }
@@ -150,6 +157,9 @@ MechUtil.AnmPaths = {
     MECHA_DEFENSE_DRONE_EYEBASE = "gfx/familiars/MechaDefenseDrone/mechaDefenseDroneEye",
     STATICLASER = "gfx/mechaStaticLaser.anm2",
     STATICLASERLARGE = "gfx/mechaStaticLaserLarge.anm2",
+    SOULBATTERYCONTAINER = "gfx/ui/mechasaac_soulBatteryContainer.anm2",
+    SOULBATTERYCONTAINERCHARGE = "gfx/ui/mechasaac_soulBatteryContainerCharge.anm2",
+    SOULBATTERYPIPS = "gfx/ui/mechasaac_soulBatteryPips.anm2",
 }
 
 --PngPaths--
@@ -409,6 +419,21 @@ function MechUtil.Funcs.spairs(t, order)
             return keys[i], t[keys[i]]
         end
     end
+end
+
+function MechUtil.Funcs:GetBlackHearts(player)
+    local black_count = 0
+    local soul_hearts = player:GetSoulHearts()
+    local black_mask = player:GetBlackHearts()
+
+    for i = 1, soul_hearts do
+        local bit = 2 ^ math.floor((i - 1) / 2)
+        if black_mask | bit == black_mask then
+            black_count = black_count + 1
+        end
+    end
+
+    return black_count
 end
 
 function MechUtil.Funcs:GetPlayerID(player)

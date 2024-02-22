@@ -13,8 +13,8 @@ function Rubble:EntityTakeDmg(entity, amount, damageFlags, source, countdownfram
     end
 end
 
-function Rubble:PrePickupCollisionRubble(pickup, collider, low, variant)
-    local retVal = Rubble:DmgOnCollision(pickup, collider, low, variant)
+function Rubble:PrePickupCollisionRubble(pickup, collider, low)
+    local retVal = Rubble:DmgOnCollision(pickup, collider, low)
     return retVal
 end
 
@@ -63,7 +63,7 @@ function Rubble:CheckForDmg(rubble)
     end
 end
 
-function Rubble:DmgOnCollision(pickup, collider, low, variant)
+function Rubble:DmgOnCollision(pickup, collider, low)
     local data = pickup:GetData()
     if data.Mechasaac_RubbleLastDmg == nil or Game():GetFrameCount() - data.Mechasaac_RubbleLastDmg >= RUBBLEDMGCOOLDOWN then
         --Check for dmg

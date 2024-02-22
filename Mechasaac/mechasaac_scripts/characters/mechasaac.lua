@@ -1,5 +1,6 @@
 local MechUtil = require("mechasaac_scripts.common")
 local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
+local SaveManager = require("mechasaac_scripts.util.save_manager")
 local Character = {}
 --####Local Variables###--
 --Custom coop ghost--
@@ -52,6 +53,7 @@ local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt a
 local COMBATFRAMESONDMG = 90 --How much taking dmg accelerates overheat gague
 local OVERHEATCHARGEMOD = 1 --Impact of overheat on charge drain per level, per frame
 local overChargePercent = {} --Percentage Call mech was overcharged on usage
+local transformCharge = {} --Charge value at time of transformation
 local MINICHARGETIMEOUT = 30 --Frames wihtout dealing dmg before mini stops gaining charge to prevent stalling too hard
 local miniLastDmgFrame = {} --Last frame mini dealt dmg
 local mechLastBeepFrame = {} --Last frame beeped
@@ -60,10 +62,33 @@ local lastChargePercentage = {} --Amount of charge in core last frame
 local DYINGSLOWSTART = .2 --Percentage move slow starts when mech dying
 --Error Module Stuff
 local errorModEffects = {}
+--NormalBattery Stuff (UI)
+local nbContainerSprite = {}
+local nbChargeSprite = {}
+local nbOverChargeSprite = {}
+local nbContainerP1Offset = Vector(11, 10)
+local nbContainerPXOffset = Vector(11, 20)
+local nbCropMinVal = 34 --Value of crop when charge at min (only crop along x axis)
+local nbCropMaxVal = 5 --Value of crop when charge at max (only crop along x axis)
+--SoulBattery Stuff
+local SBPIPLIMIT = 10
+local sbContainerSprite = {}
+local sbPipSprites = {}
+local sbContainerP1Offset = Vector(47, 10)
+local sbContainerPXOffset = Vector(11, 31)
+local sbPipRootOffset = Vector(-13, 0)
+local sbPipIndexOffset = Vector(3, 0)
+
 
 local OVERHEAT_STAT_CHANGES = {
     damageChange = 1.1,
 
+}
+
+local SOULPIP = {
+    SOUL = "S",
+    BLACK = "B",
+    NONE = "0",
 }
 
 --Render HUD related things
@@ -86,33 +111,20 @@ local seeds = Game():GetSeeds()
 local startSeed = seeds:GetStartSeed()
 local rng = RNG()
 
+
 --Callback Funcs--
 function Character:PostPlayerHUDRenderHearts(offset, heartSprite, position, unknown, player)
+    --Record player index
     local frame = Isaac.GetFrameCount()
     if playerHUDsRenderedFrame ~= frame then
         playerHUDsRenderedFrame = frame
         numHUDSRenderedAtFrame = 0
     end
-    --Isaac.RenderText(tostring(numHUDSRenderedAtFrame), position.X, position.Y, 1, 1, 1, 1)
     numHUDSRenderedAtFrame = numHUDSRenderedAtFrame + 1
-     --[[
-    if Game():GetFrameCount() % 30 == 0 then
-        
-            print("---")
-            print("Frame: " .. Game():GetFrameCount())
-            print(offset)
-            print(heartSprite:GetFilename())
-            print(position)
-            print(unknown)
-            print(player)
-            print("---")
-        ending
-   
-
-        
-    ]]
-    
-    
+    --Callback Funcs here
+    Character:RenderNormalBattery(offset, heartSprite, position, unknown, player, numHUDSRenderedAtFrame)
+    Character:RenderSoulBattery(offset, heartSprite, position, unknown, player, numHUDSRenderedAtFrame)
+    --
 end
 
 
@@ -216,6 +228,16 @@ function Character:PostTearUpdate(Tear)
     Character:ResizeMinisaacTears(Tear)
 end
 
+function Character:PostUpdate()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        Character:ConvertSoulToBattery(player)
+        Character:LimitHealth(player)
+    end
+    
+end
+
 function Character:PostWeaponFire(wep, fireDir, isShooting, isInterpolated)
    
 end
@@ -224,7 +246,21 @@ function Character:PreAddCollectible(type, charge, firstTime, slot, varData, pla
     Character:ResetUnstableFlag(player)
 end
 
-function Character:PrePickupCollision(pickup, collider, low, variant)
+function Character:PreNPCUpdateSucker(npc)
+    local retVal = Character:DisableBulbNearMechTransform(npc)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function Character:PrePickupCollision(pickup, collider, low)
+end
+
+function Character:PrePickupCollisionHeart(pickup, collider, low)
+    local retVal = Character:HandleHeartPickup(pickup, collider, low)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function Character:PrePlayerCollision(player, collider, low)
@@ -232,10 +268,6 @@ function Character:PrePlayerCollision(player, collider, low)
     if retVal ~= nil then
         return retVal
     end
-end
-
-function Character:PrePickupCollisionHeart(pickup, collider, low, variant)
-
 end
 
 function Character:PreRoomExit(player, newLevel)
@@ -256,6 +288,14 @@ end
 
 function Character:UseItemCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     local retVal = Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if retVal ~= nil then
+        return retVal
+    end
+
+end
+
+function Character:UseItemConverter(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    local retVal = Character:UseConverter(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     if retVal ~= nil then
         return retVal
     end
@@ -441,11 +481,12 @@ function Character:SetPowerCoreLevel(player, playerDataId)
             overChargePercent[playerDataId] = 0
         end
         if overChargePercent[playerDataId] ~= 0 then
-            player:AddActiveCharge(overChargePercent[playerDataId] * player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET), ActiveSlot.SLOT_POCKET, false, true, true)
+            player:AddActiveCharge((overChargePercent[playerDataId] * player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)) // 1, ActiveSlot.SLOT_POCKET, false, true, true)
             overChargePercent[playerDataId] = 0
         end
         lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
         lastChargePercentage[playerDataId] = 1
+        transformCharge[playerDataId] = lastCoreCharge[playerDataId]
         player:AddCacheFlags(CacheFlag.CACHE_SPEED)
         player:EvaluateItems()
     end
@@ -614,6 +655,10 @@ function Character:HandleAnimationEvents(player, playerDataId)
             player:PlayExtraAnimation("MechReturn")
         end
 
+        if player:GetSprite():IsEventTriggered("Landed") then
+            SFXManager():Play(MechUtil.SFX.MINILAND, 2)
+        end
+        
         --failsafe for bulb shenanegains 
         if mechTransformStarted[playerDataId] and player:IsExtraAnimationFinished() then
             player:ChangePlayerType(MechUtil.Players.MECHA)
@@ -674,8 +719,6 @@ function Character:FinishMechTransform(player)
     end
     player.ControlsEnabled = true
     player:ClearEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
-    player:FullCharge(ActiveSlot.SLOT_POCKET, true)
-    SFXManager():Stop(SoundEffect.SOUND_BATTERYCHARGE)
     mechTransformStarted[playerDataId] = false
 end
 
@@ -1173,6 +1216,7 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         --prevent bug out on change room fast
         mechTransformStarted[playerDataId] = true
         mechLandingTriggered[playerDataId] = false
+        playerUsingItem:DischargeActiveItem(ActiveSlot.SLOT_POCKET)
         return {Discharge = false, Remove = false, ShowAnim = false} -- Dont discharge to hopefully prevent shenanegains with items that have effects based on active charge amount (cough cough excelsior with hundreds of fireworks)
     end
 end
@@ -1454,7 +1498,9 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 player:PlayExtraAnimation("Hit")          
             else
-                Character:StartMechDeath(player)
+                if not Character:SpendSoulBatteryCharge(player) then
+                    Character:StartMechDeath(player)
+                end
             end
             
 
@@ -1516,7 +1562,12 @@ end
 --Checks if charge was changed by external sources, multiplies change in charge accordingly
 --Charge drain increases the longer mecha form has lasted
 function Character:HandleMechaCoreActiveDrain(player, playerDataId)
-    if player:IsCoopGhost() or mechaDied[playerDataId] then
+    if player:IsCoopGhost() or mechaDied[playerDataId] or mechTransformStarted[playerDataId] then
+        if mechTransformStarted[playerDataId] and transformCharge[playerDataId] ~= nil then
+            player:SetActiveCharge(transformCharge[playerDataId], ActiveSlot.SLOT_POCKET)
+        elseif mechTransformStarted[playerDataId] then
+            player:SetActiveCharge(0, ActiveSlot.SLOT_POCKET)
+        end
         return
     end
     if  lastCoreCharge[playerDataId] == nil then
@@ -1538,6 +1589,10 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MECHA then
          --Handle external charge change (battery, room clear, etc.)
          local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
+         --Handle potential percentage changes
+         if math.abs(chargeDiff) > 12 then
+            chargeDiff = chargeDiff // CHARGETOCOREMULT
+         end
          local chargeToAdd = (chargeDiff * CHARGETOCOREMULT * CHARGEDRAINRATE) - chargeDiff
          player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
 
@@ -1545,6 +1600,9 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MINISAAC then
         --Handle external charge change (battery, room clear, etc.)
         local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
+        if math.abs(chargeDiff) > 12 then
+            chargeDiff = chargeDiff // CHARGETOCOREMULT
+        end
         local chargeToAdd = (chargeDiff * CHARGETOCALLMULT) - chargeDiff
         player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
    end
@@ -1562,7 +1620,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
 
         lastChargePercentage[playerDataId] = chargePercentage
         --Check for out of charge, die (not during transform tho)
-        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 and not mechTransformStarted[playerDataId] then
+        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 and not mechTransformStarted[playerDataId] and not Character:SpendSoulBatteryCharge(player) then
             Character:StartMechDeath(player)
         end
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
@@ -1570,7 +1628,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         if Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT then
             player:AddActiveCharge(CHARGEGAINRATE, ActiveSlot.SLOT_POCKET, false, false, false)
         end        
-    elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] then
+    elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] and not Character:SpendSoulBatteryCharge(player) then
         --Prevent locking up as mecha
         if not mechaDied[playerDataId] then
             Character:StartMechDeath(player)
@@ -2242,6 +2300,510 @@ function Character:GetModuleLevelValue(player, moduleType)
         errorModBonus = errorModEffects[playerDataId][moduleType]
     end
     return player:GetCollectibleNum(moduleType) + errorModBonus
+end
+
+function Character:RenderNormalBattery(offset, heartSprite, position, unknown, player, pIndex)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return nil
+    end
+    --Instantiate Sprites
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if nbContainerSprite[playerDataId] == nil then
+        nbContainerSprite[playerDataId] = Sprite()
+        nbContainerSprite[playerDataId]:Load(MechUtil.AnmPaths.SOULBATTERYCONTAINER, true)
+        nbContainerSprite[playerDataId]:Play("ContainerOn", true)
+        nbChargeSprite[playerDataId] = Sprite()
+        nbChargeSprite[playerDataId]:Load(MechUtil.AnmPaths.SOULBATTERYCONTAINERCHARGE, true)
+        nbChargeSprite[playerDataId]:Play("Charge", true)
+        nbOverChargeSprite[playerDataId] = Sprite()
+        nbOverChargeSprite[playerDataId]:Load(MechUtil.AnmPaths.SOULBATTERYCONTAINERCHARGE, true)
+        nbOverChargeSprite[playerDataId]:Play("OverCharge", true)
+        nbOverChargeSprite.Color = Color(1, 1, 0, 1):SetColorize(1, 1, 1, 1)
+    end
+    --Set correct animations
+    if nbContainerSprite[playerDataId]:GetAnimation() == "ContainerOn" and player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        nbContainerSprite[playerDataId]:Play("ContainerOff", true)
+        nbChargeSprite[playerDataId]:Play("ReCharge", true)
+        nbOverChargeSprite[playerDataId]:Play("ReOverCharge", true)
+    elseif nbContainerSprite[playerDataId]:GetAnimation() == "ContainerOff" and player:GetPlayerType() == MechUtil.Players.MECHA then
+        nbContainerSprite[playerDataId]:Play("ContainerOn", true)
+        nbChargeSprite[playerDataId]:Play("Charge", true)
+        nbOverChargeSprite[playerDataId]:Play("OverCharge", true)
+    end
+
+    --Render sprites
+    local containerOffset = Vector.Zero
+    if pIndex == 1 then
+        containerOffset = position + nbContainerP1Offset
+    else 
+        containerOffset = position + nbContainerPXOffset
+    end
+    nbContainerSprite[playerDataId]:Render(containerOffset)
+    nbContainerSprite[playerDataId]:Update()
+    --Crop charge bars according to charge percentage
+    local chargePercent = player:GetActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
+    local chargeMult = 1 - chargePercent
+    local cropVal = MechUtil.Funcs:Clamp(chargeMult * (nbCropMinVal - nbCropMaxVal) + nbCropMaxVal, nbCropMaxVal, nbCropMinVal)
+    nbChargeSprite[playerDataId]:Render(containerOffset, Vector(0, 0), Vector(cropVal, 0))
+    nbChargeSprite[playerDataId]:Update()
+    local overChargePercent = player:GetBatteryCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
+    chargeMult = 1 - overChargePercent
+    cropVal = MechUtil.Funcs:Clamp(chargeMult * (nbCropMinVal - nbCropMaxVal) + nbCropMaxVal, nbCropMaxVal, nbCropMinVal)
+    nbOverChargeSprite[playerDataId]:Render(containerOffset, Vector(0, 0), Vector(cropVal, 0))
+    nbOverChargeSprite[playerDataId]:Update()
+end
+
+function Character:RenderSoulBattery(offset, heartSprite, position, unknown, player, pIndex)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return nil
+    end
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+    end
+    if sbContainerSprite[playerDataId] == nil then
+        sbContainerSprite[playerDataId] = Sprite()
+        sbContainerSprite[playerDataId]:Load(MechUtil.AnmPaths.SOULBATTERYCONTAINER, true)
+        sbContainerSprite[playerDataId]:Play("ContainerOn", true)
+        sbPipSprites[playerDataId] = {}
+        for i=1,SBPIPLIMIT do
+            sbPipSprites[playerDataId][i] = Sprite()
+            sbPipSprites[playerDataId][i]:Load(MechUtil.AnmPaths.SOULBATTERYPIPS, true)
+            sbPipSprites[playerDataId][i]:Play("Hidden", true)
+        end
+    end
+    --Set correct animations
+    if sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOn" and player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        sbContainerSprite[playerDataId]:Play("ContainerOff", true)
+    elseif sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOff" and player:GetPlayerType() == MechUtil.Players.MECHA then
+        sbContainerSprite[playerDataId]:Play("ContainerOn", true)
+    end
+    if not runData.sbContents then
+        runData.sbContents = {}
+    end
+    if not runData.sbContents[playerSaveId] then
+        runData.sbContents[playerSaveId] = {}
+    end
+    for i=1,SBPIPLIMIT do
+        if not runData.sbContents[playerSaveId][i] then
+            runData.sbContents[playerSaveId][i] = SOULPIP.NONE
+            sbPipSprites[playerDataId][i]:Play("Hidden", true)
+        elseif runData.sbContents[playerSaveId][i] == SOULPIP.NONE then
+            if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Hidden" then
+                sbPipSprites[playerDataId][i]:Play("Hidden", true)
+            end
+        elseif runData.sbContents[playerSaveId][i] == SOULPIP.SOUL then
+            if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Soul Pip" then
+                sbPipSprites[playerDataId][i]:Play("Soul Pip", true)
+            end
+        elseif runData.sbContents[playerSaveId][i] == SOULPIP.BLACK then
+            if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Black Pip" then
+                sbPipSprites[playerDataId][i]:Play("Black Pip", true)
+            end
+        end
+    end
+    --Render sprites
+    local containerOffset = Vector.Zero
+    if pIndex == 1 then
+        containerOffset = position + sbContainerP1Offset
+    else 
+        containerOffset = position + sbContainerPXOffset
+    end
+    sbContainerSprite[playerDataId]:Render(containerOffset)
+    sbContainerSprite[playerDataId]:Update()
+
+    for i=1,SBPIPLIMIT do
+        local pipOffset = containerOffset + sbPipRootOffset + (sbPipIndexOffset * (i - 1))
+        sbPipSprites[playerDataId][i]:Render(pipOffset)
+        sbPipSprites[playerDataId][i]:Update()
+    end
+end
+
+--I hate bulbs so much 
+function Character:DisableBulbNearMechTransform(npc) 
+    --Bulb variant equals 5
+    if npc.Variant == 5 then
+        local nearbyPlayers = Isaac.FindInRadius(npc.Position, 100, EntityPartition.PLAYER)
+        for k, v in pairs(nearbyPlayers) do
+            local player = v:ToPlayer()
+            local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+            if mechTransformStarted[playerDataId] or Character:PlayingDeathAnim(player) then
+                local dirToPlayer = (npc.Position - player.Position):Normalized()
+                npc.Velocity = dirToPlayer * npc.Velocity:Length()
+                return true --ignore AI
+            end
+        end
+    end
+end
+
+function Character:AddSoulCharge(player, amount)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+    end
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    
+    if amount == 0 then
+        return 0
+    end
+    local added = 0
+    for i = 1,amount do
+        local swapped = false
+        local j = 1
+        while j <= SBPIPLIMIT and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
+                runData.sbContents[playerSaveId][j] = SOULPIP.SOUL
+                added = added + 1
+                swapped = true
+            end
+            j = j + 1
+        end
+    end
+    return added
+end
+
+function Character:CanAddSoulCharge(player, amount)
+    if amount == nil then
+        amount = 1
+    end
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+    end
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if amount == 0 then
+        return 0
+    end
+    local added = 0
+    for i = 1,amount do
+        local swapped = false
+        local j = 1
+        while j <= SBPIPLIMIT and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
+                added = added + 1
+                swapped = true
+            end
+            j = j + 1
+        end
+    end
+    return added == amount
+end
+
+function Character:AddBlackCharge(player, amount)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+    end
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if amount == 0 then
+        return 0
+    end
+    local added = 0
+    for i = 1,amount do
+        local swapped = false
+        local j = 1
+        while j <= SBPIPLIMIT and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
+                runData.sbContents[playerSaveId][j] = SOULPIP.BLACK
+                added = added + 1
+                swapped = true
+            end
+            j = j + 1
+        end
+    end
+    local left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL then
+                runData.sbContents[playerSaveId][j] = SOULPIP.BLACK
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
+        end
+    end
+    return added
+end
+
+function Character:CanAddBlackCharge(player, amount)
+    if amount == nil then
+        amount = 1
+    end
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+    end
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if amount == 0 then
+        return 0
+    end
+    local added = 0
+    for i = 1,amount do
+        local swapped = false
+        local j = 1
+        while j <= SBPIPLIMIT and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
+                added = added + 1
+                swapped = true
+            end
+            j = j + 1
+        end
+    end
+    local left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL then
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
+        end
+    end
+    return added == amount
+end
+
+function Character:HandleHeartPickup(pickup, collider, low)
+    local player = collider:ToPlayer()
+    if not player then
+        return nil
+    end
+
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return nil
+    end
+
+    if pickup.SubType == HeartSubType.HEART_ETERNAL or pickup.SubType == HeartSubType.HEART_GOLDEN then
+        return nil
+    end
+
+
+    local numBroken = player:GetBrokenHearts()
+    local maxRed = player:GetMaxHearts()
+    local numSoul = player:GetSoulHearts()
+    local numBone = player:GetBoneHearts()
+    local numBlack = player:GetBlackHearts()
+
+    if pickup.SubType == HeartSubType.HEART_BONE then
+        if numBroken + maxRed + (numBone * 2) < MAX_HEALTH then
+            return nil
+        end
+    end
+    --Allow black to go thru for battery conversion
+    if pickup.SubType == HeartSubType.HEART_BLACK then
+        --[[
+        if not MechUtil.Funcs:IsAllOnes(numBlack, ((numSoul + 1) // 2)) then
+            return nil
+        end
+        ]]
+        if Character:CanAddBlackCharge(player) == false then
+            return false
+        end
+        return nil
+    end
+
+    if pickup.SubType == HeartSubType.HEART_SOUL or pickup.SubType == HeartSubType.HEART_HALF_SOUL then
+        if Character:CanAddSoulCharge(player) == false then
+            return false
+        end
+    end
+
+    if numBroken + maxRed + numSoul + (numBone * 2) >= MAX_HEALTH then
+
+        if pickup.SubType == HeartSubType.HEART_BLENDED then
+            if player:CanPickRedHearts() then
+                return nil
+            end
+        end
+
+        if pickup.SubType ~= HeartSubType.HEART_DOUBLEPACK and pickup.SubType ~= HeartSubType.HEART_SCARED and pickup.SubType ~= HeartSubType.HEART_FULL and pickup.SubType ~= HeartSubType.HEART_HALF then
+            return false
+        end
+        
+        return nil
+    else
+        return nil
+    end
+
+end
+
+function Character:LimitHealth(player)
+    --Limit max amount of hearts based on MAX_HEALTH
+    if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        local remainingFreeHealth = MAX_HEALTH
+        --Brokenhearts have highest prio
+        local numBroken = player:GetBrokenHearts()
+        if  numBroken > remainingFreeHealth then
+            local diff = numBroken - remainingFreeHealth
+            player:AddBrokenHearts(-diff)
+            numBroken = numBroken - diff
+            player:Die()
+        end
+        remainingFreeHealth = remainingFreeHealth - numBroken
+        --then red
+        local maxRed = player:GetMaxHearts()
+        if  maxRed > remainingFreeHealth then
+            local diff = maxRed - remainingFreeHealth
+            player:AddMaxHearts(-diff)
+            maxRed = maxRed - diff
+        end
+        remainingFreeHealth = remainingFreeHealth - maxRed
+        --Then Bone Hearts
+        local numBone = player:GetBoneHearts() * 2
+        if  numBone > remainingFreeHealth then
+            local diff = numBone - remainingFreeHealth
+            player:AddBoneHearts(-diff)
+            numBone = numBone - diff
+        end
+        remainingFreeHealth = remainingFreeHealth - numBone
+        --Then soul
+        local numSoul = player:GetSoulHearts()
+        if  numSoul > remainingFreeHealth then
+            local blackHearts = MechUtil.Funcs:toBits(player:GetBlackHearts(),((numSoul + 1) // 2))
+            local diff = numSoul - remainingFreeHealth
+            player:AddSoulHearts(-diff)
+            numSoul = numSoul - diff
+            --Add excess soul as soul battery charge
+            for i = 1,diff do
+                local isBlack = blackHearts[#blackHearts - (i - 1)] == 1
+                if isBlack then
+                    Character:AddBlackCharge(player, 1)
+                else
+                    Character:AddSoulCharge(player, 1)
+                end
+            end
+        end
+        remainingFreeHealth = remainingFreeHealth - numSoul
+        --dunno how to handle customehealthAPI health rip
+    end
+end
+
+function Character:ConvertSoulToBattery(player)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return nil
+    end
+        
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    local numSoul = player:GetSoulHearts()
+    if  numSoul > 0 then
+        local numBlack = MechUtil.Funcs:GetBlackHearts(player)
+        player:AddSoulHearts(-numSoul)
+        --Add excess soul as soul battery charge
+        for i = 1,numBlack do
+            Character:AddBlackCharge(player, 1)
+            numSoul = numSoul - 1
+        end
+        for i = 1,numSoul do
+            Character:AddSoulCharge(player, 1)
+        end
+    end
+end
+
+function Character:SpendSoulBatteryCharge(player)
+    --Get latest charge
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+        runData.sbContents = {}
+        runData.sbContents[playerSaveId] = {}
+    end
+    local latestCharge = SOULPIP.NONE
+    local counter = #runData.sbContents[playerSaveId]
+    local index = counter
+    while latestCharge == SOULPIP.NONE and counter > 0 do
+        latestCharge = runData.sbContents[playerSaveId][counter]
+        index = counter
+        counter = counter - 1
+    end
+    --Activate pip effect
+    if latestCharge == SOULPIP.NONE then
+        return false
+    elseif latestCharge == SOULPIP.SOUL then
+        player:SetColor(Color(.5, .5, 1, 1), 30, -1, true, true)
+        player:SetActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET), ActiveSlot.SLOT_POCKET)
+        SFXManager():Play(MechUtil.SFX.USEPIP)
+        runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+        mechaCombatFrames[playerDataId] = 0
+        lastChargePercentage[playerDataId] = 1
+        player:AddCacheFlags(CacheFlag.CACHE_SPEED)
+        return true
+    elseif latestCharge == SOULPIP.BLACK then
+        player:SetColor(Color(.1, .1, .1, 1), 30, -1, true, true)
+        player:SetActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET), ActiveSlot.SLOT_POCKET)
+        player:UseActiveItem(CollectibleType.COLLECTIBLE_NECRONOMICON, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+        SFXManager():Play(MechUtil.SFX.USEPIP)
+        runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+        mechaCombatFrames[playerDataId] = 0
+        lastChargePercentage[playerDataId] = 1
+        player:AddCacheFlags(CacheFlag.CACHE_SPEED)
+        return true
+    end
+    return false
+end
+
+function Character:GetSoulBatteryPips(player)
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+        runData.sbContents = {}
+        runData.sbContents[playerSaveId] = {}
+    end
+    local counter = 0
+    for i=1,SBPIPLIMIT do
+        if runData.sbContents[playerSaveId][i] ~= SOULPIP.NONE then
+            counter = counter + 1
+        end
+    end
+    return counter
+end
+
+function Character:RemoveSoulBatteryPips(player, amount)
+    if amount == nil then
+        amount = 1
+    end
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+        runData.sbContents = {}
+        runData.sbContents[playerSaveId] = {}
+    end
+    local counter = 0
+    for i=SBPIPLIMIT,1,-1 do
+        if counter < amount and runData.sbContents[playerSaveId][i] ~= SOULPIP.NONE then
+            counter = counter + 1
+            runData.sbContents[playerSaveId][i] = SOULPIP.NONE
+        end
+    end
+    return counter
+end
+
+function  Character:UseConverter(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if playerUsingItem:GetPlayerType() ~= MechUtil.Players.MECHA and playerUsingItem:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return nil
+    end
+    if Character:GetSoulBatteryPips(playerUsingItem) >= 2 then
+        Character:RemoveSoulBatteryPips(playerUsingItem, 2)
+        playerUsingItem:AddMaxHearts(2)
+        playerUsingItem:AddHearts(2)
+        return {
+            Discharge = true,
+            Remove = false,
+            ShowAnim = true
+        }
+    end
 end
 
 return Character

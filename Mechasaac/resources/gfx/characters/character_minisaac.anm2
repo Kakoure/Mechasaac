@@ -1,5 +1,5 @@
 <AnimatedActor>
-	<Info CreatedBy="robot" CreatedOn="2/15/2024 11:41:33 PM" Version="195" Fps="30"/>
+	<Info CreatedBy="robot" CreatedOn="2/22/2024 3:12:11 PM" Version="196" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="costumes\character_minisaac.png" Id="0"/>
@@ -43,6 +43,7 @@
 			<Event Name="Hit" Id="3"/>
 			<Event Name="SwapToMech" Id="4"/>
 			<Event Name="Jumped" Id="5"/>
+			<Event Name="Landed" Id="6"/>
 		</Events>
 	</Content>
 	<Animations DefaultAnimation="WalkDown">
@@ -2445,7 +2446,9 @@
 				<NullAnimation NullId="0" Visible="true"/>
 				<NullAnimation NullId="8" Visible="true"/>
 			</NullAnimations>
-			<Triggers/>
+			<Triggers>
+				<Trigger EventId="6" AtFrame="15"/>
+			</Triggers>
 		</Animation>
 	</Animations>
 </AnimatedActor>

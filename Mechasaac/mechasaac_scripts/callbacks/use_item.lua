@@ -4,6 +4,7 @@ local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 
 function UseItem:init(mod)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.main)
+    mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainConverter, CollectibleType.COLLECTIBLE_CONVERTER)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainCallMech, MechUtil.Items.CALLMECH)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainPowerCore, MechUtil.Items.POWERCORE)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainPowerCore, MechUtil.Items.POWERCORE1)
@@ -15,6 +16,13 @@ end
 
 
 function UseItem:main(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+end
+
+function UseItem:mainConverter(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    local retVal = Mechasaac:UseItemConverter(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function UseItem:mainCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)

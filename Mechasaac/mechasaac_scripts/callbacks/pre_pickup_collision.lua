@@ -10,22 +10,22 @@ function PrePickupCollision:init(mod)
 end
 
 
-function PrePickupCollision:main(pickup, collider, low, variant)
-    local retVal = Mechasaac:PrePickupCollision(pickup, collider, low, variant)
+function PrePickupCollision:main(pickup, collider, low)
+    local retVal = Mechasaac:PrePickupCollision(pickup, collider, low)
     if retVal ~= nil then
         return retVal
     end
 end
 
-function PrePickupCollision:mainHeart(pickup, collider, low, variant)
-    local retVal = Mechasaac:PrePickupCollisionHeart(pickup, collider, low, variant)
+function PrePickupCollision:mainHeart(pickup, collider, low)
+    local retVal = Mechasaac:PrePickupCollisionHeart(pickup, collider, low)
     if retVal ~= nil then
         return retVal
     end
 end
 
-function PrePickupCollision:mainRubble(pickup, collider, low, variant)
-    local retVal = MechRubble:PrePickupCollisionRubble(pickup, collider, low, variant)
+function PrePickupCollision:mainRubble(pickup, collider, low)
+    local retVal = MechRubble:PrePickupCollisionRubble(pickup, collider, low)
     if retVal ~= nil then
         return retVal
     end
