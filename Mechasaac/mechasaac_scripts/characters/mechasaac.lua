@@ -1318,7 +1318,7 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
     local affectedPickups = Isaac.FindInRadius(effectOrigin, 40, EntityPartition.PICKUP)
     for _, entity in ipairs(affectedPickups) do
         local pickup = entity:ToPickup()
-        if (pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
+        if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
 
             local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
             local collectibleType = pickup.SubType
@@ -1377,7 +1377,7 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                 end
             end
 
-        elseif pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL and pickup:GetData().Mechasaac_OriginalForm then
+        elseif pickup and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL and pickup:GetData().Mechasaac_OriginalForm then
             --Revert morphed battery to item
             local tempOrig = pickup:GetData().Mechasaac_OriginalForm
             local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
@@ -2734,7 +2734,7 @@ function Character:SpendSoulBatteryCharge(player)
         player:SetActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET), ActiveSlot.SLOT_POCKET)
         SFXManager():Play(MechUtil.SFX.USEPIP)
         runData.sbContents[playerSaveId][index] = SOULPIP.NONE
-        mechaCombatFrames[playerDataId] = 0
+        mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] // 2
         lastChargePercentage[playerDataId] = 1
         player:AddCacheFlags(CacheFlag.CACHE_SPEED)
         return true
@@ -2744,7 +2744,7 @@ function Character:SpendSoulBatteryCharge(player)
         player:UseActiveItem(CollectibleType.COLLECTIBLE_NECRONOMICON, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
         SFXManager():Play(MechUtil.SFX.USEPIP)
         runData.sbContents[playerSaveId][index] = SOULPIP.NONE
-        mechaCombatFrames[playerDataId] = 0
+        mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] // 2
         lastChargePercentage[playerDataId] = 1
         player:AddCacheFlags(CacheFlag.CACHE_SPEED)
         return true
