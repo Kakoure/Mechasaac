@@ -1724,17 +1724,23 @@ function Character:GetMechaOverheat(player, playerDataId)
 
     --Slower ramp at 4 dur mods
     if Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) >= 4 then
-        if mechaCombatFrames[playerDataId] < 900  then
+        if mechaCombatFrames[playerDataId] < 600  then
             return 0       
         end
-        if mechaCombatFrames[playerDataId] < 1800  then
+        if mechaCombatFrames[playerDataId] < 1200  then
             return 1
         end
-        if mechaCombatFrames[playerDataId] < 2700  then
+        if mechaCombatFrames[playerDataId] < 1800  then
             return 2       
         end
-        if mechaCombatFrames[playerDataId] < 3600  then
+        if mechaCombatFrames[playerDataId] < 2400  then
             return 3
+        end
+        if mechaCombatFrames[playerDataId] < 3000  then
+            return 4
+        end
+        if mechaCombatFrames[playerDataId] < 3600  then
+            return 5
         end
     else 
         if mechaCombatFrames[playerDataId] < 450  then
@@ -1748,6 +1754,12 @@ function Character:GetMechaOverheat(player, playerDataId)
         end
         if mechaCombatFrames[playerDataId] < 1800  then
             return 3
+        end
+        if mechaCombatFrames[playerDataId] < 2250  then
+            return 4
+        end
+        if mechaCombatFrames[playerDataId] < 2500  then
+            return 5
         end
     end
     return 5
