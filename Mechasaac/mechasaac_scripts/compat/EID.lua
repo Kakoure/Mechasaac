@@ -2,6 +2,28 @@ local EIDCompat = {}
 local MechUtil = require("mechasaac_scripts.common")
 local mod = MechasaacMod
 
+local MechBirthrightDesc = {
+    [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: +150% Power Core HP",
+    [MechUtil.Items.LASERMODULE] = "Lvl 4: 1/1 fire rate",
+    [MechUtil.Items.MISSILEMODULE] = "Lvl 4: 25% chance, 10x damage",
+    [MechUtil.Items.DRONEMODULE] = "Lvl 4: All previous effects enhanced",
+    [MechUtil.Items.HARPOONMODULE] = "Lvl 4: Harpoon causes {{Weakness}} weakness",
+    [MechUtil.Items.GREEDMODULE] = "Lvl 4: +20% chance for lil batteries",
+    [MechUtil.Items.SELFDESTRUCTMODULE] = "Lvl 4: Also triggers a {{Collectible"..CollectibleType.COLLECTIBLE_MAMA_MEGA.."}} Mama Mega explosion for the room",
+    [MechUtil.Items.PAINMODULE] = "Lvl 2: Charge drain when damaged is reduced",
+    [MechUtil.Items.ANGELICMODULE] = "Lvl 2: Every 5th laser",
+    [MechUtil.Items.DEMONICMODULE] = "Lvl 2: Brimstone laser is larger and does more damage",
+    [MechUtil.Items.IMPLOSIONMODULE] = "Lvl 2: Blackhole lasts longer",
+    [MechUtil.Items.DICEMODULE] = "Lvl 2: An additional module is added to the cycle",
+    [MechUtil.Items.ARCADEMODULE] = "Lvl 2: Harpoon duration is multiplied further",
+    [MechUtil.Items.ERRORMODULE] = "Lvl 2: Copies an additional 2 special modules",
+    [MechUtil.Items.OLDDATA] = "Lvl 2: 30% chance for corrupted missiles",
+    [MechUtil.Items.LOCKEDMODULE] = "Lvl 2: Harpoons chain an additional time",
+    [MechUtil.Items.DEFENSEMODULE] = "Lvl 4: 4 orbitals, even more size, contact damage, and health",
+    [MechUtil.Items.MIRRORMODULE] = "Lvl 2: Drone copies tears while {{Player"..MechUtil.Players.MECHA.."}} Mechasaac is active",
+}
+
+
 function EIDCompat:init(mod)
     if not EID then
         return
@@ -22,11 +44,11 @@ function EIDCompat:init(mod)
     --Collectibles
     EID:addCollectible(MechUtil.Items.LASERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: Fire lasers at 1/5th fire rate#Lvl 1: 1/4th fire rate#Lvl 2: 1/3rd fire rate#Lvl 3: 1/2 fire rate")
     EID:addCollectible(MechUtil.Items.DURABILITYMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: +33% Power Core HP#Lvl 2: +67% Power Core HP#Lvl 3: +100% Power Core HP")
-    EID:addCollectible(MechUtil.Items.MISSILEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: 15% chance on hit to spawn missile with 3x Damage#Lvl 2: 17.5% chance, 5x Damage#Lvl 3: 20% chance, 7x Damage")
+    EID:addCollectible(MechUtil.Items.MISSILEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: 15% chance on hit to spawn missile with 3x damage#Lvl 2: 17.5% chance, 5x damage#Lvl 3: 20% chance, 7x damage")
     EID:addCollectible(MechUtil.Items.DRONEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Spawns a drone mimicking {{Collectible"..MechUtil.Items.LASERMODULE.."}}{{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} effects#Lvl 2: Drone reveals adjacent secret rooms and tinted/crawlspace rocks, mimics {{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.SELFDESTRUCTMODULE.."}}#Lvl 3: Drone occasionally fires lasers intercepting projectiles")
     EID:addCollectible(MechUtil.Items.HARPOONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Double-tapping the fire key fires a harpoon dealing damage on impact and while stuck#Lvl 2: Double-tapping again pulls out the harpoon for bonus damage#Lvl 3: Pulling the harpoon out causes {{BleedingOut}} bleed")
     EID:addCollectible(MechUtil.Items.GREEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Killing enemies has a 20% chance to drop a {{Battery}} micro battery that disappaers after a few seconds#Lvl 2: 40% chance#Lvl 3: 60% chance")
-    EID:addCollectible(MechUtil.Items.SELFDESTRUCTMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: On death, Mechasaac explodes dealing 50 damage in a small radius#Lvl 1: 100 damage, radius increased, copies bomb effects#Lvl 2: Attracts nearby enemies before exploding#Lvl 3: 150 damage, radius increased, rubble has a chance to drop a {{Battery}} micro battery")
+    EID:addCollectible(MechUtil.Items.SELFDESTRUCTMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: On death, {{Player"..MechUtil.Players.MECHA.."}} explodes for 50 damage #Lvl 1: 100 damage, radius increased, copies bomb effects#Lvl 2: Attracts nearby enemies before exploding#Lvl 3: 150 damage, radius increased, rubble has a chance to drop a {{Battery}} micro battery")
     EID:addCollectible(MechUtil.Items.DEFENSEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Calling Mechasaac spawns 1 destructable orbital that blocks projectiles and pushes enemies away#Lvl 2: 2 orbitals, health, size, and contact damage increased#Lvl 3: 3 orbitals, health, size, and contact damage increased further")
     EID:addCollectible(MechUtil.Items.PAINMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Taking damage as Mechasaac triggers any on-damaged effects")
     EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")
@@ -56,6 +78,24 @@ function EIDCompat:init(mod)
     end
     EID:addDescriptionModifier("ModuleInventoryModifier", ModInventoryCondition, ModInventoryModifier)
 
+    local function ModBirthrightCondition(descObj)
+        if descObj.Entity and descObj.ObjType == EntityType.ENTITY_PICKUP and descObj.ObjVariant == PickupVariant.PICKUP_COLLECTIBLE and MechBirthrightDesc[descObj.ObjSubType] then 
+            local nearPlayer = MechUtil.Funcs:GetNearestPlayer(descObj.Entity.Position)
+            if nearPlayer and (nearPlayer:GetPlayerType() == MechUtil.Players.MECHA or nearPlayer:GetPlayerType() == MechUtil.Players.MINISAAC) and nearPlayer:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1 then
+                return true 
+            end
+        end
+    end
+
+    local function ModBirthrightModifier(descObj)
+        if descObj.Entity then
+            local nearPlayer = MechUtil.Funcs:GetNearestPlayer(descObj.Entity.Position)
+            descObj.Description = descObj.Description.."#{{Collectible"..CollectibleType.COLLECTIBLE_BIRTHRIGHT.."}} "..MechBirthrightDesc[descObj.ObjSubType]
+        end
+        return descObj
+    end
+    EID:addDescriptionModifier("ModuleBirthrightModifier", ModBirthrightCondition, ModBirthrightModifier)
+
     local function ModMorphCondition(descObj)
         if descObj.ObjType == EntityType.ENTITY_PICKUP and descObj.ObjVariant == PickupVariant.PICKUP_COLLECTIBLE then
             if descObj.Entity and MechUtil.Funcs:MechaCharPresent() and MechUtil.Funcs:CanModuleMorph(descObj.Entity) then
@@ -69,6 +109,9 @@ function EIDCompat:init(mod)
         return descObj
     end
     EID:addDescriptionModifier("ModuleMorphModifier", ModMorphCondition, ModMorphModifier)
+
+
+
 end
 
 function EIDCompat:GetModuleCapacityString(player, itemID)
