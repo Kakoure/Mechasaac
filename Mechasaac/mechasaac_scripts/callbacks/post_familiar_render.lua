@@ -10,17 +10,17 @@ function FamiliarRender:init(mod)
 end
 
 
-function FamiliarRender:main(baby)
+function FamiliarRender:main(baby, renderOffset)
 
 end
 
 
-function FamiliarRender:mainDrone(baby)
-    MechaDrone:FamiliarRenderDrone(baby)
+function FamiliarRender:mainDrone(baby, renderOffset)
+    MechaDrone:FamiliarRenderDrone(baby, renderOffset)
 end
 
-function FamiliarRender:mainDefenseDrone(baby)
-    MechaDefenseDrone:FamiliarRenderDrone(baby)
+function FamiliarRender:mainDefenseDrone(baby, renderOffset)
+    MechaDefenseDrone:FamiliarRenderDrone(baby, renderOffset)
 end
 
 

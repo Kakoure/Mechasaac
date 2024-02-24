@@ -6,6 +6,7 @@ local SupportDrone = {}
 
 local VELOCITY_TILT_MULTIPLIER = 1
 local DRONE_CENTER_OFFSET = Vector(0, -21)
+local DRONE_CENTER_OFFSET_REFLECTION = Vector(8, 43)
 local DRONE_LOOK_OFFSET = Vector(6, 6)
 
 local DRONE_MAX_CHASE_SPEED = 20
@@ -37,7 +38,7 @@ function SupportDrone:FamiliarUpdateDrone(drone)
     SupportDrone:WarningBeep(drone)
 end
 
-function SupportDrone:FamiliarRenderDrone(drone)
+function SupportDrone:FamiliarRenderDrone(drone, renderOffset)
     SupportDrone:RenderBody(drone)
     SupportDrone:RenderEye(drone)
     SupportDrone:ApplyMovementLean(drone)
@@ -203,9 +204,8 @@ function SupportDrone:RenderEye(drone)
          end
     end
     
-    
     finalPos = eyeCenter + lookOffset
-
+    
     data.Mechasaac_DroneEye_LastLook = lookOffset
     data.Mechasaac_DroneEye_Position = finalPos
     eye:Update()
@@ -223,8 +223,10 @@ function SupportDrone:RenderEye(drone)
         end
     end
 
-
-    
+    --Render correctly for water reflection
+    if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
+        finalPos = drone.Position + DRONE_CENTER_OFFSET_REFLECTION + Vector(lookOffset.X, -lookOffset.Y)
+    end
 
     eye:Render(Isaac.WorldToScreen(finalPos))
 end

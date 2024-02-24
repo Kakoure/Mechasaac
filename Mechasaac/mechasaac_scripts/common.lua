@@ -175,11 +175,13 @@ MechUtil.ImagePaths = {
 MechUtil.WhiteList = {}
 MechUtil.BlackList = {}
 
+--For morphing into batteries
+MechUtil.BlackList.BATTERY = {}
+MechUtil.WhiteList.BATTERY = {}
+
 --Should be health related things
 MechUtil.WhiteList.DURABILITYMODULE = {
     [CollectibleType.COLLECTIBLE_MARROW] = true,
-    [CollectibleType.COLLECTIBLE_PJS] = true,
-    [CollectibleType.COLLECTIBLE_CANCER] = true,
 }
 
 MechUtil.BlackList.DURABILITYMODULE = {}
@@ -287,7 +289,10 @@ MechUtil.WhiteList.SELFDESTRUCTMODULE = {
     [CollectibleType.COLLECTIBLE_CELTIC_CROSS] = true,
     [CollectibleType.COLLECTIBLE_VIRGO] = true,
     [CollectibleType.COLLECTIBLE_CAMBION_CONCEPTION] = true,
+    [CollectibleType.COLLECTIBLE_IMMACULATE_CONCEPTION] = true,
     [CollectibleType.COLLECTIBLE_CANCER] = true,
+    [CollectibleType.COLLECTIBLE_SALVATION] = true,
+    [CollectibleType.COLLECTIBLE_BOZO] = true,
 
     --On contact
     [CollectibleType.COLLECTIBLE_VIRUS] = true,
@@ -313,7 +318,10 @@ MechUtil.WhiteList.LASERMODULE = {}
 
 MechUtil.BlackList.LASERMODULE = {}
 
-MechUtil.WhiteList.DEFENSEMODULE = {}
+MechUtil.WhiteList.DEFENSEMODULE = {
+    [CollectibleType.COLLECTIBLE_BOZO] = true,
+    [CollectibleType.COLLECTIBLE_CANCER] = true,
+}
 
 MechUtil.BlackList.DEFENSEMODULE = {}
 
@@ -454,6 +462,17 @@ function MechUtil.Funcs:GetPlayerList()
     return playerList
 end
 
+function MechUtil.Funcs:MechaCharPresent()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+            return true
+        end
+    end
+    return false
+end
+
 function MechUtil.Funcs:GetPlayerFromSource(source)
     --check if entity is in some way related to player
     local player = nil
@@ -472,6 +491,26 @@ function MechUtil.Funcs:GetPlayerFromSource(source)
     end
 
     return player
+end
+
+function MechUtil.Funcs:GetNearestPlayer(position)
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    local minDist = nil
+    local closePlayer = nil
+    for i = 0, #playerList do
+        local player = playerList[i]
+        if not minDist then
+            minDist = (player.Position - position):LengthSquared()
+            closePlayer = player
+        else
+            local dist = (player.Position - position):LengthSquared()
+            if dist < minDist then
+                minDist = (player.Position - position):LengthSquared()
+                closePlayer = player
+            end
+        end
+    end
+    return closePlayer
 end
 
 function MechUtil.Funcs:Clamp(value, min, max)
@@ -612,13 +651,81 @@ function MechUtil.Funcs:IsModule(collectibleType)
     return MechUtil.MechUpgrades[collectibleType]
 end
 
---Gets the modules a given collectibleType can morph into
+--Indicates the capacity for the given cards
+function MechUtil.Funcs:GetModuleCapacity(player, collectibleType)
+    --return 0 by default
+
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return 0
+    end
+
+    local capacity = 0
+    if(MechUtil.SpecialMechUpgrades[collectibleType] == true) then
+        capacity = 1
+        if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
+            capacity = capacity + 1
+        end
+    end
+
+    if(MechUtil.CommonMechUpgrades[collectibleType] == true) then
+        capacity = 3
+        if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
+            capacity = capacity + 1
+        end
+    end
+
+    return capacity
+end
+
+function MechUtil.Funcs:GetHeldSpecialModules(player)
+    local total = 0
+    for key, value in pairs(MechUtil.SpecialMechUpgrades) do
+        total = total + player:GetCollectibleNum(key, true)
+    end
+    return total
+end
+
+function MechUtil.Funcs:GetSpecialModuleList(player)
+    local historyItems = player:GetHistory():GetCollectiblesHistory()
+    local modList = {}
+    for _, value in pairs(historyItems) do
+        if MechUtil.SpecialMechUpgrades[value:GetItemID()] == true then
+            table.insert(modList, value)
+        end
+    end
+    table.sort(modList, function(mod1, mod2) return mod1:GetTime() < mod2:GetTime() end)
+    return modList
+end
+
+function MechUtil.Funcs:CanModuleMorph(entity)
+    local pickup = entity:ToPickup()
+    if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
+        local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
+        local collectibleType = pickup.SubType
+        if not config:HasTags(ItemConfig.TAG_QUEST) and not (MechUtil.Funcs:IsModule(collectibleType) and not pickup:GetData().Mechasaac_OriginalForm) then
+            return true
+        end
+    end
+end
+
+--Gets the modules a given collectibleType can morph into, returns -1 if morphs into battery
 function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     local retList = {}
     local config = Isaac.GetItemConfig():GetCollectible(collectibleType)
     local curRoomType = Game():GetRoom():GetType()
     local curRoom = Game():GetRoom()
     local normalModAdded = false
+    --Battery Rules
+    if MechUtil.WhiteList.BATTERY[collectibleType] then
+        return -1
+    else
+        if not MechUtil.BlackList.BATTERY[collectibleType] then
+            if config.Type == ItemType.ITEM_ACTIVE then
+               return -1
+            end
+        end
+    end
+
     --Mirror module rules
     if curRoom:IsMirrorWorld() then
         retList[#retList+1] = MechUtil.Items.MIRRORMODULE

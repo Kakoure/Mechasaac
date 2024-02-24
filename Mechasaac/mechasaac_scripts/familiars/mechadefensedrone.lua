@@ -4,6 +4,7 @@ local DefenseDrone = {}
 
 local MINATTACKLOOPTIME = 15
 local DRONE_CENTER_OFFSET = Vector(0, -18)
+local DRONE_CENTER_OFFSET_REFLECTION = Vector(8, 42)
 local DAMAGE_COOLDOWN = 30
 local DEALDMG_COOLDOWN = 30
 
@@ -26,7 +27,7 @@ function DefenseDrone:FamiliarUpdateDrone(drone)
     DefenseDrone:UpdateDroneAnim(drone)
 end
 
-function DefenseDrone:FamiliarRenderDrone(drone)
+function DefenseDrone:FamiliarRenderDrone(drone, renderOffset)
     DefenseDrone:RenderBody(drone)
     DefenseDrone:RenderEye(drone)
 end
@@ -203,7 +204,12 @@ end
 function DefenseDrone:RenderEye(drone)
     local data = drone:GetData()
     local eye = data.Mechasaac_DroneEye
-    local finalPos = drone.Position + DRONE_CENTER_OFFSET
+    local finalPos = (drone.Position + DRONE_CENTER_OFFSET)
+
+    --Render correctly for water reflection
+    if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
+        finalPos = drone.Position + DRONE_CENTER_OFFSET_REFLECTION
+    end
 
     eye:Update()
     eye:Render(Isaac.WorldToScreen(finalPos))

@@ -57,6 +57,7 @@ function Rubble:CheckForDmg(rubble)
 
         if v.GridCollisionClass == EntityGridCollisionClass.GRIDCOLL_BULLET then
             if v:ToTear() ~= nil or v:ToProjectile() ~= nil then
+                rubble.Velocity = rubble.Velocity + v.Velocity
                 v:Die()
             end
         end

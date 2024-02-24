@@ -59,7 +59,7 @@ local miniLastDmgFrame = {} --Last frame mini dealt dmg
 local mechLastBeepFrame = {} --Last frame beeped
 local lastCallMechReady = {} --Was call mech usable last frame
 local lastChargePercentage = {} --Amount of charge in core last frame
-local DYINGSLOWSTART = .2 --Percentage move slow starts when mech dying
+local DYINGSLOWSTART = .1 --Percentage move slow starts when mech dying
 --Error Module Stuff
 local errorModEffects = {}
 --NormalBattery Stuff (UI)
@@ -1322,10 +1322,7 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
 
             local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
             local collectibleType = pickup.SubType
-            if not config:HasTags(ItemConfig.TAG_QUEST) and not (MechUtil.Funcs:IsModule(collectibleType) and not pickup:GetData().Mechasaac_OriginalForm) then
-
-
-
+            if MechUtil.Funcs:CanModuleMorph(entity) then
                 --Check if item got swapped, if so regenerate table
                 if not MechUtil.Funcs:IsModule(collectibleType) and collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
                     pickup:GetData().Mechasaac_OriginalForm = nil
@@ -1357,17 +1354,20 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                         pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
                     end
                     
-                elseif config.Type == ItemType.ITEM_ACTIVE then
-                    pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, true)
-                    pickup:GetData().Mechasaac_OriginalForm = collectibleType
-                    pickup:GetData().Mechasaac_ModuleTable = {}
-                    pickup:GetData().Mechasaac_ModuleTableIndex = 1
                 else
                     local tempModTable = MechUtil.Funcs:GetModuleMorphList(collectibleType)
-                    pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[1], true)
-                    pickup:GetData().Mechasaac_OriginalForm = collectibleType
-                    pickup:GetData().Mechasaac_ModuleTable = tempModTable
-                    pickup:GetData().Mechasaac_ModuleTableIndex = 1
+                    if tempModTable == -1 then
+                        pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, true)
+                        pickup:GetData().Mechasaac_OriginalForm = collectibleType
+                        pickup:GetData().Mechasaac_ModuleTable = {}
+                        pickup:GetData().Mechasaac_ModuleTableIndex = 1
+                    else
+                        pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[1], true)
+                        pickup:GetData().Mechasaac_OriginalForm = collectibleType
+                        pickup:GetData().Mechasaac_ModuleTable = tempModTable
+                        pickup:GetData().Mechasaac_ModuleTableIndex = 1
+                    end
+
                 end
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF01, 0, pickup.Position, Vector.Zero, nil)
 
@@ -1405,6 +1405,16 @@ function Character:UnmorphModules(player, newLevel)
         end
 
     end
+    --Check for batteries as well
+    local affectedPickups = Isaac.FindByType(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, nil, false, false)
+    for _, entity in ipairs(affectedPickups) do
+        local pickup = entity:ToPickup()
+        if pickup:GetData().Mechasaac_OriginalForm then
+            --Unmorph this one
+            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickup:GetData().Mechasaac_OriginalForm, true)
+        end
+    end
+
 end
 
 function Character:DrainActiveItem(player, amount, slot, force)
@@ -1865,38 +1875,12 @@ function Character:ReturnPowerCoreOnNewRoom()
     end
 end
 
---Indicates the capacity for the given cards
-function Character:GetModuleCapacity(player, collectibleType)
-    --return 0 by default
-
-    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
-        return 0
-    end
-
-    local capacity = 0
-    if(MechUtil.SpecialMechUpgrades[collectibleType] == true) then
-        capacity = 1
-        if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
-            capacity = capacity + 1
-        end
-    end
-
-    if(MechUtil.CommonMechUpgrades[collectibleType] == true) then
-        capacity = 3
-        if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
-            capacity = capacity + 1
-        end
-    end
-
-    return capacity
-end
-
 --Prevents collecting cards over the maximum limit
 function Character:DropExcessModules(player) 
     local total = 0
     for key, value in pairs(MechUtil.SpecialMechUpgrades) do
         total = total + player:GetCollectibleNum(key, true)
-        while(total > Character:GetModuleCapacity(player, key)) do 
+        while(total > MechUtil.Funcs:GetModuleCapacity(player, key)) do 
             --Drop oldest special mod
             local oldest = Character:GetOldestSpecialUpgrade(player)
             if oldest ~= nil then
@@ -1908,7 +1892,7 @@ function Character:DropExcessModules(player)
         end      
     end
     for key, value in pairs(MechUtil.CommonMechUpgrades) do
-        if player:GetCollectibleNum(key, true) > Character:GetModuleCapacity(player, key) then
+        if player:GetCollectibleNum(key, true) > MechUtil.Funcs:GetModuleCapacity(player, key) then
             player:RemoveCollectible(key, true)
             SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
             Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, key, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
@@ -1929,7 +1913,6 @@ function Character:GetOldestSpecialUpgrade(player)
                 oldestID = value:GetItemID()
                 oldestTime = value:GetTime()
             end
-
         end
     end
     return oldestID
@@ -2613,8 +2596,9 @@ function Character:HandleHeartPickup(pickup, collider, low)
 
     if pickup.SubType == HeartSubType.HEART_SOUL or pickup.SubType == HeartSubType.HEART_HALF_SOUL then
         if Character:CanAddSoulCharge(player) == false then
-            return false
+            return false   
         end
+        return nil
     end
 
     if numBroken + maxRed + numSoul + (numBone * 2) >= MAX_HEALTH then
