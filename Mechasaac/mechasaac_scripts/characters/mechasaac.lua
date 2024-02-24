@@ -1034,7 +1034,7 @@ function Character:ResizeMinisaacTears(Tear)
 end
 
 function Character:UnstableTechTearEffect(player, playerDataId)
-    if not MechUtil.Funcs:ShootActionPressed(player) then
+    if not MechUtil.Funcs:ShootActionPressed(player) or player:IsExtraAnimationFinished() == false then
         return
     end
     local wep = player:GetWeapon(1)
@@ -1167,7 +1167,6 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                         laser.CollisionDamage = player.Damage * 2
                     else
                         laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
-                        laser.CollisionDamage = player.Damage
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1767,7 +1766,8 @@ function Character:AddChargeVamp(entity, amount, damageFlags, source, countdownf
        return nil 
     end
     local chargeToAdd = 0
-    local voltCollMult = 2 * player:GetCollectibleNum(CollectibleType.COLLECTIBLE_4_5_VOLT)
+    local voltCollMult = 1 * player:GetCollectibleNum(CollectibleType.COLLECTIBLE_4_5_VOLT)
+    
     local dmgDone = amount
     if entity.HitPoints < amount then
         dmgDone = entity.HitPoints

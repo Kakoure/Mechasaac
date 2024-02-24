@@ -191,10 +191,17 @@ function DefenseDrone:HandleLevelChange(drone)
             drone:AddToOrbit(6)
         end
        
-        
         drone:RecalculateOrbitOffset(drone.OrbitLayer, true)
     end
 
+    local bffs = drone.Player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BFFS) > 0
+    if (not data.Mechasaac_DroneBFF or data.Mechasaac_DroneBFF == false) and bffs == true then
+        data.Mechasaac_DroneBFF = true
+        data.Mechasaac_DroneEye.Scale = Vector(1.25, 1.25)
+    elseif data.Mechasaac_DroneBFF == true and bffs == false then
+        data.Mechasaac_DroneBFF = false
+        data.Mechasaac_DroneEye.Scale = Vector(1, 1)
+    end
 end
 
 function DefenseDrone:RenderBody(drone)
@@ -243,6 +250,9 @@ function DefenseDrone:HitThreats(drone)
             dmg = 3.5
         elseif drone.SubType >= 2 then
             dmg = 10
+        end
+        if data.Mechasaac_DroneBFF then
+            dmg = dmg * 2
         end
         local dirFromPlayer = v.Position - drone.Player.Position
         v:AddKnockback(EntityRef(drone), dirFromPlayer:Normalized() * 10, 1, false)

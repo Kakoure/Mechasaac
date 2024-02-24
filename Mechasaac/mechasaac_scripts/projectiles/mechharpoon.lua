@@ -1,6 +1,8 @@
 local MechUtil = require("mechasaac_scripts.common")
 local Harpoon = {}
 
+MAX_RANGE = 600
+TELEPORT_FALL_THRESHOLD = 300
 
 --Callback Funcs--
 
@@ -277,7 +279,21 @@ function Harpoon:HandleState(effect)
             effect:GetData().MechasaacHarpoonState = "returning"
             return
         end
-
+        --check if exceeded range
+        if effect.SpawnerEntity then
+            if (effect.Position - effect.SpawnerEntity.Position):Length() > MAX_RANGE then
+                SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
+                effect:GetData().MechasaacHarpoonState = "returning"
+                return
+            end
+        else
+            if (effect.Position - Harpoon:GetPlayer(effect).Position):Length() > MAX_RANGE then
+                SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
+                effect:GetData().MechasaacHarpoonState = "returning"
+                return
+            end
+        end
+        
     end
 
     if state == "stuck" then
@@ -298,7 +314,15 @@ function Harpoon:HandleState(effect)
             return
         end
 
-        effect.Position = target.Position + effect:GetData().MechasaacHarpoonHitOffset
+        --Fall off if enemy does some map tele effect
+        local targetPos = target.Position + effect:GetData().MechasaacHarpoonHitOffset
+        local posChange = (effect.Position - targetPos):Length()
+        if posChange > TELEPORT_FALL_THRESHOLD then
+            SFXManager():Play(SoundEffect.SOUND_HEARTOUT)
+            effect:GetData().MechasaacHarpoonState = "returning"
+            return
+        end
+        effect.Position = targetPos
 
         
         if effect:GetData().MechasaacHarpoonFramesSinceDmg > (player.MaxFireDelay * 2) then

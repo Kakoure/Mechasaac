@@ -309,7 +309,9 @@ MechUtil.WhiteList.SELFDESTRUCTMODULE = {
 
 MechUtil.BlackList.SELFDESTRUCTMODULE = {}
 
-MechUtil.WhiteList.DRONEMODULE = {}
+MechUtil.WhiteList.DRONEMODULE = {
+    [CollectibleType.COLLECTIBLE_BFFS] = true,
+}
 
 MechUtil.BlackList.DRONEMODULE = {}
 

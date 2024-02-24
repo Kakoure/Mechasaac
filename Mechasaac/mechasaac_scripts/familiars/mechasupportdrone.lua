@@ -7,6 +7,8 @@ local SupportDrone = {}
 local VELOCITY_TILT_MULTIPLIER = 1
 local DRONE_CENTER_OFFSET = Vector(0, -21)
 local DRONE_CENTER_OFFSET_REFLECTION = Vector(8, 43)
+local DRONE_CENTER_BFF_OFFSET = Vector(0, -5)
+local DRONE_CENTER_BFF_OFFSET_REFLECTION = Vector(0, 7)
 local DRONE_LOOK_OFFSET = Vector(6, 6)
 
 local DRONE_MAX_CHASE_SPEED = 20
@@ -145,6 +147,15 @@ function SupportDrone:HandleLevelChange(drone)
         data.Mechasaac_DroneEye:Play("Idle", true)
     end
 
+    local bffs = drone.Player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BFFS) > 0
+    if (not data.Mechasaac_DroneBFF or data.Mechasaac_DroneBFF == false) and bffs == true then
+        data.Mechasaac_DroneBFF = true
+        data.Mechasaac_DroneEye.Scale = Vector(1.25, 1.25)
+    elseif data.Mechasaac_DroneBFF == true and bffs == false then
+        data.Mechasaac_DroneBFF = false
+        data.Mechasaac_DroneEye.Scale = Vector(1, 1)
+    end
+
 end
 
 function SupportDrone:RenderBody(drone)
@@ -168,6 +179,9 @@ function SupportDrone:RenderEye(drone)
     local data = drone:GetData()
     local eye = data.Mechasaac_DroneEye
     local eyeCenter = drone.Position + DRONE_CENTER_OFFSET
+    if data.Mechasaac_DroneBFF and data.Mechasaac_DroneBFF == true then
+        eyeCenter = eyeCenter + DRONE_CENTER_BFF_OFFSET
+    end
     local finalPos
 
     local lookOffset = Vector.Zero
@@ -203,7 +217,12 @@ function SupportDrone:RenderEye(drone)
              lookOffset = MechUtil.Funcs:Lerpv(data.Mechasaac_DroneEye_LastLook, lookOffset, .2)
          end
     end
-    
+
+    if data.Mechasaac_DroneBFF and data.Mechasaac_DroneBFF == true then
+        lookOffset = lookOffset * 1.1
+    end
+
+
     finalPos = eyeCenter + lookOffset
     
     data.Mechasaac_DroneEye_LastLook = lookOffset
@@ -225,7 +244,11 @@ function SupportDrone:RenderEye(drone)
 
     --Render correctly for water reflection
     if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
-        finalPos = drone.Position + DRONE_CENTER_OFFSET_REFLECTION + Vector(lookOffset.X, -lookOffset.Y)
+        local reflectionCenter = drone.Position + DRONE_CENTER_OFFSET_REFLECTION 
+        if data.Mechasaac_DroneBFF and data.Mechasaac_DroneBFF == true then
+            reflectionCenter = reflectionCenter + DRONE_CENTER_BFF_OFFSET_REFLECTION
+        end
+        finalPos = reflectionCenter + Vector(lookOffset.X, -lookOffset.Y)
     end
 
     eye:Render(Isaac.WorldToScreen(finalPos))
@@ -389,9 +412,12 @@ function SupportDrone:FireLaser(drone, player, laser)
     local dirToTarget
     if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() then
         dirToTarget = (data.Mechasaac_DroneTarget.Position - drone.Position)
-        local damageMultiplier = 1
+        local damageMultiplier = .5
         if data.Mechasaac_DroneLvl >= 4 then
-            damageMultiplier = 2
+            damageMultiplier = 1
+        end
+        if data.Mechasaac_DroneBFF then
+            damageMultiplier = damageMultiplier * 2
         end
         if data.Mechasaac_DroneLvl > 0 then
             local droneLaser = player:FireTechLaser(drone.Position, LaserOffset.LASER_SHOOP_OFFSET, dirToTarget, true, true, drone, damageMultiplier)
