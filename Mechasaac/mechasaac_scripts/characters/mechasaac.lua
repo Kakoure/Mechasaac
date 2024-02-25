@@ -657,6 +657,7 @@ function Character:HandleAnimationEvents(player, playerDataId)
 
         if player:GetSprite():IsEventTriggered("Landed") then
             SFXManager():Play(MechUtil.SFX.MINILAND, 2)
+            player:ResetDamageCooldown()
         end
         
         --failsafe for bulb shenanegains 
@@ -740,7 +741,7 @@ function Character:EjectFromMech(player)
     player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
     player.SplatColor = Color(1, 0, 0, 1)
     player:PlayExtraAnimation("JumpMech")
-    player:SetMinDamageCooldown(60)
+    player:SetMinDamageCooldown(45)
     player:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
     Isaac.CreateTimer(function() 
         player:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
@@ -1497,6 +1498,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             if Character:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) > 0 then
                 player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
                 SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
+                player:ResetDamageCooldown()
             end
             --Do the charge drain, set last core charge as this is internal charge change
             player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
@@ -1724,43 +1726,9 @@ function Character:GetMechaOverheat(player, playerDataId)
 
     --Slower ramp at 4 dur mods
     if Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) >= 4 then
-        if mechaCombatFrames[playerDataId] < 600  then
-            return 0       
-        end
-        if mechaCombatFrames[playerDataId] < 1200  then
-            return 1
-        end
-        if mechaCombatFrames[playerDataId] < 1800  then
-            return 2       
-        end
-        if mechaCombatFrames[playerDataId] < 2400  then
-            return 3
-        end
-        if mechaCombatFrames[playerDataId] < 3000  then
-            return 4
-        end
-        if mechaCombatFrames[playerDataId] < 3600  then
-            return 5
-        end
+        return mechaCombatFrames[playerDataId] // 600
     else 
-        if mechaCombatFrames[playerDataId] < 450  then
-            return 0       
-        end
-        if mechaCombatFrames[playerDataId] < 900  then
-            return 1
-        end
-        if mechaCombatFrames[playerDataId] < 1350  then
-            return 2       
-        end
-        if mechaCombatFrames[playerDataId] < 1800  then
-            return 3
-        end
-        if mechaCombatFrames[playerDataId] < 2250  then
-            return 4
-        end
-        if mechaCombatFrames[playerDataId] < 2500  then
-            return 5
-        end
+        return mechaCombatFrames[playerDataId] // 450
     end
     return 5
 end
