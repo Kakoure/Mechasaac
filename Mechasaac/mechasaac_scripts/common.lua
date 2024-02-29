@@ -526,6 +526,17 @@ function MechUtil.Funcs:Lerpv(a, b, t)
     return Vector(MechUtil.Funcs:Lerpf(a.X, b.X, t), MechUtil.Funcs:Lerpf(a.Y, b.Y, t))
 end
 
+function MechUtil.Funcs:TabPressed()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        if Input.IsActionPressed(ButtonAction.ACTION_MAP, player.ControllerIndex) then
+            return true
+        end
+    end
+    return false
+end
+
 function MechUtil.Funcs:ShootActionPressed(player)
     local controller = player.ControllerIndex
     if not player.ControlsEnabled then

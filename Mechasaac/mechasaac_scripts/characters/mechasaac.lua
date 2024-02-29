@@ -78,6 +78,9 @@ local sbContainerP1Offset = Vector(47, 10)
 local sbContainerPXOffset = Vector(11, 31)
 local sbPipRootOffset = Vector(-13, 0)
 local sbPipIndexOffset = Vector(3, 0)
+local NORMALCOLOR = Color(1, 1, 1, 1)
+local TRANSPARENTCOLOR = Color(1, 1, 1, .5)
+local tabPressed = false
 
 
 local OVERHEAT_STAT_CHANGES = {
@@ -229,6 +232,7 @@ function Character:PostTearUpdate(Tear)
 end
 
 function Character:PostUpdate()
+    tabPressed = MechUtil.Funcs:TabPressed()
     local playerList = MechUtil.Funcs:GetPlayerList()
     for i = 0, #playerList do
         local player = playerList[i]
@@ -2293,7 +2297,16 @@ function Character:RenderNormalBattery(offset, heartSprite, position, unknown, p
         nbChargeSprite[playerDataId]:Play("Charge", true)
         nbOverChargeSprite[playerDataId]:Play("OverCharge", true)
     end
-
+   --Set Color
+    if tabPressed and nbContainerSprite[playerDataId].Color.A - NORMALCOLOR.A < .05 then
+        nbContainerSprite[playerDataId].Color = TRANSPARENTCOLOR
+        nbChargeSprite[playerDataId].Color = TRANSPARENTCOLOR
+        nbOverChargeSprite[playerDataId].Color = TRANSPARENTCOLOR
+    elseif not tabPressed and nbContainerSprite[playerDataId].Color.A - TRANSPARENTCOLOR.A < .05 then
+        nbContainerSprite[playerDataId].Color = NORMALCOLOR
+        nbChargeSprite[playerDataId].Color = NORMALCOLOR
+        nbOverChargeSprite[playerDataId].Color = NORMALCOLOR
+    end 
     --Render sprites
     local containerOffset = Vector.Zero
     if pIndex == 1 then
@@ -2367,6 +2380,21 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
             end
         end
     end
+    --Set Color
+    if tabPressed and sbContainerSprite[playerDataId].Color.A - NORMALCOLOR.A < .05 then
+        sbContainerSprite[playerDataId].Color = TRANSPARENTCOLOR
+        for i=1,SBPIPLIMIT do
+            sbPipSprites[playerDataId][i].Color = TRANSPARENTCOLOR
+        end
+    elseif not tabPressed and sbContainerSprite[playerDataId].Color.A - TRANSPARENTCOLOR.A < .05 then
+        sbContainerSprite[playerDataId].Color = NORMALCOLOR
+        for i=1,SBPIPLIMIT do
+            sbPipSprites[playerDataId][i].Color = NORMALCOLOR
+        end
+    end 
+
+
+
     --Render sprites
     local containerOffset = Vector.Zero
     if pIndex == 1 then
