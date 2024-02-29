@@ -16,6 +16,10 @@ end
 
 
 function UseItem:main(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    local retVal = Mechasaac:UseItem(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function UseItem:mainConverter(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)

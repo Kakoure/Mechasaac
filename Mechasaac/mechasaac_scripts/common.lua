@@ -143,7 +143,7 @@ MechUtil.SFX = {
 --anm2Paths--
 MechUtil.AnmPaths = {
     MECHA = "gfx/characters/character_mechasaac.anm2",
-    MINISAAC = "gfx/characters/character_Minisaac.anm2",
+    MINISAAC = "gfx/characters/character_minisaac.anm2",
     MECHA_MISSILE = "gfx/mechaMissile.anm2",
     MECHA_MISSILEBASE = "gfx/items/pick ups/bombs/mechaMissile",
     MECHA_HARPOONBASE = "gfx/projectiles/mechaHarpoon/mechaHarpoon",
@@ -163,6 +163,8 @@ MechUtil.AnmPaths = {
 
 --PngPaths--
 MechUtil.ImagePaths = {
+    MECHASPRITEBASE = "gfx/characters/costumes/character_mechasaac",
+    MINISPRITEBASE = "gfx/characters/costumes/character_minisaac",
     DRONELASER = "gfx/effects/mechaDroneSlowLaser.png",
     DRONELASERIMPACT = "gfx/effects/mechaDroneSlowLaserImpact.png",
     STATICLASER = "gfx/effects/mechaStaticLaser.png",
@@ -342,6 +344,40 @@ MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT = {}
 MechUtil.Funcs = {}
 MechUtil.CallBackFuncs = {}
 
+function MechUtil.Funcs:GetSkinColorName(skinColor)
+    if skinColor == SkinColor.SKIN_PINK then
+        return nil
+    end
+
+    if skinColor == SkinColor.SKIN_WHITE then
+        return "white"
+    end
+
+    if skinColor == SkinColor.SKIN_BLACK then
+        return "black"
+    end
+
+    if skinColor == SkinColor.SKIN_BLUE then
+        return "blue"
+    end
+
+    if skinColor == SkinColor.SKIN_RED then
+        return "red"
+    end
+
+    if skinColor == SkinColor.SKIN_GREEN then
+        return "green"
+    end
+
+    if skinColor == SkinColor.SKIN_GREY then
+        return "grey"
+    end
+
+    if skinColor == SkinColor.SKIN_SHADOW then
+        return nil
+    end
+    return nil
+end
 
 function MechUtil.Funcs:GetPocketItem(player, slot)
     local card = player:GetCard(slot)
@@ -349,7 +385,7 @@ function MechUtil.Funcs:GetPocketItem(player, slot)
     if card ~= 0 then return {card,'card'}
     elseif pill ~= 0 then return {pill,'pill'}
     else return end
-  end
+end
 
 local mouseLastFrame = false
 local mouseThisFrame = false

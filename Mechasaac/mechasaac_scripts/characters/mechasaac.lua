@@ -167,6 +167,7 @@ end
 
 function Character:PostAddCollectible(type, charge, firstTime, slot, varData, player)
     Character:BirthrightSpawnModule(type, charge, firstTime, slot, varData, player)
+    Character:NoAbaddonDeath(type, charge, firstTime, slot, varData, player)
     Character:GenerateErrorModuleTable(player, MechUtil.Funcs:GetPlayerID(player), true)
 end
 
@@ -288,6 +289,10 @@ end
 
 function Character:UseCard(card, player, useFlags)
     Character:SetCardFlag(card, player, useFlags)
+end
+
+function Character:UseItem(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+
 end
 
 function Character:UseItemCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
@@ -443,17 +448,44 @@ function Character:SetSpritesheet(player, cacheFlag)
         return
     end
     local s = player:GetSprite()
+    local colorName = MechUtil.Funcs:GetSkinColorName(player:GetBodyColor())
+    local updated = false
+
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         if s:GetFilename() ~= MechUtil.AnmPaths.MECHA then
             s:Load(MechUtil.AnmPaths.MECHA, true)
             s:Update()
+            updated = true
         end
     end
     if player:GetPlayerType() == MechUtil.Players.MINISAAC then
         if s:GetFilename() ~= MechUtil.AnmPaths.MINISAAC then
             s:Load(MechUtil.AnmPaths.MINISAAC, true)
             s:Update()
+            updated = true
         end
+    end
+
+    if updated or cacheFlag & CacheFlag.CACHE_COLOR == CacheFlag.CACHE_COLOR then
+        local colorAppend = ".png"
+        if colorName ~= nil then
+            colorAppend = "_"..colorName..".png"
+        end
+        if player:GetPlayerType() == MechUtil.Players.MECHA then
+            for i=0,14 do
+                if i ~= 13 then --don't replace ghost spritesheet
+                    s:ReplaceSpritesheet(i, MechUtil.ImagePaths.MECHASPRITEBASE..colorAppend)
+                end
+            end
+        end
+        if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+            for i=0,14 do
+                if i ~= 13 then --don't replace ghost spritesheet
+                    s:ReplaceSpritesheet(i, MechUtil.ImagePaths.MINISPRITEBASE..colorAppend)
+                end
+            end
+        end
+        s:LoadGraphics()
     end
 end
 
@@ -2159,7 +2191,7 @@ function Character:DiceModuleEffect(pickup)
 end
 
 function Character:BirthrightSpawnModule(type, charge, firstTime, slot, varData, player)
-    if type == CollectibleType.COLLECTIBLE_BIRTHRIGHT and player:GetPlayerType() == MechUtil.Players.MECHA then
+    if type == CollectibleType.COLLECTIBLE_BIRTHRIGHT and (player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC) then
         --spawn module rotating between all normal modules
         local pedestal = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, MechUtil.Items.LASERMODULE, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
         local pickup = pedestal:ToPickup()
@@ -2168,6 +2200,13 @@ function Character:BirthrightSpawnModule(type, charge, firstTime, slot, varData,
                 pickup:AddCollectibleCycle(key)
             end
         end
+    end
+end
+
+function Character:NoAbaddonDeath(type, charge, firstTime, slot, varData, player)
+    if type == CollectibleType.COLLECTIBLE_ABADDON and (player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC)  then
+        player:AddMaxHearts(2)
+        player:AddHearts(2)
     end
 end
 
@@ -2782,8 +2821,8 @@ function Character:RemoveSoulBatteryPips(player, amount)
     return counter
 end
 
-function  Character:UseConverter(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
-    if playerUsingItem:GetPlayerType() ~= MechUtil.Players.MECHA and playerUsingItem:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+function Character:UseConverter(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if collectibleID ~= CollectibleType.COLLECTIBLE_CONVERTER or (playerUsingItem:GetPlayerType() ~= MechUtil.Players.MECHA and playerUsingItem:GetPlayerType() ~= MechUtil.Players.MINISAAC) then
         return nil
     end
     if Character:GetSoulBatteryPips(playerUsingItem) >= 2 then
