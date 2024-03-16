@@ -3,6 +3,9 @@ local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 local SaveManager = require("mechasaac_scripts.util.save_manager")
 local Character = {}
 --####Local Variables###--
+--Config stuff--
+local JUMPWALLSENABLED = false
+
 --Custom coop ghost--
 local localGhostSpritesheetChanged = {}
 --Mech Revival Stuff
@@ -61,6 +64,14 @@ local mechLastBeepFrame = {} --Last frame beeped
 local lastCallMechReady = {} --Was call mech usable last frame
 local lastChargePercentage = {} --Amount of charge in core last frame
 local DYINGSLOWSTART = .1 --Percentage move slow starts when mech dying
+local corePressedFrame = {}
+local coreFirstPressed = {}
+local coreHoldPercentage = {}
+local RELEASETIMER = 15 --How short a press is to put core away
+local CHARGETIME = 45 --How long to hold to charge item
+local powerCoreChargeSprite = Sprite()
+local powerCoreChargeSpriteLoaded = false
+local autoCallMechReadyLastFrame = {}
 --Error Module Stuff
 local errorModEffects = {}
 --NormalBattery Stuff (UI)
@@ -129,6 +140,7 @@ function Character:PostPlayerHUDRenderHearts(offset, heartSprite, position, unkn
     --Callback Funcs here
     Character:RenderNormalBattery(offset, heartSprite, position, unknown, player, numHUDSRenderedAtFrame)
     Character:RenderSoulBattery(offset, heartSprite, position, unknown, player, numHUDSRenderedAtFrame)
+    Character:RenderPowerCoreChargeCircle(player)
     --
 end
 
@@ -228,6 +240,8 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
     Character:UnstableTechTearEffect(player, playerDataId)
+    Character:AutoCallMech(player)
+    Character:HandlePowerCorePressHold(player, playerDataId)
     Character:ResetUsageFlags(player, playerDataId)
 end
 
@@ -316,6 +330,7 @@ end
 
 function Character:UseItemPowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     local retVal = Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    --local retVal = {Discharge = false, Remove = false, ShowAnim = false}
     if retVal ~= nil then
         return retVal
     end
@@ -704,7 +719,7 @@ function Character:HandleAnimationEvents(player, playerDataId)
              --Check if land on pit
             local room = Game():GetRoom()
             local gridcoll = room:GetGridCollisionAtPos(player.Position)
-            if gridcoll == GridCollisionClass.COLLISION_PIT and not player.CanFly then
+            if JUMPWALLSENABLED and gridcoll == GridCollisionClass.COLLISION_PIT and not player.CanFly then
                 player:ResetDamageCooldown()
                 player:AnimatePitfallIn()
                 player.Velocity = Vector.Zero
@@ -718,7 +733,7 @@ function Character:HandleAnimationEvents(player, playerDataId)
         end
         
         --failsafe for bulb shenanegains 
-        if mechTransformStarted[playerDataId] and player:IsExtraAnimationFinished() then
+        if mechTransformStarted[playerDataId] and player:IsExtraAnimationFinished() and not Character:PlayingTransitionAnim(player) then
             player:ChangePlayerType(MechUtil.Players.MECHA)
             player:PlayExtraAnimation("MechReturn")
         end
@@ -732,7 +747,7 @@ function Character:TriggerMechLanding(player)
     --Check if land on pit
     local room = Game():GetRoom()
     local gridcoll = room:GetGridCollisionAtPos(player.Position)
-    if gridcoll == GridCollisionClass.COLLISION_PIT and not player.CanFly then
+    if JUMPWALLSENABLED and gridcoll == GridCollisionClass.COLLISION_PIT and not player.CanFly then
         player:ResetDamageCooldown()
         player:AnimatePitfallIn()
         player.Velocity = Vector.Zero
@@ -1069,13 +1084,13 @@ end
 function Character:CanUsePowerPartial(player, playerDataId, slot)
     --Returns false if item can be used normally (at full charge)
     
-    local totalCharge = player:GetBatteryCharge(slot) + player:GetActiveCharge(slot)
+    local totalCharge = player:GetTotalActiveCharge(slot)
     local item = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot))
     if item == nil then
         return false
     end
 
-    local maxCharge = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).MaxCharges
+    local maxCharge = player:GetActiveMinUsableCharge(slot)
     local retVal = Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and player:GetCard(0) == 0 and player:GetPill(0) == 0 and not usedCard[playerDataId] and not usedPill[playerDataId] and not usedItem[playerDataId] and (player:GetActiveCharge(slot) == totalCharge and player:GetActiveCharge(slot) < maxCharge) and not Character:PlayingTransitionAnim(player)
     return retVal
 end
@@ -1283,7 +1298,6 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         
         playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
         playerUsingItem:SetMinDamageCooldown(90)
-        playerUsingItem:PlayExtraAnimation("CallMech")
         --playerUsingItem.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
         playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
         --Record excess charge
@@ -1292,6 +1306,7 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         --prevent bug out on change room fast
         mechTransformStarted[playerDataId] = true
         mechLandingTriggered[playerDataId] = false
+        playerUsingItem:PlayExtraAnimation("CallMech")
         playerUsingItem:DischargeActiveItem(ActiveSlot.SLOT_POCKET)
         return {Discharge = false, Remove = false, ShowAnim = false} -- Dont discharge to hopefully prevent shenanegains with items that have effects based on active charge amount (cough cough excelsior with hundreds of fireworks)
     end
@@ -1310,9 +1325,10 @@ function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags
             playerUsingItem:GetData().Mechasaac_UsingPowerCore = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
             playerUsingItem:GetData().Mechasaac_PowerCoreActiveSlot = activeSlot -- store what slot the active item was used from (primary, secondary, or pocket?)
             playerUsingItem:AnimateCollectible(MechUtil.Items.POWERCORE, "LiftItem", "PlayerPickup")
+            corePressedFrame[playerDataId] = Game():GetFrameCount()
+            coreFirstPressed[playerDataId] = true
         else
-            playerUsingItem:GetData().Mechasaac_UsingPowerCore = false
-            playerUsingItem:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+            corePressedFrame[playerDataId] = Game():GetFrameCount()
         end
         playerUsingItem:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
         return {Discharge = false, Remove = false, ShowAnim = false} -- stops the item from discharging unless something actually shoots out
@@ -1371,7 +1387,9 @@ function Character:TriggerPowerCore(player, playerDataId)
             end
         end
         --player:DischargeActiveItem(slot) -- Since the item was used successfully, actually discharge the item
-        player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        if not Character:PlayingTransitionAnim(player) then
+            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        end
         player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
     end
 end
@@ -1583,11 +1601,18 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
 
            --Die if hit 0 or lost curse otherwise do hit fx
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
+                if player:GetData().Mechasaac_UsingPowerCore then
+                    player:GetData().Mechasaac_UsingPowerCore = false
+                    player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+                end
                 player:PlayExtraAnimation("Hit")          
             else
+                --[[ Used to use pips before mech dying
                 if not Character:SpendSoulBatteryCharge(player) then
                     Character:StartMechDeath(player)
                 end
+                ]]--
+                Character:StartMechDeath(player)
             end
             
 
@@ -1615,33 +1640,6 @@ function Character:SharpPlugPocketImmunity(entity, amount, damageFlags, source, 
             end
         end
 
-    end
-end
-
---Drain Power core at room clear and check for death
-function Character:CoreRoomDrain(rng, spawnPos)
-    --Clear reward charges item first, need to discharge 2 technically
-    --Doing it this way cause dunno how to make batteries work with special charge without hardcoding charge amounts
-    local playerList = MechUtil.Funcs:GetPlayerList()
-    for i = 0, #playerList do
-        local player = playerList[i]
-        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-        if player:GetPlayerType() == MechUtil.Players.MECHA then
-            SFXManager():Stop(SoundEffect.SOUND_BATTERYCHARGE)
-            SFXManager():Stop(SoundEffect.SOUND_BEEP)
-            SFXManager():Play(SoundEffect.SOUND_BEEP, 2 , 0, false, .5)           
-            --If charge was already full, only drain 1 (4.5 volt has increased drain rate always)
-            if player:GetCollectibleNum(CollectibleType.COLLECTIBLE_4_5_VOLT) == 0 and coreCharged[playerDataId][1] == false then
-                Character:DrainActiveItem(player, 1, ActiveSlot.SLOT_POCKET, true)
-            else
-                Character:DrainActiveItem(player, 2, ActiveSlot.SLOT_POCKET, true)
-            end
-            
-             --Explode if charge goes negative
-            if player:GetActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 then
-                Character:StartMechDeath(player)
-            end
-        end   
     end
 end
 
@@ -1707,7 +1705,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
 
         lastChargePercentage[playerDataId] = chargePercentage
         --Check for out of charge, die (not during transform tho)
-        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 and not mechTransformStarted[playerDataId] and not Character:SpendSoulBatteryCharge(player) then
+        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 and not mechTransformStarted[playerDataId] and not (player:GetData().Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then
             Character:StartMechDeath(player)
         end
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
@@ -1715,7 +1713,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         if Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT then
             player:AddActiveCharge(CHARGEGAINRATE, ActiveSlot.SLOT_POCKET, false, false, false)
         end        
-    elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] and not Character:SpendSoulBatteryCharge(player) then
+    elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] and not (player:GetData().Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then
         --Prevent locking up as mecha
         if not mechaDied[playerDataId] then
             Character:StartMechDeath(player)
@@ -2823,6 +2821,29 @@ function Character:SpendSoulBatteryCharge(player)
     return false
 end
 
+function Character:CanSpendSoulBatteryCharge(player)
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+        runData.sbContents = {}
+        runData.sbContents[playerSaveId] = {}
+    end
+    local latestCharge = SOULPIP.NONE
+    local counter = #runData.sbContents[playerSaveId]
+    while latestCharge == SOULPIP.NONE and counter > 0 do
+        latestCharge = runData.sbContents[playerSaveId][counter]
+        counter = counter - 1
+    end
+    --Activate pip effect
+    if latestCharge == SOULPIP.NONE then
+        return false
+    else
+        return true
+    end
+end
+
 function Character:GetSoulBatteryPips(player)
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local runData = SaveManager.GetRunSave(player)
@@ -2877,12 +2898,12 @@ function Character:UseConverter(collectibleID, rngObj, playerUsingItem, useFlags
     end
 end
 
---Handles walking on walls after using call mech or ejecting
+--Handles walking on walls after using call mech or ejecting (impl from erfly's grappling hook in ff)
 function Character:LandOnGridCheck(player)
     if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
         return nil
     end
-    if not player.CanFly and player:IsExtraAnimationFinished() and player.GridCollisionClass == EntityGridCollisionClass.GRIDCOLL_WALLS then
+    if JUMPWALLSENABLED and not player.CanFly and player:IsExtraAnimationFinished() and player.GridCollisionClass == EntityGridCollisionClass.GRIDCOLL_WALLS then
         local room = Game():GetRoom()
         local gridcoll = room:GetGridCollisionAtPos(player.Position)
         if gridcoll == GridCollisionClass.COLLISION_PIT then
@@ -2898,6 +2919,105 @@ function Character:LandOnGridCheck(player)
         else
             player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
         end
+    end
+end
+
+--Makes call mech get used automatically when able
+function Character:AutoCallMech(player)
+    if player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return
+    end
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if not player:IsExtraAnimationFinished() or not player.ControlsEnabled or player:GetData().Mechasaac_UsingPowerCore then
+        autoCallMechReadyLastFrame[playerDataId] = nil
+        return
+    end
+    
+    local autoReady = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET)
+
+    if autoReady then
+        if autoCallMechReadyLastFrame[playerDataId] == nil then
+            autoCallMechReadyLastFrame[playerDataId] = Game():GetFrameCount()
+        end
+        local autoReadyDur = Game():GetFrameCount() - autoCallMechReadyLastFrame[playerDataId]
+        print(autoReadyDur)
+        if autoReadyDur > 1 then
+            player:UseActiveItem(MechUtil.Items.CALLMECH, UseFlag.USE_NOANIM & UseFlag.USE_OWNED, ActiveSlot.SLOT_POCKET)
+        end
+    end
+   
+
+    
+end
+
+--Handles hold input for pocket
+function Character:HandlePowerCorePressHold(player, playerDataId)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return
+    end
+    if not player:GetData().Mechasaac_UsingPowerCore then
+        corePressedFrame[playerDataId] = nil
+        coreHoldPercentage[playerDataId] = 0
+        return
+    end
+    --If control pressed return item
+    if Input.IsActionTriggered(ButtonAction.ACTION_DROP, player.ControllerIndex) then
+        player:GetData().Mechasaac_UsingPowerCore = false
+        player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+        return
+    end
+   
+    --Check for hold release
+    if not Input.IsActionPressed(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and corePressedFrame[playerDataId] ~= nil then
+        local heldDuration = 0
+        if corePressedFrame[playerDataId] ~= nil then
+            heldDuration = Game():GetFrameCount() - corePressedFrame[playerDataId]
+        end
+        coreHoldPercentage[playerDataId] = 0
+        if heldDuration < RELEASETIMER and not coreFirstPressed[playerDataId] then
+            player:GetData().Mechasaac_UsingPowerCore = false
+            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        else
+            corePressedFrame[playerDataId] = nil
+            coreFirstPressed[playerDataId] = false
+        end
+    elseif(Input.IsActionPressed(ButtonAction.ACTION_PILLCARD, player.ControllerIndex)) then
+        --Do hold logic
+        if corePressedFrame[playerDataId] == nil then
+            corePressedFrame[playerDataId] = Game():GetFrameCount()
+        end
+        local heldDuration = Game():GetFrameCount() - corePressedFrame[playerDataId]
+        coreHoldPercentage[playerDataId] = (heldDuration / CHARGETIME) * 100
+        if heldDuration > CHARGETIME and Character:CanSpendSoulBatteryCharge(player) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) < player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) then
+            Character:SpendSoulBatteryCharge(player)
+            corePressedFrame[playerDataId] = Game():GetFrameCount()
+            coreHoldPercentage[playerDataId] = 0
+            player:GetData().Mechasaac_UsingPowerCore = false
+            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        end
+    end
+   
+end
+
+function Character:RenderPowerCoreChargeCircle(player)
+    if not powerCoreChargeSpriteLoaded then
+        powerCoreChargeSprite:Load("gfx/chargebar_PowerCore.anm2", true)
+        powerCoreChargeSpriteLoaded = true
+    end
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    local pos = player.Position
+    local offset = Vector(-20, 17.5)
+    local scaleOffset = Vector(0, -13)
+    if player:GetHeldSprite():GetLayer(1) ~= nil then
+        pos = Isaac.WorldToScreen(player.Position + player:GetHeldSprite():GetLayer(1):GetPos() + (scaleOffset * player.SpriteScale)) + offset
+    end
+   
+    if corePressedFrame[playerDataId] == nil then
+        MechUtil.Funcs:ChargeBarRender(0, false, pos, powerCoreChargeSprite)
+    else
+        local chargeProgress = coreHoldPercentage[playerDataId]
+        MechUtil.Funcs:ChargeBarRender(chargeProgress, true, pos, powerCoreChargeSprite)
     end
 end
 
