@@ -44,9 +44,10 @@ local coreCharged = {}
 local lastCoreCharge = {} --Amount of charge last time it was checked
 local lastCoreOverheat = {}
 local mechaCombatFrames = {} --Frames in active room as mecha
-local CHARGETOCOREMULT = 150 --How much timed core charge one charge pip is worth for mecha
+local CHARGETOCOREMULT = 200 --How much timed core charge one charge pip is worth for mecha
+local DMGDRAINMULT = 2 --Mult for how much charge is lost on mech dmg
 local CHARGETOCALLMULT = 100 --How much timed core charge one charge pip is worth for mini
-local CHARGEDRAINRATE = 2 --Charge drain per frame as mecha
+local CHARGEDRAINRATE = 1 --Charge drain per frame as mecha
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
 local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt as mecha
@@ -107,6 +108,7 @@ local EJECTED_STAT_CHANGES = {
     tearSizeChange = .5,
     tearHeightChange = .25,
     tearRangeChange = .75,
+    fireDelayChange = .8,
 }
 
 --RNG obj--
@@ -216,6 +218,7 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:HandleFormSwap(player, playerDataId)
     Character:DropExcessModules(player)
     Character:SetPowerCoreLevel(player, playerDataId)
+    Character:LandOnGridCheck(player)
     Character:HandleMechaCoreActiveDrain(player, playerDataId)
     Character:CoreDyingStats(player, playerDataId)
     Character:LowCoreSoundWarning(player, playerDataId)
@@ -381,7 +384,7 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     doubleTapCD[playerDataId] = doubleTapCD[playerDataId] - 1
     local harpoonFired = false
 
-    if player:GetPlayerType() == MechUtil.Players.MECHA and doubleTapCD[playerDataId] < 0 and player.ControlsEnabled then
+    if player:GetPlayerType() == MechUtil.Players.MECHA and doubleTapCD[playerDataId] < 0 and player.ControlsEnabled and not Character:PlayingTransitionAnim(player) then
 
         --Get tapped info
         local tappedDir = MechUtil.Funcs:TappedShoot(player.ControllerIndex)
@@ -550,6 +553,10 @@ function Character:EjectionStats(player, cacheFlag)
         if(cacheFlag & CacheFlag.CACHE_RANGE == CacheFlag.CACHE_RANGE) then
             player.TearHeight = player.TearHeight * EJECTED_STAT_CHANGES.tearHeightChange
         end
+
+        if(cacheFlag & CacheFlag.CACHE_FIREDELAY == CacheFlag.CACHE_FIREDELAY) then
+            player.MaxFireDelay = player.MaxFireDelay * EJECTED_STAT_CHANGES.fireDelayChange
+        end
     end
 
 end
@@ -614,6 +621,8 @@ function Character:HandleFormSwap(player, playerDataId)
         --Handle swap from this player type
         if wasMini[playerDataId] then
             wasMini[playerDataId] = false
+            --Allow to still go over grid during jump despite cache refresh
+            player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
             --spawn defense drones
             local droneDroneNeeded = (Character:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 1) --very reasonable and easy to understand variable name yes
             local defDronesNeeded = Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE)
@@ -692,8 +701,20 @@ function Character:HandleAnimationEvents(player, playerDataId)
         end
 
         if player:GetSprite():IsEventTriggered("Landed") then
-            SFXManager():Play(MechUtil.SFX.MINILAND, 2)
-            player:ResetDamageCooldown()
+             --Check if land on pit
+            local room = Game():GetRoom()
+            local gridcoll = room:GetGridCollisionAtPos(player.Position)
+            if gridcoll == GridCollisionClass.COLLISION_PIT then
+                player:ResetDamageCooldown()
+                player:AnimatePitfallIn()
+                player.Velocity = Vector.Zero
+            else
+                if not player.CanFly and not (gridcoll >= 2 and gridcoll <= 4) then
+                    player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
+                end
+                SFXManager():Play(MechUtil.SFX.MINILAND, 2)
+                player:ResetDamageCooldown()
+            end
         end
         
         --failsafe for bulb shenanegains 
@@ -707,45 +728,59 @@ function Character:HandleAnimationEvents(player, playerDataId)
 end
 
 function Character:TriggerMechLanding(player)
-    --shockwaves for fat mechs
-    if player:CanCrushRocks() then
-        SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
-        player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
-        SFXManager():Stop(SoundEffect.SOUND_FART)
+    player:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
+    --Check if land on pit
+    local room = Game():GetRoom()
+    local gridcoll = room:GetGridCollisionAtPos(player.Position)
+    if gridcoll == GridCollisionClass.COLLISION_PIT then
+        player:ResetDamageCooldown()
+        player:AnimatePitfallIn()
+        player.Velocity = Vector.Zero
     else
-        SFXManager():Play(SoundEffect.SOUND_FORESTBOSS_STOMPS)
-        --Pushback nearby enemies and projectiles
-        local nearbyEnemies = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.ENEMY)
-        local nearbyProjectiles = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.BULLET)
-        local nearbyPickups = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.PICKUP)
-    
-        for _, v in pairs(nearbyEnemies) do
-            local dirFromPlayer = v.Position - player.Position
-            local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
-            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
+        if not player.CanFly and not (gridcoll >= 2 and gridcoll <= 4) then
+            player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
         end
-    
-        for _, v in pairs(nearbyProjectiles) do
-            local dirFromPlayer = v.Position - player.Position
-            local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
-            local projectile = v:ToProjectile()
-            if projectile ~= nil then
-                projectile:AddProjectileFlags(ProjectileFlags.HIT_ENEMIES)
-                projectile.Velocity = dirFromPlayer:Normalized() * projectile.Velocity:Length()
-            else
-                v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 1, true)
+        --shockwaves for fat mechs    
+        if player:CanCrushRocks() then
+            SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
+            player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+            SFXManager():Stop(SoundEffect.SOUND_FART)
+        else
+            SFXManager():Play(SoundEffect.SOUND_FORESTBOSS_STOMPS)
+            --Pushback nearby enemies and projectiles
+            local nearbyEnemies = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.ENEMY)
+            local nearbyProjectiles = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.BULLET)
+            local nearbyPickups = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.PICKUP)
+
+            for _, v in pairs(nearbyEnemies) do
+                local dirFromPlayer = v.Position - player.Position
+                local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
+                v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
+            end
+
+            for _, v in pairs(nearbyProjectiles) do
+                local dirFromPlayer = v.Position - player.Position
+                local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
+                local projectile = v:ToProjectile()
+                if projectile ~= nil then
+                    projectile:AddProjectileFlags(ProjectileFlags.HIT_ENEMIES)
+                    projectile.Velocity = dirFromPlayer:Normalized() * projectile.Velocity:Length()
+                else
+                    v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 1, true)
+                end
+            end
+            for _, v in pairs(nearbyPickups) do
+                local dirFromPlayer = v.Position - player.Position
+                local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
+                v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
             end
         end
-        for _, v in pairs(nearbyPickups) do
-            local dirFromPlayer = v.Position - player.Position
-            local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
-            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
-        end
+
+
+        Game():ShakeScreen(30)
+        Game():MakeShockwave(player.Position, .1, .025, 10)
     end
-
-
-    Game():ShakeScreen(30)
-    Game():MakeShockwave(player.Position, .1, .025, 10)
+   
     mechLandingTriggered[MechUtil.Funcs:GetPlayerID(player)] = true
 end
 
@@ -754,7 +789,6 @@ function Character:FinishMechTransform(player)
     if not mechLandingTriggered[(MechUtil.Funcs:GetPlayerID(player))] then
         Character:TriggerMechLanding(player)
     end
-    player.ControlsEnabled = true
     player:ClearEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
     mechTransformStarted[playerDataId] = false
 end
@@ -778,15 +812,15 @@ function Character:EjectFromMech(player)
     player.SplatColor = Color(1, 0, 0, 1)
     player:PlayExtraAnimation("JumpMech")
     player:SetMinDamageCooldown(45)
-    player:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
-    Isaac.CreateTimer(function() 
-        player:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
-     end, 60, 1, true)
     player.ControlsEnabled = true
     SFXManager():Play(MechUtil.SFX.MINIJUMP, 3, 1, false, .75)
     player:AddCacheFlags(CacheFlag.CACHE_ALL)
     player:EvaluateItems()
-        
+    player:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
+    player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+    Isaac.CreateTimer(function() 
+        player:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
+     end, 60, 1, true)
     --Spawn exploding mech remains
     local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
     rubble:GetData().Mechasaac_RubbleSize = playerSize
@@ -803,6 +837,11 @@ end
 function Character:PlayingDeathAnim(player)
     local s = player:GetSprite()
     return (s:IsPlaying("MechDeath") or s:IsPlaying("Death") or s:IsPlaying("HoleDeath") or s:IsPlaying("LostDeath"))
+end
+
+function Character:PlayingTransitionAnim(player)
+    local s = player:GetSprite()
+    return (s:IsPlaying("MechDeath") or s:IsPlaying("MechReturn") or s:IsPlaying("CallMech") or s:IsPlaying("JumpMech"))
 end
 
 function Character:HandleRevival(player, playerDataId)
@@ -1037,7 +1076,7 @@ function Character:CanUsePowerPartial(player, playerDataId, slot)
     end
 
     local maxCharge = Isaac.GetItemConfig():GetCollectible(player:GetActiveItem(slot)).MaxCharges
-    local retVal = Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and player:GetCard(0) == 0 and player:GetPill(0) == 0 and not usedCard[playerDataId] and not usedPill[playerDataId] and not usedItem[playerDataId] and (player:GetActiveCharge(slot) == totalCharge and player:GetActiveCharge(slot) < maxCharge)
+    local retVal = Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) and player:GetCard(0) == 0 and player:GetPill(0) == 0 and not usedCard[playerDataId] and not usedPill[playerDataId] and not usedItem[playerDataId] and (player:GetActiveCharge(slot) == totalCharge and player:GetActiveCharge(slot) < maxCharge) and not Character:PlayingTransitionAnim(player)
     return retVal
 end
 
@@ -1243,9 +1282,10 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
     if playerUsingItem:GetPlayerType() == MechUtil.Players.MINISAAC and playerUsingItem.ControlsEnabled then
         
         playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
-        playerUsingItem:SetMinDamageCooldown(150)
+        playerUsingItem:SetMinDamageCooldown(90)
         playerUsingItem:PlayExtraAnimation("CallMech")
-        playerUsingItem.ControlsEnabled = false
+        playerUsingItem.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+        playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
         --Record excess charge
         local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem)
         overChargePercent[playerDataId] = playerUsingItem:GetBatteryCharge(activeSlot) / playerUsingItem:GetActiveMaxCharge(activeSlot)
@@ -1261,7 +1301,7 @@ function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags
     --Pocket as Mechasaac
     --Throwable item logic from Aeronaut
     local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem)
-    if usedCard[playerDataId] or usedPill[playerDataId] or not playerUsingItem.ControlsEnabled then
+    if usedCard[playerDataId] or usedPill[playerDataId] or not playerUsingItem.ControlsEnabled or Character:PlayingTransitionAnim(playerUsingItem) then
         return {Discharge = false, Remove = false, ShowAnim = false}
     end
 
@@ -1521,7 +1561,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
             --calculate charge drain
-            local chargeToAdd = (-amount * CHARGETOCOREMULT * CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD * CHARGETOCOREMULT)
+            local chargeToAdd = ((-amount * CHARGETOCOREMULT * CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD * CHARGETOCOREMULT)) * DMGDRAINMULT
             if Character:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
@@ -2834,6 +2874,30 @@ function Character:UseConverter(collectibleID, rngObj, playerUsingItem, useFlags
             Remove = false,
             ShowAnim = true
         }
+    end
+end
+
+--Handles walking on walls after using call mech or ejecting
+function Character:LandOnGridCheck(player)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return nil
+    end
+    if not player.CanFly and player:IsExtraAnimationFinished() and player.GridCollisionClass == EntityGridCollisionClass.GRIDCOLL_WALLS then
+        local room = Game():GetRoom()
+        local gridcoll = room:GetGridCollisionAtPos(player.Position)
+        if gridcoll == GridCollisionClass.COLLISION_PIT then
+            if player:GetDamageCooldown() == 0 and not player:IsDead() then
+                if room:GetFrameCount() >= 2 then
+                    player:AnimatePitfallIn()
+                    player.Velocity = Vector.Zero
+                end
+            end
+        elseif gridcoll >= 2 and gridcoll <= 4 then
+            player.PositionOffset = Vector(0, -10)
+            player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+        else
+            player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
+        end
     end
 end
 
