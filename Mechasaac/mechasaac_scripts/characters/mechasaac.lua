@@ -704,7 +704,7 @@ function Character:HandleAnimationEvents(player, playerDataId)
              --Check if land on pit
             local room = Game():GetRoom()
             local gridcoll = room:GetGridCollisionAtPos(player.Position)
-            if gridcoll == GridCollisionClass.COLLISION_PIT then
+            if gridcoll == GridCollisionClass.COLLISION_PIT and not player.CanFly then
                 player:ResetDamageCooldown()
                 player:AnimatePitfallIn()
                 player.Velocity = Vector.Zero
@@ -732,7 +732,7 @@ function Character:TriggerMechLanding(player)
     --Check if land on pit
     local room = Game():GetRoom()
     local gridcoll = room:GetGridCollisionAtPos(player.Position)
-    if gridcoll == GridCollisionClass.COLLISION_PIT then
+    if gridcoll == GridCollisionClass.COLLISION_PIT and not player.CanFly then
         player:ResetDamageCooldown()
         player:AnimatePitfallIn()
         player.Velocity = Vector.Zero
