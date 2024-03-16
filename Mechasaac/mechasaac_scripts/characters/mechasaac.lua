@@ -622,7 +622,7 @@ function Character:HandleFormSwap(player, playerDataId)
         if wasMini[playerDataId] then
             wasMini[playerDataId] = false
             --Allow to still go over grid during jump despite cache refresh
-            player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+            --player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
             --spawn defense drones
             local droneDroneNeeded = (Character:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 1) --very reasonable and easy to understand variable name yes
             local defDronesNeeded = Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE)
@@ -817,7 +817,7 @@ function Character:EjectFromMech(player)
     player:AddCacheFlags(CacheFlag.CACHE_ALL)
     player:EvaluateItems()
     player:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
-    player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+    --player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
     Isaac.CreateTimer(function() 
         player:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
      end, 60, 1, true)
@@ -1284,7 +1284,7 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
         playerUsingItem:SetMinDamageCooldown(90)
         playerUsingItem:PlayExtraAnimation("CallMech")
-        playerUsingItem.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+        --playerUsingItem.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
         playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
         --Record excess charge
         local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem)
