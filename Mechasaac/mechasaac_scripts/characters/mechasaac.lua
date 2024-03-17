@@ -68,9 +68,9 @@ local corePressedFrame = {}
 local coreFirstPressed = {}
 local coreHoldPercentage = {}
 local RELEASETIMER = 15 --How short a press is to put core away
-local CHARGETIME = 45 --How long to hold to charge item
-local powerCoreChargeSprite = Sprite()
-local powerCoreChargeSpriteLoaded = false
+local CHARGETIME = 30 --How long to hold to charge item
+local powerCoreChargeSprite = {}
+local powerCoreChargeSpriteLoaded = {}
 local autoCallMechReadyLastFrame = {}
 --Error Module Stuff
 local errorModEffects = {}
@@ -2940,7 +2940,6 @@ function Character:AutoCallMech(player)
             autoCallMechReadyLastFrame[playerDataId] = Game():GetFrameCount()
         end
         local autoReadyDur = Game():GetFrameCount() - autoCallMechReadyLastFrame[playerDataId]
-        print(autoReadyDur)
         if autoReadyDur > 1 then
             player:UseActiveItem(MechUtil.Items.CALLMECH, UseFlag.USE_NOANIM & UseFlag.USE_OWNED, ActiveSlot.SLOT_POCKET)
         end
@@ -3001,23 +3000,32 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
 end
 
 function Character:RenderPowerCoreChargeCircle(player)
-    if not powerCoreChargeSpriteLoaded then
-        powerCoreChargeSprite:Load("gfx/chargebar_PowerCore.anm2", true)
-        powerCoreChargeSpriteLoaded = true
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if not powerCoreChargeSpriteLoaded[playerDataId] then
+        if not powerCoreChargeSprite[playerDataId] then
+            powerCoreChargeSprite[playerDataId] = Sprite()
+        end
+        powerCoreChargeSprite[playerDataId]:Load("gfx/chargebar_PowerCore.anm2", true)
+        powerCoreChargeSpriteLoaded[playerDataId] = true
     end
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     local pos = player.Position
     local offset = Vector(-20, 17.5)
     local scaleOffset = Vector(0, -13)
-    if player:GetHeldSprite():GetLayer(1) ~= nil then
-        pos = Isaac.WorldToScreen(player.Position + player:GetHeldSprite():GetLayer(1):GetPos() + (scaleOffset * player.SpriteScale)) + offset
+    local flightOffset = Vector(0, -6) * (player.CanFly and 1 or 0)
+    if player:GetHeldSprite():GetLayer(1) ~= nil then    
+        if Game():GetRoom():IsMirrorWorld() then
+            pos = MechUtil.Funcs:ScreenReflectX(Isaac.WorldToScreen(player.Position + player:GetHeldSprite():GetLayer(1):GetPos() + flightOffset + (scaleOffset * player.SpriteScale))) + offset
+        else
+            pos = Isaac.WorldToScreen(player.Position + player:GetHeldSprite():GetLayer(1):GetPos() + flightOffset + (scaleOffset * player.SpriteScale)) + offset
+        end
     end
    
     if corePressedFrame[playerDataId] == nil then
-        MechUtil.Funcs:ChargeBarRender(0, false, pos, powerCoreChargeSprite)
+        MechUtil.Funcs:ChargeBarRender(0, false, pos, powerCoreChargeSprite[playerDataId])
     else
         local chargeProgress = coreHoldPercentage[playerDataId]
-        MechUtil.Funcs:ChargeBarRender(chargeProgress, true, pos, powerCoreChargeSprite)
+        MechUtil.Funcs:ChargeBarRender(chargeProgress, true, pos, powerCoreChargeSprite[playerDataId])
     end
 end
 

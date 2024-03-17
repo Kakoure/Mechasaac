@@ -952,6 +952,15 @@ function MechUtil.Funcs:ChargeBarRender(Meter,IsCharging,pos,Sprite) --Function 
     Sprite:Update()
 end
 
+function MechUtil.Funcs:ScreenReflectX(screenPos)
+    local width = Isaac.GetScreenWidth()
+
+    local midDiff = screenPos.X - (width / 2)
+
+    local newPos = Vector(screenPos.X - (2 * midDiff),screenPos.Y)
+    return newPos
+end
+
 --Callback Funcs--
 function MechUtil.CallBackFuncs:PostRender()
     mouseLastFrame = mouseThisFrame

@@ -4,7 +4,7 @@ local DefenseDrone = {}
 
 local MINATTACKLOOPTIME = 15
 local DRONE_CENTER_OFFSET = Vector(0, -18)
-local DRONE_CENTER_OFFSET_REFLECTION = Vector(8, 42)
+local DRONE_CENTER_OFFSET_REFLECTION = Vector(-23, -20)
 local DAMAGE_COOLDOWN = 30
 local DEALDMG_COOLDOWN = 30
 

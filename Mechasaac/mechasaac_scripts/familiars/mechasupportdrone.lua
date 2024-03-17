@@ -6,7 +6,7 @@ local SupportDrone = {}
 
 local VELOCITY_TILT_MULTIPLIER = 1
 local DRONE_CENTER_OFFSET = Vector(0, -21)
-local DRONE_CENTER_OFFSET_REFLECTION = Vector(8, 43)
+local DRONE_CENTER_OFFSET_REFLECTION = Vector(-23, -20)
 local DRONE_CENTER_BFF_OFFSET = Vector(0, -5)
 local DRONE_CENTER_BFF_OFFSET_REFLECTION = Vector(0, 7)
 local DRONE_LOOK_OFFSET = Vector(6, 6)
