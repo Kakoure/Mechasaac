@@ -67,8 +67,8 @@ local DYINGSLOWSTART = .1 --Percentage move slow starts when mech dying
 local corePressedFrame = {}
 local coreFirstPressed = {}
 local coreHoldPercentage = {}
-local RELEASETIMER = 15 --How short a press is to put core away
-local CHARGETIME = 30 --How long to hold to charge item
+local RELEASETIMER = 10 --How short a press is to put core away
+local CHARGETIME = 25 --How long to hold to charge item
 local powerCoreChargeSprite = {}
 local powerCoreChargeSpriteLoaded = {}
 local autoCallMechReadyLastFrame = {}
@@ -729,6 +729,7 @@ function Character:HandleAnimationEvents(player, playerDataId)
                 end
                 SFXManager():Play(MechUtil.SFX.MINILAND, 2)
                 player:ResetDamageCooldown()
+                player:SetMinDamageCooldown(15)
             end
         end
         
@@ -794,6 +795,7 @@ function Character:TriggerMechLanding(player)
 
         Game():ShakeScreen(30)
         Game():MakeShockwave(player.Position, .1, .025, 10)
+        player:SetMinDamageCooldown(15)
     end
    
     mechLandingTriggered[MechUtil.Funcs:GetPlayerID(player)] = true
