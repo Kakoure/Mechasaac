@@ -1759,12 +1759,12 @@ function Character:LowCoreSoundWarning(player, playerDataId)
             Character:DoBeep(player, playerDataId)
         end
     end
-    if percentCharge < .25 then
+    if percentCharge < .20 then
         if timeSinceBeep > 10 then
             Character:DoBeep(player, playerDataId)
         end
     end
-    if percentCharge < .50 then
+    if percentCharge < .30 then
         if timeSinceBeep > 30 then
             Character:DoBeep(player, playerDataId)
         end
