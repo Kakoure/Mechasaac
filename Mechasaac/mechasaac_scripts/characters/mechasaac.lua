@@ -2442,13 +2442,6 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
         end
     end
     --Set correct animations
-    if sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOn" and not Character:CanSpendSoulBatteryCharge(player) then
-        sbContainerSprite[playerDataId]:Play("ContainerOff", true)
-    elseif sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOff" and Character:CanSpendSoulBatteryCharge(player) then
-        sbContainerSprite[playerDataId]:Play("ContainerOn", true)
-    elseif sbContainerSprite[playerDataId]:IsFinished("NoChargeShake") then
-        sbContainerSprite[playerDataId]:Play("ContainerOff", true)
-    end
     if not runData.sbContents then
         runData.sbContents = {}
     end
@@ -2473,6 +2466,15 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
             end
         end
     end
+
+    if sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOn" and runData.sbContents[playerSaveId][1] == SOULPIP.NONE then
+        sbContainerSprite[playerDataId]:Play("ContainerOff", true)
+    elseif sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOff" and runData.sbContents[playerSaveId][1] ~= SOULPIP.NONE then
+        sbContainerSprite[playerDataId]:Play("ContainerOn", true)
+    elseif sbContainerSprite[playerDataId]:IsFinished("NoChargeShake") then
+        sbContainerSprite[playerDataId]:Play("ContainerOff", true)
+    end
+
     --Set Color
     if tabPressed and sbContainerSprite[playerDataId].Color.A - NORMALCOLOR.A < .05 then
         sbContainerSprite[playerDataId].Color = TRANSPARENTCOLOR
