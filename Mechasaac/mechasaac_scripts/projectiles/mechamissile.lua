@@ -58,6 +58,7 @@ function Missile:SetupFirstFrameParams(bomb)
     if glitched then
         bomb.SpriteScale = Vector(.5, .5)
     end
+    
 end
 
 function Missile:ValidateTarget(bomb)
@@ -112,7 +113,11 @@ function Missile:AccelerateTowardsTarget(bomb)
     else
         toTargetVect = bomb.Velocity:Normalized()
     end
-    bomb.Velocity = bomb.Velocity + (toTargetVect * 2)
+    local homeMult = 2
+    if bomb.Flags & TearFlags.TEAR_HOMING == TearFlags.TEAR_HOMING then
+        homeMult = 4
+    end
+    bomb.Velocity = bomb.Velocity + (toTargetVect * homeMult)
 end
 
 function Missile:ExhaustFX(bomb)
@@ -135,7 +140,7 @@ function Missile:ExplodeOnWalls(bomb)
     if  bomb.FrameCount <= 15 or bomb:GetData().Mechasaac_MechaMissileReachedTarget == false then
         return nil
     end
-    if bomb:CollidesWithGrid() then
+    if bomb:CollidesWithGrid() and bomb.FrameCount > 5 then
         Missile:ExplodeMissile(bomb)
     end
 end
@@ -146,7 +151,9 @@ function Missile:HandleCollision(bomb, collider, low)
         return true
     else
         --explode on contact
-        Missile:ExplodeMissile(bomb, collider.Position)
+        if bomb.FrameCount > 5 then
+            Missile:ExplodeMissile(bomb, collider.Position)
+        end
     end
 
 end
@@ -162,7 +169,43 @@ function Missile:ExplodeMissile(bomb, targetPos)
         Missile:GlitchExplosionEffect(bomb, targetPos)
         bomb:Remove()
     else
-        Game():BombExplosionEffects(targetPos, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
+        --Game():BombExplosionEffects(targetPos, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
+        Game():BombExplosionEffects(bomb.Position, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
+
+
+        --ghost bomb synergy
+        if bomb.Flags & TearFlags.TEAR_GHOST_BOMB == TearFlags.TEAR_GHOST_BOMB then
+            local ghost = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.PURGATORY, 1, bomb.Position, Vector.Zero, bomb.SpawnerEntity)
+        end
+
+        --Scatter synergy
+        if bomb.Flags & TearFlags.TEAR_SCATTER_BOMB == TearFlags.TEAR_SCATTER_BOMB then
+            local player = nil
+            if bomb.SpawnerEntity ~= nil then
+                player = bomb.SpawnerEntity:ToPlayer()
+            end       
+            if player == nil and bomb.SpawnerEntity ~= nil and bomb.SpawnerEntity.SpawnerEntity ~= nil then
+                player = bomb.SpawnerEntity.SpawnerEntity:ToPlayer()
+            end
+            if player ~= nil then
+                --scatter missiles
+                local numScatter = bomb:GetDropRNG():RandomInt(2, 4)
+
+                for i=1,numScatter do
+                    local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, bomb.Position, Vector.Zero, bomb.SpawnerEntity)
+                    local newBomb = missile:ToBomb()
+                    Missile:InitScatterMissile(newBomb, bomb)  
+                    local missileToEntityVect = (targetPos - missile.Position):Normalized()
+                    missileToEntityVect = missileToEntityVect:Rotated((bomb:GetDropRNG():RandomFloat() * 90) + 135)
+                    missile.Velocity = missileToEntityVect * 15
+                    missile.Position = missile.Position + missileToEntityVect * 5
+                    missile:GetData().Mechasaac_MechaMissileTarget = bomb:GetData().Mechasaac_MechaMissileTarget
+                end
+               
+            end
+            
+        end
+
         bomb:Remove()
     end
  
@@ -207,6 +250,8 @@ function Missile:InitPlayerLvl(bomb, player, level)
         end
     end
 
+    bomb.Flags = player:GetBombFlags()
+
     if level <= -1 then
         bomb.RadiusMultiplier = .2
         bomb.ExplosionDamage = player.Damage * 1.5
@@ -223,7 +268,34 @@ function Missile:InitPlayerLvl(bomb, player, level)
         bomb.RadiusMultiplier = 1
         bomb.ExplosionDamage = player.Damage * 10
     end
-    bomb.Flags = player:GetBombFlags()
+
+
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_MR_MEGA) then
+        bomb.RadiusMultiplier = bomb.RadiusMultiplier * 1.5
+        bomb.ExplosionDamage = bomb.ExplosionDamage * 1.5
+    end
+    
+end
+
+function Missile:InitScatterMissile(bomb, spawnerBomb)
+    local sprite = bomb:GetSprite()
+    local missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. -1 .. ".anm2"
+    bomb:GetData().Mechasaac_MechaMissileGlitched = spawnerBomb:GetData().Mechasaac_MechaMissileGlitched
+    local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+    if glitched then
+        missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. "Glitched" .. ".anm2"
+        sprite:Load(missileAnmPath, true)
+        --SFXManager():Play(MechUtil.SFX.INSCRYPTGLITCHFIRE, 2)
+    else
+        sprite:Load(missileAnmPath, true)
+        --SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_TINY)
+    end
+
+    bomb.Flags = spawnerBomb.Flags & ~TearFlags.TEAR_SCATTER_BOMB
+
+    bomb.RadiusMultiplier = spawnerBomb.RadiusMultiplier / 2
+    bomb.ExplosionDamage = spawnerBomb.ExplosionDamage / 4
+
 end
 
 return Missile

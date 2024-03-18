@@ -32,6 +32,7 @@ function MechCore:init()
         "post_fire_tear",
         "post_fire_tech_laser",
         "post_game_started",
+        "post_laser_collision",
         "post_new_room",
         "post_npc_death",
         "post_peffect_update",

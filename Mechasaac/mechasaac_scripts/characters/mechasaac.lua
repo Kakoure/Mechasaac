@@ -31,7 +31,6 @@ local usedCard = {}
 local usedPowerCore = {}
 --Missile Vars
 local checkMissileThisFrame = {}
-local highestDamageInstanceThisFrame = {}
 local missileFiredThisFrame = {}
 local lastMissileFiredFrame = {}
 --Harpoon Vars
@@ -153,7 +152,7 @@ end
 
 
 function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
-    Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)
+    Character:CheckSpawnMissileOnDmg(entity, amount, damageFlags, source, countdownframes)
     Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
     Character:AddChargeVamp(entity, amount, damageFlags, source, countdownframes)
     Character:RegisterMiniDmg(entity, amount, damageFlags, source, countdownframes)
@@ -207,6 +206,10 @@ end
 function Character:PostGameStarted(isContinued) 
     Character:InitRNG()
     Character:GenerateErrorModuleTables(false) 
+end
+
+function Character:PostLaserCollision(laser, collider)
+    Character:CheckSpawnMissileFromLaser(laser, collider)
 end
 
 function Character:PostNewRoom()
@@ -453,7 +456,6 @@ end
 function Character:InitLocals(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     mechaUnstableFired[playerDataId] = nil
-    highestDamageInstanceThisFrame[playerDataId] = 0
     missileFiredThisFrame[playerDataId] = nil
     checkMissileThisFrame[playerDataId] = false
     lastMissileFiredFrame[playerDataId] = 0
@@ -1112,7 +1114,6 @@ function Character:ResetUsageFlags(player, playerDataId)
     usedItem[playerDataId] = false
     usedPowerCore[playerDataId] = false
     checkMissileThisFrame[playerDataId] = false
-    highestDamageInstanceThisFrame[playerDataId] = 0
     missileFiredThisFrame[playerDataId] = nil
 
 end
@@ -1986,7 +1987,7 @@ function Character:GetOldestSpecialUpgrade(player)
     return oldestID
 end
 
-function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countdownframes)
+function Character:CheckSpawnMissileOnDmg(entity, amount, damageFlags, source, countdownframes)
     --Checks if homing missile should spawn on hit
     if not entity:IsVulnerableEnemy() or source == nil or source.Entity == nil or source.Entity:ToFamiliar() ~= nil or damageFlags & DamageFlag.DAMAGE_CLONES == DamageFlag.DAMAGE_CLONES then
         return nil
@@ -2007,16 +2008,44 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
          --   return nil
         --end
     end
+
+    --bombs cant spawn more bombs
+    if source.Entity:ToBomb() ~= nil or (source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:ToBomb() ~= nil) then
+        return nil
+    end
+
+    --Try to make is so only big lasers directly from player trigger bombs
+    if damageFlags & DamageFlag.DAMAGE_LASER == DamageFlag.DAMAGE_LASER then
+        return nil
+    end
+
+    Character:MissileSpawnCheck(player, entity)
+end
+
+--Make sure only lasers directly from player spawn lasers to prevent brimstone bomb/other shenanegains
+function Character:CheckSpawnMissileFromLaser(laser, collider)
+    if not collider:IsVulnerableEnemy() then
+        return nil
+    end
+
+    local player = laser.SpawnerEntity:ToPlayer()
+    if not player or player:GetPlayerType() ~= MechUtil.Players.MECHA then
+        return nil
+    end
+
+    if laser.Parent == nil or GetPtrHash(laser.Parent) ~= GetPtrHash(player) then
+        return nil
+    end
+
+    Character:MissileSpawnCheck(player, collider)
+end
+
+function Character:MissileSpawnCheck(player, entity)
     if player == nil or player:GetPlayerType() ~= MechUtil.Players.MECHA  then
         return nil
     end
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
 
-    if highestDamageInstanceThisFrame[playerDataId] == nil then
-        highestDamageInstanceThisFrame[playerDataId] = amount
-    else
-        highestDamageInstanceThisFrame[playerDataId] = math.max(highestDamageInstanceThisFrame[playerDataId], amount)
-    end
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
 
     local numModules = Character:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE)
     local oldDataCount =  Character:GetModuleLevelValue(player, MechUtil.Items.OLDDATA)
@@ -2024,7 +2053,6 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
     if checkMissileThisFrame[playerDataId] == true then
         return nil
     end
-
     
     --Had to add this flag or sad bombs/bomber boy boms/bomb items in general wouldnt stop spawning missiles
     checkMissileThisFrame[MechUtil.Funcs:GetPlayerID(player)] = true
@@ -2058,9 +2086,6 @@ function Character:CheckSpawnMissile(entity, amount, damageFlags, source, countd
         Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_MISSILE, player, missile)
 
     end
-    
-
-
 end
 
 function Character:GetMissileChance(player)
@@ -2860,6 +2885,9 @@ function Character:SpendSoulBatteryCharge(player, amount)
             player:SetColor(Color(.1, .1, .1, 1), 30, -1, true, true)
         end
         player:AddCacheFlags(CacheFlag.CACHE_SPEED)
+        if player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) then
+            player:SetMinDamageCooldown(15)
+        end
     end
 
     if blackPipUsed then
