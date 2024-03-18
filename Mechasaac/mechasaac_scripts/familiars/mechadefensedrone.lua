@@ -29,7 +29,7 @@ end
 
 function DefenseDrone:FamiliarRenderDrone(drone, renderOffset)
     DefenseDrone:RenderBody(drone)
-    DefenseDrone:RenderEye(drone)
+    DefenseDrone:RenderEye(drone, renderOffset)
 end
 
 function DefenseDrone:PostMechSelfDestruct(player)
@@ -208,18 +208,19 @@ function DefenseDrone:RenderBody(drone)
 
 end
 
-function DefenseDrone:RenderEye(drone)
+function DefenseDrone:RenderEye(drone, renderOffset)
     local data = drone:GetData()
     local eye = data.Mechasaac_DroneEye
     local finalPos = (drone.Position + DRONE_CENTER_OFFSET)
 
+    eye:Update()
     --Render correctly for water reflection
     if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
-        finalPos = drone.Position + DRONE_CENTER_OFFSET_REFLECTION
+        finalPos = drone.Position + Vector(DRONE_CENTER_OFFSET.X, -DRONE_CENTER_OFFSET.Y)
+        eye:Render(Isaac.WorldToRenderPosition(finalPos) + renderOffset)
+    else
+        eye:Render(Isaac.WorldToScreen(finalPos))
     end
-
-    eye:Update()
-    eye:Render(Isaac.WorldToScreen(finalPos))
 end
 
 function DefenseDrone:PlayDeflectSound(drone)

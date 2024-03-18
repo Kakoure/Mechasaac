@@ -20,6 +20,7 @@ function MechCore:init()
         "evaluate_cache",
         "familiar_init",
         "familiar_update",
+        "input_action",
         "npc_update",
         "post_add_collectible",
         "post_bomb_init",

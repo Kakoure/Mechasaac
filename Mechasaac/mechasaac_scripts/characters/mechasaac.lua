@@ -129,6 +129,13 @@ local rng = RNG()
 
 
 --Callback Funcs--
+function Character:InputAction(entity, inputHook, buttonAction)
+    local retVal = Character:NoPocketOnTransition(entity, inputHook, buttonAction)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
 function Character:PostPlayerHUDRenderHearts(offset, heartSprite, position, unknown, player)
     --Record player index
     local frame = Isaac.GetFrameCount()
@@ -627,6 +634,7 @@ function Character:HandleFormSwap(player, playerDataId)
             player.SplatColor = Color(1, 0, 0, 1)
             player:SetPocketActiveItem(MechUtil.Items.CALLMECH, ActiveSlot.SLOT_POCKET, true)
             lastCoreCharge[playerDataId] = 0
+            transformCharge[playerDataId] = 0
         end   
        
     end
@@ -673,7 +681,6 @@ function Character:HandleFormSwap(player, playerDataId)
             mechaCombatFrames[playerDataId] = 0
             player.SplatColor = Color(1, 1, 1, 1)
             localGhostSpritesheetChanged[playerDataId] = false
-            
         else
             player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
         end
@@ -773,7 +780,7 @@ function Character:TriggerMechLanding(player)
                 local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
                 v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
             end
-
+            --[[
             for _, v in pairs(nearbyProjectiles) do
                 local dirFromPlayer = v.Position - player.Position
                 local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
@@ -785,6 +792,8 @@ function Character:TriggerMechLanding(player)
                     v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 1, true)
                 end
             end
+            ]]
+            
             for _, v in pairs(nearbyPickups) do
                 local dirFromPlayer = v.Position - player.Position
                 local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
@@ -1649,6 +1658,9 @@ end
 --Checks if charge was changed by external sources, multiplies change in charge accordingly
 --Charge drain increases the longer mecha form has lasted
 function Character:HandleMechaCoreActiveDrain(player, playerDataId)
+    if not player:GetPlayerType() == MechUtil.Players.MECHA and not player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        return
+    end
     if player:IsCoopGhost() or mechaDied[playerDataId] or mechTransformStarted[playerDataId] then
         if mechTransformStarted[playerDataId] and transformCharge[playerDataId] ~= nil then
             player:SetActiveCharge(transformCharge[playerDataId], ActiveSlot.SLOT_POCKET)
@@ -2430,10 +2442,12 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
         end
     end
     --Set correct animations
-    if sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOn" and player:GetPlayerType() == MechUtil.Players.MINISAAC then
+    if sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOn" and not Character:CanSpendSoulBatteryCharge(player) then
         sbContainerSprite[playerDataId]:Play("ContainerOff", true)
-    elseif sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOff" and player:GetPlayerType() == MechUtil.Players.MECHA then
+    elseif sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOff" and Character:CanSpendSoulBatteryCharge(player) then
         sbContainerSprite[playerDataId]:Play("ContainerOn", true)
+    elseif sbContainerSprite[playerDataId]:IsFinished("NoChargeShake") then
+        sbContainerSprite[playerDataId]:Play("ContainerOff", true)
     end
     if not runData.sbContents then
         runData.sbContents = {}
@@ -2779,7 +2793,10 @@ function Character:ConvertSoulToBattery(player)
     end
 end
 
-function Character:SpendSoulBatteryCharge(player)
+function Character:SpendSoulBatteryCharge(player, amount)
+    if amount == nil then
+        amount = 1
+    end
     --Get latest charge
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
@@ -2797,30 +2814,56 @@ function Character:SpendSoulBatteryCharge(player)
         index = counter
         counter = counter - 1
     end
-    --Activate pip effect
-    if latestCharge == SOULPIP.NONE then
-        return false
-    elseif latestCharge == SOULPIP.SOUL then
-        player:SetColor(Color(.5, .5, 1, 1), 30, -1, true, true)
-        player:SetActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET), ActiveSlot.SLOT_POCKET)
-        SFXManager():Play(MechUtil.SFX.USEPIP)
-        runData.sbContents[playerSaveId][index] = SOULPIP.NONE
-        mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] // 2
-        lastChargePercentage[playerDataId] = 1
-        player:AddCacheFlags(CacheFlag.CACHE_SPEED)
-        return true
-    elseif latestCharge == SOULPIP.BLACK then
-        player:SetColor(Color(.1, .1, .1, 1), 30, -1, true, true)
-        player:SetActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET), ActiveSlot.SLOT_POCKET)
-        player:UseActiveItem(CollectibleType.COLLECTIBLE_NECRONOMICON, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
-        SFXManager():Play(MechUtil.SFX.USEPIP)
-        runData.sbContents[playerSaveId][index] = SOULPIP.NONE
-        mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] // 2
-        lastChargePercentage[playerDataId] = 1
-        player:AddCacheFlags(CacheFlag.CACHE_SPEED)
-        return true
+    local amountUsed = 0
+    local chargeMaxed = false
+    local pipUsed = false
+    local blackPipUsed = false
+    while amountUsed < amount and index > 0 and chargeMaxed == false do
+        --Activate pip effect
+        if latestCharge == SOULPIP.NONE then
+            
+        elseif latestCharge == SOULPIP.SOUL then
+            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) // 2, ActiveSlot.SLOT_POCKET)
+            if added > 0 then
+                pipUsed = true
+                runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+                amountUsed = amountUsed + 1
+            else
+                chargeMaxed = true
+            end
+        elseif latestCharge == SOULPIP.BLACK then
+            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) // 2, ActiveSlot.SLOT_POCKET) 
+            if added > 0 then
+                pipUsed = true
+                blackPipUsed = true
+                runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+                amountUsed = amountUsed + 1
+            else
+                chargeMaxed = true
+            end
+        end
+        index = index - 1
+        latestCharge = runData.sbContents[playerSaveId][index]
+        
     end
-    return false
+    --Effects that shouldn't trigger twice if multiple pips used at once
+    if pipUsed then
+        lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+        SFXManager():Play(MechUtil.SFX.USEPIP)
+        mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] // 2
+        lastChargePercentage[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
+        if not blackPipUsed then
+            player:SetColor(Color(.5, .5, 1, 1), 30, -1, true, true)
+        else
+            player:SetColor(Color(.1, .1, .1, 1), 30, -1, true, true)
+        end
+        player:AddCacheFlags(CacheFlag.CACHE_SPEED)
+    end
+
+    if blackPipUsed then
+        player:UseActiveItem(CollectibleType.COLLECTIBLE_NECRONOMICON, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+    end
+    return amountUsed
 end
 
 function Character:CanSpendSoulBatteryCharge(player)
@@ -2990,8 +3033,16 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
         end
         local heldDuration = Game():GetFrameCount() - corePressedFrame[playerDataId]
         coreHoldPercentage[playerDataId] = (heldDuration / CHARGETIME) * 100
-        if heldDuration > CHARGETIME and Character:CanSpendSoulBatteryCharge(player) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) < player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) then
-            Character:SpendSoulBatteryCharge(player)
+        local coreMaxChargeMult = 1 * (player:HasCollectible(CollectibleType.COLLECTIBLE_BATTERY) and 2 or 1)
+        if heldDuration > CHARGETIME and Character:CanSpendSoulBatteryCharge(player) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) < player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * coreMaxChargeMult then
+            Character:SpendSoulBatteryCharge(player, 2)
+            corePressedFrame[playerDataId] = Game():GetFrameCount()
+            coreHoldPercentage[playerDataId] = 0
+            player:GetData().Mechasaac_UsingPowerCore = false
+            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        elseif heldDuration > CHARGETIME and not Character:CanSpendSoulBatteryCharge(player) then
+            sbContainerSprite[playerDataId]:Play("NoChargeShake", true)
+            SFXManager():Play(SoundEffect.SOUND_GOOATTACH0, .8, 5, false, 1.2)
             corePressedFrame[playerDataId] = Game():GetFrameCount()
             coreHoldPercentage[playerDataId] = 0
             player:GetData().Mechasaac_UsingPowerCore = false
@@ -3030,5 +3081,22 @@ function Character:RenderPowerCoreChargeCircle(player)
         MechUtil.Funcs:ChargeBarRender(chargeProgress, true, pos, powerCoreChargeSprite[playerDataId])
     end
 end
+
+function Character:NoPocketOnTransition(entity, inputHook, buttonAction)
+    if buttonAction ~= ButtonAction.ACTION_PILLCARD then
+        return nil
+    end
+    local player = entity:ToPlayer()
+    if player ~= nil and (player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC) then
+        if Character:PlayingTransitionAnim(player) then
+            if inputHook == InputHook.IS_ACTION_PRESSED or inputHook == InputHook.IS_ACTION_TRIGGERED then
+                return false
+            else
+                return 0
+            end
+        end
+    end
+end
+
 
 return Character
