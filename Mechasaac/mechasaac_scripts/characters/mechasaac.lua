@@ -2879,7 +2879,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
     if pipUsed then
         lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
         SFXManager():Play(MechUtil.SFX.USEPIP)
-        mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] // 2
+        mechaCombatFrames[playerDataId] = 0
         lastChargePercentage[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
         if not blackPipUsed then
             player:SetColor(Color(.5, .5, 1, 1), 30, -1, true, true)
