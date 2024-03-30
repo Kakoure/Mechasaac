@@ -13,7 +13,7 @@ MechUtil.Players = {
 --Items--
 MechUtil.Items = {
     CALLMECH = Isaac.GetItemIdByName("Call Mech"),
-    POWERCORE = Isaac.GetItemIdByName("Power Core"),
+    POWERCORE = Isaac.GetItemIdByName("Power Core Mk 0"),
     POWERCORE1 = Isaac.GetItemIdByName("Power Core Mk I"),
     POWERCORE2 = Isaac.GetItemIdByName("Power Core Mk II"),
     POWERCORE3 = Isaac.GetItemIdByName("Power Core Mk III"),
@@ -39,6 +39,7 @@ MechUtil.Items = {
     DEFENSEMODULE = Isaac.GetItemIdByName("Defense Module"),
     MIRRORMODULE = Isaac.GetItemIdByName("Mirror Module"),
     MEDIAPLAYER = Isaac.GetItemIdByName("Media Player"),
+    POWERCOREITEM = Isaac.GetItemIdByName("Power Core"),
 }
 
 --Mech Card Upgrade Items--

@@ -1,0 +1,9 @@
+<wisps gfxroot="gfx/familiar/wisps/">
+	<color name="flame_yellow" r="350" g="350" b="100"/>
+	<color name="core_yellow" r="325" g="325" b="50"/>
+	<color name="tear_yellow" r="260" g="250" b="40" or="40" og="40"/>
+
+    <!--Power Core-->
+    <wisp id="27" hp="2" damage="3" layer="1" tearFlags="34" tearVariant="10" flameColor="flame_yellow" coreColor="core_yellow"/>
+
+</wisps>

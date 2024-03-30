@@ -1,6 +1,6 @@
 <items gfxroot = "gfx/items/" deathanm2="gfx/death_items.anm2" version="1">
     <active id="0" name="Call Mech"  description="Call in the big guns" maxcharges = "600" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
-    <active id="1" name="Power Core"  description="Charge = Health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="1" name="Power Core Mk 0"  description="Charge = Health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
     <familiar id="2" name="Robo-Baby 3.0?" description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png" hidden="true"/>
     <passive id="3" name="Durability Module"  description="Beefier Core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="4" name="Laser Module"  description="Bonus Lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
@@ -26,4 +26,5 @@
     <familiar id="24" name="Defense Module"  description="Protective Drones" gfx="Defense Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <familiar id="25" name="Mirror Module"  description="Tear Mirroring Drone" gfx="Mirror Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <familiar id="26" name="Media Player"  description="Maybe it'll hit the corner?" gfx="Media Player.png" devilprice="1" shopprice="15" quality="2" tags="monstermanual offensive cansacrifice"/>
+    <active id="27" name="Power Core"  description="Charged Protection" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" devilprice="1" shopprice="15" quality="3" tags="wisp"/>
 </items>

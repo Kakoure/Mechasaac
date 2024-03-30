@@ -5,6 +5,7 @@ local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 local MechaDefenseDrone = require("mechasaac_scripts.familiars.mechadefensedrone")
 local MechRubble = require("mechasaac_scripts.npcs.mechrubble")
 local MediaPlayer = require("mechasaac_scripts.items.mediaplayer")
+local PowerCore = require("mechasaac_scripts.items.powercore")
 
 
 function EntityTakeDmg:init(mod)
@@ -46,7 +47,11 @@ function EntityTakeDmg:mainFamiliar(entity, amount, damageFlags, source, countdo
 end
 
 function EntityTakeDmg:mainPlayerEarly(entity, amount, damageFlags, source, countdownframes)
-    local retVal = Mechasaac:EntityTakeDmgPlayerEarly(entity, amount, damageFlags, source, countdownframes)
+    local retVal = PowerCore:EntityTakeDmgPlayerEarly(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
+    retVal = Mechasaac:EntityTakeDmgPlayerEarly(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end
