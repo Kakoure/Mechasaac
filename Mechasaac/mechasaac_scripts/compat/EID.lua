@@ -41,7 +41,7 @@ function EIDCompat:init(mod)
 
     EID:addBirthright(MechUtil.Players.MECHA, "One additional copy of each normal module can be held#One additional special module can be held#Spawns a pedestal rotating between all normal module types")
     EID:addBirthright(MechUtil.Players.MINISAAC, "One additional copy of each normal module can be held#One additional special module can be held#Spawns a pedestal rotating between all normal module types")
-    --Collectibles
+    --Collectibles(Modules)
     EID:addCollectible(MechUtil.Items.LASERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: Fire lasers at 1/5th fire rate#Lvl 1: 1/4th fire rate#Lvl 2: 1/3rd fire rate#Lvl 3: 1/2 fire rate")
     EID:addCollectible(MechUtil.Items.DURABILITYMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: +33% Power Core HP#Lvl 2: +67% Power Core HP#Lvl 3: +100% Power Core HP")
     EID:addCollectible(MechUtil.Items.MISSILEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: 15% chance on hit to spawn missile with 3x damage#Lvl 2: 17.5% chance, 5x damage#Lvl 3: 20% chance, 7x damage")
@@ -60,6 +60,8 @@ function EIDCompat:init(mod)
     EID:addCollectible(MechUtil.Items.OLDDATA, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.MISSILEMODULE.."}} Missiles have a 15% to be corrupted, instantly killing normal enemies and transforming them into {{Card}} cards. #Bosses take 3x missile damage instead")
     EID:addCollectible(MechUtil.Items.LOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons launch 2 additional harpoons at nearby enemies on hit")
     EID:addCollectible(MechUtil.Items.MIRRORMODULE, "{{Player"..MechUtil.Players.MINISAAC.."}} {{Collectible"..MechUtil.Items.DRONEMODULE.."}} Drone remains active when Minisaac ejects, and copies his tears at 1/4 fire rate")
+    --Collectibles(Normal)
+    EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
     
     
     --Modifiers

@@ -25,5 +25,5 @@
     <passive id="23" name="Locked Module"  description="Chain Harpoons" gfx="Locked Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <familiar id="24" name="Defense Module"  description="Protective Drones" gfx="Defense Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <familiar id="25" name="Mirror Module"  description="Tear Mirroring Drone" gfx="Mirror Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <familiar id="26" name="Media Player"  description="Maybe it'll hit the corner?" gfx="Media Player.png" devilprice="1" shopprice="15" quality="2" tags="monstermanual offensive"/>
+    <familiar id="26" name="Media Player"  description="Maybe it'll hit the corner?" gfx="Media Player.png" devilprice="1" shopprice="15" quality="2" tags="monstermanual offensive cansacrifice"/>
 </items>

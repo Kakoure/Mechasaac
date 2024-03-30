@@ -38,6 +38,7 @@ MechUtil.Items = {
     LOCKEDMODULE = Isaac.GetItemIdByName("Locked Module"),
     DEFENSEMODULE = Isaac.GetItemIdByName("Defense Module"),
     MIRRORMODULE = Isaac.GetItemIdByName("Mirror Module"),
+    MEDIAPLAYER = Isaac.GetItemIdByName("Media Player"),
 }
 
 --Mech Card Upgrade Items--
@@ -126,6 +127,7 @@ MechUtil.FamiliarVariants = {
     MECHA_DRONE = Isaac.GetEntityVariantByName("Mecha Support Drone"),
     MECHA_DEFENSE_DRONE = Isaac.GetEntityVariantByName("Mecha Defense Drone"),
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
+    MEDIA_PLAYER = Isaac.GetEntityVariantByName("DVD Logo Familiar"),
 }
 
 --SFX--
