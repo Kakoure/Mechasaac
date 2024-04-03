@@ -14,7 +14,7 @@
     <active id="12" name="Power Core Mk III"  description="Charge = Health" maxcharges = "1800" chargetype="normal" initcharge="1800" gfx="power_core.png" hidden="true" tags="quest"/>
     <active id="13" name="Power Core Mk IV"  description="Charge = Health" maxcharges = "2400" chargetype="normal" initcharge="2400" gfx="power_core.png" hidden="true" tags="quest"/>
     <active id="14" name="Power Core Mk V"  description="Charge = Health" maxcharges = "3000" chargetype="normal" initcharge="3000" gfx="power_core.png" hidden="true" tags="quest"/>
-    <passive id="15" name="Pain Module"  description="Synthetic Suffering" gfx="Pain Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="15" name="Pain Module"  description="Synthetic Suffering" gfx="Pain Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="16" name="Angelic Module"  description="Holy Lasers" gfx="Angelic Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="17" name="Demonic Module"  description="Unholy Lasers" gfx="Demonic Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="18" name="Implosion Module"  description="Black Hole Explosion" gfx="Implosion Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
