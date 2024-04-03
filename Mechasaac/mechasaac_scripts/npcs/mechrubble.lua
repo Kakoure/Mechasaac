@@ -4,6 +4,8 @@ local Rubble = {}
 
 local implosionBlackHole = {}
 local RUBBLEDMGCOOLDOWN = 5
+local DEFAULTFRICTION = .5
+local FALLFRICTION = 1
 
 --Callback Funcs--
 function Rubble:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
@@ -29,12 +31,26 @@ end
 function Rubble:PostPickupUpdateRubble(rubble)
     Rubble:AdjustSize(rubble)
     Rubble:CheckForDmg(rubble)
+    Rubble:FallInGravity(rubble)
     Rubble:HandleAnimationEvents(rubble)
     Rubble:CheckRubbleDeath(rubble)
 end
 --Entity Funcs--
 function Rubble:HideRubbleRoll(pickup, variant, subtype)
     return {Variant=PickupVariant.PICKUP_LIL_BATTERY, Subtype=BatterySubType.BATTERY_MICRO}
+end
+
+function Rubble:FallInGravity(rubble)
+    local gridAtPos = Game():GetRoom():GetGridEntityFromPos(rubble.Position)
+    if gridAtPos == nil then
+        return
+    end
+    local gridType = gridAtPos:GetType()
+    if not rubble:CollidesWithGrid() and (gridType == GridEntityType.GRID_GRAVITY or gridType == GridEntityType.GRID_STAIRS) then
+        rubble.Friction = FALLFRICTION
+    else
+        rubble.Friction = DEFAULTFRICTION
+    end
 end
 
 function Rubble:CheckForDmg(rubble)
