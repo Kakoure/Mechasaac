@@ -40,6 +40,7 @@ MechUtil.Items = {
     MIRRORMODULE = Isaac.GetItemIdByName("Mirror Module"),
     MEDIAPLAYER = Isaac.GetItemIdByName("Media Player"),
     POWERCOREITEM = Isaac.GetItemIdByName("Power Core"),
+    STRATAGEMSPHERE = Isaac.GetItemIdByName("Stratagem Sphere"),
 }
 
 --Mech Card Upgrade Items--
@@ -174,6 +175,8 @@ MechUtil.ImagePaths = {
     STATICLASERLARGE = "gfx/effects/mechaStaticBigLaser.png",
     MECHALOCALGHOST = "gfx/extra/mechaCoopGhost.png",
     MECHRUBBLEGIBS = "gfx/effects/mechRubbleGibs.png",
+    STRATAGEMSPHERE = "gfx/items/collectibles/Stratagem Sphere.png",
+    POWERCORE = "gfx/items/collectibles/power_core.png",
 }
 
 MechUtil.WhiteList = {}

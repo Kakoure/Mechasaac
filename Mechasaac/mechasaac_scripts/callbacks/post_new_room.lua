@@ -2,6 +2,7 @@ local PostNewRoom = {}
 local MechUtil = require("mechasaac_scripts.common")
 local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local MechaDrone = require("mechasaac_scripts.familiars.mechasupportdrone")
+local StratagemSphere = require("mechasaac_scripts.items.stratagemsphere")
 
 
 function PostNewRoom:init(mod)
@@ -12,6 +13,7 @@ end
 function PostNewRoom:main()
    Mechasaac:PostNewRoom()
    MechaDrone:PostNewRoom()
+   StratagemSphere:PostNewRoom()
 end
 
 

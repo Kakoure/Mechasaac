@@ -1,7 +1,7 @@
 local MechUtil = require("mechasaac_scripts.common")
 local Item = {}
 
-local CHARGEONHIT = -2
+local CHARGEONHIT = -3
 
 --Callback Funcs--
 function Item:EntityTakeDmgPlayerEarly(entity, amount, damageFlags, source, countdownframes)

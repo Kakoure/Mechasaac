@@ -1401,10 +1401,7 @@ function Character:TriggerPowerCore(player, playerDataId)
             end
         end
         --player:DischargeActiveItem(slot) -- Since the item was used successfully, actually discharge the item
-        if not Character:PlayingTransitionAnim(player) then
-            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
-        end
-        player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+        Character:ReturnCore(player)
     end
 end
 
@@ -1616,8 +1613,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
            --Die if hit 0 or lost curse otherwise do hit fx
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 if player:GetData().Mechasaac_UsingPowerCore then
-                    player:GetData().Mechasaac_UsingPowerCore = false
-                    player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+                    Character:ReturnCore(player)
                 end
                 player:PlayExtraAnimation("Hit")          
             else
@@ -1928,9 +1924,7 @@ function Character:ReturnPowerCoreWhenDamaged(entity, _, _, _, _)
     if not player then return end
     
     if player:GetData().Mechasaac_UsingPowerCore then
-        player:GetData().Mechasaac_UsingPowerCore = false
-        player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
-        player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+        Character:ReturnCore(player)
     end
 end
 
@@ -1939,9 +1933,7 @@ function Character:ReturnPowerCoreOnNewRoom()
     for i = 0, Game():GetNumPlayers() - 1 do
         local player = Isaac.GetPlayer(i)
         if player:GetData().Mechasaac_UsingPowerCore then
-            player:GetData().Mechasaac_UsingPowerCore = false
-            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
-            player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+            Character:ReturnCore(player)
         end
     end
 end
@@ -3037,10 +3029,8 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
         return
     end
     --If control pressed return item
-    if Input.IsActionTriggered(ButtonAction.ACTION_DROP, player.ControllerIndex) then
-        player:GetData().Mechasaac_UsingPowerCore = false
-        player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
-        player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+    if Input.IsActionTriggered(ButtonAction.ACTION_DROP, player.ControllerIndex) or Input.IsActionTriggered(ButtonAction.ACTION_ITEM, player.ControllerIndex) then
+        Character:ReturnCore(player)
         return
     end
    
@@ -3052,8 +3042,7 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
         end
         coreHoldPercentage[playerDataId] = 0
         if heldDuration < RELEASETIMER and not coreFirstPressed[playerDataId] then
-            player:GetData().Mechasaac_UsingPowerCore = false
-            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+            Character:ReturnCore(player)
         else
             corePressedFrame[playerDataId] = nil
             coreFirstPressed[playerDataId] = false
@@ -3070,15 +3059,13 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
             Character:SpendSoulBatteryCharge(player, 2)
             corePressedFrame[playerDataId] = Game():GetFrameCount()
             coreHoldPercentage[playerDataId] = 0
-            player:GetData().Mechasaac_UsingPowerCore = false
-            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+            Character:ReturnCore(player)
         elseif heldDuration > CHARGETIME and not Character:CanSpendSoulBatteryCharge(player) then
             sbContainerSprite[playerDataId]:Play("NoChargeShake", true)
             SFXManager():Play(SoundEffect.SOUND_GOOATTACH0, .8, 5, false, 1.2)
             corePressedFrame[playerDataId] = Game():GetFrameCount()
             coreHoldPercentage[playerDataId] = 0
-            player:GetData().Mechasaac_UsingPowerCore = false
-            player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+            Character:ReturnCore(player)
         end
     end
    
@@ -3127,6 +3114,22 @@ function Character:NoPocketOnTransition(entity, inputHook, buttonAction)
                 return 0
             end
         end
+    end
+end
+
+function Character:ReturnCore(player)
+    if Character:IsHoldingCore(player) then
+        player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+    end
+    player:GetData().Mechasaac_UsingPowerCore = false
+    player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+end
+
+--Returns if player is visibly holding sphere
+function Character:IsHoldingCore(player)
+    local heldItemLayer = player:GetHeldSprite():GetLayer(1)
+    if heldItemLayer ~= nil and heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.POWERCORE then
+        return true
     end
 end
 

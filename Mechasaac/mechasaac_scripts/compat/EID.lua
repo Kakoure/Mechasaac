@@ -62,7 +62,7 @@ function EIDCompat:init(mod)
     EID:addCollectible(MechUtil.Items.MIRRORMODULE, "{{Player"..MechUtil.Players.MINISAAC.."}} {{Collectible"..MechUtil.Items.DRONEMODULE.."}} Drone remains active when Minisaac ejects, and copies his tears at 1/4 fire rate")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
-    EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 2 bars of charge to prevent it")
+    EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")
     
     
     --Modifiers

@@ -2,6 +2,7 @@ local UseItem = {}
 local MechUtil = require("mechasaac_scripts.common")
 local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local PowerCore = require("mechasaac_scripts.items.powercore")
+local StratagemSphere = require("mechasaac_scripts.items.stratagemsphere")
 
 function UseItem:init(mod)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.main)
@@ -14,6 +15,7 @@ function UseItem:init(mod)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainPowerCore, MechUtil.Items.POWERCORE4)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainPowerCore, MechUtil.Items.POWERCORE5)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainPowerCoreItem, MechUtil.Items.POWERCOREITEM)
+    mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainStratagemSphere, MechUtil.Items.STRATAGEMSPHERE)
 end
 
 
@@ -47,6 +49,13 @@ end
 
 function UseItem:mainPowerCoreItem(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     local retVal =  PowerCore:UseItemPowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function UseItem:mainStratagemSphere(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    local retVal =  StratagemSphere:UseItemStratagem(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     if retVal ~= nil then
         return retVal
     end
