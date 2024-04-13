@@ -41,6 +41,10 @@ MechUtil.Items = {
     MEDIAPLAYER = Isaac.GetItemIdByName("Media Player"),
     POWERCOREITEM = Isaac.GetItemIdByName("Power Core"),
     STRATAGEMSPHERE = Isaac.GetItemIdByName("Stratagem Sphere"),
+    STRATAGEMSPHERERED = Isaac.GetItemIdByName("Stratagem Sphere (Red)"),
+    STRATAGEMSPHEREBLUE = Isaac.GetItemIdByName("Stratagem Sphere (Blue)"),
+    STRATAGEMSPHEREYELLOW = Isaac.GetItemIdByName("Stratagem Sphere (Yellow)"),
+    STRATAGEMSPHEREGREEN = Isaac.GetItemIdByName("Stratagem Sphere (Green)"),
 }
 
 --Mech Card Upgrade Items--
@@ -104,6 +108,8 @@ MechUtil.EntityTypes = {
     MECHA_RUBBLE = Isaac.GetEntityTypeByName("Mecha Rubble"),
     MECHA_MISSILE = Isaac.GetEntityTypeByName("Mecha Missile"),
     MECHA_HARPOON = Isaac.GetEntityTypeByName("Mecha Harpoon"),
+    STRATAGEM_BALL = Isaac.GetEntityTypeByName("Stratagem Ball"),
+    STRATAGEM_MISSILE = Isaac.GetEntityTypeByName("Stratagem Missile"),
 }
 
 --EntityVariants--
@@ -111,6 +117,8 @@ MechUtil.EntityVariants = {
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
     MECHA_MISSILE = Isaac.GetEntityVariantByName("Mecha Missile"),
     MECHA_HARPOON = Isaac.GetEntityVariantByName("Mecha Harpoon"),
+    STRATAGEM_BALL = Isaac.GetEntityVariantByName("Stratagem Ball"),
+    STRATAGEM_MISSILE = Isaac.GetEntityVariantByName("Stratagem Missile"),
 }
 
 --EffectVariants--
@@ -130,6 +138,13 @@ MechUtil.FamiliarVariants = {
     MECHA_DEFENSE_DRONE = Isaac.GetEntityVariantByName("Mecha Defense Drone"),
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
     MEDIA_PLAYER = Isaac.GetEntityVariantByName("DVD Logo Familiar"),
+}
+
+MechUtil.StratagemBallSubtypes = {
+    RED = 1,
+    BLUE = 2,
+    GREEN = 3,
+    YELLOW = 4
 }
 
 --SFX--
@@ -160,6 +175,7 @@ MechUtil.AnmPaths = {
     MECHA_DEFENSE_DRONE_EYEBASE = "gfx/familiars/MechaDefenseDrone/mechaDefenseDroneEye",
     STATICLASER = "gfx/mechaStaticLaser.anm2",
     STATICLASERLARGE = "gfx/mechaStaticLaserLarge.anm2",
+    STRATAGEMBALL = "gfx/stratagem ball.anm2",
     SOULBATTERYCONTAINER = "gfx/ui/mechasaac_soulBatteryContainer.anm2",
     SOULBATTERYCONTAINERCHARGE = "gfx/ui/mechasaac_soulBatteryContainerCharge.anm2",
     SOULBATTERYPIPS = "gfx/ui/mechasaac_soulBatteryPips.anm2",
@@ -176,6 +192,15 @@ MechUtil.ImagePaths = {
     MECHALOCALGHOST = "gfx/extra/mechaCoopGhost.png",
     MECHRUBBLEGIBS = "gfx/effects/mechRubbleGibs.png",
     STRATAGEMSPHERE = "gfx/items/collectibles/Stratagem Sphere.png",
+    STRATAGEMSPHERERED = "gfx/items/collectibles/Stratagem Sphere Red.png",
+    STRATAGEMSPHEREBLUE = "gfx/items/collectibles/Stratagem Sphere Blue.png",
+    STRATAGEMSPHEREGREEN = "gfx/items/collectibles/Stratagem Sphere Green.png",
+    STRATAGEMSPHEREYELLOW = "gfx/items/collectibles/Stratagem Sphere Yellow.png",
+    STRATAGEMBALL = "gfx/effects/StratagemBall/stratagemball.png",
+    STRATAGEMBALLRED = "gfx/effects/StratagemBall/stratagemball red.png",
+    STRATAGEMBALLBLUE = "gfx/effects/StratagemBall/stratagemball blue.png",
+    STRATAGEMBALLGREEN = "gfx/effects/StratagemBall/stratagemball green.png",
+    STRATAGEMBALLYELLOW = "gfx/effects/StratagemBall/stratagemball yellow.png",
     POWERCORE = "gfx/items/collectibles/power_core.png",
 }
 

@@ -28,4 +28,8 @@
     <familiar id="26" name="Media Player"  description="Maybe it'll hit the corner?" gfx="Media Player.png" devilprice="1" shopprice="15" quality="2" tags="monstermanual offensive cansacrifice"/>
     <active id="27" name="Power Core"  description="Charged Protection" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" devilprice="1" shopprice="15" quality="3" tags="wisp"/>
     <active id="28" name="Stratagem Sphere"  description="Orbital Support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere.png" devilprice="1" shopprice="15" quality="3" />
+    <active id="29" name="Stratagem Sphere (Red)"  description="Orbital Support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Red.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <active id="30" name="Stratagem Sphere (Blue)"  description="Orbital Support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Blue.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <active id="31" name="Stratagem Sphere (Yellow)"  description="Orbital Support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Yellow.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <active id="32" name="Stratagem Sphere (Green)"  description="Orbital Support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Green.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
 </items>

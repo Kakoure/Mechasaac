@@ -14,7 +14,7 @@ local ICONDIMS = Vector(16, 16)
 
 local ICONPADDING = Vector(4, 4)
 
-local BASEOFFSET = Vector(-55, -35)
+local BASEOFFSET = Vector(-55, -25)
 
 local COMMANDS = {"REINFORCE","ORBITAL","SENTRY","ROVER"}
 
@@ -36,6 +36,10 @@ local ARROWAMN = "gfx/effects/StratagemMenu/Arrow.anm2"
 
 --Callback Funcs--
 
+function Item:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    Item:ReturnSphereWhenDamaged(entity, amount, damageFlags, source, countdownframes)
+end
+
 function Item:PostNewRoom()
     Item:ReturnSphereOnNewRoom()
 end
@@ -47,9 +51,21 @@ end
 
 
 function Item:PostPlayerUpdate(player, playerDataId)
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if not player:GetData().Mechasaac_UsingStratagemBase and playerStratagemData[playerDataId] == nil then
+        return nil
+    end
+    if playerStratagemData[playerDataId] == nil then
+        Item:InitStratagemMenuData(playerDataId)
+    end
+
+    Item:RegisterInput(player, playerDataId)
+    Item:UpdatePossibleCommands(playerDataId)
+    Item:CheckInputReset(player, playerDataId)
+    Item:CheckInputCompleted(player, playerDataId)
     Item:UpdateIcons(player, playerDataId)
     Item:ReturnSphereOnOtherUsage(player)
+    Item:ReturnSphereOnLoseCharge(player)
+    Item:CheckThrowSphere(player)
 end
 
 function Item:UseItemStratagem(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
@@ -63,8 +79,27 @@ end
 --Item Funcs--
 function Item:ReturnSphereOnOtherUsage(player)
     local swapCond = Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) or Input.IsActionTriggered(ButtonAction.ACTION_DROP, player.ControllerIndex)
-    if swapCond and player:GetData().Mechasaac_UsingStratagemBase then
+    if swapCond and Item:UsingAnySphere(player) then
         Item:ReturnSphere(player)
+        Item:ReturnActiveSphere(player)
+    end
+    
+
+end
+
+function Item:ReturnSphereOnLoseCharge(player)
+   
+    if Item:UsingAnySphere(player) then
+        local slot = player:GetData().Mechasaac_StratSphereActiveSlot
+        if slot == nil then
+            return nil
+        end
+        local enoughCharge = player:GetActiveMinUsableCharge(slot) <= player:GetTotalActiveCharge(slot)
+        if not enoughCharge then
+            Item:ReturnSphere(player)
+            Item:ReturnActiveSphere(player)
+        end
+ 
     end
     
 
@@ -74,8 +109,9 @@ end
 function Item:ReturnSphereOnNewRoom()
     for i = 0, Game():GetNumPlayers() - 1 do
         local player = Isaac.GetPlayer(i)
-        if player:GetData().Mechasaac_UsingStratagemBase then
+        if Item:UsingAnySphere(player) then
             Item:ReturnSphere(player)
+            Item:ReturnActiveSphere(player)
         end
     end
 end
@@ -84,9 +120,15 @@ end
 function Item:ReturnSphereWhenDamaged(entity, _, _, _, _)
     local player = entity:ToPlayer()
     if not player then return end
+
+    if Item:UsingActiveSphere(player) then
+        Item:ThrowSphere(player, Vector(0, 0))
+        return
+    end
     
-    if player:GetData().Mechasaac_UsingStratagemBase then
+    if Item:UsingAnySphere(player) then
         Item:ReturnSphere(player)
+        Item:ReturnActiveSphere(player)
     end
 end
 
@@ -97,15 +139,26 @@ function Item:OnUseStratagem(collectibleID, rngObj, playerUsingItem, useFlags, a
     end
 
     if useFlags & UseFlag.USE_CARBATTERY == UseFlag.USE_CARBATTERY then return end
-    if not playerUsingItem:GetData().Mechasaac_UsingStratagemBase then
+    if not Item:UsingAnySphere(playerUsingItem) then
         playerUsingItem:GetData().Mechasaac_UsingStratagemBase = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
-        playerUsingItem:GetData().Mechasaac_StratagemActiveSlot = activeSlot -- store what slot the active item was used from (primary, secondary, or pocket?)
         playerUsingItem:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "LiftItem", "PlayerPickup")
-        playerUsingItem:GetData().Mechasaac_StratagemUseFrame = Game():GetFrameCount()
+        playerUsingItem:GetData().Mechasaac_StratSphereActiveSlot = activeSlot
     else
         Item:ReturnSphere(playerUsingItem)
+        Item:ReturnActiveSphere(playerUsingItem)
     end
     return {Discharge = false, Remove = false, ShowAnim = false} -- stops the item from discharging unless something actually shoots out
+end
+
+function Item:UsingAnySphere(player)
+    return (player:GetData().Mechasaac_UsingStratagemBase or Item:UsingActiveSphere(player))
+end
+
+function Item:UsingActiveSphere(player)
+    return (player:GetData().Mechasaac_UsingStratagemOrbital
+    or player:GetData().Mechasaac_UsingStratagemReinforce
+    or player:GetData().Mechasaac_UsingStratagemSentry
+    or player:GetData().Mechasaac_UsingStratagemRover)
 end
 
 function Item:ReturnSphere(player)
@@ -115,17 +168,33 @@ function Item:ReturnSphere(player)
     end
 end
 
+function Item:ReturnActiveSphere(player)
+    player:GetData().Mechasaac_UsingStratagemOrbital = false
+    player:GetData().Mechasaac_UsingStratagemReinforce = false
+    player:GetData().Mechasaac_UsingStratagemSentry = false
+    player:GetData().Mechasaac_UsingStratagemRover = false
+    if Item:IsHoldingSphere(player) then
+        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "HideItem", "PlayerPickup")
+    end
+end
+
 --Returns if player is visibly holding sphere
 function Item:IsHoldingSphere(player)
     local heldItemLayer = player:GetHeldSprite():GetLayer(1)
-    if heldItemLayer ~= nil and heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERE then
+    if heldItemLayer ~= nil and 
+    (heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERE 
+    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERERED 
+    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREBLUE
+    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREGREEN
+    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREYELLOW) then
         return true
     end
 end
 
 function Item:InitStratagemMenuData(playerDataId)
     playerStratagemData[playerDataId] = {}
-    playerStratagemData[playerDataId].InputIndex = 1
+    playerStratagemData[playerDataId].InputStr = ""
+    Item:UpdatePossibleCommands(playerDataId)
     for i, v in ipairs(COMMANDS) do
         playerStratagemData[playerDataId][v] = {}
         playerStratagemData[playerDataId][v].IconSprite = Sprite()
@@ -156,7 +225,9 @@ function Item:InitStratagemMenuData(playerDataId)
 end
 
 function Item:SetIconPositions(player, offset, playerDataId)
-    local basePos = Isaac.WorldToScreen(player.Position) + offset + BASEOFFSET
+    local scaleOffset = Vector(0, -13)
+    local flightOffset = Vector(0, -6) * (player.CanFly and 1 or 0)
+    local basePos = Isaac.WorldToScreen(player.Position + flightOffset + (scaleOffset * player.SpriteScale)) + BASEOFFSET
     local numRow = #COMMANDS
     local totalYLength = (numRow * ICONDIMS.Y) + ((numRow - 1) * ICONPADDING.Y)
     local startYPos = basePos.Y - totalYLength
@@ -191,6 +262,14 @@ function Item:SetIconAnimations(player, offset, playerDataId)
         elseif iconSpr:IsFinished("Disappear") then
             iconSpr:Play("Hidden")
         end
+
+        if not iconSpr:IsPlaying("Appear") and player:GetData().Mechasaac_UsingStratagemBase then
+            if playerStratagemData[playerDataId].ValidCommands[v] then
+                iconSpr:Play("Idle")
+            else
+                iconSpr:Play("Invalid")
+            end
+        end
         
         for ii, iv in ipairs(COMMANDINPUTS[v]) do 
             local arrowSpr = playerStratagemData[playerDataId][v].ArrowSprites[ii]
@@ -206,8 +285,17 @@ function Item:SetIconAnimations(player, offset, playerDataId)
                 arrowSpr:Play("Hidden")
             end
             
-            if not arrowSpr:IsPlaying("Appear") and player:GetData().Mechasaac_UsingStratagemBase and playerStratagemData[playerDataId].InputIndex == ii then
-                arrowSpr:Play("NextPossible")
+            if not arrowSpr:IsPlaying("Appear") and player:GetData().Mechasaac_UsingStratagemBase then
+                if not playerStratagemData[playerDataId].ValidCommands[v] then
+                    arrowSpr:Play("Invalid")
+                elseif #playerStratagemData[playerDataId].InputStr + 1 == ii then
+                    arrowSpr:Play("NextPossible")
+                elseif #playerStratagemData[playerDataId].InputStr >= ii then
+                    arrowSpr:Play("Selected")
+                else
+                    arrowSpr:Play("Idle")
+                end
+                
             end
         end
     end
@@ -253,6 +341,149 @@ function Item:RenderMenu(player, offset, playerDataId)
     Item:SetIconAnimations(player, offset, playerDataId)
     Item:RenderIcons(player, offset, playerDataId)
 
+end
+
+function Item:UpdatePossibleCommands(playerDataId)
+    local validCommands = {}
+    for i, v in ipairs(COMMANDS) do
+        validCommands[v] = true
+    end
+    
+    for i = 1, #playerStratagemData[playerDataId].InputStr do
+        local c = playerStratagemData[playerDataId].InputStr:sub(i,i)
+        
+        for ck, cv in pairs(validCommands) do
+            if cv and COMMANDINPUTS[ck][i] == nil or COMMANDINPUTS[ck][i] ~= c then
+                validCommands[ck] = false
+            end
+        end
+    end
+    
+    playerStratagemData[playerDataId].ValidCommands = validCommands
+end
+
+function Item:CheckInputReset(player, playerDataId)
+    if #playerStratagemData[playerDataId].InputStr == 0 then
+        return
+    end
+
+    local anyValid = false
+    for k, v in pairs(playerStratagemData[playerDataId].ValidCommands) do
+        if v then
+            anyValid = true
+        end
+    end
+
+    if not player:GetData().Mechasaac_UsingStratagemBase or not anyValid then
+        playerStratagemData[playerDataId].InputStr = ""
+        Item:UpdatePossibleCommands(playerDataId)
+    end
+end
+
+function Item:RegisterInput(player, playerDataId)
+    if not player:GetData().Mechasaac_UsingStratagemBase then
+        return nil
+    end
+    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTDOWN, player.ControllerIndex) then
+        playerStratagemData[playerDataId].InputStr = playerStratagemData[playerDataId].InputStr .. ARROWDIR.DOWN
+        Item:PlayInputSound()
+    elseif Input.IsActionTriggered(ButtonAction.ACTION_SHOOTLEFT, player.ControllerIndex) then
+        playerStratagemData[playerDataId].InputStr = playerStratagemData[playerDataId].InputStr .. ARROWDIR.LEFT
+        Item:PlayInputSound()
+    elseif Input.IsActionTriggered(ButtonAction.ACTION_SHOOTRIGHT, player.ControllerIndex) then
+        playerStratagemData[playerDataId].InputStr = playerStratagemData[playerDataId].InputStr .. ARROWDIR.RIGHT
+        Item:PlayInputSound()
+    elseif Input.IsActionTriggered(ButtonAction.ACTION_SHOOTUP, player.ControllerIndex) then
+        playerStratagemData[playerDataId].InputStr = playerStratagemData[playerDataId].InputStr .. ARROWDIR.UP
+        Item:PlayInputSound()
+    end
+end
+
+function Item:CheckInputCompleted(player, playerDataId)
+    for k, v in pairs(playerStratagemData[playerDataId].ValidCommands) do
+        if v then
+            if #playerStratagemData[playerDataId].InputStr == #COMMANDINPUTS[k] then
+                return Item:InputCompleted(player, playerDataId, k)
+            end
+        end
+    end
+end
+
+function Item:InputCompleted(player, playerDataId, command)
+    playerStratagemData[playerDataId].InputStr = ""
+    Item:UpdatePossibleCommands(playerDataId)
+    Item:ReturnSphere(player)
+
+    if command == "ORBITAL" then
+        player:GetData().Mechasaac_UsingStratagemOrbital = true
+        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERERED, "LiftItem", "PlayerPickup")
+    end
+
+    if command == "REINFORCE" then
+        player:GetData().Mechasaac_UsingStratagemReinforce = true
+        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREYELLOW, "LiftItem", "PlayerPickup")
+    end
+
+    if command == "SENTRY" then
+        player:GetData().Mechasaac_UsingStratagemSentry = true
+        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREGREEN, "LiftItem", "PlayerPickup")
+    end
+
+    if command == "ROVER" then
+        player:GetData().Mechasaac_UsingStratagemRover = true
+        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
+    end
+
+
+    player:GetData().Mechasaac_StratagemActivationFrame = Game():GetFrameCount()
+    SFXManager():Play(SoundEffect.SOUND_BEEP, 1.5, 0, false, 1.5)
+
+end
+
+function Item:PlayInputSound()
+    SFXManager():Play(SoundEffect.SOUND_BUTTON_PRESS, 1.5)
+end
+
+function Item:CheckThrowSphere(player)
+    if not Item:UsingActiveSphere(player) then
+        return
+    end
+    if Game():GetFrameCount() - player:GetData().Mechasaac_StratagemActivationFrame < 15 then
+        return
+    end
+
+    local isFiring = player:GetAimDirection():Length() > 0.3
+    local data =  player:GetData()
+    if isFiring then
+        local directionVect = MechUtil.Funcs:GetShootingDirection(player)
+        local throwVel = (directionVect * 15) + player:GetTearMovementInheritance(MechUtil.Funcs:GetShootingDirection(player))
+        Item:ThrowSphere(player, throwVel)
+    end
+
+
+end
+
+function Item:ThrowSphere(player, velocity)
+    local data =  player:GetData()
+    local subType = 0
+    if data.Mechasaac_UsingStratagemOrbital then
+        subType = MechUtil.StratagemBallSubtypes.RED
+    elseif data.Mechasaac_UsingStratagemRover then
+        subType = MechUtil.StratagemBallSubtypes.BLUE
+    elseif data.Mechasaac_UsingStratagemSentry then
+        subType = MechUtil.StratagemBallSubtypes.GREEN
+    elseif data.Mechasaac_UsingStratagemReinforce then
+        subType = MechUtil.StratagemBallSubtypes.YELLOW
+    end
+
+
+    local sphere = Isaac.Spawn(MechUtil.EntityTypes.STRATAGEM_BALL, MechUtil.EntityVariants.STRATAGEM_BALL, subType, player.Position, velocity, player)
+
+
+    local slot = data.Mechasaac_StratSphereActiveSlot
+    player:DischargeActiveItem(slot)
+    Item:ReturnSphere(player)
+    Item:ReturnActiveSphere(player)
 end
 
 return Item

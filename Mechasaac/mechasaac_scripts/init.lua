@@ -26,6 +26,7 @@ function MechCore:init()
         "post_bomb_init",
         "post_bomb_update",
         "post_effect_init",
+        "post_effect_render",
         "post_effect_update",
         "post_familiar_render",
         "post_fire_brimstone",
