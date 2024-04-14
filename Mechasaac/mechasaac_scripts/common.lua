@@ -110,6 +110,7 @@ MechUtil.EntityTypes = {
     MECHA_HARPOON = Isaac.GetEntityTypeByName("Mecha Harpoon"),
     STRATAGEM_BALL = Isaac.GetEntityTypeByName("Stratagem Ball"),
     STRATAGEM_MISSILE = Isaac.GetEntityTypeByName("Stratagem Missile"),
+    STRATAGEM_SENTRY = Isaac.GetEntityTypeByName("Stratagem Sentry"),
 }
 
 --EntityVariants--
@@ -138,6 +139,7 @@ MechUtil.FamiliarVariants = {
     MECHA_DEFENSE_DRONE = Isaac.GetEntityVariantByName("Mecha Defense Drone"),
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
     MEDIA_PLAYER = Isaac.GetEntityVariantByName("DVD Logo Familiar"),
+    STRATAGEM_SENTRY = Isaac.GetEntityVariantByName("Stratagem Sentry"),
 }
 
 MechUtil.StratagemBallSubtypes = {
@@ -991,6 +993,32 @@ function MechUtil.Funcs:ScreenReflectX(screenPos)
     local newPos = Vector(screenPos.X - (2 * midDiff),screenPos.Y)
     return newPos
 end
+
+--Returns + or - depending on which direction is closer for rotation to
+function MechUtil.Funcs:GetAngleDifference(fromAngle, toAngle)
+    
+    local naiveDiff = toAngle - fromAngle
+    --account from wrap around
+    if math.abs(naiveDiff) > 180 then
+        local actualDiff = (360 - math.abs(naiveDiff)) * -1
+        return actualDiff
+    else
+        return naiveDiff
+    end 
+
+end
+
+function MechUtil.Funcs:Sign(x)
+    if x<0 then
+      return -1
+    elseif x>0 then
+      return 1
+    else
+      return 0
+    end
+ end
+
+ 
 
 --Callback Funcs--
 function MechUtil.CallBackFuncs:PostRender()

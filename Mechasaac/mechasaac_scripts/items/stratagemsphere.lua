@@ -330,6 +330,9 @@ function Item:UpdateIcons(player, playerDataId)
 end
 
 function Item:RenderMenu(player, offset, playerDataId)
+    if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
+        return nil
+    end
     if not player:GetData().Mechasaac_UsingStratagemBase and playerStratagemData[playerDataId] == nil then
         return nil
     end
@@ -484,6 +487,8 @@ function Item:ThrowSphere(player, velocity)
     player:DischargeActiveItem(slot)
     Item:ReturnSphere(player)
     Item:ReturnActiveSphere(player)
+    SFXManager():Play(SoundEffect.SOUND_SHELLGAME)
 end
+
 
 return Item

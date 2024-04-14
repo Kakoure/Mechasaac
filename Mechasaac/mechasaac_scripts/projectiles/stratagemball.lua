@@ -9,6 +9,7 @@ local TIMERINITVAL = 90
 local timerFont = Font()
 timerFont:Load("font/luaminioutlined.fnt")
 
+local playerStratagemData = {}
 
 local TextColors = {
     WHITE = KColor(1, 1, 1, 1),
@@ -19,6 +20,10 @@ local TextColors = {
 }
 
 --Callback Funcs--
+function StratagemBall:EvaluateCache(player, cacheFlag)
+    StratagemBall:CheckStratagemFamiliars(player, cacheFlag)
+end
+
 function StratagemBall:PostEffectInitStratagemBall(effect)
     StratagemBall:SetCorrectSprite(effect)
     StratagemBall:InitBallData(effect)
@@ -34,6 +39,10 @@ end
 function StratagemBall:PostEffectRenderStratagemBall(effect)
     StratagemBall:Fall(effect)
     StratagemBall:RenderTimer(effect)
+end
+
+function StratagemBall:PostNewRoom()
+    StratagemBall:DespawnSentriesOnNewRoom()
 end
 
 --Ball Funcs--
@@ -76,11 +85,31 @@ function StratagemBall:TriggerStratBallEffect(effect)
             local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
         end
 
+        if effect.SubType == MechUtil.StratagemBallSubtypes.GREEN then
+            local sentry = Isaac.Spawn(MechUtil.EntityTypes.STRATAGEM_SENTRY, MechUtil.FamiliarVariants.STRATAGEM_SENTRY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
+            local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
+            sentry:GetSprite():Play("Falling", true)
+            sentry:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
+            local player = effect.SpawnerEntity:ToPlayer()
+            if player then
+                local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+                if not playerStratagemData[playerDataId] then
+                    playerStratagemData[playerDataId] = {}
+                    playerStratagemData[playerDataId].Sentries = 0
+                end
+                playerStratagemData[playerDataId].Sentries = playerStratagemData[playerDataId].Sentries + 1
+            end
+            
+        end
+
     end
 end
 
 function StratagemBall:Fall(effect)
     if Game():IsPaused() then
+        return
+    end
+    if Game():GetRoom():GetRenderMode() ~= RenderMode.RENDER_NORMAL and Game():GetRoom():GetRenderMode() ~= RenderMode.RENDER_WATER_ABOVE then
         return
     end
 
@@ -160,6 +189,9 @@ function StratagemBall:CalcTimerStr(effect)
 end
 
 function StratagemBall:RenderTimer(effect)
+    if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
+        return nil
+    end
     local screenPos = Isaac.WorldToScreen(effect.Position) + effect.SpriteOffset + Vector(1, -22)
     local textColor = TextColors.WHITE
     if effect.SubType == MechUtil.StratagemBallSubtypes.RED then
@@ -175,5 +207,31 @@ function StratagemBall:RenderTimer(effect)
     timerFont:DrawString(effect:GetData().StratBallTimerStr, screenPos.X - 50, screenPos.Y, textColor, 100, true)
 end
 
+function StratagemBall:CheckStratagemFamiliars(player, cacheFlag) 
+    if cacheFlag & CacheFlag.CACHE_FAMILIARS ~= CacheFlag.CACHE_FAMILIARS then
+        return
+    end
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if playerStratagemData[playerDataId] == nil then
+        return
+    end
+    player:CheckFamiliar(MechUtil.FamiliarVariants.STRATAGEM_SENTRY, playerStratagemData[playerDataId].Sentries, player:GetCollectibleRNG(MechUtil.Items.STRATAGEMSPHEREGREEN), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.STRATAGEMSPHERE))
+end
+
+function StratagemBall:DespawnSentriesOnNewRoom()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+        if playerStratagemData[playerDataId] == nil or playerStratagemData[playerDataId].Sentries == nil then
+            return
+        end
+        local sentryAmount = playerStratagemData[playerDataId].Sentries
+        playerStratagemData[playerDataId].Sentries = 0
+        if sentryAmount ~= 0 then
+            player:AddCacheFlags(CacheFlag.CACHE_FAMILIARS)
+        end
+    end
+end
 
 return StratagemBall

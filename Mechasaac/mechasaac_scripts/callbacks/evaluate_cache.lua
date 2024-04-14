@@ -4,6 +4,7 @@ local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local Robobaby3test = require("mechasaac_scripts.items.robobaby3test")
 local MechaDrone = require("mechasaac_scripts.familiars.mechasupportdrone")
 local MediaPlayer = require("mechasaac_scripts.items.mediaplayer")
+local StratagemBall = require("mechasaac_scripts.projectiles.stratagemball")
 
 
 function EvaluateCache:init(mod)
@@ -17,6 +18,7 @@ function EvaluateCache:main(player, cacheFlag)
     MediaPlayer:EvaluateCache(player, cacheFlag)
     MechaDrone:EvaluateCache(player, cacheFlag)
     Mechasaac:EvaluateCache(player, cacheFlag)
+    StratagemBall:EvaluateCache(player, cacheFlag)
 end
 
 function EvaluateCache:mainLate(player, cacheFlag)
