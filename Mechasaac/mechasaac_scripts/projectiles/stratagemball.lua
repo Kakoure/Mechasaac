@@ -3,7 +3,7 @@ local StratagemBall = {}
 
 local STARTHEIGHT = 30
 local COLLISIONDAMAGE = 3
-local TIMERINITVAL = 90
+local TIMERINITVAL = 75
 
 
 local timerFont = Font()
@@ -22,6 +22,10 @@ local TextColors = {
 --Callback Funcs--
 function StratagemBall:EvaluateCache(player, cacheFlag)
     StratagemBall:CheckStratagemFamiliars(player, cacheFlag)
+end
+
+function StratagemBall:PreEffectRenderStratagemBall(effect)
+    StratagemBall:RenderLaser(effect)
 end
 
 function StratagemBall:PostEffectInitStratagemBall(effect)
@@ -48,18 +52,13 @@ end
 --Ball Funcs--
 function StratagemBall:SetCorrectSprite(effect)
     local s = effect:GetSprite()
-    if effect.SubType == MechUtil.StratagemBallSubtypes.RED then
+    if effect.SubType == MechUtil.StratagemBallSubtypes.ORBITAL then
         s:ReplaceSpritesheet(0, MechUtil.ImagePaths.STRATAGEMBALLRED)
     end
-    if effect.SubType == MechUtil.StratagemBallSubtypes.BLUE then
+    if effect.SubType == MechUtil.StratagemBallSubtypes.EAT or effect.SubType == MechUtil.StratagemBallSubtypes.RESUPPLY or effect.SubType == MechUtil.StratagemBallSubtypes.REINFORCE or effect.SubType == MechUtil.StratagemBallSubtypes.SENTRY then
         s:ReplaceSpritesheet(0, MechUtil.ImagePaths.STRATAGEMBALLBLUE)
     end
-    if effect.SubType == MechUtil.StratagemBallSubtypes.GREEN then
-        s:ReplaceSpritesheet(0, MechUtil.ImagePaths.STRATAGEMBALLGREEN)
-    end
-    if effect.SubType == MechUtil.StratagemBallSubtypes.YELLOW then
-        s:ReplaceSpritesheet(0, MechUtil.ImagePaths.STRATAGEMBALLYELLOW)
-    end
+
     s:LoadGraphics()
 end
 
@@ -67,6 +66,7 @@ function StratagemBall:InitBallData(effect)
     effect.SpriteOffset = Vector(0, -STARTHEIGHT)
     effect:GetData().StratBallHitSomething = false
     effect:GetData().StratBallEffectTriggered = false
+    effect:GetData().StratBallTimerTriggered = false
     effect.FallingSpeed = -2
     effect.FallingAcceleration = .3
     StratagemBall:CalcTimerStr(effect)
@@ -76,16 +76,19 @@ function StratagemBall:TriggerStratBallEffect(effect)
     if effect:GetData().StratBallEffectTriggered  then
         return
     end
-    local framesLeft = (TIMERINITVAL - effect.FrameCount)
+    if not effect:GetData().StratBallTimerTriggered then
+        return
+    end
+    local framesLeft = (TIMERINITVAL - (Game():GetFrameCount() - effect:GetData().StratBallTimerTriggeredFrame))
     if framesLeft <= 0 then
         effect:GetData().StratBallEffectTriggered = true
 
-        if effect.SubType == MechUtil.StratagemBallSubtypes.RED then
+        if effect.SubType == MechUtil.StratagemBallSubtypes.ORBITAL then
             local missile = Isaac.Spawn(MechUtil.EntityTypes.STRATAGEM_MISSILE, MechUtil.EntityVariants.STRATAGEM_MISSILE, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
             local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
         end
 
-        if effect.SubType == MechUtil.StratagemBallSubtypes.GREEN then
+        if effect.SubType == MechUtil.StratagemBallSubtypes.SENTRY then
             local sentry = Isaac.Spawn(MechUtil.EntityTypes.STRATAGEM_SENTRY, MechUtil.FamiliarVariants.STRATAGEM_SENTRY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
             local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
             sentry:GetSprite():Play("Falling", true)
@@ -178,10 +181,29 @@ function StratagemBall:HitFloor(effect)
     effect.Velocity = Vector(0, 0)
     effect:GetData().StratBallHitFloor = true
     effect:GetData().StratBallHitSomething = true
+    
+    if not effect:GetData().StratBallTimerTriggered then
+        effect:GetData().StratBallTimerTriggered = true
+        effect:GetData().StratBallTimerTriggeredFrame = Game():GetFrameCount()
+        effect:GetData().StratBallLaserSprite = Sprite()
+        effect:GetData().StratBallLaserSprite:Load(MechUtil.AnmPaths.STRATAGEMLASER, true)
+    
+        if effect.SubType == MechUtil.StratagemBallSubtypes.ORBITAL then
+            effect:GetData().StratBallLaserSprite:Play("Red", true)
+        else
+            effect:GetData().StratBallLaserSprite:Play("Blue", true)
+        end
+        SFXManager():Play(SoundEffect.SOUND_REDLIGHTNING_ZAP_STRONG, 1, 0, false, 1.5)
+        
+    end
 end
 
 function StratagemBall:CalcTimerStr(effect)
-    local secondsLeft = (TIMERINITVAL - effect.FrameCount) / 30
+    if not effect:GetData().StratBallTimerTriggered then
+        effect:GetData().StratBallTimerStr = ""
+        return
+    end
+    local secondsLeft = (TIMERINITVAL - (Game():GetFrameCount() - effect:GetData().StratBallTimerTriggeredFrame)) / 30
     if secondsLeft <= 0 then
         secondsLeft = 0
     end
@@ -189,22 +211,25 @@ function StratagemBall:CalcTimerStr(effect)
 end
 
 function StratagemBall:RenderTimer(effect)
-    if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
+    if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT or not effect:GetData().StratBallTimerTriggered then
         return nil
     end
     local screenPos = Isaac.WorldToScreen(effect.Position) + effect.SpriteOffset + Vector(1, -22)
     local textColor = TextColors.WHITE
-    if effect.SubType == MechUtil.StratagemBallSubtypes.RED then
+    if effect.SubType == MechUtil.StratagemBallSubtypes.ORBITAL then
         textColor = TextColors.RED
-    elseif effect.SubType == MechUtil.StratagemBallSubtypes.BLUE then
+    else
         textColor = TextColors.BLUE
-    elseif effect.SubType == MechUtil.StratagemBallSubtypes.GREEN then
-        textColor = TextColors.GREEN
-    elseif effect.SubType == MechUtil.StratagemBallSubtypes.YELLOW then
-        textColor = TextColors.YELLOW
     end
 
     timerFont:DrawString(effect:GetData().StratBallTimerStr, screenPos.X - 50, screenPos.Y, textColor, 100, true)
+end
+
+function StratagemBall:RenderLaser(effect)
+    if not effect:GetData().StratBallLaserSprite or effect:GetData().StratBallEffectTriggered then
+        return nil
+    end
+    effect:GetData().StratBallLaserSprite:Render(Isaac.WorldToScreen(effect.Position) + Vector(.5, 0))
 end
 
 function StratagemBall:CheckStratagemFamiliars(player, cacheFlag) 
@@ -213,6 +238,7 @@ function StratagemBall:CheckStratagemFamiliars(player, cacheFlag)
     end
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if playerStratagemData[playerDataId] == nil then
+        player:CheckFamiliar(MechUtil.FamiliarVariants.STRATAGEM_SENTRY, 0, player:GetCollectibleRNG(MechUtil.Items.STRATAGEMSPHEREGREEN), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.STRATAGEMSPHERE))
         return
     end
     player:CheckFamiliar(MechUtil.FamiliarVariants.STRATAGEM_SENTRY, playerStratagemData[playerDataId].Sentries, player:GetCollectibleRNG(MechUtil.Items.STRATAGEMSPHEREGREEN), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.STRATAGEMSPHERE))

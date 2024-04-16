@@ -5,6 +5,7 @@ local MechMissileGlitchParticle = require("mechasaac_scripts.effects.mechmissile
 local MechMissileGlitchExplosion = require("mechasaac_scripts.effects.mechmissileglitchexplosion")
 local StratagemBall = require("mechasaac_scripts.projectiles.stratagemball")
 local StratagemMissle = require("mechasaac_scripts.effects.stratagemmissile")
+local StratagemLid = require("mechasaac_scripts.effects.stratagemlid")
 
 function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.main)
@@ -13,6 +14,7 @@ function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainMechMissileGExp, MechUtil.EffectVarants.MECHA_MISSILE_GEXP)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainStratagemBall, MechUtil.EntityVariants.STRATAGEM_BALL)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainStratMissile, MechUtil.EntityVariants.STRATAGEM_MISSILE)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainStratLid, MechUtil.EffectVarants.STRATAGEM_LID)
 end
 
 
@@ -37,6 +39,10 @@ end
 
 function PostEffectInit:mainStratMissile(effect)
     StratagemMissle:PostEffectInitStratMissile(effect)
+end
+
+function PostEffectInit:mainStratLid(effect)
+    StratagemLid:PostEffectInitStratLid(effect)
 end
 
 return PostEffectInit

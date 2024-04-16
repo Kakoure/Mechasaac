@@ -14,22 +14,24 @@ local ICONDIMS = Vector(16, 16)
 
 local ICONPADDING = Vector(4, 4)
 
-local BASEOFFSET = Vector(-55, -25)
+local BASEOFFSET = Vector(-48, -25)
 
-local COMMANDS = {"REINFORCE","ORBITAL","SENTRY","ROVER"}
+local COMMANDS = {"REINFORCE","RESUPPLY","ORBITAL","SENTRY","EAT"}
 
 local COMMANDINPUTS = {
     REINFORCE = {ARROWDIR.UP,ARROWDIR.DOWN,ARROWDIR.RIGHT,ARROWDIR.LEFT,ARROWDIR.UP},
+    RESUPPLY = {ARROWDIR.DOWN,ARROWDIR.DOWN,ARROWDIR.UP,ARROWDIR.RIGHT},
     ORBITAL = {ARROWDIR.RIGHT,ARROWDIR.RIGHT,ARROWDIR.UP},
-    SENTRY = {ARROWDIR.DOWN,ARROWDIR.UP,ARROWDIR.RIGHT,ARROWDIR.RIGHT,ARROWDIR.UP},
-    ROVER = {ARROWDIR.DOWN,ARROWDIR.UP,ARROWDIR.LEFT,ARROWDIR.UP,ARROWDIR.RIGHT,ARROWDIR.RIGHT},
+    SENTRY = {ARROWDIR.DOWN,ARROWDIR.UP,ARROWDIR.RIGHT,ARROWDIR.LEFT},
+    EAT = {ARROWDIR.DOWN,ARROWDIR.DOWN,ARROWDIR.LEFT,ARROWDIR.UP,ARROWDIR.RIGHT},
 }
 
 local COMMANDICONS = {
     REINFORCE = "gfx/effects/StratagemMenu/ReinforceIcon.anm2",
+    RESUPPLY = "gfx/effects/StratagemMenu/ResupplyIcon.anm2",
     ORBITAL = "gfx/effects/StratagemMenu/OrbitalIcon.anm2",
     SENTRY = "gfx/effects/StratagemMenu/SentryIcon.anm2",
-    ROVER = "gfx/effects/StratagemMenu/RoverIcon.anm2",
+    EAT = "gfx/effects/StratagemMenu/RoverIcon.anm2",
 }
 
 local ARROWAMN = "gfx/effects/StratagemMenu/Arrow.anm2"
@@ -157,8 +159,9 @@ end
 function Item:UsingActiveSphere(player)
     return (player:GetData().Mechasaac_UsingStratagemOrbital
     or player:GetData().Mechasaac_UsingStratagemReinforce
+    or player:GetData().Mechasaac_UsingStratagemResupply
     or player:GetData().Mechasaac_UsingStratagemSentry
-    or player:GetData().Mechasaac_UsingStratagemRover)
+    or player:GetData().Mechasaac_UsingStratagemEAT)
 end
 
 function Item:ReturnSphere(player)
@@ -171,8 +174,9 @@ end
 function Item:ReturnActiveSphere(player)
     player:GetData().Mechasaac_UsingStratagemOrbital = false
     player:GetData().Mechasaac_UsingStratagemReinforce = false
+    player:GetData().Mechasaac_UsingStratagemResupply = false
     player:GetData().Mechasaac_UsingStratagemSentry = false
-    player:GetData().Mechasaac_UsingStratagemRover = false
+    player:GetData().Mechasaac_UsingStratagemEAT = false
     if Item:IsHoldingSphere(player) then
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "HideItem", "PlayerPickup")
     end
@@ -424,16 +428,21 @@ function Item:InputCompleted(player, playerDataId, command)
 
     if command == "REINFORCE" then
         player:GetData().Mechasaac_UsingStratagemReinforce = true
-        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREYELLOW, "LiftItem", "PlayerPickup")
+        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
+    end
+
+    if command == "RESUPPLY" then
+        player:GetData().Mechasaac_UsingStratagemResupply = true
+        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
     if command == "SENTRY" then
         player:GetData().Mechasaac_UsingStratagemSentry = true
-        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREGREEN, "LiftItem", "PlayerPickup")
+        player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
-    if command == "ROVER" then
-        player:GetData().Mechasaac_UsingStratagemRover = true
+    if command == "EAT" then
+        player:GetData().Mechasaac_UsingStratagemEAT = true
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
@@ -470,13 +479,15 @@ function Item:ThrowSphere(player, velocity)
     local data =  player:GetData()
     local subType = 0
     if data.Mechasaac_UsingStratagemOrbital then
-        subType = MechUtil.StratagemBallSubtypes.RED
-    elseif data.Mechasaac_UsingStratagemRover then
-        subType = MechUtil.StratagemBallSubtypes.BLUE
+        subType = MechUtil.StratagemBallSubtypes.ORBITAL
+    elseif data.Mechasaac_UsingStratagemEAT then
+        subType = MechUtil.StratagemBallSubtypes.EAT
     elseif data.Mechasaac_UsingStratagemSentry then
-        subType = MechUtil.StratagemBallSubtypes.GREEN
+        subType = MechUtil.StratagemBallSubtypes.SENTRY
     elseif data.Mechasaac_UsingStratagemReinforce then
-        subType = MechUtil.StratagemBallSubtypes.YELLOW
+        subType = MechUtil.StratagemBallSubtypes.REINFORCE
+    elseif data.Mechasaac_UsingStratagemResupply then
+        subType = MechUtil.StratagemBallSubtypes.RESUPPLY
     end
 
 

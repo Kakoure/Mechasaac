@@ -111,6 +111,7 @@ MechUtil.EntityTypes = {
     STRATAGEM_BALL = Isaac.GetEntityTypeByName("Stratagem Ball"),
     STRATAGEM_MISSILE = Isaac.GetEntityTypeByName("Stratagem Missile"),
     STRATAGEM_SENTRY = Isaac.GetEntityTypeByName("Stratagem Sentry"),
+    SENTRY_TEAR = Isaac.GetEntityTypeByName("Sentry Tear"),
 }
 
 --EntityVariants--
@@ -126,6 +127,7 @@ MechUtil.EntityVariants = {
 MechUtil.EffectVarants = {
     MECHA_MISSILE_GTRAIL = Isaac.GetEntityVariantByName("Mecha Missile Glitched Trail Particle"),
     MECHA_MISSILE_GEXP = Isaac.GetEntityVariantByName("Mecha Missile Glitched Explosion"),
+    STRATAGEM_LID = Isaac.GetEntityVariantByName("Stratagem Lid"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -142,11 +144,16 @@ MechUtil.FamiliarVariants = {
     STRATAGEM_SENTRY = Isaac.GetEntityVariantByName("Stratagem Sentry"),
 }
 
+MechUtil.TearVariants = {
+    SENTRY_TEAR = Isaac.GetEntityVariantByName("Sentry Tear"),
+}
+
 MechUtil.StratagemBallSubtypes = {
-    RED = 1,
-    BLUE = 2,
-    GREEN = 3,
-    YELLOW = 4
+    ORBITAL = 1,
+    EAT = 2,
+    SENTRY = 3,
+    REINFORCE = 4,
+    RESUPPLY = 5
 }
 
 --SFX--
@@ -181,6 +188,7 @@ MechUtil.AnmPaths = {
     SOULBATTERYCONTAINER = "gfx/ui/mechasaac_soulBatteryContainer.anm2",
     SOULBATTERYCONTAINERCHARGE = "gfx/ui/mechasaac_soulBatteryContainerCharge.anm2",
     SOULBATTERYPIPS = "gfx/ui/mechasaac_soulBatteryPips.anm2",
+    STRATAGEMLASER = "gfx/stratagemLaser.anm2"
 }
 
 --PngPaths--
@@ -204,6 +212,7 @@ MechUtil.ImagePaths = {
     STRATAGEMBALLGREEN = "gfx/effects/StratagemBall/stratagemball green.png",
     STRATAGEMBALLYELLOW = "gfx/effects/StratagemBall/stratagemball yellow.png",
     POWERCORE = "gfx/items/collectibles/power_core.png",
+    SENTRYTEAR = "gfx/sentry_tears.png"
 }
 
 MechUtil.WhiteList = {}
@@ -1018,12 +1027,88 @@ function MechUtil.Funcs:Sign(x)
     end
  end
 
- 
+function MechUtil.Funcs:GetGridCoords(gridIndex)
+    local coords = {}
+    coords.X = gridIndex % Game():GetRoom():GetGridWidth()
+    coords.Y = gridIndex // Game():GetRoom():GetGridWidth()
+    return coords
+end
+
+function MechUtil.Funcs:GetGridIndexFromCoord(x, y)
+    return (y * Game():GetRoom():GetGridWidth()) + x
+end
+
+--Uses Bresenham's line algorithm cus I ain't doing my own math
+function MechUtil.Funcs:GetGridsInPath(startIndex, endIndex)
+    local gridsInLine = {}
+    local startCoords = MechUtil.Funcs:GetGridCoords(startIndex)
+    local endCoords = MechUtil.Funcs:GetGridCoords(endIndex)
+
+    local x0 = startCoords.X
+    local x1 = endCoords.X
+    local y0 = startCoords.Y
+    local y1 = endCoords.Y
+
+    local dx = math.abs(x1 - x0)
+    local sx = (x0 < x1 and 1 or -1)
+    local dy = -math.abs(y1 - y0)
+    local sy = (y0 < y1 and 1 or -1)
+    local error = dx + dy
+
+    while true do
+        local nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0,y0))
+        if nextGrid then
+            table.insert(gridsInLine, nextGrid)
+        end
+        if x0 == x1 and y0 == y1 then
+            break
+        end
+        local e2 = 2 * error
+        if e2 >= dy then
+            if x0 == x1 then
+                break
+            end
+            error = error + dy
+            x0 = x0 + sx
+        end
+        if e2 <= dx then
+            if y0 == y1 then
+                break
+            end
+            error = error + dx
+            y0 = y0 + sy
+        end
+    end
+
+
+    return gridsInLine
+end
+
+function MechUtil.Funcs:IsSolidGrid(gridEntity)
+    if (gridEntity:GetType() == GridEntityType.GRID_ROCK and gridEntity.State ~= 2)
+    or (gridEntity:GetType() == GridEntityType.GRID_ROCKB and gridEntity.State ~= 2)
+    or (gridEntity:GetType() == GridEntityType.GRID_ROCKT and gridEntity.State ~= 2)
+    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_BOMB and gridEntity.State ~= 2)
+    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_ALT and gridEntity.State ~= 2)
+    or (gridEntity:GetType() == GridEntityType.GRID_LOCK and gridEntity.State ~= 2)
+    or gridEntity:GetType() == GridEntityType.GRID_WALL
+    or gridEntity:GetType() == GridEntityType.GRID_STATUE
+    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_SS and gridEntity.State ~= 2)
+    or gridEntity:GetType() == GridEntityType.GRID_PILLAR
+    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_SPIKED and gridEntity.State ~= 2)
+    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_ALT2 and gridEntity.State ~= 2)
+    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_GOLD and gridEntity.State ~= 2) then
+        return true
+    end
+    return false
+end
 
 --Callback Funcs--
 function MechUtil.CallBackFuncs:PostRender()
     mouseLastFrame = mouseThisFrame
     mouseThisFrame = Input.IsMouseBtnPressed(Mouse.MOUSE_BUTTON_1)
 end
+
+
 
 return MechUtil

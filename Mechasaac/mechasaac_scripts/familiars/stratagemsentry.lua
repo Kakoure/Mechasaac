@@ -1,83 +1,127 @@
 local MechUtil = require("mechasaac_scripts.common")
-local Familiar = {}
+local Sentry = {}
 
 local IMPACTDAMAGE = 20
+local IMPACTRADIUS = 40
 local STARTAIMDIR = Vector(0, 1)
-local BURSTCOUNT = 3
-local BURSTINTERVAL = 3
-local BURSTCD = 60
+local BURSTCOUNT = 60
+local BURSTINTERVAL = 1
+local BURSTCD = 30
 local ROTATESPEED = 10
+local AMMOCOUNT = 300
 
 
 --Callback Funcs--
 
-function Familiar:FamiliarInitStratagemSentry(familiar)
-    Familiar:SetupSentryParams(familiar)
+function Sentry:FamiliarInitStratagemSentry(familiar)
+    Sentry:SetupSentryParams(familiar)
 end
 
-function Familiar:FamiliarUpdateStratagemSentry(familiar)
-    Familiar:HandleAnimationEvents(familiar)
-    Familiar:UpdateTarget(familiar)
-    Familiar:RotateTowardsTarget(familiar)
-    Familiar:UpdateSpriteDir(familiar)
-    Familiar:FireAtTarget(familiar)
+function Sentry:FamiliarUpdateStratagemSentry(familiar)
+    if familiar:GetData().StratSentryReturned then
+        return
+    end
+    Sentry:HandleAnimationEvents(familiar)
+    Sentry:UpdateTarget(familiar)
+    Sentry:RotateTowardsTarget(familiar)
+    Sentry:UpdateSpriteDir(familiar)
+    Sentry:FireAtTarget(familiar)
+    Sentry:CheckReturn(familiar)
 end
 
 
 --Item Funcs--
 
-function Familiar:SetupSentryParams(familiar)
+function Sentry:SetupSentryParams(familiar)
     familiar:GetData().StratSentryAimDir = STARTAIMDIR
     familiar:GetData().StratSentryLastBurstFrame = Game():GetFrameCount()
+    familiar:GetData().StratSentryReturned = false
 end
 
-function Familiar:UpdateSpriteDir(familiar)
+function Sentry:UpdateSpriteDir(familiar)
     local s = familiar:GetSprite()
-    if s:IsPlaying("Falling") then
+    if s:IsPlaying("Falling") or s:IsPlaying("Returning") then
         return
     end
 
     local angle = familiar:GetData().StratSentryAimDir:GetAngleDegrees()
 
     if angle >= -157.5 and angle < -112.5 then
-        s:Play("Top Left", true)
+        if not s:IsPlaying("Top Left") then
+            s:Play("Top Left", true)
+        end
     elseif angle >= -112.5 and angle < -67.5 then
-        s:Play("Top", true)
+        if not s:IsPlaying("Top") then
+            s:Play("Top", true)
+        end
     elseif angle >= -67.5 and angle < -22.5 then
-        s:Play("Top Right", true)
+        if not s:IsPlaying("Top Right") then
+            s:Play("Top Right", true)
+        end
     elseif angle >= -22.5 and angle < 22.5 then
-        s:Play("Right", true)
+        if not s:IsPlaying("Right") then
+            s:Play("Right", true)
+        end
     elseif angle >= 22.5 and angle < 67.5 then
-        s:Play("Bottom Right", true)
+        if not s:IsPlaying("Bottom Right") then
+            s:Play("Bottom Right", true)
+        end
     elseif angle >= 67.5 and angle < 112.5 then
-        s:Play("Bottom", true)
+        if not s:IsPlaying("Bottom") then
+            s:Play("Bottom", true)
+        end
     elseif angle >= 112.5 and angle < 157.5 then
-        s:Play("Bottom Left", true)
+        if not s:IsPlaying("Bottom Left") then
+            s:Play("Bottom Left", true)
+        end
     elseif angle >= 157.5 or angle < -157.5 then
-        s:Play("Left", true)
-    end
-
-end
-
-function Familiar:HandleAnimationEvents(familiar)
-    if familiar:GetSprite():IsEventTriggered("Impact") then
-        Familiar:LandingImpact(familiar)
-    end
-end
-
-function Familiar:LandingImpact(familiar)
-    --hitnearby enemies
-    local potentialTargets = Isaac.FindInRadius(familiar.Position, 20, EntityPartition.ENEMY)
-    for _, entity in ipairs(potentialTargets) do
-        if (entity:IsVulnerableEnemy() and entity:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY ~= EntityFlag.FLAG_FRIENDLY) or entity.Type == EntityType.ENTITY_FIREPLACE then
-            entity:TakeDamage(IMPACTDAMAGE, 0, EntityRef(familiar), 1)
+        if not s:IsPlaying("Left") then
+            s:Play("Left", true)
         end
     end
 
+    if not familiar:GetData().StratSentryTarget then
+       s:Stop()
+    elseif familiar:GetData().StratSentryTarget and not s:IsPlaying() then
+        s:Play()
+    end
+
+end
+
+function Sentry:HandleAnimationEvents(familiar)
+    if familiar:GetSprite():IsEventTriggered("Impact") then
+        Sentry:LandingImpact(familiar)
+    end
+
+    if familiar:GetSprite():IsEventTriggered("PopLid") then
+        Sentry:PopLid(familiar)
+    end
+end
+
+function Sentry:LandingImpact(familiar)
+    local impactRadius = IMPACTRADIUS
+    local impactDamage = IMPACTDAMAGE
+    if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
+        impactRadius = impactRadius * 1.5
+        impactDamage = impactDamage * 2
+    end
+    --hitnearby enemies
+    local potentialTargets = Isaac.FindInRadius(familiar.Position, impactRadius, EntityPartition.ENEMY)
+    for _, entity in ipairs(potentialTargets) do
+        if (entity:IsVulnerableEnemy() and entity:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY ~= EntityFlag.FLAG_FRIENDLY) or entity.Type == EntityType.ENTITY_FIREPLACE then
+            entity:TakeDamage(impactDamage, 0, EntityRef(familiar), 1)
+        end
+    end
+
+    
+
     --Destroy grid if landed on
-    local index = Game():GetRoom():GetGridIndex(familiar.Position)
-    if index ~= -1 then
-        Game():GetRoom():DestroyGrid(index, false)
+    local gridTargets = MechUtil.Funcs:GetAllGridEntities(Game():GetRoom())
+    for index, value in ipairs(gridTargets) do
+        local dist = (value.Position - familiar.Position):Length()
+        if dist - MechUtil.GRID_TILE_SIZE <= impactRadius then
+            value:Destroy(false)
+        end
     end
     
     SFXManager():Play(SoundEffect.SOUND_FORESTBOSS_STOMPS)
@@ -86,17 +130,25 @@ function Familiar:LandingImpact(familiar)
     --Dust clouds
     for i=1,10 do 
         local dust = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DUST_CLOUD, 0, familiar.Position, familiar:GetDropRNG():RandomVector() * 5, familiar):ToEffect()
-        dust:SetTimeout(15)
+        dust:SetTimeout(25)
+        dust.SpriteScale = Vector(1.5, 1.5)
         dust.Rotation = familiar:GetDropRNG():RandomVector():GetAngleDegrees()
         dust.Color = Color(.85, .75, .61, .3)
     end
 
 end
 
-function Familiar:UpdateTarget(familiar)
+function Sentry:PopLid(familiar)
+    local lid = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.STRATAGEM_LID, 0, familiar.Position, familiar:GetDropRNG():RandomVector() * 3, familiar):ToEffect()
+    local dust = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DUST_CLOUD, 0, familiar.Position, Vector(0, 0), familiar):ToEffect()
+    dust:SetTimeout(25)
+    dust.SpriteScale = Vector(1.5, 1.5)
+end
+
+function Sentry:UpdateTarget(familiar)
     local data = familiar:GetData()
     if data.StratSentryTarget then
-        if not Familiar:MeetsTargetCriteria(data.StratSentryTarget) then
+        if not Sentry:MeetsTargetCriteria(familiar, data.StratSentryTarget) then
             data.StratSentryTarget = nil
         else
             return
@@ -107,7 +159,7 @@ function Familiar:UpdateTarget(familiar)
      local selectedTarget = nil
      local closestLen = nil
      for _, entity in ipairs(potentialTargets) do
-         if Familiar:MeetsTargetCriteria(entity) then
+         if Sentry:MeetsTargetCriteria(familiar, entity) then
              if not closestLen or (entity.Position - familiar.Position):LengthSquared() < closestLen then
                  closestLen = (entity.Position - familiar.Position):LengthSquared()
                  selectedTarget = entity
@@ -121,14 +173,44 @@ function Familiar:UpdateTarget(familiar)
 
 end
 
-function Familiar:MeetsTargetCriteria(entity)
-    if entity:IsVulnerableEnemy() and entity:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY ~= EntityFlag.FLAG_FRIENDLY then
+function Sentry:MeetsTargetCriteria(familiar, entity)
+    if entity:IsVulnerableEnemy() and not entity:IsInvincible() and  entity:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY ~= EntityFlag.FLAG_FRIENDLY then
+        
+        local sentryGrid = Game():GetRoom():GetGridIndex(familiar.Position)
+        local targetGrid = Game():GetRoom():GetGridIndex(entity.Position)
+
+        if sentryGrid == -1 or targetGrid == -1 then
+            return false
+        end
+
+        local gridsInPath = MechUtil.Funcs:GetGridsInPath(sentryGrid, targetGrid)
+
+        for index, value in ipairs(gridsInPath) do
+            if MechUtil.Funcs:IsSolidGrid(value) then
+                return false
+            end
+        end
+
         return true
     end
     return false
 end
 
-function Familiar:RotateTowardsTarget(familiar)
+function Sentry:RotateTowardsTarget(familiar)
+    --Rotate back to start after ammo gone
+    if familiar:GetData().StratSentryFiredShots and familiar:GetData().StratSentryFiredShots >= AMMOCOUNT then
+        local angleToTarget = (STARTAIMDIR):GetAngleDegrees()
+        local aimDir = familiar:GetData().StratSentryAimDir:GetAngleDegrees()
+        local diff = MechUtil.Funcs:GetAngleDifference(aimDir, angleToTarget)
+        local rotationAmount = diff
+        if math.abs(diff) > ROTATESPEED then
+            rotationAmount = MechUtil.Funcs:Sign(diff) * ROTATESPEED
+        end
+    
+        familiar:GetData().StratSentryAimDir =  familiar:GetData().StratSentryAimDir:Rotated(rotationAmount)
+        return
+    end
+
     local target = familiar:GetData().StratSentryTarget
     if not target then
        return
@@ -144,7 +226,20 @@ function Familiar:RotateTowardsTarget(familiar)
     familiar:GetData().StratSentryAimDir =  familiar:GetData().StratSentryAimDir:Rotated(rotationAmount)
 end
 
-function Familiar:FireAtTarget(familiar)
+function Sentry:CheckReturn(familiar)
+    if familiar:GetData().StratSentryFiredShots and familiar:GetData().StratSentryFiredShots >= AMMOCOUNT then
+        local angleToTarget = (STARTAIMDIR):GetAngleDegrees()
+        local aimDir = familiar:GetData().StratSentryAimDir:GetAngleDegrees()
+        local diff = MechUtil.Funcs:GetAngleDifference(aimDir, angleToTarget)
+
+        if math.abs(diff) < 10 then
+            familiar:GetSprite():Play("Returning", true)
+            familiar:GetData().StratSentryReturned = true
+        end
+    end
+end
+
+function Sentry:FireAtTarget(familiar)
     local data = familiar:GetData()
     
 
@@ -155,14 +250,32 @@ function Familiar:FireAtTarget(familiar)
        end
     end
 
+    if not data.StratSentryFiredShots then
+        data.StratSentryFiredShots = 0
+    end
+
     local timeSinceSalvoStart = Game():GetFrameCount() -  data.StratSentryLastBurstFrame
-    if data.StratSentryShootEnabled and  timeSinceSalvoStart < BURSTCOUNT * BURSTINTERVAL then
+    if data.StratSentryFiredShots < AMMOCOUNT and data.StratSentryTarget and data.StratSentryShootEnabled and  timeSinceSalvoStart < BURSTCOUNT * BURSTINTERVAL then
         if timeSinceSalvoStart % BURSTINTERVAL ~= 0 then
+            return nil
+        end
+        if math.abs(data.StratSentryAimDir:GetAngleDegrees() - (data.StratSentryTarget.Position - familiar.Position):GetAngleDegrees()) > 15 then
             return nil
         end
         --Fire a bullet this frame
         SFXManager():Play(SoundEffect.SOUND_GFUEL_GUNSHOT)
+        local angleSpread = (familiar:GetDropRNG():RandomFloat() * 10) - 5
+        local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, MechUtil.TearVariants.SENTRY_TEAR, 0, familiar.Position + (data.StratSentryAimDir * 40), data.StratSentryAimDir:Rotated(angleSpread) * 30, familiar):ToTear()
+        if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
+            tear.CollisionDamage = 2
+        else
+            tear.CollisionDamage = 1
+        end
+        tear.TearFlags = TearFlags.TEAR_PIERCING
+        tear:GetSprite():Play("RegularTear6")
+
+        data.StratSentryFiredShots = data.StratSentryFiredShots + 1
     end
 end
 
-return Familiar
+return Sentry
