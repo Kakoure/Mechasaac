@@ -128,11 +128,19 @@ MechUtil.EffectVarants = {
     MECHA_MISSILE_GTRAIL = Isaac.GetEntityVariantByName("Mecha Missile Glitched Trail Particle"),
     MECHA_MISSILE_GEXP = Isaac.GetEntityVariantByName("Mecha Missile Glitched Explosion"),
     STRATAGEM_LID = Isaac.GetEntityVariantByName("Stratagem Lid"),
+    STRATAGEM_RESUPPLY = Isaac.GetEntityVariantByName("Stratagem Resupply"),
 }
 
 MechUtil.EntitySubTypes = {
     MECHA_HARPOON_CHAIN = 565
 }
+
+
+MechUtil.PickupVariants = {
+    MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
+    STRATAGEM_RESUPPLY_CHEST = Isaac.GetEntityVariantByName("Stratagem Resupply Chest"),
+}
+
 
 --FamiliarVariants--
 MechUtil.FamiliarVariants = {
@@ -188,7 +196,8 @@ MechUtil.AnmPaths = {
     SOULBATTERYCONTAINER = "gfx/ui/mechasaac_soulBatteryContainer.anm2",
     SOULBATTERYCONTAINERCHARGE = "gfx/ui/mechasaac_soulBatteryContainerCharge.anm2",
     SOULBATTERYPIPS = "gfx/ui/mechasaac_soulBatteryPips.anm2",
-    STRATAGEMLASER = "gfx/stratagemLaser.anm2"
+    STRATAGEMLASER = "gfx/stratagemLaser.anm2",
+    STRATAGEMRESUPPLYCHEST = "gfx/stratagemResupply_chest.anm2",
 }
 
 --PngPaths--
@@ -381,6 +390,26 @@ MechUtil.Callbacks.POST_MECH_LASER = {}
 MechUtil.Callbacks.POST_MECH_MISSILE = {}
 MechUtil.Callbacks.POST_MECH_HARPOON = {}
 MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT = {}
+
+--Stolen from FF 
+MechUtil.GuppyEyeOffsets = {
+	[1] = {Vector(0, 4)},
+	[2] = {Vector(8, 4), Vector(-8, 4)},
+	[3] = {Vector(0, 8), Vector(-12, 0), Vector(12, 0)},
+	[4] = {Vector(0, 12), Vector(-12, 6), Vector(12, 6), Vector(0, 0)},
+	[5] = {Vector(0, 16), Vector(-9, 9), Vector(9, 9), Vector(-6, 0), Vector(6, 0)},
+	[6] = {Vector(-6, 16), Vector(6, 16), Vector(-9, 8), Vector(9, 8), Vector(-6, 0), Vector(6, 0)},
+	[7] = {Vector(-6, 16), Vector(6, 16), Vector(-12, 8), Vector(0, 8), Vector(12, 8), Vector(-6, 0), Vector(6, 0)},
+	[8] = {Vector(0, 16), Vector(9, 14), Vector(-9, 14), Vector(12, 8), Vector(-12, 8), Vector(9, 2), Vector(-9, 2), Vector(0,0)},
+	[9] = {Vector(-12, 16), Vector(0, 16), Vector(12, 16), Vector(-12, 8), Vector(0, 8), Vector(12, 8), Vector(-12, 0), Vector(0,0), Vector(12, 0)},
+	[10] ={Vector(-8, 16), Vector(0, 16), Vector(8, 16), Vector(-12, 8), Vector(-4, 8), Vector(4, 8), Vector(12, 8), Vector(-8, 0), Vector(0, 0), Vector(8, 0),},
+	[11] ={Vector(-12, 16), Vector(-4, 16), Vector(4, 16), Vector(12, 16), Vector(-8, 8), Vector(0, 8), Vector(8, 8), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0)},
+	[12] ={Vector(-12, 12), Vector(-4, 12), Vector(4, 12), Vector(12, 12), Vector(-12, 6), Vector(-4, 6), Vector(4, 6), Vector(12, 6), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0)},
+	[13] ={Vector(-6, 15), Vector(6, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-8, 0), Vector(0, 0), Vector(8, 0)},
+	[14] ={Vector(-8, 15), Vector(0, 15), Vector(8, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-8, 0), Vector(0, 0), Vector(8, 0)},
+	[15] ={Vector(-8, 15), Vector(0, 15), Vector(8, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0)},
+	[16] ={Vector(-12, 15), Vector(-4, 15), Vector(4, 15), Vector(12, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0)},
+}
 
 --Utility Functions--
 MechUtil.Funcs = {}
@@ -1055,7 +1084,10 @@ function MechUtil.Funcs:GetGridsInPath(startIndex, endIndex)
     local sy = (y0 < y1 and 1 or -1)
     local error = dx + dy
 
+
     while true do
+        local xInc = false
+        local yInc = false
         local nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0,y0))
         if nextGrid then
             table.insert(gridsInLine, nextGrid)
@@ -1070,6 +1102,7 @@ function MechUtil.Funcs:GetGridsInPath(startIndex, endIndex)
             end
             error = error + dy
             x0 = x0 + sx
+            xInc = true
         end
         if e2 <= dx then
             if y0 == y1 then
@@ -1077,7 +1110,22 @@ function MechUtil.Funcs:GetGridsInPath(startIndex, endIndex)
             end
             error = error + dx
             y0 = y0 + sy
+            yInc = true
         end
+
+        --prevent diagonals without thickness
+        if xInc and yInc then
+            nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0 - sx,y0))
+            if nextGrid then
+                table.insert(gridsInLine, nextGrid)
+            end
+
+            nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0,y0 - sy))
+            if nextGrid then
+                table.insert(gridsInLine, nextGrid)
+            end
+        end
+
     end
 
 

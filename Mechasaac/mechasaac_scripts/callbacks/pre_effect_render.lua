@@ -8,11 +8,11 @@ function PreEffectRender:init(mod)
 end
 
 
-function PreEffectRender:main(effect)
+function PreEffectRender:main(effect, offset)
 end
 
-function PreEffectRender:mainStratagemBall(effect)
-    StratagemBall:PreEffectRenderStratagemBall(effect)
+function PreEffectRender:mainStratagemBall(effect, offset)
+    StratagemBall:PreEffectRenderStratagemBall(effect, offset)
 end
 
 return PreEffectRender

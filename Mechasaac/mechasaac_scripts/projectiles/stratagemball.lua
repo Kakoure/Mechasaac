@@ -24,8 +24,8 @@ function StratagemBall:EvaluateCache(player, cacheFlag)
     StratagemBall:CheckStratagemFamiliars(player, cacheFlag)
 end
 
-function StratagemBall:PreEffectRenderStratagemBall(effect)
-    StratagemBall:RenderLaser(effect)
+function StratagemBall:PreEffectRenderStratagemBall(effect, offset)
+    StratagemBall:RenderLaser(effect, offset)
 end
 
 function StratagemBall:PostEffectInitStratagemBall(effect)
@@ -105,6 +105,11 @@ function StratagemBall:TriggerStratBallEffect(effect)
             
         end
 
+        if effect.SubType == MechUtil.StratagemBallSubtypes.RESUPPLY then
+            local resupply = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.STRATAGEM_RESUPPLY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
+            local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
+        end
+
     end
 end
 
@@ -118,7 +123,7 @@ function StratagemBall:Fall(effect)
 
     local gridCol = Game():GetRoom():GetGridCollisionAtPos(effect.Position)
     local floorLevel = -.001
-    if gridCol == GridCollisionClass.COLLISION_OBJECT or gridCol == GridCollisionClass.COLLISION_SOLID then
+    if gridCol == GridCollisionClass.COLLISION_OBJECT or gridCol == GridCollisionClass.COLLISION_SOLID or gridCol == GridCollisionClass.COLLISION_WALL then
         floorLevel = -10
     end
 
@@ -225,11 +230,11 @@ function StratagemBall:RenderTimer(effect)
     timerFont:DrawString(effect:GetData().StratBallTimerStr, screenPos.X - 50, screenPos.Y, textColor, 100, true)
 end
 
-function StratagemBall:RenderLaser(effect)
+function StratagemBall:RenderLaser(effect, offset)
     if not effect:GetData().StratBallLaserSprite or effect:GetData().StratBallEffectTriggered then
         return nil
     end
-    effect:GetData().StratBallLaserSprite:Render(Isaac.WorldToScreen(effect.Position) + Vector(.5, 0))
+    effect:GetData().StratBallLaserSprite:Render(Isaac.WorldToRenderPosition(effect.Position) + Vector(.5, 0) + offset) 
 end
 
 function StratagemBall:CheckStratagemFamiliars(player, cacheFlag) 

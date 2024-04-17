@@ -31,7 +31,7 @@ local COMMANDICONS = {
     RESUPPLY = "gfx/effects/StratagemMenu/ResupplyIcon.anm2",
     ORBITAL = "gfx/effects/StratagemMenu/OrbitalIcon.anm2",
     SENTRY = "gfx/effects/StratagemMenu/SentryIcon.anm2",
-    EAT = "gfx/effects/StratagemMenu/RoverIcon.anm2",
+    EAT = "gfx/effects/StratagemMenu/EATIcon.anm2",
 }
 
 local ARROWAMN = "gfx/effects/StratagemMenu/Arrow.anm2"

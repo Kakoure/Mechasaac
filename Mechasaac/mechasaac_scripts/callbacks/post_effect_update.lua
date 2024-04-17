@@ -6,6 +6,7 @@ local MechMissileGlitchExplosion = require("mechasaac_scripts.effects.mechmissil
 local StratagemBall = require("mechasaac_scripts.projectiles.stratagemball")
 local StratagemMissle = require("mechasaac_scripts.effects.stratagemmissile")
 local StratagemLid = require("mechasaac_scripts.effects.stratagemlid")
+local StratagemResupply = require("mechasaac_scripts.effects.stratagemresupply")
 
 function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.main)
@@ -15,6 +16,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainStratagemBall, MechUtil.EntityVariants.STRATAGEM_BALL)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainStratMissile, MechUtil.EntityVariants.STRATAGEM_MISSILE)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainStratLid, MechUtil.EffectVarants.STRATAGEM_LID)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainStratResupply, MechUtil.EffectVarants.STRATAGEM_RESUPPLY)
 end
 
 
@@ -43,6 +45,10 @@ end
 
 function PostEffectUpdate:mainStratLid(effect)
     StratagemLid:PostEffectUpdateStratLid(effect)
+end
+
+function PostEffectUpdate:mainStratResupply(effect)
+    StratagemResupply:PostEffectUpdateStratResupply(effect)
 end
 
 return PostEffectUpdate

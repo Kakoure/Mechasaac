@@ -1,7 +1,7 @@
 local PreNPCUpdate = {}
 local MechUtil = require("mechasaac_scripts.common")
 local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
-local MechRubble = require("mechasaac_scripts.npcs.mechrubble")
+local MechRubble = require("mechasaac_scripts.pickups.mechrubble")
 
 function PreNPCUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_PRE_NPC_UPDATE, PreNPCUpdate.main)

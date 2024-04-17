@@ -10,6 +10,9 @@ local BURSTCD = 30
 local ROTATESPEED = 10
 local AMMOCOUNT = 300
 
+local BASEDAMAGE = 1
+local DAMAGESCALING = .1
+
 
 --Callback Funcs--
 
@@ -36,6 +39,8 @@ function Sentry:SetupSentryParams(familiar)
     familiar:GetData().StratSentryAimDir = STARTAIMDIR
     familiar:GetData().StratSentryLastBurstFrame = Game():GetFrameCount()
     familiar:GetData().StratSentryReturned = false
+
+    familiar.Position = Game():GetRoom():GetClampedPosition(familiar.Position, 20)
 end
 
 function Sentry:UpdateSpriteDir(familiar)
@@ -130,6 +135,9 @@ function Sentry:LandingImpact(familiar)
     --Dust clouds
     for i=1,10 do 
         local dust = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DUST_CLOUD, 0, familiar.Position, familiar:GetDropRNG():RandomVector() * 5, familiar):ToEffect()
+        if dust == nil then
+            return
+        end
         dust:SetTimeout(25)
         dust.SpriteScale = Vector(1.5, 1.5)
         dust.Rotation = familiar:GetDropRNG():RandomVector():GetAngleDegrees()
@@ -141,6 +149,9 @@ end
 function Sentry:PopLid(familiar)
     local lid = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.STRATAGEM_LID, 0, familiar.Position, familiar:GetDropRNG():RandomVector() * 3, familiar):ToEffect()
     local dust = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DUST_CLOUD, 0, familiar.Position, Vector(0, 0), familiar):ToEffect()
+    if dust == nil then
+        return
+    end
     dust:SetTimeout(25)
     dust.SpriteScale = Vector(1.5, 1.5)
 end
@@ -263,13 +274,18 @@ function Sentry:FireAtTarget(familiar)
             return nil
         end
         --Fire a bullet this frame
-        SFXManager():Play(SoundEffect.SOUND_GFUEL_GUNSHOT)
+        SFXManager():Play(SoundEffect.SOUND_GFUEL_GUNSHOT_SMALL)
         local angleSpread = (familiar:GetDropRNG():RandomFloat() * 10) - 5
         local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, MechUtil.TearVariants.SENTRY_TEAR, 0, familiar.Position + (data.StratSentryAimDir * 40), data.StratSentryAimDir:Rotated(angleSpread) * 30, familiar):ToTear()
+        if tear == nil then
+            return
+        end
+
+        local tearDamage = BASEDAMAGE + (DAMAGESCALING * Game():GetLevel():GetAbsoluteStage())
         if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
-            tear.CollisionDamage = 2
+            tear.CollisionDamage = tearDamage * 2
         else
-            tear.CollisionDamage = 1
+            tear.CollisionDamage = tearDamage
         end
         tear.TearFlags = TearFlags.TEAR_PIERCING
         tear:GetSprite():Play("RegularTear6")

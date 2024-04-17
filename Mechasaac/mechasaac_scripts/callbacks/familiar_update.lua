@@ -3,7 +3,7 @@ local MechUtil = require("mechasaac_scripts.common")
 local Robobaby3test = require("mechasaac_scripts.items.robobaby3test")
 local MechaDrone = require("mechasaac_scripts.familiars.mechasupportdrone")
 local MechaDefenseDrone = require("mechasaac_scripts.familiars.mechadefensedrone")
-local MechRubble = require("mechasaac_scripts.npcs.mechrubble")
+local MechRubble = require("mechasaac_scripts.pickups.mechrubble")
 local MediaPlayer = require("mechasaac_scripts.items.mediaplayer")
 local StratagemSentry = require("mechasaac_scripts.familiars.stratagemsentry")
 
