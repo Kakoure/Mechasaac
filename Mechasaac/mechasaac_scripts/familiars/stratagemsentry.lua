@@ -252,7 +252,10 @@ end
 
 function Sentry:FireAtTarget(familiar)
     local data = familiar:GetData()
-    
+    local s = familiar:GetSprite()
+    if s:IsPlaying("Falling") or s:IsPlaying("Returning") then
+        return
+    end
 
     if Game():GetFrameCount() - data.StratSentryLastBurstFrame > BURSTCD then
        if data.StratSentryTarget and math.abs(MechUtil.Funcs:GetAngleDifference(data.StratSentryAimDir:GetAngleDegrees(), (data.StratSentryTarget.Position - familiar.Position):GetAngleDegrees())) < 10  then

@@ -1,6 +1,7 @@
 local PostTriggerCollectibleRemoved = {}
 local MechUtil = require("mechasaac_scripts.common")
 local StratagemResupplyChest = require("mechasaac_scripts.pickups.stratagemresupplychest")
+local EATSupplyChest = require("mechasaac_scripts.pickups.eatsupplychest")
 
 
 function PostTriggerCollectibleRemoved:init(mod)
@@ -11,6 +12,7 @@ end
 
 function PostTriggerCollectibleRemoved:main(player, collectible)
     StratagemResupplyChest:RegnerateMechChests()
+    EATSupplyChest:RegnerateMechChests()
 end
 
 

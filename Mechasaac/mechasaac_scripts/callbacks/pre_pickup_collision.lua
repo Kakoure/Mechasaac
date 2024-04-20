@@ -3,17 +3,23 @@ local MechUtil = require("mechasaac_scripts.common")
 local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local MechRubble = require("mechasaac_scripts.pickups.mechrubble")
 local StratagemResupplyChest = require("mechasaac_scripts.pickups.stratagemresupplychest")
+local EATSupplyChest = require("mechasaac_scripts.pickups.eatsupplychest")
 
 function PrePickupCollision:init(mod)
     mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.main)
     mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.mainHeart, PickupVariant.PICKUP_HEART)
     mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.mainRubble, MechUtil.PickupVariants.MECHA_RUBBLE)
     mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.mainStratChest, MechUtil.PickupVariants.STRATAGEM_RESUPPLY_CHEST)
+    mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.mainEATChest, MechUtil.PickupVariants.EAT_SUPPLY_CHEST)
 end
 
 
 function PrePickupCollision:main(pickup, collider, low)
-    local retVal = Mechasaac:PrePickupCollision(pickup, collider, low)
+    local retVal = MechUtil.CallBackFuncs:PrePickupCollision(pickup, collider, low)
+    if retVal ~= nil then
+        return retVal
+    end
+    retVal = Mechasaac:PrePickupCollision(pickup, collider, low)
     if retVal ~= nil then
         return retVal
     end
@@ -35,6 +41,13 @@ end
 
 function PrePickupCollision:mainStratChest(pickup, collider, low)
     local retVal = StratagemResupplyChest:PrePickupCollisionStratChest(pickup, collider, low)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function PrePickupCollision:mainEATChest(pickup, collider, low)
+    local retVal = EATSupplyChest:PrePickupCollisionEATChest(pickup, collider, low)
     if retVal ~= nil then
         return retVal
     end

@@ -85,7 +85,6 @@ function Item:ReturnSphereOnOtherUsage(player)
         Item:ReturnSphere(player)
         Item:ReturnActiveSphere(player)
     end
-    
 
 end
 
@@ -153,8 +152,9 @@ function Item:OnUseStratagem(collectibleID, rngObj, playerUsingItem, useFlags, a
 end
 
 function Item:UsingAnySphere(player)
-    return (player:GetData().Mechasaac_UsingStratagemBase or Item:UsingActiveSphere(player))
+    return player:GetData().Mechasaac_UsingStratagemBase or Item:UsingActiveSphere(player)
 end
+
 
 function Item:UsingActiveSphere(player)
     return (player:GetData().Mechasaac_UsingStratagemOrbital
@@ -193,6 +193,7 @@ function Item:IsHoldingSphere(player)
     or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREYELLOW) then
         return true
     end
+    return false
 end
 
 function Item:InitStratagemMenuData(playerDataId)

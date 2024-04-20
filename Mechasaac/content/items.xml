@@ -32,4 +32,5 @@
     <active id="30" name="Stratagem Sphere (Blue)"  description="Orbital Support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Blue.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <active id="31" name="Stratagem Sphere (Yellow)"  description="Orbital Support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Yellow.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <active id="32" name="Stratagem Sphere (Green)"  description="Orbital Support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Green.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <active id="33" name="EATItem"  description="Missile Time" maxcharges = "6" chargetype="normal" initcharge="6" gfx="EAT-17.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
 </items>

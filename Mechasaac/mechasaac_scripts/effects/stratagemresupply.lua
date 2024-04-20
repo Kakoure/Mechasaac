@@ -6,6 +6,7 @@ local IMPACTRADIUS = 40
 
 --Callback Funcs--
 function Resupply:PostEffectInitStratResupply(effect)
+    effect.Position = Game():GetRoom():GetClampedPosition(effect.Position, 20)
 end
 
 function Resupply:PostEffectUpdateStratResupply(effect)

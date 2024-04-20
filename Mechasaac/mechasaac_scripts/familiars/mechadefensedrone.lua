@@ -37,6 +37,16 @@ function DefenseDrone:PostMechSelfDestruct(player)
     for _, entity in ipairs(familiars) do
         local familiar = entity:ToFamiliar()
         if GetPtrHash(familiar.Player) == GetPtrHash(player) then
+            --DefenseDrone:BlowUp(familiar, player)
+        end
+    end
+end
+
+function DefenseDrone:PostCallMech(player)
+    local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, -1, false, false)
+    for _, entity in ipairs(familiars) do
+        local familiar = entity:ToFamiliar()
+        if GetPtrHash(familiar.Player) == GetPtrHash(player) then
             DefenseDrone:BlowUp(familiar, player)
         end
     end
@@ -62,7 +72,11 @@ function DefenseDrone:UpdateDronePos(drone)
     end
     local player = drone.Player
 
+
     if drone.SubType ~= 0 and drone.SubType ~= 11 then
+
+        
+
         drone.OrbitDistance = Vector(50, 50)
         drone.DepthOffset = -1
         drone.Velocity = drone:GetOrbitPosition(player.Position + player.Velocity) - drone.Position

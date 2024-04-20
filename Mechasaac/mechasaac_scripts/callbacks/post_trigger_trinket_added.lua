@@ -1,6 +1,7 @@
 local PostTriggerTrinketAdded = {}
 local MechUtil = require("mechasaac_scripts.common")
 local StratagemResupplyChest = require("mechasaac_scripts.pickups.stratagemresupplychest")
+local EATSupplyChest = require("mechasaac_scripts.pickups.eatsupplychest")
 
 
 function PostTriggerTrinketAdded:init(mod)
@@ -11,6 +12,7 @@ end
 
 function PostTriggerTrinketAdded:main(player, trinket, firstTime)
     StratagemResupplyChest:RegnerateMechChests()
+    EATSupplyChest:RegnerateMechChests()
 end
 
 

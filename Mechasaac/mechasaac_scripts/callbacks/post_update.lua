@@ -8,6 +8,7 @@ end
 
 
 function PostUpdate:main()
+    MechUtil.CallBackFuncs:PostUpdate()
     Mechasaac:PostUpdate()
 end
 

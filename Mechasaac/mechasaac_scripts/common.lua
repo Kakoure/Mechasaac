@@ -45,6 +45,7 @@ MechUtil.Items = {
     STRATAGEMSPHEREBLUE = Isaac.GetItemIdByName("Stratagem Sphere (Blue)"),
     STRATAGEMSPHEREYELLOW = Isaac.GetItemIdByName("Stratagem Sphere (Yellow)"),
     STRATAGEMSPHEREGREEN = Isaac.GetItemIdByName("Stratagem Sphere (Green)"),
+    EAT_17_ITEM =  Isaac.GetItemIdByName("EATItem"),
 }
 
 --Mech Card Upgrade Items--
@@ -123,24 +124,43 @@ MechUtil.EntityVariants = {
     STRATAGEM_MISSILE = Isaac.GetEntityVariantByName("Stratagem Missile"),
 }
 
+
 --EffectVariants--
 MechUtil.EffectVarants = {
     MECHA_MISSILE_GTRAIL = Isaac.GetEntityVariantByName("Mecha Missile Glitched Trail Particle"),
     MECHA_MISSILE_GEXP = Isaac.GetEntityVariantByName("Mecha Missile Glitched Explosion"),
     STRATAGEM_LID = Isaac.GetEntityVariantByName("Stratagem Lid"),
     STRATAGEM_RESUPPLY = Isaac.GetEntityVariantByName("Stratagem Resupply"),
+    EAT_SUPPLY = Isaac.GetEntityVariantByName("EAT Supply"),
 }
 
 MechUtil.EntitySubTypes = {
     MECHA_HARPOON_CHAIN = 565
 }
 
+MechUtil.BombVariants = {
+    MECHA_MISSILE = Isaac.GetEntityVariantByName("Mecha Missile"),
+    EAT_MISSILE = Isaac.GetEntityVariantByName("EAT Missile"),
+}
+
 
 MechUtil.PickupVariants = {
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
     STRATAGEM_RESUPPLY_CHEST = Isaac.GetEntityVariantByName("Stratagem Resupply Chest"),
+    EAT_SUPPLY_CHEST = Isaac.GetEntityVariantByName("EAT Supply Chest"),
+    EAT_17 = Isaac.GetEntityVariantByName("EAT-17"),
 }
 
+MechUtil.CardSubTypes = {
+    EAT_17 = Isaac.GetCardIdByName("EAT-17"),
+    EXAT_17 = Isaac.GetCardIdByName("ExAT-17"),
+}
+
+--For unique pickup sound
+MechUtil.CardObjects = {
+    EAT_17 = Isaac.GetCardIdByName("EAT-17"),
+    EXAT_17 = Isaac.GetCardIdByName("ExAT-17"),
+}
 
 --FamiliarVariants--
 MechUtil.FamiliarVariants = {
@@ -174,6 +194,7 @@ MechUtil.SFX = {
     MINILAND = Isaac.GetSoundIdByName("mini_land"),
     INSCRYPTGLITCH = Isaac.GetSoundIdByName("inscrypt_glitch"),
     INSCRYPTGLITCHFIRE = Isaac.GetSoundIdByName("inscrypt_glitch_fire"),
+    GUNLOAD = Isaac.GetSoundIdByName("gun_load"),
 }
 
 --anm2Paths--
@@ -221,7 +242,9 @@ MechUtil.ImagePaths = {
     STRATAGEMBALLGREEN = "gfx/effects/StratagemBall/stratagemball green.png",
     STRATAGEMBALLYELLOW = "gfx/effects/StratagemBall/stratagemball yellow.png",
     POWERCORE = "gfx/items/collectibles/power_core.png",
-    SENTRYTEAR = "gfx/sentry_tears.png"
+    SENTRYTEAR = "gfx/sentry_tears.png",
+    EAT_17_ITEM = "gfx/items/collectibles/EAT-17.png",
+    EATGIB = "gfx/effects/EatGib.png",
 }
 
 MechUtil.WhiteList = {}
@@ -385,6 +408,7 @@ MechUtil.HARPOON_CD = 30
 MechUtil.SHOTSPEEDVELMULT = 7.5
 
 MechUtil.Callbacks = {}
+MechUtil.Callbacks.POST_CALL_MECH = {}
 MechUtil.Callbacks.POST_MECH_DOUBLETAP = {}
 MechUtil.Callbacks.POST_MECH_LASER = {}
 MechUtil.Callbacks.POST_MECH_MISSILE = {}
@@ -1128,7 +1152,6 @@ function MechUtil.Funcs:GetGridsInPath(startIndex, endIndex)
 
     end
 
-
     return gridsInLine
 end
 
@@ -1151,12 +1174,47 @@ function MechUtil.Funcs:IsSolidGrid(gridEntity)
     return false
 end
 
+function MechUtil.Funcs:Contains(table, item)
+    for key, value in pairs(table) do
+        if value == item then
+            return true
+        end
+    end 
+    return false
+end
+
+
+function MechUtil.Funcs:QueueObjectPickupSoundReplacement(pickup, collider, low)
+    if collider.Type == 1 and MechUtil.Funcs:Contains(MechUtil.CardObjects, pickup.SubType) then
+		if collider:ToPlayer():CanPickupItem() and not collider:ToPlayer():IsHoldingItem() then
+			MechUtil.ReplaceObjectPickupSound = true
+		end
+	end
+end
+
+function MechUtil.Funcs:ReplaceObjectPickupSound()
+	if MechUtil.ReplaceObjectPickupSound then
+		MechUtil.ReplaceObjectPickupSound = false
+		if SFXManager():IsPlaying(SoundEffect.SOUND_BOOK_PAGE_TURN_12) then
+			SFXManager():Play(SoundEffect.SOUND_SHELLGAME, 1, 0, false, 1)
+			SFXManager():Stop(SoundEffect.SOUND_BOOK_PAGE_TURN_12)
+		end
+	end
+end
+
 --Callback Funcs--
 function MechUtil.CallBackFuncs:PostRender()
     mouseLastFrame = mouseThisFrame
     mouseThisFrame = Input.IsMouseBtnPressed(Mouse.MOUSE_BUTTON_1)
 end
 
+function MechUtil.CallBackFuncs:PostUpdate()
+    MechUtil.Funcs:ReplaceObjectPickupSound()
+end
+
+function MechUtil.CallBackFuncs:PrePickupCollision(pickup, collider, low)
+    MechUtil.Funcs:QueueObjectPickupSoundReplacement(pickup, collider, low)
+end
 
 
 return MechUtil

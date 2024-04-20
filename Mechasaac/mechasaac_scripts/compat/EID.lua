@@ -64,6 +64,12 @@ function EIDCompat:init(mod)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
     EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")
     
+    --Pickups
+    local eatIcon = Sprite()
+	eatIcon:Load("gfx/EAT-17.anm2", true)
+	EID:addIcon("Card"..MechUtil.CardSubTypes.EAT_17, "EID", 0, 8, 8, 0, 2, eatIcon)
+    EID:addCard(MechUtil.CardSubTypes.EAT_17, "The next shot fired fires a high-damage missile in the shot direction")
+
     
     --Modifiers
     local function ModInventoryCondition(descObj)

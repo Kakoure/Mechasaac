@@ -1,5 +1,5 @@
 <AnimatedActor>
-	<Info CreatedBy="" CreatedOn="2/9/2024 10:13:26 AM" Version="88" Fps="30"/>
+	<Info CreatedBy="" CreatedOn="4/19/2024 11:07:12 PM" Version="95" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="controls_mecha.png" Id="0"/>
@@ -26,7 +26,7 @@
 			</RootAnimation>
 			<LayerAnimations>
 				<LayerAnimation LayerId="0" Visible="true">
-					<Frame XPosition="0" YPosition="0" XPivot="162" YPivot="60" XCrop="0" YCrop="96" Width="325" Height="96" XScale="100" YScale="100" Delay="1" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
+					<Frame XPosition="0" YPosition="0" XPivot="162" YPivot="115" XCrop="0" YCrop="90" Width="325" Height="240" XScale="100" YScale="100" Delay="1" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
 				</LayerAnimation>
 			</LayerAnimations>
 			<NullAnimations>
@@ -41,10 +41,12 @@
 				</NullAnimation>
 				<NullAnimation NullId="3" Visible="true"/>
 				<NullAnimation NullId="4" Visible="true">
-					<Frame XPosition="128" YPosition="31" XScale="100" YScale="100" Delay="1" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
+					<Frame XPosition="128" YPosition="-15" XScale="100" YScale="100" Delay="1" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
 				</NullAnimation>
 				<NullAnimation NullId="5" Visible="true"/>
-				<NullAnimation NullId="6" Visible="true"/>
+				<NullAnimation NullId="6" Visible="true">
+					<Frame XPosition="128" YPosition="66" XScale="100" YScale="100" Delay="1" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
+				</NullAnimation>
 				<NullAnimation NullId="7" Visible="true"/>
 			</NullAnimations>
 			<Triggers/>

@@ -7,6 +7,7 @@ local MechRubble = require("mechasaac_scripts.pickups.mechrubble")
 local MediaPlayer = require("mechasaac_scripts.items.mediaplayer")
 local PowerCore = require("mechasaac_scripts.items.powercore")
 local StratagemSphere = require("mechasaac_scripts.items.stratagemsphere")
+local EAT17 = require("mechasaac_scripts.pickups.eat17")
 
 
 function EntityTakeDmg:init(mod)
@@ -32,6 +33,10 @@ function EntityTakeDmg:main(entity, amount, damageFlags, source, countdownframes
         return retVal
     end
     retVal = StratagemSphere:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
+    retVal = EAT17:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end

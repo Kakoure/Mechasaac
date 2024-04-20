@@ -34,7 +34,10 @@ local dropInfo = {}
 --Callback Funcs--
 function Resupply:PostPickupInitStratChest(pickup)
     Resupply:InitDrops(pickup)
-    pickup:AddEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
+    if pickup.SubType == ChestSubType.CHEST_OPENED then
+        pickup:Remove()
+    end
+    
 end
 
 function Resupply:PostPickupUpdateStratChest(pickup)
@@ -218,7 +221,7 @@ function Resupply:OpenChest(pickup)
     end
 
     pickup:GetSprite():Play("Open", true)
-    SFXManager():Play(SoundEffect.SOUND_CHEST_OPEN)
+    SFXManager():Play(MechUtil.SFX.GUNLOAD, 1.3)
     pickup.EntityCollisionClass = EntityCollisionClass.ENTCOLL_NONE
     pickup.SubType = ChestSubType.CHEST_OPENED
 end

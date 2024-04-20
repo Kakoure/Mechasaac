@@ -11,6 +11,7 @@ function MechCore:init()
     }
 
     local CallbacksToLoad = {
+        "(custom)post_call_mech",
         "(custom)post_mech_doubletap",
         "(custom)post_mech_harpoon",
         "(custom)post_mech_laser",

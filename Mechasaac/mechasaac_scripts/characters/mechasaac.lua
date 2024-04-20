@@ -1322,11 +1322,15 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         mechLandingTriggered[playerDataId] = false
         playerUsingItem:PlayExtraAnimation("CallMech")
         playerUsingItem:DischargeActiveItem(ActiveSlot.SLOT_POCKET)
+        Isaac.RunCallback(MechUtil.Callbacks.POST_CALL_MECH, playerUsingItem)
         return {Discharge = false, Remove = false, ShowAnim = false} -- Dont discharge to hopefully prevent shenanegains with items that have effects based on active charge amount (cough cough excelsior with hundreds of fireworks)
     end
 end
 
 function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if playerUsingItem:GetPlayerType() ~= MechUtil.Players.MECHA and playerUsingItem:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return {Discharge = false, Remove = false, ShowAnim = false}
+    end
     --Pocket as Mechasaac
     --Throwable item logic from Aeronaut
     local playerDataId = MechUtil.Funcs:GetPlayerID(playerUsingItem)
