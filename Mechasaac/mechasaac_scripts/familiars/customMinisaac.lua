@@ -11,13 +11,14 @@ local PUSH_RADIUS = 13
 local GLOBAL_SPEED_MOD = 2
 local AGGRO_RADIUS = 150
 local STRAFE_MIN_DISTANCE = 60
-local STRAFE_RANGE = 40
+local STRAFE_RANGE = 20
 local STRAFE_SPEED = .25
 
 local STATES = {
     SPAWN = "Spawning",
     IDLE = "Idle",
     AGGRO = "Aggro",
+    INTERACT = "Interact"
 }
 
 --Callback Funcs--
@@ -49,6 +50,9 @@ function CustomMini:PostNewRoom()
     local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
     for key, value in pairs(minisaacs) do
         local minisaac = value:ToFamiliar()
+        local data = minisaac:GetData()
+        data.CustomMini_State = STATES.IDLE
+        data.CustomMini_Target = nil
         CustomMini:OnRoomEnter(minisaac)
     end
 end
@@ -68,6 +72,7 @@ function CustomMini:PostNewLevel()
    
 end
 
+
 function CustomMini:PreSpawnCleanAward(rng, spawnPos)
     local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
     local room = Game():GetRoom()
@@ -76,6 +81,18 @@ function CustomMini:PreSpawnCleanAward(rng, spawnPos)
         if room:GetType() == RoomType.ROOM_BOSS and minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
             Isaac.CreateTimer(function() CustomMini:DiceCheck(minisaac) end, 5, 1, false)
         end
+
+        if minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then
+            CustomMini:YumCheck(minisaac)
+        end
+    end
+end
+
+function CustomMini:UseItemYumHeart(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    --Heal 1 on yum heart usage
+    local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1 ,false , false)
+    for miniKey, minisaac in pairs(minisaacs) do
+        minisaac:AddHealth(1)
     end
 end
 
@@ -89,6 +106,14 @@ function CustomMini:SetupMinisaacAnim(familiar)
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_ISAAC, true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_MAGGIE, true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.CAIN then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_CAIN, true)
     end
 
 end
@@ -119,8 +144,19 @@ function CustomMini:SetUpSpawnParams(familiar)
     end
     
 
-    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.HELLDIVER then
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then
+        familiar.MaxHitPoints = familiar.MaxHitPoints + 2
+        familiar.HitPoints = familiar.MaxHitPoints
 
+        data.CustomMini_Speed = .85
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.CAIN then
+        familiar.MaxHitPoints = familiar.MaxHitPoints - 2
+        familiar.HitPoints = familiar.MaxHitPoints
+
+        data.CustomMini_Damage = 2.4
+        data.CustomMini_Speed = 1.3
     end
 
 end
@@ -394,6 +430,39 @@ function CustomMini:HandleState(familiar)
             data.CustomMini_TargetedTS = Game():GetFrameCount()
         end
 
+
+
+        --Check for interactables
+        if familiar.SubType == MechUtil.CustomMinisaacSubTypes.CAIN then
+
+            local potentialTargets = Isaac.FindInRadius(familiar.Position, 1000, EntityPartition.PICKUP)
+            local chosenTarget = nil
+            local closestLen = nil
+            for _, entity in ipairs(potentialTargets) do
+                local pickup = entity:ToPickup()
+                if pickup and pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST and pickup.SubType == ChestSubType.CHEST_CLOSED then
+
+                    local pathFind = familiar:GetPathFinder()
+                    if pathFind:HasPathToPos(entity.Position) then
+                        if not closestLen or (entity.Position - familiar.Position):LengthSquared() < closestLen then
+                            closestLen = (entity.Position - familiar.Position):LengthSquared()
+                            chosenTarget = entity
+                        end
+                    end
+
+                    
+                end
+            end
+
+            if chosenTarget then
+                data.CustomMini_State = STATES.INTERACT
+                data.CustomMini_Target = chosenTarget
+                data.CustomMini_TargetedTS = Game():GetFrameCount()
+            end
+
+        end
+
+
         return
     end
 
@@ -420,7 +489,26 @@ function CustomMini:HandleState(familiar)
             CustomMini:ShootTear(familiar, shootVect)
         end
 
+    end
 
+    if state == STATES.INTERACT then
+        --Check target validity
+        if not data.CustomMini_Target or not data.CustomMini_Target:Exists() or not data.CustomMini_Target:ToPickup() or not data.CustomMini_Target.Variant == PickupVariant.PICKUP_LOCKEDCHEST or not data.CustomMini_Target:ToPickup().SubType == ChestSubType.CHEST_OPENED then
+            data.CustomMini_State = STATES.IDLE
+            data.CustomMini_Target = nil
+            return
+        end
+
+        local pathFind = familiar:GetPathFinder()
+        if not pathFind:HasPathToPos(data.CustomMini_Target.Position) then
+            data.CustomMini_State = STATES.IDLE
+            data.CustomMini_Target = nil
+            return
+        end
+
+        data.CustomMini_TargetPos = data.CustomMini_Target.Position
+        CustomMini:PaperClipCheck(familiar)
+        
     end
 
 end
@@ -444,7 +532,7 @@ function CustomMini:ShootTear(familiar, dir)
         tear.TearFlags = TearFlags.TEAR_PIERCING
         tear.Scale = 0.5
         tear.Height = -6
-        tear.FallingSpeed = tear.FallingSpeed - .25
+        tear.FallingSpeed = tear.FallingSpeed - .6
         tear:GetSprite():Play("RegularTear6")
         tear:GetData().CustomMini_FiredThis = true
     else
@@ -461,7 +549,7 @@ function CustomMini:ShootTear(familiar, dir)
         end
         tear.Scale = 0.5
         tear.Height = -6
-        tear.FallingSpeed = tear.FallingSpeed - .25
+        tear.FallingSpeed = tear.FallingSpeed - .4
         tear:GetData().CustomMini_FiredThis = true
     end
 
@@ -572,5 +660,69 @@ function CustomMini:DiceCheck(familiar)
     end
 
 end
+
+function CustomMini:YumCheck(familiar)
+    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then
+        return
+    end
+
+    local data = familiar:GetData()
+
+    if data.CustomMini_PlayingExtraAnim then
+        return
+    end
+
+    if familiar:GetDropRNG():RandomFloat() < .25 then
+        data.CustomMini_PlayingExtraAnim = true
+        familiar:GetSprite():Play("UseItem")
+        familiar:AddHealth(2)
+
+        local playerList = MechUtil.Funcs:GetPlayerList()
+        for i = 0, #playerList do
+            local player = playerList[i]
+            player:AddHearts(1)
+        end
+
+        local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1 ,false , false)
+        for miniKey, minisaac in pairs(minisaacs) do
+            if GetPtrHash(minisaac) ~= GetPtrHash(familiar) then
+                minisaac:AddHealth(1)
+            end
+        end
+
+        SFXManager():Play(SoundEffect.SOUND_VAMP_GULP)
+    end
+
+end
+
+function CustomMini:PaperClipCheck(familiar)
+    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.CAIN then
+        return
+    end
+  
+
+    local data = familiar:GetData()
+
+    if not data.CustomMini_Target then
+        return
+    end
+
+    local pickup = data.CustomMini_Target:ToPickup()
+
+    if not pickup or not pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or not pickup.SubType == ChestSubType.CHEST_CLOSED then
+        return
+    end
+
+    local distance = (familiar.Position - data.CustomMini_Target.Position):Length()
+
+    if distance < PUSH_RADIUS then
+        local player = familiar.SpawnerEntity:ToPlayer()
+        pickup:TryOpenChest(player)
+        data.CustomMini_State = STATES.IDLE
+        data.CustomMini_Target = nil
+    end
+    
+end
+
 
 return CustomMini

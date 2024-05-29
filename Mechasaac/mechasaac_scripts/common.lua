@@ -190,6 +190,8 @@ MechUtil.StratagemBallSubtypes = {
 MechUtil.CustomMinisaacSubTypes = {
     HELLDIVER = 1,
     ISAAC = 2,
+    MAGGIE = 3,
+    CAIN = 4,
 }
 
 --SFX--
@@ -229,6 +231,8 @@ MechUtil.AnmPaths = {
     STRATAGEMRESUPPLYCHEST = "gfx/stratagemResupply_chest.anm2",
     CUSTOM_MINISAAC_HELLDIVER = "gfx/familiars/customMinisaac/minisaacHelldiver.anm2",
     CUSTOM_MINISAAC_ISAAC = "gfx/familiars/customMinisaac/minisaacIsaac.anm2",
+    CUSTOM_MINISAAC_MAGGIE = "gfx/familiars/customMinisaac/minisaacMaggie.anm2",
+    CUSTOM_MINISAAC_CAIN = "gfx/familiars/customMinisaac/minisaacCain.anm2",
 }
 
 --PngPaths--

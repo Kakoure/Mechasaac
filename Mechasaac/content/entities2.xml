@@ -61,6 +61,6 @@
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
   <entity anm2path="items/pick ups/bombs/eatMissile.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="6" collisionRadius="10" friction="1" id="4" name="EAT Missile" numGridCollisionPoints="12" shadowSize="17" stageHP="0" />
-  <entity anm2path="familiars/customMinisaac/minisaacBase.anm2" baseHP="4" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="13" friction="1" id="3" name="Minisaac (MechasaacCustom)" numGridCollisionPoints="12" shadowSize="10" stageHP="0" tags="cansacrifice" customtags="familiarcantakedamage familiarblockprojectiles"/>
+  <entity anm2path="familiars/customMinisaac/minisaacBase.anm2" baseHP="6" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="13" friction="1" id="3" name="Minisaac (MechasaacCustom)" numGridCollisionPoints="12" shadowSize="10" stageHP="0" tags="cansacrifice" customtags="familiarcantakedamage familiarblockprojectiles"/>
 
 </entities>

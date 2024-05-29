@@ -1,5 +1,5 @@
 <AnimatedActor>
-	<Info CreatedBy="trtv" CreatedOn="5/28/2024 11:13:51 PM" Version="9" Fps="30"/>
+	<Info CreatedBy="trtv" CreatedOn="5/29/2024 12:51:30 PM" Version="10" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="minisaacIsaac.png" Id="0"/>

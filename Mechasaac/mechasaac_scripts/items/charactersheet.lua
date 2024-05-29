@@ -4,6 +4,8 @@ local Item = {}
 
 local validMinisaacs = {
     MechUtil.CustomMinisaacSubTypes.ISAAC,
+    MechUtil.CustomMinisaacSubTypes.MAGGIE,
+    MechUtil.CustomMinisaacSubTypes.CAIN,
 }
 
 --Callback Funcs--
