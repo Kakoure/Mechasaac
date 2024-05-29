@@ -46,6 +46,7 @@ MechUtil.Items = {
     STRATAGEMSPHEREYELLOW = Isaac.GetItemIdByName("Stratagem Sphere (Yellow)"),
     STRATAGEMSPHEREGREEN = Isaac.GetItemIdByName("Stratagem Sphere (Green)"),
     EAT_17_ITEM =  Isaac.GetItemIdByName("EATItem"),
+    CHARACTERSHEET = Isaac.GetItemIdByName("Character Sheet"),
 }
 
 --Mech Card Upgrade Items--
@@ -188,6 +189,7 @@ MechUtil.StratagemBallSubtypes = {
 
 MechUtil.CustomMinisaacSubTypes = {
     HELLDIVER = 1,
+    ISAAC = 2,
 }
 
 --SFX--
@@ -225,7 +227,8 @@ MechUtil.AnmPaths = {
     SOULBATTERYPIPS = "gfx/ui/mechasaac_soulBatteryPips.anm2",
     STRATAGEMLASER = "gfx/stratagemLaser.anm2",
     STRATAGEMRESUPPLYCHEST = "gfx/stratagemResupply_chest.anm2",
-    CUSTOM_MINISAAC_HELLDIVER = "gfx/familiars/customMinisaac/minisaacHelldiver.anm2"
+    CUSTOM_MINISAAC_HELLDIVER = "gfx/familiars/customMinisaac/minisaacHelldiver.anm2",
+    CUSTOM_MINISAAC_ISAAC = "gfx/familiars/customMinisaac/minisaacIsaac.anm2",
 }
 
 --PngPaths--

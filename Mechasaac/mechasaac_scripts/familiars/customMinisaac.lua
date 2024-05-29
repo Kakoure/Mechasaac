@@ -1,4 +1,5 @@
 local MechUtil = require("mechasaac_scripts.common")
+local SaveManager = require("mechasaac_scripts.util.save_manager")
 
 local CustomMini = {}
 
@@ -8,7 +9,7 @@ local DISTANCE_STOP_FOLLOW = 40
 local PUSH_POWER = 1
 local PUSH_RADIUS = 13
 local GLOBAL_SPEED_MOD = 2
-local AGGRO_RADIUS = 125
+local AGGRO_RADIUS = 150
 local STRAFE_MIN_DISTANCE = 60
 local STRAFE_RANGE = 40
 local STRAFE_SPEED = .25
@@ -31,6 +32,7 @@ function CustomMini:FamiliarUpdateCustomMini(familiar)
     familiar:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
     CustomMini:HandleState(familiar)
     CustomMini:HeadTowardsTargetPos(familiar)
+    CustomMini:HandleAnimationEvents(familiar)
     CustomMini:HandleAnimationTransitions(familiar)
     CustomMini:HandleBodyAnimation(familiar)
     CustomMini:HandleHeadAnimation(familiar)
@@ -43,12 +45,50 @@ function  CustomMini:FamiliarRenderCustomMini(familiar, renderOffset)
 
 end
 
+function CustomMini:PostNewRoom()
+    local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
+    for key, value in pairs(minisaacs) do
+        local minisaac = value:ToFamiliar()
+        CustomMini:OnRoomEnter(minisaac)
+    end
+end
+
+function CustomMini:PostNewLevel()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+        local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+        local runData = SaveManager.GetRunSave(player)
+        if not runData then
+            runData = {}
+        end
+        runData.minisaacDiceCheckedRooms = {}
+    end
+   
+end
+
+function CustomMini:PreSpawnCleanAward(rng, spawnPos)
+    local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
+    local room = Game():GetRoom()
+    for key, value in pairs(minisaacs) do
+        local minisaac = value:ToFamiliar()
+        if room:GetType() == RoomType.ROOM_BOSS and minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
+            Isaac.CreateTimer(function() CustomMini:DiceCheck(minisaac) end, 5, 1, false)
+        end
+    end
+end
+
 --Familiar Funcs--
 
 function CustomMini:SetupMinisaacAnim(familiar)
     local s = familiar:GetSprite()
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.HELLDIVER then
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_HELLDIVER, true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_ISAAC, true)
     end
 
 end
@@ -63,7 +103,7 @@ function CustomMini:SetUpSpawnParams(familiar)
     data.CustomMini_LastFiredFrame = 0
     data.CustomMini_MaxFireDelay = 12
     data.CustomMini_Speed = 1
-    data.CustomMini_Damage = 3
+    data.CustomMini_Damage = 2
     data.CustomMini_State = STATES.SPAWN
     data.CustomMini_Target = nil
     data.CustomMini_TargetPos = nil
@@ -73,6 +113,7 @@ function CustomMini:SetUpSpawnParams(familiar)
         local spawnPlayer = familiar.SpawnerEntity:ToPlayer()
         if spawnPlayer and spawnPlayer:IsFlying() then
             data.CustomMini_Flying = true
+            familiar.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
             familiar.SpriteOffset = Vector(0, -5)
         end
     end
@@ -84,6 +125,13 @@ function CustomMini:SetUpSpawnParams(familiar)
 
 end
 
+function CustomMini:HandleAnimationEvents(familiar)
+    local s = familiar:GetSprite()
+    local data = familiar:GetData()
+    if s:IsEventTriggered("Land") then
+        SFXManager():Play(SoundEffect.SOUND_MEAT_JUMPS)
+    end
+end
 
 function CustomMini:HandleAnimationTransitions(familiar)
     local s = familiar:GetSprite()
@@ -97,12 +145,20 @@ function CustomMini:HandleAnimationTransitions(familiar)
         
     end
 
-    if s:IsFinished("Transform") then
+    if s:IsFinished("Transform") or s:IsFinished("TransformFlying") then
         data.CustomMini_PlayingExtraAnim = false
         familiar:SetInvincible(false)
         data.CustomMini_State = STATES.IDLE
-        s:Play("WalkDown", true)
+        if data.CustomMini_Flying then
+            s:Play("FlyDown", true)
+        else
+            s:Play("WalkDown", true)
+        end
         s:PlayOverlay("HeadDown", true)
+    end
+
+    if s:IsFinished("UseItem") then
+        data.CustomMini_PlayingExtraAnim = false
     end
 end
 
@@ -143,8 +199,11 @@ function CustomMini:HandleBodyAnimation(familiar)
             end
         end 
 
-        s:SetFrame(0)
-        s:Stop(false)
+       
+        if not data.CustomMini_Flying then
+            s:SetFrame(0)
+            s:Stop(false)
+        end
         return
     end
 
@@ -223,6 +282,7 @@ function CustomMini:HandleHeadAnimation(familiar)
     local currentAnim = s:GetOverlayAnimation()
 
     if data.CustomMini_PlayingExtraAnim then
+        s:RemoveOverlay()
         return
     end
 
@@ -355,7 +415,8 @@ function CustomMini:HandleState(familiar)
         --Shoot
         local timePassedShoot = Game():GetFrameCount() - data.CustomMini_LastFiredFrame
         if timePassedShoot >= data.CustomMini_MaxFireDelay then
-            local shootVect = -dirFromTarget:Normalized()
+            --local shootVect = -dirFromTarget:Normalized()
+            local shootVect = -dirVect
             CustomMini:ShootTear(familiar, shootVect)
         end
 
@@ -382,6 +443,8 @@ function CustomMini:ShootTear(familiar, dir)
         end
         tear.TearFlags = TearFlags.TEAR_PIERCING
         tear.Scale = 0.5
+        tear.Height = -6
+        tear.FallingSpeed = tear.FallingSpeed - .25
         tear:GetSprite():Play("RegularTear6")
         tear:GetData().CustomMini_FiredThis = true
     else
@@ -397,6 +460,8 @@ function CustomMini:ShootTear(familiar, dir)
             tear.CollisionDamage = tearDamage
         end
         tear.Scale = 0.5
+        tear.Height = -6
+        tear.FallingSpeed = tear.FallingSpeed - .25
         tear:GetData().CustomMini_FiredThis = true
     end
 
@@ -458,6 +523,54 @@ function CustomMini:SetupFirstFrameParamsCustomMiniTear(tear)
         return
     end
     tear:ResetSpriteScale()
+end
+
+function CustomMini:OnRoomEnter(familiar)
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
+       if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE or  Game():GetRoom():GetType() == RoomType.ROOM_PLANETARIUM or Game():GetRoom():GetType() == RoomType.ROOM_DEVIL or Game():GetRoom():GetType() == RoomType.ROOM_ANGEL then
+        CustomMini:DiceCheck(familiar)
+       end
+    end
+
+end
+
+function CustomMini:DiceCheck(familiar)
+    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
+        return
+    end
+    local data = familiar:GetData()
+
+    if data.CustomMini_PlayingExtraAnim then
+        return
+    end
+
+
+    local level = Game():GetLevel()
+    local player = familiar.SpawnerEntity:ToPlayer()
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+    end
+    if not runData.minisaacDiceCheckedRooms then
+        runData.minisaacDiceCheckedRooms = {}
+    end
+
+
+    for index, value in ipairs(runData.minisaacDiceCheckedRooms) do
+        if level:GetCurrentRoomIndex() == value then
+            return
+        end
+    end
+
+    table.insert(runData.minisaacDiceCheckedRooms, level:GetCurrentRoomIndex())
+
+    if familiar:GetDropRNG():RandomFloat() > .5 then
+        data.CustomMini_PlayingExtraAnim = true
+        familiar:GetSprite():Play("UseItem")
+        player:UseCard(Card.CARD_SOUL_ISAAC, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+        SFXManager():Play(SoundEffect.SOUND_SHELLGAME)
+    end
+
 end
 
 return CustomMini

@@ -6,6 +6,8 @@ local StratagemSphere = require("mechasaac_scripts.items.stratagemsphere")
 local StratagemBall = require("mechasaac_scripts.projectiles.stratagemball")
 local EATMissile = require("mechasaac_scripts.projectiles.eatmissile")
 local EAT17 = require("mechasaac_scripts.pickups.eat17")
+local CharacterSheet = require("mechasaac_scripts.items.charactersheet")
+local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 
 
 
@@ -21,6 +23,8 @@ function PostNewRoom:main()
    StratagemBall:PostNewRoom()
    EATMissile:PostNewRoom()
    EAT17:PostNewRoom()
+   CharacterSheet:PostNewRoom()
+   CustomMini:PostNewRoom()
 end
 
 

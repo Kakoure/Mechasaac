@@ -1,0 +1,66 @@
+local MechUtil = require("mechasaac_scripts.common")
+local Item = {}
+
+
+local validMinisaacs = {
+    MechUtil.CustomMinisaacSubTypes.ISAAC,
+}
+
+--Callback Funcs--
+function Item:PostAddCollectibleCharacterSheet(type, charge, firstTime, slot, varData, player)
+    player:AddCacheFlags(CacheFlag.CACHE_FAMILIARS)
+    player:EvaluateItems()
+end
+
+function Item:EvaluateCache(player, cacheFlag)
+    if cacheFlag & CacheFlag.CACHE_FAMILIARS == CacheFlag.CACHE_FAMILIARS then
+        Item:SpawnMinisaacs(player)
+    end
+end
+
+function Item:PostNewRoom()
+    for i = 0, Game():GetNumPlayers() - 1 do
+        local player = Isaac.GetPlayer(i)
+        Item:SpawnMinisaacs(player)
+    end
+end
+
+--Item Funcs--
+
+function Item:SpawnMinisaacs(player)
+    local existingCount = 0
+    local existingMinis = {}
+    local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1 ,false , false)
+    for miniKey, minisaac in pairs(minisaacs) do
+        if GetPtrHash(minisaac.SpawnerEntity) == GetPtrHash(player) then
+            for typeIndex, typeVal in ipairs(validMinisaacs) do
+                if minisaac.SubType == typeVal then
+                    existingCount = existingCount + 1
+                    table.insert(existingMinis, minisaac)
+                end
+                
+            end
+        end
+    end
+
+    local targetCount = player:GetCollectibleNum(MechUtil.Items.CHARACTERSHEET) + player:GetEffects():GetCollectibleEffectNum(MechUtil.Items.CHARACTERSHEET)
+
+
+    while existingCount > targetCount do
+        existingMinis[#existingMinis]:Remove() 
+        table.remove(existingMinis,#existingMinis)
+        existingCount = existingCount - 1
+    end
+
+    while existingCount < targetCount do
+        local typeToSpawn = validMinisaacs[player:GetCollectibleRNG(MechUtil.Items.CHARACTERSHEET):RandomInt(1, #validMinisaacs)]
+
+        local minisaac = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, typeToSpawn, player.Position, Vector.Zero, player)
+
+        existingCount = existingCount + 1
+    end
+
+end
+
+
+return Item
