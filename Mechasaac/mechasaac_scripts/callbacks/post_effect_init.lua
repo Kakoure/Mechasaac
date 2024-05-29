@@ -8,6 +8,7 @@ local StratagemMissle = require("mechasaac_scripts.effects.stratagemmissile")
 local StratagemLid = require("mechasaac_scripts.effects.stratagemlid")
 local StratagemResupply = require("mechasaac_scripts.effects.stratagemresupply")
 local EATSupply = require("mechasaac_scripts.effects.eatsupply")
+local RecruitSupply = require("mechasaac_scripts.effects.recruitsupply")
 
 function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.main)
@@ -19,6 +20,7 @@ function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainStratLid, MechUtil.EffectVarants.STRATAGEM_LID)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainStratResupply, MechUtil.EffectVarants.STRATAGEM_RESUPPLY)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainEATSupply, MechUtil.EffectVarants.EAT_SUPPLY)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainRecruitSupply, MechUtil.EffectVarants.RECRUIT_SUPPLY)
 end
 
 
@@ -55,6 +57,10 @@ end
 
 function PostEffectInit:mainEATSupply(effect)
     EATSupply:PostEffectInitEATSupply(effect)
+end
+
+function PostEffectInit:mainRecruitSupply(effect)
+    RecruitSupply:PostEffectInitRecruitSupply(effect)
 end
 
 

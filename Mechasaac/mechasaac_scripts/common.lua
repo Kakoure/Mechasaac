@@ -132,6 +132,7 @@ MechUtil.EffectVarants = {
     STRATAGEM_LID = Isaac.GetEntityVariantByName("Stratagem Lid"),
     STRATAGEM_RESUPPLY = Isaac.GetEntityVariantByName("Stratagem Resupply"),
     EAT_SUPPLY = Isaac.GetEntityVariantByName("EAT Supply"),
+    RECRUIT_SUPPLY = Isaac.GetEntityVariantByName("Recruit Supply"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -170,6 +171,7 @@ MechUtil.FamiliarVariants = {
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
     MEDIA_PLAYER = Isaac.GetEntityVariantByName("DVD Logo Familiar"),
     STRATAGEM_SENTRY = Isaac.GetEntityVariantByName("Stratagem Sentry"),
+    CUSTOM_MINISAAC = Isaac.GetEntityVariantByName("Minisaac (MechasaacCustom)"),
 }
 
 MechUtil.TearVariants = {
@@ -182,6 +184,10 @@ MechUtil.StratagemBallSubtypes = {
     SENTRY = 3,
     REINFORCE = 4,
     RESUPPLY = 5
+}
+
+MechUtil.CustomMinisaacSubTypes = {
+    HELLDIVER = 1,
 }
 
 --SFX--
@@ -219,6 +225,7 @@ MechUtil.AnmPaths = {
     SOULBATTERYPIPS = "gfx/ui/mechasaac_soulBatteryPips.anm2",
     STRATAGEMLASER = "gfx/stratagemLaser.anm2",
     STRATAGEMRESUPPLYCHEST = "gfx/stratagemResupply_chest.anm2",
+    CUSTOM_MINISAAC_HELLDIVER = "gfx/familiars/customMinisaac/minisaacHelldiver.anm2"
 }
 
 --PngPaths--
@@ -729,6 +736,21 @@ function MechUtil.Funcs:GetAimBoundedVector(dirVector)
         directionVect = Vector(-1, 0) --Left
     end
     return directionVect
+end
+
+
+function MechUtil.Funcs:GetDirectionFromVector(dirVector)
+    local angle = dirVector:GetAngleDegrees()
+        
+    if angle >= -135 and angle <= -45 then
+        return Direction.UP
+    elseif angle > -45 and angle < 45 then
+        return Direction.RIGHT
+    elseif angle >= 45 and angle <=135 then
+        return Direction.DOWN
+    else
+        return Direction.LEFT
+    end
 end
 
 function MechUtil.Funcs:DirectionToVector(direction)

@@ -115,6 +115,11 @@ function StratagemBall:TriggerStratBallEffect(effect)
             local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
         end
 
+        if effect.SubType == MechUtil.StratagemBallSubtypes.REINFORCE then
+            local resupply = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.RECRUIT_SUPPLY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
+            local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
+        end
+
     end
 end
 

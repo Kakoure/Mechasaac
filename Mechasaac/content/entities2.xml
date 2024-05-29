@@ -57,6 +57,10 @@
   <entity anm2path="EAT-17.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="12" friction="1" id="5" name="EAT-17" numGridCollisionPoints="24" shadowSize="16" stageHP="0" variant="300" subtype="505">
 	  <preload-snd id="252" /> <!-- SHELLGAME -->
   </entity>
+    <entity anm2path="recruitSupply.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="Recruit Supply" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+    <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
+  </entity>
   <entity anm2path="items/pick ups/bombs/eatMissile.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="6" collisionRadius="10" friction="1" id="4" name="EAT Missile" numGridCollisionPoints="12" shadowSize="17" stageHP="0" />
+  <entity anm2path="familiars/customMinisaac/minisaacBase.anm2" baseHP="6" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="13" friction="1" id="3" name="Minisaac (MechasaacCustom)" numGridCollisionPoints="12" shadowSize="10" stageHP="0" tags="cansacrifice" customtags="familiarcantakedamage familiarblockprojectiles"/>
 
 </entities>

@@ -34,7 +34,7 @@ end
 function EATMissile:SetupBombParams(bomb)
     bomb:SetExplosionCountdown(120)
     bomb.SpriteOffset = Vector(0, -10)
-    bomb.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
+    bomb.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_NOPITS
 end
 
 function EATMissile:ExplodeOldMissiles(bomb)
@@ -168,7 +168,7 @@ function EATMissile:InitFromPlayer(bomb, player)
     EATMissile:RotateTowardsDir(bomb)
     bomb.Flags = player:GetBombFlags()
 
-    bomb.RadiusMultiplier = .8
+    bomb.RadiusMultiplier = 1
     bomb.ExplosionDamage = 100
 
 

@@ -1,0 +1,463 @@
+local MechUtil = require("mechasaac_scripts.common")
+
+local CustomMini = {}
+
+local ANIMATE_SPEED_SQRED = .5
+local DISTANCE_BEFORE_FOLLOW = 80
+local DISTANCE_STOP_FOLLOW = 40
+local PUSH_POWER = 1
+local PUSH_RADIUS = 13
+local GLOBAL_SPEED_MOD = 2
+local AGGRO_RADIUS = 125
+local STRAFE_MIN_DISTANCE = 60
+local STRAFE_RANGE = 40
+local STRAFE_SPEED = .25
+
+local STATES = {
+    SPAWN = "Spawning",
+    IDLE = "Idle",
+    AGGRO = "Aggro",
+}
+
+--Callback Funcs--
+
+function CustomMini:FamiliarInitCustomMini(familiar)
+    CustomMini:SetupMinisaacAnim(familiar)
+    CustomMini:SetUpSpawnParams(familiar)
+end
+
+function CustomMini:FamiliarUpdateCustomMini(familiar)
+    CustomMini:RecordSpeed(familiar)
+    familiar:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
+    CustomMini:HandleState(familiar)
+    CustomMini:HeadTowardsTargetPos(familiar)
+    CustomMini:HandleAnimationTransitions(familiar)
+    CustomMini:HandleBodyAnimation(familiar)
+    CustomMini:HandleHeadAnimation(familiar)
+    CustomMini:HandleExtraAnimations(familiar)
+    CustomMini:PreventOverlap(familiar)
+    CustomMini:UpdateSpeed(familiar)
+end
+
+function  CustomMini:FamiliarRenderCustomMini(familiar, renderOffset)
+
+end
+
+--Familiar Funcs--
+
+function CustomMini:SetupMinisaacAnim(familiar)
+    local s = familiar:GetSprite()
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.HELLDIVER then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_HELLDIVER, true)
+    end
+
+end
+
+function CustomMini:SetUpSpawnParams(familiar)
+    familiar:SetInvincible(true)
+    familiar.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
+    local s = familiar:GetSprite()
+    s:Play("Appear", true)
+    local data = familiar:GetData()
+    data.CustomMini_PlayingExtraAnim = true
+    data.CustomMini_LastFiredFrame = 0
+    data.CustomMini_MaxFireDelay = 12
+    data.CustomMini_Speed = 1
+    data.CustomMini_Damage = 3
+    data.CustomMini_State = STATES.SPAWN
+    data.CustomMini_Target = nil
+    data.CustomMini_TargetPos = nil
+    data.CustonmMini_AddedSpeed = Vector.Zero
+
+    if familiar.SpawnerEntity then
+        local spawnPlayer = familiar.SpawnerEntity:ToPlayer()
+        if spawnPlayer and spawnPlayer:IsFlying() then
+            data.CustomMini_Flying = true
+            familiar.SpriteOffset = Vector(0, -5)
+        end
+    end
+    
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.HELLDIVER then
+
+    end
+
+end
+
+
+function CustomMini:HandleAnimationTransitions(familiar)
+    local s = familiar:GetSprite()
+    local data = familiar:GetData()
+    if s:IsFinished("Appear") then
+        if data.CustomMini_Flying then
+            s:Play("TransformFlying", true)
+        else
+            s:Play("Transform", true)
+        end
+        
+    end
+
+    if s:IsFinished("Transform") then
+        data.CustomMini_PlayingExtraAnim = false
+        familiar:SetInvincible(false)
+        data.CustomMini_State = STATES.IDLE
+        s:Play("WalkDown", true)
+        s:PlayOverlay("HeadDown", true)
+    end
+end
+
+function CustomMini:HandleExtraAnimations(familiar)
+    local s = familiar:GetSprite()
+    local data = familiar:GetData()
+
+    if data.CustomMini_PlayingExtraAnim and s:IsOverlayPlaying() then
+        s:RemoveOverlay()
+    end
+end
+
+function CustomMini:HandleBodyAnimation(familiar)
+    local s = familiar:GetSprite()
+    local data = familiar:GetData()
+    local currentAnim = s:GetAnimation()
+    if not s:IsPlaying() then
+        currentAnim = nil
+    end
+
+    if data.CustomMini_PlayingExtraAnim then
+        return
+    end
+
+
+    if familiar.Velocity:LengthSquared() < ANIMATE_SPEED_SQRED then
+        if data.CustomMini_Flying then
+            if currentAnim == "FlyDown" then
+
+            else 
+                s:Play("FlyDown", true)
+            end
+        else
+            if currentAnim == "WalkDown" then
+
+            else 
+                s:Play("WalkDown", true)
+            end
+        end 
+
+        s:SetFrame(0)
+        s:Stop(false)
+        return
+    end
+
+    local dir = MechUtil.Funcs:GetDirectionFromVector(familiar.Velocity)
+    
+
+    if dir == Direction.DOWN then
+        if data.CustomMini_Flying then
+            if currentAnim == "FlyDown" then
+                return
+            else 
+                s:Play("FlyDown", true)
+            end
+        else
+            if currentAnim == "WalkDown" then
+                return
+            else 
+                s:Play("WalkDown", true)
+            end
+        end 
+    end
+
+    if dir == Direction.LEFT then
+        if data.CustomMini_Flying then
+            if currentAnim == "FlyLeft" then
+                return
+            else 
+                s:Play("FlyLeft", true)
+            end
+        else
+            if currentAnim == "WalkLeft" then
+                return
+            else 
+                s:Play("WalkLeft", true)
+            end
+        end 
+    end
+
+    if dir == Direction.RIGHT then
+        if data.CustomMini_Flying then
+            if currentAnim == "FlyRight" then
+                return
+            else 
+                s:Play("FlyRight", true)
+            end
+        else
+            if currentAnim == "WalkRight" then
+                return
+            else 
+                s:Play("WalkRight", true)
+            end
+        end 
+    end
+
+    if dir == Direction.UP then
+        if data.CustomMini_Flying then
+            if currentAnim == "FlyUp" then
+                return
+            else 
+                s:Play("FlyUp", true)
+            end
+        else
+            if currentAnim == "WalkUp" then
+                return
+            else 
+                s:Play("WalkUp", true)
+            end
+        end 
+    end
+
+end
+
+function CustomMini:HandleHeadAnimation(familiar)
+    local s = familiar:GetSprite()
+    local data = familiar:GetData()
+    local currentAnim = s:GetOverlayAnimation()
+
+    if data.CustomMini_PlayingExtraAnim then
+        return
+    end
+
+    local targetDir = familiar.Velocity
+    if data.CustomMini_Target ~= nil then
+        targetDir = data.CustomMini_Target.Position - familiar.Position
+    end
+
+    if not(familiar.Velocity:LengthSquared() < ANIMATE_SPEED_SQRED and data.CustomMini_Target == nil) then
+        local dir = MechUtil.Funcs:GetDirectionFromVector(targetDir)
+
+        if dir == Direction.DOWN then
+            if currentAnim == "HeadDown" then
+
+            else 
+                s:PlayOverlay("HeadDown", true)
+            end
+        end
+    
+        if dir == Direction.LEFT then
+            if currentAnim == "HeadLeft" then
+
+            else 
+                s:PlayOverlay("HeadLeft", true)
+            end
+        end
+    
+        if dir == Direction.RIGHT then
+            if currentAnim == "HeadRight" then
+
+            else 
+                s:PlayOverlay("HeadRight", true)
+            end
+        end
+    
+        if dir == Direction.UP then
+            if currentAnim == "HeadUp" then
+     
+            else 
+                s:PlayOverlay("HeadUp", true)
+            end
+        end
+    else
+        if currentAnim == "HeadDown" then
+       
+        else 
+            s:PlayOverlay("HeadDown", true)
+        end
+    end
+
+    if Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 2 then
+        s:SetOverlayFrame(1)
+        s:StopOverlay()
+    else
+        s:SetOverlayFrame(0)
+        s:StopOverlay()
+    end
+end
+
+function CustomMini:HandleState(familiar)
+    local data = familiar:GetData()
+    local state = data.CustomMini_State
+    local player = nil
+    data.CustomMini_TargetPos = nil
+    if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() then
+        player = familiar.SpawnerEntity:ToPlayer()
+    end
+
+
+    if state == STATES.SPAWN then
+        return
+    end
+
+    if state == STATES.IDLE then
+        --Follow player
+        if player then
+            local distance = (player.Position - familiar.Position):Length()
+            if distance > DISTANCE_BEFORE_FOLLOW then
+                data.CustomMini_FollowPlayer = true
+            end
+            if distance < DISTANCE_STOP_FOLLOW then
+                data.CustomMini_FollowPlayer = false
+            end
+
+            if data.CustomMini_FollowPlayer then
+                data.CustomMini_TargetPos = player.Position
+            else
+
+            end
+           
+        end
+
+        --Check for enemies
+        local potentialTargets = Isaac.FindInRadius(familiar.Position, AGGRO_RADIUS, EntityPartition.ENEMY)
+        local chosenTarget = nil
+        local closestLen = nil
+        for _, entity in ipairs(potentialTargets) do
+            if entity:IsVulnerableEnemy() then
+                if not closestLen or (entity.Position - familiar.Position):LengthSquared() < closestLen then
+                    closestLen = (entity.Position - familiar.Position):LengthSquared()
+                    chosenTarget = entity
+                end
+            end
+        end
+
+        if chosenTarget then
+            data.CustomMini_State = STATES.AGGRO
+            data.CustomMini_Target = chosenTarget
+            data.CustomMini_TargetedTS = Game():GetFrameCount()
+        end
+
+        return
+    end
+
+    if state == STATES.AGGRO then
+        --Check target validity
+        if not data.CustomMini_Target or not data.CustomMini_Target:IsActiveEnemy() or not data.CustomMini_Target:IsVulnerableEnemy() then
+            data.CustomMini_State = STATES.IDLE
+            data.CustomMini_Target = nil
+            return
+        end
+
+        --Strafe
+        local dirFromTarget = familiar.Position - data.CustomMini_Target.Position
+        local dirVect = MechUtil.Funcs:GetAimBoundedVector(dirFromTarget):Normalized()
+        local timePassed = Game():GetFrameCount() - data.CustomMini_TargetedTS
+
+        data.CustomMini_TargetPos = data.CustomMini_Target.Position + (dirVect * (data.CustomMini_Target.Size + STRAFE_MIN_DISTANCE + (math.sin(timePassed * STRAFE_SPEED) * STRAFE_RANGE)))
+        
+        --Shoot
+        local timePassedShoot = Game():GetFrameCount() - data.CustomMini_LastFiredFrame
+        if timePassedShoot >= data.CustomMini_MaxFireDelay then
+            local shootVect = -dirFromTarget:Normalized()
+            CustomMini:ShootTear(familiar, shootVect)
+        end
+
+
+    end
+
+end
+
+function CustomMini:ShootTear(familiar, dir)
+    local data = familiar:GetData()
+    data.CustomMini_LastFiredFrame = Game():GetFrameCount()
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.HELLDIVER then
+        SFXManager():Play(SoundEffect.SOUND_GFUEL_GUNSHOT_SMALL)
+        local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, MechUtil.TearVariants.SENTRY_TEAR, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
+        if tear == nil then
+            return
+        end
+    
+        local tearDamage = data.CustomMini_Damage + (data.CustomMini_Damage * .1 * Game():GetLevel():GetAbsoluteStage())
+        if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
+            tear.CollisionDamage = tearDamage * 2
+        else
+            tear.CollisionDamage = tearDamage
+        end
+        tear.TearFlags = TearFlags.TEAR_PIERCING
+        tear.Scale = 0.5
+        tear:GetSprite():Play("RegularTear6")
+        tear:GetData().CustomMini_FiredThis = true
+    else
+        local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
+        if tear == nil then
+            return
+        end
+    
+        local tearDamage = data.CustomMini_Damage + (data.CustomMini_Damage * .1 * Game():GetLevel():GetAbsoluteStage())
+        if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
+            tear.CollisionDamage = tearDamage * 2
+        else
+            tear.CollisionDamage = tearDamage
+        end
+        tear.Scale = 0.5
+        tear:GetData().CustomMini_FiredThis = true
+    end
+
+
+end
+
+function CustomMini:HeadTowardsTargetPos(familiar)
+    local data = familiar:GetData()
+    if data.CustomMini_TargetPos then
+        local pathFind = familiar:GetPathFinder()
+        
+        pathFind:FindGridPath(data.CustomMini_TargetPos, data.CustomMini_Speed, 1, true)
+        data.CustonmMini_AddedSpeed = data.CustonmMini_AddedSpeed + (familiar.Velocity * GLOBAL_SPEED_MOD)
+       
+    end
+end
+
+function CustomMini:PreventOverlap(familiar)
+    local data = familiar:GetData()
+    local otherMinis = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
+
+    for key, value in pairs(otherMinis) do
+        
+        
+
+        local diffVect = value.Position - familiar.Position
+        local distance = diffVect:Length()
+        local dir = diffVect:Normalized()
+        if distance < PUSH_RADIUS then
+            local pushDist = PUSH_RADIUS - distance
+
+            data.CustonmMini_AddedSpeed = data.CustonmMini_AddedSpeed - (PUSH_POWER * pushDist * dir)
+        end
+        
+    end
+
+end
+
+function CustomMini:RecordSpeed(familiar)
+    local data = familiar:GetData()
+    data.CustomMini_CurrentSpeed = familiar.Velocity
+end
+
+function CustomMini:UpdateSpeed(familiar)
+    local data = familiar:GetData()
+    if not data.CustonmMini_AddedSpeed then
+        data.CustonmMini_AddedSpeed = Vector.Zero
+    end
+    familiar.Velocity = MechUtil.Funcs:Lerpv(data.CustomMini_CurrentSpeed, data.CustonmMini_AddedSpeed, .3)
+    data.CustonmMini_AddedSpeed = Vector.Zero
+end
+
+function CustomMini:PostTearUpdateCustomMini(tear)
+    CustomMini:SetupFirstFrameParamsCustomMiniTear(tear)
+end
+
+function CustomMini:SetupFirstFrameParamsCustomMiniTear(tear)
+    if tear.FrameCount ~= 0 or not tear:GetData().CustomMini_FiredThis then
+        return
+    end
+    tear:ResetSpriteScale()
+end
+
+return CustomMini

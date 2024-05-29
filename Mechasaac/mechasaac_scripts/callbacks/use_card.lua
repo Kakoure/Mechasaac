@@ -5,7 +5,7 @@ local EAT17 = require("mechasaac_scripts.pickups.eat17")
 
 function UseCard:init(mod)
     mod:AddCallback(ModCallbacks.MC_USE_CARD, UseCard.main)
-    mod:AddCallback(ModCallbacks.MC_USE_CARD, UseCard.mainEAT)
+    mod:AddCallback(ModCallbacks.MC_USE_CARD, UseCard.mainEAT, MechUtil.CardSubTypes.EAT_17)
 end
 
 

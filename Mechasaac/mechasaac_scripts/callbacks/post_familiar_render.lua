@@ -2,11 +2,14 @@ local FamiliarRender = {}
 local MechUtil = require("mechasaac_scripts.common")
 local MechaDrone = require("mechasaac_scripts.familiars.mechasupportdrone")
 local MechaDefenseDrone = require("mechasaac_scripts.familiars.mechadefensedrone")
+local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
+
 
 function FamiliarRender:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_FAMILIAR_RENDER, FamiliarRender.main)
     mod:AddCallback(ModCallbacks.MC_POST_FAMILIAR_RENDER, FamiliarRender.mainDrone, MechUtil.FamiliarVariants.MECHA_DRONE)
     mod:AddCallback(ModCallbacks.MC_POST_FAMILIAR_RENDER, FamiliarRender.mainDefenseDrone, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE)
+    mod:AddCallback(ModCallbacks.MC_POST_FAMILIAR_RENDER, FamiliarRender.mainCustomMini, MechUtil.FamiliarVariants.CUSTOM_MINISAAC)
 end
 
 
@@ -23,6 +26,9 @@ function FamiliarRender:mainDefenseDrone(baby, renderOffset)
     MechaDefenseDrone:FamiliarRenderDrone(baby, renderOffset)
 end
 
+function FamiliarRender:mainCustomMini(baby, renderOffset)
+    CustomMini:FamiliarRenderCustomMini(baby, renderOffset)
+end
 
 
 return FamiliarRender

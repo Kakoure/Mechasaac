@@ -71,7 +71,7 @@ local POSSIBLECOLORS = {
     },
     BLUE = {
         id = 8,
-        collDmg = DEFAULTCOLDMG * 2,
+        collDmg = DEFAULTCOLDMG * 1.5,
         r = 0,
         g = 0,
         b = 1,

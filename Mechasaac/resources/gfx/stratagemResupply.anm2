@@ -1,5 +1,5 @@
 <AnimatedActor>
-	<Info CreatedBy="Unknown" CreatedOn="4/17/2024 6:39:29 PM" Version="4" Fps="30"/>
+	<Info CreatedBy="Unknown" CreatedOn="5/28/2024 8:19:32 PM" Version="5" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="effects\StrategemResupply.png" Id="0"/>

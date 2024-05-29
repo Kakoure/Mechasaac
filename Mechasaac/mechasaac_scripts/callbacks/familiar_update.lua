@@ -6,6 +6,7 @@ local MechaDefenseDrone = require("mechasaac_scripts.familiars.mechadefensedrone
 local MechRubble = require("mechasaac_scripts.pickups.mechrubble")
 local MediaPlayer = require("mechasaac_scripts.items.mediaplayer")
 local StratagemSentry = require("mechasaac_scripts.familiars.stratagemsentry")
+local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 
 function FamiliarUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.main)
@@ -14,6 +15,7 @@ function FamiliarUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainDrone, MechUtil.FamiliarVariants.MECHA_DRONE)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainDefenseDrone, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainStratagemSentry, MechUtil.FamiliarVariants.STRATAGEM_SENTRY)
+    mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainCustomMini, MechUtil.FamiliarVariants.CUSTOM_MINISAAC)
 end
 
 
@@ -39,6 +41,10 @@ end
 
 function FamiliarUpdate:mainStratagemSentry(familiar)
     StratagemSentry:FamiliarUpdateStratagemSentry(familiar)
+end
+
+function FamiliarUpdate:mainCustomMini(familiar)
+    CustomMini:FamiliarUpdateCustomMini(familiar)
 end
 
 return FamiliarUpdate
