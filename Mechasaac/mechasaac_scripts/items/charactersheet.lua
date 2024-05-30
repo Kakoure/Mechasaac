@@ -6,6 +6,8 @@ local validMinisaacs = {
     MechUtil.CustomMinisaacSubTypes.ISAAC,
     MechUtil.CustomMinisaacSubTypes.MAGGIE,
     MechUtil.CustomMinisaacSubTypes.CAIN,
+    MechUtil.CustomMinisaacSubTypes.JUDAS,
+    MechUtil.CustomMinisaacSubTypes.BLUEBABY,
 }
 
 --Callback Funcs--

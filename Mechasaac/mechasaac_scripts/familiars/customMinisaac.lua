@@ -8,9 +8,9 @@ local DISTANCE_BEFORE_FOLLOW = 80
 local DISTANCE_STOP_FOLLOW = 40
 local PUSH_POWER = 1
 local PUSH_RADIUS = 13
-local GLOBAL_SPEED_MOD = 2
-local AGGRO_RADIUS = 150
-local STRAFE_MIN_DISTANCE = 60
+local GLOBAL_SPEED_MOD = 1.5
+local AGGRO_RADIUS = 175
+local STRAFE_MIN_DISTANCE = 80
 local STRAFE_RANGE = 20
 local STRAFE_SPEED = .25
 
@@ -20,6 +20,14 @@ local STATES = {
     AGGRO = "Aggro",
     INTERACT = "Interact"
 }
+
+function CustomMini:HealableBaby(type)
+    if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
+        return false
+    end
+
+    return true
+end
 
 --Callback Funcs--
 
@@ -85,6 +93,10 @@ function CustomMini:PreSpawnCleanAward(rng, spawnPos)
         if minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then
             CustomMini:YumCheck(minisaac)
         end
+
+        if minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
+            CustomMini:PoopCheck(minisaac)
+        end
     end
 end
 
@@ -92,7 +104,9 @@ function CustomMini:UseItemYumHeart(collectibleID, rngObj, playerUsingItem, useF
     --Heal 1 on yum heart usage
     local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1 ,false , false)
     for miniKey, minisaac in pairs(minisaacs) do
-        minisaac:AddHealth(1)
+        if CustomMini:HealableBaby(minisaac.SubType) then
+            minisaac:AddHealth(1)
+        end
     end
 end
 
@@ -114,6 +128,15 @@ function CustomMini:SetupMinisaacAnim(familiar)
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.CAIN then
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_CAIN, true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_JUDAS, true)
+        s:GetLayer("Costume"):SetVisible(false)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_BLUEBABY, true)
     end
 
 end
@@ -157,6 +180,18 @@ function CustomMini:SetUpSpawnParams(familiar)
 
         data.CustomMini_Damage = 2.4
         data.CustomMini_Speed = 1.3
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS then
+        familiar.MaxHitPoints = familiar.MaxHitPoints - 4
+        familiar.HitPoints = familiar.MaxHitPoints
+
+        data.CustomMini_Damage = 2.7
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
+        data.CustomMini_Damage = 2.1
+        data.CustomMini_Speed = 1.1
     end
 
 end
@@ -535,6 +570,22 @@ function CustomMini:ShootTear(familiar, dir)
         tear.FallingSpeed = tear.FallingSpeed - .6
         tear:GetSprite():Play("RegularTear6")
         tear:GetData().CustomMini_FiredThis = true
+    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS and data.CustomMini_UsingBelial then
+        local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, TearVariant.BLOOD, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
+        if tear == nil then
+            return
+        end
+    
+        local tearDamage = data.CustomMini_Damage + (data.CustomMini_Damage * .1 * Game():GetLevel():GetAbsoluteStage())
+        if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
+            tear.CollisionDamage = tearDamage * 2
+        else
+            tear.CollisionDamage = tearDamage
+        end
+        tear.Scale = 0.5
+        tear.Height = -6
+        tear.FallingSpeed = tear.FallingSpeed - .4
+        tear:GetData().CustomMini_FiredThis = true
     else
         local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
@@ -598,7 +649,7 @@ function CustomMini:UpdateSpeed(familiar)
     if not data.CustonmMini_AddedSpeed then
         data.CustonmMini_AddedSpeed = Vector.Zero
     end
-    familiar.Velocity = MechUtil.Funcs:Lerpv(data.CustomMini_CurrentSpeed, data.CustonmMini_AddedSpeed, .3)
+    familiar.Velocity = MechUtil.Funcs:Lerpv(data.CustomMini_CurrentSpeed, data.CustonmMini_AddedSpeed, .4)
     data.CustonmMini_AddedSpeed = Vector.Zero
 end
 
@@ -618,6 +669,10 @@ function CustomMini:OnRoomEnter(familiar)
        if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE or  Game():GetRoom():GetType() == RoomType.ROOM_PLANETARIUM or Game():GetRoom():GetType() == RoomType.ROOM_DEVIL or Game():GetRoom():GetType() == RoomType.ROOM_ANGEL then
         CustomMini:DiceCheck(familiar)
        end
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS then
+        CustomMini:BelialCheck(familiar)
     end
 
 end
@@ -686,7 +741,9 @@ function CustomMini:YumCheck(familiar)
         local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1 ,false , false)
         for miniKey, minisaac in pairs(minisaacs) do
             if GetPtrHash(minisaac) ~= GetPtrHash(familiar) then
-                minisaac:AddHealth(1)
+                if CustomMini:HealableBaby(minisaac.SubType) then
+                    minisaac:AddHealth(1)
+                end
             end
         end
 
@@ -724,5 +781,42 @@ function CustomMini:PaperClipCheck(familiar)
     
 end
 
+function CustomMini:BelialCheck(familiar)
+    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS then
+        return
+    end
+
+    local data = familiar:GetData()
+    local s = familiar:GetSprite()
+    if familiar:GetDropRNG():RandomFloat() > .5 and not Game():GetRoom():IsClear() then
+        data.CustomMini_PlayingExtraAnim = true
+        data.CustomMini_UsingBelial = true
+        familiar:GetSprite():Play("UseItem")
+        SFXManager():Play(SoundEffect.SOUND_DEVIL_CARD, .8, 5, false , 1.2)
+        s:GetLayer("Costume"):SetVisible(true)
+        data.CustomMini_Damage = 3.7
+    else
+        data.CustomMini_Damage = 2.7
+        data.CustomMini_UsingBelial = false
+        s:GetLayer("Costume"):SetVisible(false)
+    end
+
+end
+
+function CustomMini:PoopCheck(familiar)
+    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
+        return
+    end
+
+    local data = familiar:GetData()
+    local s = familiar:GetSprite()
+    data.CustomMini_PlayingExtraAnim = true
+    familiar:GetSprite():Play("UseItem")
+    SFXManager():Play(SoundEffect.SOUND_FART, .8, 5, false , 1.2)
+
+    local poop = Isaac.Spawn(EntityType.ENTITY_POOP, EntityPoopVariant.NORMAL, -1, familiar.Position, Vector.Zero, familiar)
+    poop.SizeMulti = Vector(.5, .5)
+    poop.SpriteScale = Vector(.5, .5)
+end
 
 return CustomMini

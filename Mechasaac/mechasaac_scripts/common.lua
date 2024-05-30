@@ -192,6 +192,8 @@ MechUtil.CustomMinisaacSubTypes = {
     ISAAC = 2,
     MAGGIE = 3,
     CAIN = 4,
+    JUDAS = 5,
+    BLUEBABY = 6,
 }
 
 --SFX--
@@ -233,6 +235,8 @@ MechUtil.AnmPaths = {
     CUSTOM_MINISAAC_ISAAC = "gfx/familiars/customMinisaac/minisaacIsaac.anm2",
     CUSTOM_MINISAAC_MAGGIE = "gfx/familiars/customMinisaac/minisaacMaggie.anm2",
     CUSTOM_MINISAAC_CAIN = "gfx/familiars/customMinisaac/minisaacCain.anm2",
+    CUSTOM_MINISAAC_JUDAS = "gfx/familiars/customMinisaac/minisaacJudas.anm2",
+    CUSTOM_MINISAAC_BLUEBABY = "gfx/familiars/customMinisaac/minisaacBlueBaby.anm2",
 }
 
 --PngPaths--
