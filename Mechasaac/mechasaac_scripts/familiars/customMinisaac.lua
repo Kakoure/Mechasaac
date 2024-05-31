@@ -528,7 +528,7 @@ function CustomMini:HandleState(familiar)
 
     if state == STATES.INTERACT then
         --Check target validity
-        if not data.CustomMini_Target or not data.CustomMini_Target:Exists() or not data.CustomMini_Target:ToPickup() or not data.CustomMini_Target.Variant == PickupVariant.PICKUP_LOCKEDCHEST or not data.CustomMini_Target:ToPickup().SubType == ChestSubType.CHEST_OPENED then
+        if not data.CustomMini_Target or not data.CustomMini_Target:Exists() or not data.CustomMini_Target:ToPickup() or not data.CustomMini_Target:ToPickup().Variant == PickupVariant.PICKUP_LOCKEDCHEST or not data.CustomMini_Target:ToPickup().SubType == ChestSubType.CHEST_OPENED then
             data.CustomMini_State = STATES.IDLE
             data.CustomMini_Target = nil
             return
@@ -711,7 +711,7 @@ function CustomMini:DiceCheck(familiar)
         data.CustomMini_PlayingExtraAnim = true
         familiar:GetSprite():Play("UseItem")
         player:UseCard(Card.CARD_SOUL_ISAAC, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
-        SFXManager():Play(SoundEffect.SOUND_SHELLGAME)
+        SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.2)
     end
 
 end
@@ -747,7 +747,7 @@ function CustomMini:YumCheck(familiar)
             end
         end
 
-        SFXManager():Play(SoundEffect.SOUND_VAMP_GULP)
+        SFXManager():Play(SoundEffect.SOUND_VAMP_GULP, .8, 5, false , 1.2)
     end
 
 end
@@ -767,8 +767,11 @@ function CustomMini:PaperClipCheck(familiar)
     local pickup = data.CustomMini_Target:ToPickup()
 
     if not pickup or not pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or not pickup.SubType == ChestSubType.CHEST_CLOSED then
+        data.CustomMini_State = STATES.IDLE
+        data.CustomMini_Target = nil
         return
     end
+
 
     local distance = (familiar.Position - data.CustomMini_Target.Position):Length()
 
@@ -777,6 +780,18 @@ function CustomMini:PaperClipCheck(familiar)
         pickup:TryOpenChest(player)
         data.CustomMini_State = STATES.IDLE
         data.CustomMini_Target = nil
+
+
+        local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1 ,false , false)
+        for miniKey, minisaac in pairs(minisaacs) do
+            if GetPtrHash(minisaac) ~= GetPtrHash(familiar) then
+                if minisaac.SubType == MechUtil.CustomMinisaacSubTypes.CAIN and minisaac:GetData().CustomMini_State == STATES.INTERACT then
+                    minisaac:GetData().CustomMini_State = STATES.IDLE
+                    minisaac:GetData().CustomMini_Target = nil
+                end
+            end
+        end
+
     end
     
 end
