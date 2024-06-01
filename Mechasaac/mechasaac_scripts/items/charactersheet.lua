@@ -8,7 +8,8 @@ local validMinisaacs = {
     --MechUtil.CustomMinisaacSubTypes.CAIN,
     --MechUtil.CustomMinisaacSubTypes.JUDAS,
     --MechUtil.CustomMinisaacSubTypes.BLUEBABY,
-    MechUtil.CustomMinisaacSubTypes.EVE,
+    --MechUtil.CustomMinisaacSubTypes.EVE,
+    MechUtil.CustomMinisaacSubTypes.SAMSON,
 }
 
 --Callback Funcs--

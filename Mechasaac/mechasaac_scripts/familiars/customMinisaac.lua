@@ -15,6 +15,10 @@ local STRAFE_RANGE = 20
 local STRAFE_SPEED = .25
 local IFRAMES = 15
 
+local BLOODYLUSTINC = .15
+local BLOODYLUSTTINTINC = .15
+local SAMSONBASEDMG = 2
+
 local STATES = {
     SPAWN = "Spawning",
     IDLE = "Idle",
@@ -49,6 +53,7 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
 
     data.CustonmMini_LastDamaged = Game():GetFrameCount()
     CustomMini:DeadBirdCheck(minisaac)
+    CustomMini:BloodyLustCheck(minisaac)
 end
 
 function CustomMini:FamiliarInitCustomMini(familiar)
@@ -68,8 +73,8 @@ function CustomMini:FamiliarUpdateCustomMini(familiar)
     CustomMini:HandleExtraAnimations(familiar)
     CustomMini:PreventOverlap(familiar)
     CustomMini:UpdateSpeed(familiar)
-
     CustomMini:WhoreCheck(familiar)
+    CustomMini:BloodyLustTint(familiar)
 end
 
 function  CustomMini:FamiliarRenderCustomMini(familiar, renderOffset)
@@ -80,9 +85,6 @@ function CustomMini:PostNewRoom()
     local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
     for key, value in pairs(minisaacs) do
         local minisaac = value:ToFamiliar()
-        local data = minisaac:GetData()
-        data.CustomMini_State = STATES.IDLE
-        data.CustomMini_Target = nil
         CustomMini:OnRoomEnter(minisaac)
     end
 end
@@ -100,6 +102,12 @@ function CustomMini:PostNewLevel()
         runData.minisaacDiceCheckedRooms = {}
     end
    
+
+    local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
+    for key, value in pairs(minisaacs) do
+        local minisaac = value:ToFamiliar()
+        CustomMini:OnLevelEnter(minisaac)
+    end
 end
 
 
@@ -168,6 +176,10 @@ function CustomMini:SetupMinisaacAnim(familiar)
         s:GetLayer("CostumeDevilBody"):SetVisible(false)
     end
 
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.SAMSON then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_SAMSON, true)
+    end
+
 end
 
 function CustomMini:SetUpSpawnParams(familiar)
@@ -232,6 +244,12 @@ function CustomMini:SetUpSpawnParams(familiar)
 
         data.CustomMini_Damage = 1.5
         data.CustomMini_Speed = 1.23
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.SAMSON then
+        data.CustomMini_MaxFireDelay = 13
+        data.CustomMini_Damage = SAMSONBASEDMG
+        data.CustomMini_Speed = 1.1
     end
 
 end
@@ -705,6 +723,11 @@ function CustomMini:SetupFirstFrameParamsCustomMiniTear(tear)
 end
 
 function CustomMini:OnRoomEnter(familiar)
+
+    local data = familiar:GetData()
+    data.CustomMini_State = STATES.IDLE
+    data.CustomMini_Target = nil
+
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
        if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE or  Game():GetRoom():GetType() == RoomType.ROOM_PLANETARIUM or Game():GetRoom():GetType() == RoomType.ROOM_DEVIL or Game():GetRoom():GetType() == RoomType.ROOM_ANGEL then
         CustomMini:DiceCheck(familiar)
@@ -721,8 +744,16 @@ function CustomMini:OnRoomEnter(familiar)
 
 end
 
+function CustomMini:OnLevelEnter(familiar)
+    local data = familiar:GetData()
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.SAMSON then
+        data.CustomMini_Damage = SAMSONBASEDMG
+    end
+    
+end
+
 function CustomMini:DiceCheck(familiar)
-    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.ISAAC then
         return
     end
     local data = familiar:GetData()
@@ -761,7 +792,7 @@ function CustomMini:DiceCheck(familiar)
 end
 
 function CustomMini:YumCheck(familiar)
-    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.MAGGIE then
         return
     end
 
@@ -797,7 +828,7 @@ function CustomMini:YumCheck(familiar)
 end
 
 function CustomMini:PaperClipCheck(familiar)
-    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.CAIN then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.CAIN then
         return
     end
   
@@ -841,7 +872,7 @@ function CustomMini:PaperClipCheck(familiar)
 end
 
 function CustomMini:BelialCheck(familiar)
-    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.JUDAS then
         return
     end
 
@@ -863,7 +894,7 @@ function CustomMini:BelialCheck(familiar)
 end
 
 function CustomMini:PoopCheck(familiar)
-    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.BLUEBABY then
         return
     end
 
@@ -879,7 +910,7 @@ function CustomMini:PoopCheck(familiar)
 end
 
 function CustomMini:WhoreCheck(familiar)
-    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.EVE then
         return
     end
     local data = familiar:GetData()
@@ -910,20 +941,48 @@ function CustomMini:WhoreCheck(familiar)
 end
 
 function CustomMini:DeadBirdCheck(familiar)
-    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.EVE then
         return
     end
 
     local s = familiar:GetSprite()
     local birdPresent = s:GetLayer("CostumeBird"):IsVisible()
 
-    if not birdPresent then
+    if birdPresent ~= true then
         return
     end
 
     s:GetLayer("CostumeBird"):SetVisible(false)
     local bird = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC_DEADBIRD, -1, familiar.Position, Vector.Zero, familiar)
 
+end
+
+function CustomMini:BloodyLustCheck(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.SAMSON then
+        return
+    end
+
+    local data = familiar:GetData()
+
+    local color = familiar:GetSprite().Color
+
+   
+    data.CustomMini_Damage = data.CustomMini_Damage + BLOODYLUSTINC
+
+end
+
+function CustomMini:BloodyLustTint(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.SAMSON then
+        return
+    end
+
+    local data = familiar:GetData()
+    local s = familiar:GetSprite()
+
+
+    local tintAmt = BLOODYLUSTTINTINC * (data.CustomMini_Damage - SAMSONBASEDMG) / BLOODYLUSTINC
+
+    s.Color:SetColorize(1, 0, 0, tintAmt)
 end
 
 return CustomMini
