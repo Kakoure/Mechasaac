@@ -198,6 +198,7 @@ MechUtil.CustomMinisaacSubTypes = {
     EVE = 7,
     SAMSON = 8,
     AZAZEL = 9,
+    LAZARUS = 10,
 }
 
 --SFX--
@@ -245,6 +246,7 @@ MechUtil.AnmPaths = {
     CUSTOM_MINISAAC_EVE = "gfx/familiars/customMinisaac/minisaacEve.anm2",
     CUSTOM_MINISAAC_SAMSON = "gfx/familiars/customMinisaac/minisaacSamson.anm2",
     CUSTOM_MINISAAC_AZAZEL = "gfx/familiars/customMinisaac/minisaacAzazel.anm2",
+    CUSTOM_MINISAAC_LAZARUS = "gfx/familiars/customMinisaac/minisaacLazarus.anm2",
 }
 
 --PngPaths--

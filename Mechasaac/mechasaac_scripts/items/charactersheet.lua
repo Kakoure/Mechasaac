@@ -10,7 +10,8 @@ local validMinisaacs = {
     --MechUtil.CustomMinisaacSubTypes.BLUEBABY,
     --MechUtil.CustomMinisaacSubTypes.EVE,
     --MechUtil.CustomMinisaacSubTypes.SAMSON,
-    MechUtil.CustomMinisaacSubTypes.AZAZEL,
+    --MechUtil.CustomMinisaacSubTypes.AZAZEL,
+    MechUtil.CustomMinisaacSubTypes.LAZARUS,
 }
 
 --Callback Funcs--
@@ -32,6 +33,15 @@ function Item:PostNewRoom()
     for i = 0, Game():GetNumPlayers() - 1 do
         local player = Isaac.GetPlayer(i)
         Item:SpawnMinisaacs(player)
+    end
+end
+
+function Item:PostGameStarted(isContinued)
+    if isContinued then
+        for i = 0, Game():GetNumPlayers() - 1 do
+            local player = Isaac.GetPlayer(i)
+            Item:SpawnMinisaacs(player)
+        end
     end
 end
 

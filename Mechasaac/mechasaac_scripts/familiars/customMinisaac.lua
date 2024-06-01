@@ -23,6 +23,9 @@ local BLOODYLUSTINC = .2
 local BLOODYLUSTTINTINC = .15
 local SAMSONBASEDMG = 2
 
+local ANEMIC_DELAY_MIN = 2
+local ANEMIC_DELAY_MAX = 20
+
 local STATES = {
     SPAWN = "Spawning",
     IDLE = "Idle",
@@ -58,6 +61,7 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
     data.CustonmMini_LastDamaged = Game():GetFrameCount()
     CustomMini:DeadBirdCheck(minisaac)
     CustomMini:BloodyLustCheck(minisaac)
+    CustomMini:AnemicCheck(minisaac)
 end
 
 function CustomMini:FamiliarInitCustomMini(familiar)
@@ -79,6 +83,8 @@ function CustomMini:FamiliarUpdateCustomMini(familiar)
     CustomMini:UpdateSpeed(familiar)
     CustomMini:WhoreCheck(familiar)
     CustomMini:BloodyLustTint(familiar)
+    CustomMini:AnemicLeak(familiar)
+    CustomMini:LazResCheck(familiar)
 end
 
 function  CustomMini:FamiliarRenderCustomMini(familiar, renderOffset)
@@ -194,6 +200,11 @@ function CustomMini:SetupMinisaacAnim(familiar)
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL then
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_AZAZEL, true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LAZARUS then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_LAZARUS, true)
+        s:GetLayer("CostumeBlood"):SetVisible(false)
     end
 
 end
@@ -792,12 +803,24 @@ function CustomMini:OnRoomEnter(familiar)
         familiar:GetSprite():GetLayer("CostumeBird"):SetVisible(true)
     end
 
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LAZARUS then
+       data.CustomMini_AnemicActive = false
+    end
+
 end
 
 function CustomMini:OnLevelEnter(familiar)
     local data = familiar:GetData()
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.SAMSON then
         data.CustomMini_Damage = SAMSONBASEDMG
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LAZARUS then
+        if familiar:GetSprite():GetLayer("CostumeBlood"):IsVisible() then
+            familiar:GetData().CustomMini_Damage = familiar:GetData().CustomMini_Damage - .5
+            familiar:GetSprite():GetLayer("CostumeBlood"):SetVisible(false)
+        end
+        
     end
     
 end
@@ -1033,6 +1056,67 @@ function CustomMini:BloodyLustTint(familiar)
     local tintAmt = BLOODYLUSTTINTINC * (data.CustomMini_Damage - SAMSONBASEDMG) / BLOODYLUSTINC
 
     s.Color:SetColorize(1, 0, 0, tintAmt)
+end
+
+function CustomMini:AnemicCheck(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LAZARUS then
+        return
+    end
+
+    local data = familiar:GetData()
+
+    data.CustomMini_AnemicActive = true
+
+end
+
+function CustomMini:AnemicLeak(familiar)
+    local data = familiar:GetData()
+
+    if not data.CustomMini_AnemicActive then
+        if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LAZARUS or not familiar:GetSprite():GetLayer("CostumeBlood"):IsVisible() then
+            return
+        end
+    end
+
+    if not data.CustomMini_AnemicNextLeakTS or Game():GetFrameCount() >= data.CustomMini_AnemicNextLeakTS then
+        local blood = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.PLAYER_CREEP_RED, 0, familiar.Position, Vector.Zero, familiar):ToEffect()
+        blood.Size = blood.Size * .5
+        blood.SpriteScale = blood.SpriteScale * .5
+        blood.CollisionDamage = 1.5
+        blood:Update()
+
+        data.CustomMini_AnemicNextLeakTS = Game():GetFrameCount() + familiar:GetDropRNG():RandomInt(ANEMIC_DELAY_MIN, ANEMIC_DELAY_MAX)
+    end
+
+end
+
+function CustomMini:LazResCheck(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LAZARUS then
+        return
+    end
+    local data = familiar:GetData()
+    local s = familiar:GetSprite()
+    if familiar:HasMortalDamage() and not s:GetLayer("CostumeBlood"):IsVisible() then
+        
+        
+
+        SFXManager():Play(SoundEffect.SOUND_DEATH_BURST_LARGE, .8, 5, false , 1.2)
+
+        local bloodExplode = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF02, 5, familiar.Position, Vector.Zero, familiar):ToEffect()
+        bloodExplode.Size = bloodExplode.Size * .5
+        bloodExplode.SpriteScale = bloodExplode.SpriteScale * .5
+        bloodExplode:Update()
+
+        local minisaac = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.LAZARUS, familiar.Position, Vector.Zero, familiar.SpawnerEntity):ToFamiliar()
+        if minisaac then
+            minisaac.HitPoints = 2
+            minisaac.MaxHitPoints = math.max(familiar.MaxHitPoints - 2, 2)
+            minisaac:GetSprite():GetLayer("CostumeBlood"):SetVisible(true)
+            minisaac:GetData().CustomMini_Damage = data.CustomMini_Damage + .8
+        end
+        
+    end
+    
 end
 
 return CustomMini
