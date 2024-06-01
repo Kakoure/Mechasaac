@@ -2026,6 +2026,10 @@ function Character:CheckSpawnMissileFromLaser(laser, collider)
         return nil
     end
 
+    if not laser.SpawnerEntity then
+        return nil
+    end
+
     local player = laser.SpawnerEntity:ToPlayer()
     if not player or player:GetPlayerType() ~= MechUtil.Players.MECHA then
         return nil

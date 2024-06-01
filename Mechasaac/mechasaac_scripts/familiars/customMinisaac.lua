@@ -15,7 +15,11 @@ local STRAFE_RANGE = 20
 local STRAFE_SPEED = .25
 local IFRAMES = 15
 
-local BLOODYLUSTINC = .15
+
+local STRAFE_MIN_DISTANCE_AZAZEL = 40
+local STRAFE_RANGE_AZAZEL = 5
+
+local BLOODYLUSTINC = .2
 local BLOODYLUSTTINTINC = .15
 local SAMSONBASEDMG = 2
 
@@ -27,7 +31,7 @@ local STATES = {
 }
 
 function CustomMini:HealableBaby(type)
-    if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
+    if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY or type == MechUtil.CustomMinisaacSubTypes.AZAZEL then
         return false
     end
 
@@ -130,6 +134,14 @@ function CustomMini:PreSpawnCleanAward(rng, spawnPos)
     end
 end
 
+function CustomMini:PostLaserUpdate(laser)
+    if laser.FrameCount < 3 and laser:GetData().CustomMini_SmallLaser then
+        laser.Size = 3
+        laser.SpriteScale = Vector(.5, .5)
+        laser.Visible = true
+    end
+end
+
 function CustomMini:UseItemYumHeart(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     --Heal 1 on yum heart usage
     local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1 ,false , false)
@@ -178,6 +190,10 @@ function CustomMini:SetupMinisaacAnim(familiar)
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.SAMSON then
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_SAMSON, true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_AZAZEL, true)
     end
 
 end
@@ -250,6 +266,15 @@ function CustomMini:SetUpSpawnParams(familiar)
         data.CustomMini_MaxFireDelay = 13
         data.CustomMini_Damage = SAMSONBASEDMG
         data.CustomMini_Speed = 1.1
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL then
+        data.CustomMini_MaxFireDelay = 75
+        data.CustomMini_Speed = 1.25
+        data.CustomMini_Damage = 1.5
+        data.CustomMini_Flying = true
+        familiar.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+        familiar.SpriteOffset = Vector(0, -5)
     end
 
 end
@@ -462,7 +487,7 @@ function CustomMini:HandleHeadAnimation(familiar)
         end
     end
 
-    if Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 2 then
+    if (familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL and Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 15) or (Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 2) then
         s:SetOverlayFrame(1)
         s:StopOverlay()
     else
@@ -564,6 +589,7 @@ function CustomMini:HandleState(familiar)
         if not data.CustomMini_Target or not data.CustomMini_Target:IsActiveEnemy() or not data.CustomMini_Target:IsVulnerableEnemy() then
             data.CustomMini_State = STATES.IDLE
             data.CustomMini_Target = nil
+
             return
         end
 
@@ -572,8 +598,21 @@ function CustomMini:HandleState(familiar)
         local dirVect = MechUtil.Funcs:GetAimBoundedVector(dirFromTarget):Normalized()
         local timePassed = Game():GetFrameCount() - data.CustomMini_TargetedTS
 
-        data.CustomMini_TargetPos = data.CustomMini_Target.Position + (dirVect * (data.CustomMini_Target.Size + STRAFE_MIN_DISTANCE + (math.sin(timePassed * STRAFE_SPEED) * STRAFE_RANGE)))
+        local rangeToUse = STRAFE_RANGE
+        if familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL then
+            rangeToUse = STRAFE_RANGE_AZAZEL
+        end
+
+        local distToUse = STRAFE_MIN_DISTANCE
+        if familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL then
+            distToUse = STRAFE_MIN_DISTANCE_AZAZEL
+        end
+
+
+        data.CustomMini_TargetPos = data.CustomMini_Target.Position + (dirVect * (data.CustomMini_Target.Size + distToUse + (math.sin(timePassed * STRAFE_SPEED) * rangeToUse)))
         
+
+
         --Shoot
         local timePassedShoot = Game():GetFrameCount() - data.CustomMini_LastFiredFrame
         if timePassedShoot >= data.CustomMini_MaxFireDelay then
@@ -644,6 +683,17 @@ function CustomMini:ShootTear(familiar, dir)
         tear.Height = -6
         tear.FallingSpeed = tear.FallingSpeed - .4
         tear:GetData().CustomMini_FiredThis = true
+    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL then
+        local laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, familiar.Position, dir:GetAngleDegrees(), 15, Vector(0, -16), familiar)
+        laser.CollisionDamage = data.CustomMini_Damage
+        laser.MaxDistance = 80
+        laser:GetData().CustomMini_SmallLaser = true
+        laser.Visible = false
+        SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
+        SFXManager():Play(SoundEffect.SOUND_BLOOD_LASER_SMALL, .8, 5, false , 1.2)
+
+        data.CustomMini_FiredLaser = laser
+
     else
         local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
