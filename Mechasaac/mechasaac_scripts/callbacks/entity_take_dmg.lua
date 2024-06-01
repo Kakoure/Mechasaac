@@ -8,6 +8,7 @@ local MediaPlayer = require("mechasaac_scripts.items.mediaplayer")
 local PowerCore = require("mechasaac_scripts.items.powercore")
 local StratagemSphere = require("mechasaac_scripts.items.stratagemsphere")
 local EAT17 = require("mechasaac_scripts.pickups.eat17")
+local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 
 
 function EntityTakeDmg:init(mod)
@@ -51,6 +52,10 @@ end
 
 function EntityTakeDmg:mainFamiliar(entity, amount, damageFlags, source, countdownframes)
     local retVal = MechaDefenseDrone:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
+    retVal = CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end

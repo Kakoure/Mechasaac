@@ -8,6 +8,7 @@ local EATMissile = require("mechasaac_scripts.projectiles.eatmissile")
 local EAT17 = require("mechasaac_scripts.pickups.eat17")
 local CharacterSheet = require("mechasaac_scripts.items.charactersheet")
 local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
+local MiniDeadBird = require("mechasaac_scripts.familiars.miniDeadBird")
 
 
 
@@ -25,6 +26,7 @@ function PostNewRoom:main()
    EAT17:PostNewRoom()
    CharacterSheet:PostNewRoom()
    CustomMini:PostNewRoom()
+   MiniDeadBird:PostNewRoom()
 end
 
 

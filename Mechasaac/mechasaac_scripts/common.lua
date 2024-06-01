@@ -173,6 +173,7 @@ MechUtil.FamiliarVariants = {
     MEDIA_PLAYER = Isaac.GetEntityVariantByName("DVD Logo Familiar"),
     STRATAGEM_SENTRY = Isaac.GetEntityVariantByName("Stratagem Sentry"),
     CUSTOM_MINISAAC = Isaac.GetEntityVariantByName("Minisaac (MechasaacCustom)"),
+    CUSTOM_MINISAAC_DEADBIRD = Isaac.GetEntityVariantByName("Minisaac (MechasaacCustom) - Dead Bird"),
 }
 
 MechUtil.TearVariants = {
@@ -194,6 +195,7 @@ MechUtil.CustomMinisaacSubTypes = {
     CAIN = 4,
     JUDAS = 5,
     BLUEBABY = 6,
+    EVE = 7,
 }
 
 --SFX--
@@ -231,12 +233,14 @@ MechUtil.AnmPaths = {
     SOULBATTERYPIPS = "gfx/ui/mechasaac_soulBatteryPips.anm2",
     STRATAGEMLASER = "gfx/stratagemLaser.anm2",
     STRATAGEMRESUPPLYCHEST = "gfx/stratagemResupply_chest.anm2",
+    CUSTOM_MINISAAC_DEADBIRD = "gfx/familiars/customMinisaac/minisaac_deadbird.anm2",
     CUSTOM_MINISAAC_HELLDIVER = "gfx/familiars/customMinisaac/minisaacHelldiver.anm2",
     CUSTOM_MINISAAC_ISAAC = "gfx/familiars/customMinisaac/minisaacIsaac.anm2",
     CUSTOM_MINISAAC_MAGGIE = "gfx/familiars/customMinisaac/minisaacMaggie.anm2",
     CUSTOM_MINISAAC_CAIN = "gfx/familiars/customMinisaac/minisaacCain.anm2",
     CUSTOM_MINISAAC_JUDAS = "gfx/familiars/customMinisaac/minisaacJudas.anm2",
     CUSTOM_MINISAAC_BLUEBABY = "gfx/familiars/customMinisaac/minisaacBlueBaby.anm2",
+    CUSTOM_MINISAAC_EVE = "gfx/familiars/customMinisaac/minisaacEve.anm2",
 }
 
 --PngPaths--

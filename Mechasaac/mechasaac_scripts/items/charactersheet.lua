@@ -3,23 +3,27 @@ local Item = {}
 
 
 local validMinisaacs = {
-    MechUtil.CustomMinisaacSubTypes.ISAAC,
-    MechUtil.CustomMinisaacSubTypes.MAGGIE,
-    MechUtil.CustomMinisaacSubTypes.CAIN,
-    MechUtil.CustomMinisaacSubTypes.JUDAS,
-    MechUtil.CustomMinisaacSubTypes.BLUEBABY,
+    --MechUtil.CustomMinisaacSubTypes.ISAAC,
+    --MechUtil.CustomMinisaacSubTypes.MAGGIE,
+    --MechUtil.CustomMinisaacSubTypes.CAIN,
+    --MechUtil.CustomMinisaacSubTypes.JUDAS,
+    --MechUtil.CustomMinisaacSubTypes.BLUEBABY,
+    MechUtil.CustomMinisaacSubTypes.EVE,
 }
 
 --Callback Funcs--
 function Item:PostAddCollectibleCharacterSheet(type, charge, firstTime, slot, varData, player)
-    player:AddCacheFlags(CacheFlag.CACHE_FAMILIARS)
-    player:EvaluateItems()
+    --player:AddCacheFlags(CacheFlag.CACHE_FAMILIARS)
+    --player:EvaluateItems()
+    Item:SpawnMinisaacs(player)
 end
 
 function Item:EvaluateCache(player, cacheFlag)
+    --[[
     if cacheFlag & CacheFlag.CACHE_FAMILIARS == CacheFlag.CACHE_FAMILIARS then
         Item:SpawnMinisaacs(player)
     end
+    ]]
 end
 
 function Item:PostNewRoom()

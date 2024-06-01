@@ -13,6 +13,7 @@ local AGGRO_RADIUS = 175
 local STRAFE_MIN_DISTANCE = 80
 local STRAFE_RANGE = 20
 local STRAFE_SPEED = .25
+local IFRAMES = 15
 
 local STATES = {
     SPAWN = "Spawning",
@@ -31,6 +32,25 @@ end
 
 --Callback Funcs--
 
+function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, countdownframes)
+    local minisaac = entity:ToFamiliar()
+    if minisaac == nil or entity.Variant ~= MechUtil.FamiliarVariants.CUSTOM_MINISAAC then
+        return nil
+    end
+
+    local data = minisaac:GetData()
+    if data.CustonmMini_LastDamaged == nil then
+        data.CustonmMini_LastDamaged = 0
+    end
+
+    if Game():GetFrameCount() - data.CustonmMini_LastDamaged < IFRAMES then
+        return false
+    end
+
+    data.CustonmMini_LastDamaged = Game():GetFrameCount()
+    CustomMini:DeadBirdCheck(minisaac)
+end
+
 function CustomMini:FamiliarInitCustomMini(familiar)
     CustomMini:SetupMinisaacAnim(familiar)
     CustomMini:SetUpSpawnParams(familiar)
@@ -48,6 +68,8 @@ function CustomMini:FamiliarUpdateCustomMini(familiar)
     CustomMini:HandleExtraAnimations(familiar)
     CustomMini:PreventOverlap(familiar)
     CustomMini:UpdateSpeed(familiar)
+
+    CustomMini:WhoreCheck(familiar)
 end
 
 function  CustomMini:FamiliarRenderCustomMini(familiar, renderOffset)
@@ -139,6 +161,13 @@ function CustomMini:SetupMinisaacAnim(familiar)
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_BLUEBABY, true)
     end
 
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_EVE, true)
+        s:GetLayer("CostumeDevilHorns"):SetVisible(false)
+        s:GetLayer("CostumeDevilFace"):SetVisible(false)
+        s:GetLayer("CostumeDevilBody"):SetVisible(false)
+    end
+
 end
 
 function CustomMini:SetUpSpawnParams(familiar)
@@ -156,6 +185,7 @@ function CustomMini:SetUpSpawnParams(familiar)
     data.CustomMini_Target = nil
     data.CustomMini_TargetPos = nil
     data.CustonmMini_AddedSpeed = Vector.Zero
+    data.CustonmMini_LastDamaged = Game():GetFrameCount()
 
     if familiar.SpawnerEntity then
         local spawnPlayer = familiar.SpawnerEntity:ToPlayer()
@@ -192,6 +222,16 @@ function CustomMini:SetUpSpawnParams(familiar)
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
         data.CustomMini_Damage = 2.1
         data.CustomMini_Speed = 1.1
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE then
+        familiar.MaxHitPoints = familiar.MaxHitPoints - 2
+        familiar.HitPoints = familiar.MaxHitPoints
+
+        data.CustomMini_WhoreActive = false
+
+        data.CustomMini_Damage = 1.5
+        data.CustomMini_Speed = 1.23
     end
 
 end
@@ -570,7 +610,7 @@ function CustomMini:ShootTear(familiar, dir)
         tear.FallingSpeed = tear.FallingSpeed - .6
         tear:GetSprite():Play("RegularTear6")
         tear:GetData().CustomMini_FiredThis = true
-    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS and data.CustomMini_UsingBelial then
+    elseif (familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS and data.CustomMini_UsingBelial) or (familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE and data.CustomMini_WhoreActive) then
         local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, TearVariant.BLOOD, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
             return
@@ -673,6 +713,10 @@ function CustomMini:OnRoomEnter(familiar)
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS then
         CustomMini:BelialCheck(familiar)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE then
+        familiar:GetSprite():GetLayer("CostumeBird"):SetVisible(true)
     end
 
 end
@@ -832,6 +876,54 @@ function CustomMini:PoopCheck(familiar)
     local poop = Isaac.Spawn(EntityType.ENTITY_POOP, EntityPoopVariant.NORMAL, -1, familiar.Position, Vector.Zero, familiar)
     poop.SizeMulti = Vector(.5, .5)
     poop.SpriteScale = Vector(.5, .5)
+end
+
+function CustomMini:WhoreCheck(familiar)
+    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE then
+        return
+    end
+    local data = familiar:GetData()
+    local s = familiar:GetSprite()
+
+    if not data.CustomMini_WhoreActive and  familiar.HitPoints <= 2 then
+
+        SFXManager():Play(SoundEffect.SOUND_BLACK_POOF, .8, 5, false , 1.2)
+
+        local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF04, -1, familiar.Position, Vector.Zero, familiar)
+        poof:SetColor(Color(.1, .1, .1, 1, 0, 0, 0), 30, 1, false, false)
+
+        data.CustomMini_WhoreActive = true
+        data.CustomMini_Damage = 2.75
+        data.CustomMini_Speed = 1.53
+        s:GetLayer("CostumeDevilHorns"):SetVisible(true)
+        s:GetLayer("CostumeDevilFace"):SetVisible(true)
+        s:GetLayer("CostumeDevilBody"):SetVisible(true)
+    elseif data.CustomMini_WhoreActive and familiar.HitPoints > 2 then
+        data.CustomMini_WhoreActive = false
+        data.CustomMini_Damage = 1.5
+        data.CustomMini_Speed = 1.23
+        s:GetLayer("CostumeDevilHorns"):SetVisible(false)
+        s:GetLayer("CostumeDevilFace"):SetVisible(false)
+        s:GetLayer("CostumeDevilBody"):SetVisible(false)
+    end
+
+end
+
+function CustomMini:DeadBirdCheck(familiar)
+    if not familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE then
+        return
+    end
+
+    local s = familiar:GetSprite()
+    local birdPresent = s:GetLayer("CostumeBird"):IsVisible()
+
+    if not birdPresent then
+        return
+    end
+
+    s:GetLayer("CostumeBird"):SetVisible(false)
+    local bird = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC_DEADBIRD, -1, familiar.Position, Vector.Zero, familiar)
+
 end
 
 return CustomMini
