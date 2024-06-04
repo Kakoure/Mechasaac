@@ -11,7 +11,8 @@ local validMinisaacs = {
     --MechUtil.CustomMinisaacSubTypes.EVE,
     --MechUtil.CustomMinisaacSubTypes.SAMSON,
     --MechUtil.CustomMinisaacSubTypes.AZAZEL,
-    MechUtil.CustomMinisaacSubTypes.LAZARUS,
+    --MechUtil.CustomMinisaacSubTypes.LAZARUS,
+    MechUtil.CustomMinisaacSubTypes.EDEN,
 }
 
 --Callback Funcs--

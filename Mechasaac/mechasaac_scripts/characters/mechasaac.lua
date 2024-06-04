@@ -2453,6 +2453,9 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
     end
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    if not SaveManager.IsLoaded() then
+        return nil
+    end
     local runData = SaveManager.GetRunSave(player)
     if not runData then
         runData = {}

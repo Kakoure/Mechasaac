@@ -199,7 +199,11 @@ MechUtil.CustomMinisaacSubTypes = {
     SAMSON = 8,
     AZAZEL = 9,
     LAZARUS = 10,
+    EDEN = 11,
 }
+
+MechUtil.CustomMiniEdenHairPrefix = "gfx/familiars/customMinisaac/EdenHair/minisaacEdenHair_"
+MechUtil.CustomMiniEdenHairCount = 40
 
 --SFX--
 MechUtil.SFX = {
@@ -247,6 +251,7 @@ MechUtil.AnmPaths = {
     CUSTOM_MINISAAC_SAMSON = "gfx/familiars/customMinisaac/minisaacSamson.anm2",
     CUSTOM_MINISAAC_AZAZEL = "gfx/familiars/customMinisaac/minisaacAzazel.anm2",
     CUSTOM_MINISAAC_LAZARUS = "gfx/familiars/customMinisaac/minisaacLazarus.anm2",
+    CUSTOM_MINISAAC_EDEN = "gfx/familiars/customMinisaac/minisaacEden.anm2",
 }
 
 --PngPaths--

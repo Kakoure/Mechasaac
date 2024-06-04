@@ -33,6 +33,69 @@ local STATES = {
     INTERACT = "Interact"
 }
 
+local TEAREFFECTS = {
+    TearFlags.TEAR_NORMAL,
+    TearFlags.TEAR_SPECTRAL,
+    TearFlags.TEAR_PIERCING,
+    TearFlags.TEAR_HOMING,
+    TearFlags.TEAR_SLOW,
+    TearFlags.TEAR_POISON,
+    TearFlags.TEAR_FREEZE,
+    TearFlags.TEAR_CHARM,
+    TearFlags.TEAR_CONFUSION,
+    TearFlags.TEAR_FEAR,
+    TearFlags.TEAR_GODS_FLESH,
+    TearFlags.TEAR_ATTRACTOR,
+    TearFlags.TEAR_SHIELDED,
+    TearFlags.TEAR_LIGHT_FROM_HEAVEN,
+    TearFlags.TEAR_PUNCH,
+    TearFlags.TEAR_ROCK,
+}
+
+local TEARTRAILS = {
+    TearFlags.TEAR_NORMAL,
+    TearFlags.TEAR_NORMAL,
+    TearFlags.TEAR_WIGGLE,
+    TearFlags.TEAR_BOOMERANG,
+    TearFlags.TEAR_ORBIT,
+    TearFlags.TEAR_SQUARE,
+    TearFlags.TEAR_BIG_SPIRAL,
+    TearFlags.TEAR_TURN_HORIZONTAL,
+}
+
+local possibleTearEffects = nil
+local possibleTearTrails = nil
+
+function CustomMini:LoadWeightedOutcomes()
+    possibleTearEffects = WeightedOutcomePicker()
+    possibleTearEffects:AddOutcomeWeight(1, 5)
+    possibleTearEffects:AddOutcomeWeight(2, 5)
+    possibleTearEffects:AddOutcomeWeight(3, 5)
+    possibleTearEffects:AddOutcomeWeight(4, 1)
+    possibleTearEffects:AddOutcomeWeight(5, 5)
+    possibleTearEffects:AddOutcomeWeight(6, 5)
+    possibleTearEffects:AddOutcomeWeight(7, 5)
+    possibleTearEffects:AddOutcomeWeight(8, 5)
+    possibleTearEffects:AddOutcomeWeight(9, 1)
+    possibleTearEffects:AddOutcomeWeight(10, 5)
+    possibleTearEffects:AddOutcomeWeight(11, 1)
+    possibleTearEffects:AddOutcomeWeight(12, 5)
+    possibleTearEffects:AddOutcomeWeight(13, 5)
+    possibleTearEffects:AddOutcomeWeight(14, 1)
+    possibleTearEffects:AddOutcomeWeight(15, 1)
+    possibleTearEffects:AddOutcomeWeight(16, 1)
+    
+    possibleTearTrails = WeightedOutcomePicker()
+    possibleTearTrails:AddOutcomeWeight(1, 5)
+    possibleTearTrails:AddOutcomeWeight(2, 5)
+    possibleTearTrails:AddOutcomeWeight(3, 2)
+    possibleTearTrails:AddOutcomeWeight(4, 2)
+    possibleTearTrails:AddOutcomeWeight(5, 2)
+    possibleTearEffects:AddOutcomeWeight(6, 2)
+    possibleTearEffects:AddOutcomeWeight(7, 1)
+    possibleTearEffects:AddOutcomeWeight(8, 1)
+end
+
 function CustomMini:HealableBaby(type)
     if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY or type == MechUtil.CustomMinisaacSubTypes.AZAZEL then
         return false
@@ -207,6 +270,12 @@ function CustomMini:SetupMinisaacAnim(familiar)
         s:GetLayer("CostumeBlood"):SetVisible(false)
     end
 
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.EDEN then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_EDEN, true)
+        local hairNum = familiar:GetDropRNG():RandomInt(1, MechUtil.CustomMiniEdenHairCount)
+        s:ReplaceSpritesheet(3, MechUtil.CustomMiniEdenHairPrefix .. hairNum .. ".png", true)
+    end
+
 end
 
 function CustomMini:SetUpSpawnParams(familiar)
@@ -286,6 +355,47 @@ function CustomMini:SetUpSpawnParams(familiar)
         data.CustomMini_Flying = true
         familiar.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
         familiar.SpriteOffset = Vector(0, -5)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.EDEN then
+        if possibleTearEffects == nil then
+            CustomMini:LoadWeightedOutcomes()
+        end
+
+        local healthMod = familiar:GetDropRNG():RandomInt(-2, 1) * 2
+        familiar.MaxHitPoints = familiar.MaxHitPoints + healthMod
+        familiar.HitPoints = familiar.MaxHitPoints
+
+        local damageMod = familiar:GetDropRNG():RandomFloat() * .75
+        data.CustomMini_Damage = 2 + damageMod
+
+        local fireMod = familiar:GetDropRNG():RandomInt(-4, 2)
+        data.CustomMini_MaxFireDelay = 12 + fireMod
+
+       
+
+        local effectNum = 0
+        local trailNum = 0
+
+        effectNum = familiar:GetDropRNG():RandomInt(1, 3)
+        trailNum = 2
+        data.CustomMini_EffectChance = .1 + familiar:GetDropRNG():RandomFloat() * .2
+
+        local tearFlags = TearFlags.TEAR_NORMAL
+        if possibleTearEffects then
+            for i = 1,effectNum do
+                local newFlag = TEAREFFECTS[possibleTearEffects:PickOutcome(familiar:GetDropRNG())]
+                tearFlags = tearFlags | newFlag
+            end
+        end
+        if possibleTearTrails then
+            for i = 1,trailNum do
+                local newFlag = TEARTRAILS[possibleTearTrails:PickOutcome(familiar:GetDropRNG())]
+                tearFlags = tearFlags | newFlag
+            end
+        end
+        
+        data.CustomMini_EffectFlags = tearFlags
     end
 
 end
@@ -541,24 +651,10 @@ function CustomMini:HandleState(familiar)
         end
 
         --Check for enemies
-        local potentialTargets = Isaac.FindInRadius(familiar.Position, AGGRO_RADIUS, EntityPartition.ENEMY)
-        local chosenTarget = nil
-        local closestLen = nil
-        for _, entity in ipairs(potentialTargets) do
-            if entity:IsVulnerableEnemy() then
-                if not closestLen or (entity.Position - familiar.Position):LengthSquared() < closestLen then
-                    closestLen = (entity.Position - familiar.Position):LengthSquared()
-                    chosenTarget = entity
-                end
-            end
+        if familiar.FrameCount % 10 == 0 then
+            CustomMini:UpdateTarget(familiar)
         end
-
-        if chosenTarget then
-            data.CustomMini_State = STATES.AGGRO
-            data.CustomMini_Target = chosenTarget
-            data.CustomMini_TargetedTS = Game():GetFrameCount()
-        end
-
+        
 
 
         --Check for interactables
@@ -596,13 +692,19 @@ function CustomMini:HandleState(familiar)
     end
 
     if state == STATES.AGGRO then
+
+        --Check for enemies
+        if familiar.FrameCount % 10 == 0 then
+            CustomMini:UpdateTarget(familiar)
+        end
+
         --Check target validity
         if not data.CustomMini_Target or not data.CustomMini_Target:IsActiveEnemy() or not data.CustomMini_Target:IsVulnerableEnemy() then
             data.CustomMini_State = STATES.IDLE
             data.CustomMini_Target = nil
-
             return
         end
+
 
         --Strafe
         local dirFromTarget = familiar.Position - data.CustomMini_Target.Position
@@ -656,6 +758,36 @@ function CustomMini:HandleState(familiar)
 
 end
 
+function CustomMini:UpdateTarget(familiar)
+    local data = familiar:GetData()
+    local potentialTargets = Isaac.FindInRadius(familiar.Position, AGGRO_RADIUS, EntityPartition.ENEMY)
+    local chosenTarget = nil
+    local closestLen = nil
+    local room = Game():GetRoom()
+
+    for _, entity in ipairs(potentialTargets) do
+        if entity:IsVulnerableEnemy() then
+            if not closestLen or (entity.Position - familiar.Position):LengthSquared() < closestLen then
+                local line = room:CheckLine(familiar.Position, entity.Position, 3)
+                if line then
+                    closestLen = (entity.Position - familiar.Position):LengthSquared()
+                    chosenTarget = entity
+                end
+                
+            end
+        end
+    end
+
+    if chosenTarget then
+        data.CustomMini_State = STATES.AGGRO
+        data.CustomMini_Target = chosenTarget
+        data.CustomMini_TargetedTS = Game():GetFrameCount()
+    else
+        data.CustomMini_Target = nil
+        data.CustomMini_State = STATES.IDLE
+    end
+end
+
 function CustomMini:ShootTear(familiar, dir)
     local data = familiar:GetData()
     data.CustomMini_LastFiredFrame = Game():GetFrameCount()
@@ -672,7 +804,7 @@ function CustomMini:ShootTear(familiar, dir)
         else
             tear.CollisionDamage = tearDamage
         end
-        tear.TearFlags = TearFlags.TEAR_PIERCING
+        tear:AddTearFlags(TearFlags.TEAR_PIERCING)
         tear.Scale = 0.5
         tear.Height = -6
         tear.FallingSpeed = tear.FallingSpeed - .6
@@ -705,6 +837,32 @@ function CustomMini:ShootTear(familiar, dir)
 
         data.CustomMini_FiredLaser = laser
 
+    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.EDEN then
+        local tearFlags = TearFlags.TEAR_NORMAL
+        local tearVar = TearVariant.BLUE
+        local roll = familiar:GetDropRNG():RandomFloat()
+        if data.CustomMini_EffectChance and  roll < data.CustomMini_EffectChance then
+            tearFlags = data.CustomMini_EffectFlags
+            tearVar = TearVariant.METALLIC
+        end
+
+        local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, tearVar, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
+        if tear == nil then
+            return
+        end
+    
+        local tearDamage = data.CustomMini_Damage + (data.CustomMini_Damage * .1 * Game():GetLevel():GetAbsoluteStage())
+        if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
+            tear.CollisionDamage = tearDamage * 2
+        else
+            tear.CollisionDamage = tearDamage
+        end
+        tear:AddTearFlags(tearFlags)
+        tear.Scale = 0.5
+        tear.Height = -6
+        tear.FallingSpeed = tear.FallingSpeed - .4
+        tear:GetData().CustomMini_FiredThis = true
+        
     else
         local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
@@ -1080,10 +1238,12 @@ function CustomMini:AnemicLeak(familiar)
 
     if not data.CustomMini_AnemicNextLeakTS or Game():GetFrameCount() >= data.CustomMini_AnemicNextLeakTS then
         local blood = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.PLAYER_CREEP_RED, 0, familiar.Position, Vector.Zero, familiar):ToEffect()
-        blood.Size = blood.Size * .5
-        blood.SpriteScale = blood.SpriteScale * .5
-        blood.CollisionDamage = 1.5
-        blood:Update()
+        if blood then
+            blood.Size = blood.Size * .5
+            blood.SpriteScale = blood.SpriteScale * .5
+            blood.CollisionDamage = 1.5
+            blood:Update()
+        end
 
         data.CustomMini_AnemicNextLeakTS = Game():GetFrameCount() + familiar:GetDropRNG():RandomInt(ANEMIC_DELAY_MIN, ANEMIC_DELAY_MAX)
     end
@@ -1103,9 +1263,12 @@ function CustomMini:LazResCheck(familiar)
         SFXManager():Play(SoundEffect.SOUND_DEATH_BURST_LARGE, .8, 5, false , 1.2)
 
         local bloodExplode = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF02, 5, familiar.Position, Vector.Zero, familiar):ToEffect()
-        bloodExplode.Size = bloodExplode.Size * .5
-        bloodExplode.SpriteScale = bloodExplode.SpriteScale * .5
-        bloodExplode:Update()
+        if bloodExplode then
+            bloodExplode.Size = bloodExplode.Size * .5
+            bloodExplode.SpriteScale = bloodExplode.SpriteScale * .5
+            bloodExplode:Update()
+        end
+       
 
         local minisaac = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.LAZARUS, familiar.Position, Vector.Zero, familiar.SpawnerEntity):ToFamiliar()
         if minisaac then
