@@ -298,6 +298,10 @@ function DefenseDrone:IgnoreCertainDamageTypes(entity, amount, damageFlags, sour
     if drone == nil or entity.Variant ~= MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE then
         return nil
     end
+
+    if amount == 0 then
+        return
+    end
     local data = drone:GetData()
     if data.Mechasaac_DefDroneLastDmg == nil then
         data.Mechasaac_DefDroneLastDmg = 0

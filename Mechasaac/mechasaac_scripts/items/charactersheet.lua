@@ -3,16 +3,17 @@ local Item = {}
 
 
 local validMinisaacs = {
-    --MechUtil.CustomMinisaacSubTypes.ISAAC,
-    --MechUtil.CustomMinisaacSubTypes.MAGGIE,
-    --MechUtil.CustomMinisaacSubTypes.CAIN,
-    --MechUtil.CustomMinisaacSubTypes.JUDAS,
-    --MechUtil.CustomMinisaacSubTypes.BLUEBABY,
-    --MechUtil.CustomMinisaacSubTypes.EVE,
-    --MechUtil.CustomMinisaacSubTypes.SAMSON,
-    --MechUtil.CustomMinisaacSubTypes.AZAZEL,
-    --MechUtil.CustomMinisaacSubTypes.LAZARUS,
+    MechUtil.CustomMinisaacSubTypes.ISAAC,
+    MechUtil.CustomMinisaacSubTypes.MAGGIE,
+    MechUtil.CustomMinisaacSubTypes.CAIN,
+    MechUtil.CustomMinisaacSubTypes.JUDAS,
+    MechUtil.CustomMinisaacSubTypes.BLUEBABY,
+    MechUtil.CustomMinisaacSubTypes.EVE,
+    MechUtil.CustomMinisaacSubTypes.SAMSON,
+    MechUtil.CustomMinisaacSubTypes.AZAZEL,
+    MechUtil.CustomMinisaacSubTypes.LAZARUS,
     MechUtil.CustomMinisaacSubTypes.EDEN,
+    MechUtil.CustomMinisaacSubTypes.LOST,
 }
 
 --Callback Funcs--

@@ -200,6 +200,7 @@ MechUtil.CustomMinisaacSubTypes = {
     AZAZEL = 9,
     LAZARUS = 10,
     EDEN = 11,
+    LOST = 12,
 }
 
 MechUtil.CustomMiniEdenHairPrefix = "gfx/familiars/customMinisaac/EdenHair/minisaacEdenHair_"
@@ -252,6 +253,7 @@ MechUtil.AnmPaths = {
     CUSTOM_MINISAAC_AZAZEL = "gfx/familiars/customMinisaac/minisaacAzazel.anm2",
     CUSTOM_MINISAAC_LAZARUS = "gfx/familiars/customMinisaac/minisaacLazarus.anm2",
     CUSTOM_MINISAAC_EDEN = "gfx/familiars/customMinisaac/minisaacEden.anm2",
+    CUSTOM_MINISAAC_LOST = "gfx/familiars/customMinisaac/minisaacLost.anm2",
 }
 
 --PngPaths--

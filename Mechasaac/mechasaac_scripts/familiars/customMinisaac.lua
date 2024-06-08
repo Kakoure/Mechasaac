@@ -74,7 +74,7 @@ function CustomMini:LoadWeightedOutcomes()
     possibleTearEffects:AddOutcomeWeight(4, 1)
     possibleTearEffects:AddOutcomeWeight(5, 5)
     possibleTearEffects:AddOutcomeWeight(6, 5)
-    possibleTearEffects:AddOutcomeWeight(7, 5)
+    possibleTearEffects:AddOutcomeWeight(7, 1)
     possibleTearEffects:AddOutcomeWeight(8, 5)
     possibleTearEffects:AddOutcomeWeight(9, 1)
     possibleTearEffects:AddOutcomeWeight(10, 5)
@@ -112,7 +112,12 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
         return nil
     end
 
+    if amount <= 0 then
+        return nil
+    end
+
     local data = minisaac:GetData()
+    local s = minisaac:GetSprite()
     if data.CustonmMini_LastDamaged == nil then
         data.CustonmMini_LastDamaged = 0
     end
@@ -121,10 +126,19 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
         return false
     end
 
+    if CustomMini:MantleCheck(minisaac) then
+        SFXManager():Play(SoundEffect.SOUND_HOLY_MANTLE, .8, 5, false , 1.2)
+        data.CustonmMini_LastDamaged = Game():GetFrameCount()
+        s:GetLayer("Mantle"):SetVisible(false)
+        return false
+    end
+
+
     data.CustonmMini_LastDamaged = Game():GetFrameCount()
     CustomMini:DeadBirdCheck(minisaac)
     CustomMini:BloodyLustCheck(minisaac)
     CustomMini:AnemicCheck(minisaac)
+    SFXManager():Play(SoundEffect.SOUND_ISAAC_HURT_GRUNT, .6, 5, false , 1.5)
 end
 
 function CustomMini:FamiliarInitCustomMini(familiar)
@@ -148,6 +162,7 @@ function CustomMini:FamiliarUpdateCustomMini(familiar)
     CustomMini:BloodyLustTint(familiar)
     CustomMini:AnemicLeak(familiar)
     CustomMini:LazResCheck(familiar)
+    CustomMini:DeathCheck(familiar)
 end
 
 function  CustomMini:FamiliarRenderCustomMini(familiar, renderOffset)
@@ -183,13 +198,21 @@ function CustomMini:PostNewLevel()
     end
 end
 
+function CustomMini:PreFamiliarRenderCustomMini(familiar, renderOffset)
+    local data = familiar:GetData()
+    if not data.CustomMini_PlayingExtraAnim and Game():GetFrameCount() - data.CustonmMini_LastDamaged < IFRAMES and Game():GetFrameCount() % 2 == 0 then
+        return false
+    end
+
+end
+
 
 function CustomMini:PreSpawnCleanAward(rng, spawnPos)
     local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
     local room = Game():GetRoom()
     for key, value in pairs(minisaacs) do
         local minisaac = value:ToFamiliar()
-        if room:GetType() == RoomType.ROOM_BOSS and minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
+        if room:GetType() == RoomType.ROOM_BOSS and minisaac and (minisaac.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC or minisaac.SubType == MechUtil.CustomMinisaacSubTypes.LOST) then
             Isaac.CreateTimer(function() CustomMini:DiceCheck(minisaac) end, 5, 1, false)
         end
 
@@ -274,6 +297,10 @@ function CustomMini:SetupMinisaacAnim(familiar)
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_EDEN, true)
         local hairNum = familiar:GetDropRNG():RandomInt(1, MechUtil.CustomMiniEdenHairCount)
         s:ReplaceSpritesheet(3, MechUtil.CustomMiniEdenHairPrefix .. hairNum .. ".png", true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_LOST, true)
     end
 
 end
@@ -396,6 +423,15 @@ function CustomMini:SetUpSpawnParams(familiar)
         end
         
         data.CustomMini_EffectFlags = tearFlags
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
+        data.CustomMini_Flying = true
+        familiar.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+        familiar.SpriteOffset = Vector(0, -5)
+        familiar.SplatColor = Color(1, 1, 1, 0)
+        familiar.MaxHitPoints = 1
+        familiar.HitPoints = 1
     end
 
 end
@@ -768,8 +804,8 @@ function CustomMini:UpdateTarget(familiar)
     for _, entity in ipairs(potentialTargets) do
         if entity:IsVulnerableEnemy() then
             if not closestLen or (entity.Position - familiar.Position):LengthSquared() < closestLen then
-                local line = room:CheckLine(familiar.Position, entity.Position, 3)
-                if line then
+                local line = room:CheckLine(familiar.Position, entity.Position, LineCheckMode.PROJECTILE, 0, true)
+                if data.CustomMini_Flying or line then
                     closestLen = (entity.Position - familiar.Position):LengthSquared()
                     chosenTarget = entity
                 end
@@ -811,7 +847,7 @@ function CustomMini:ShootTear(familiar, dir)
         tear:GetSprite():Play("RegularTear6")
         tear:GetData().CustomMini_FiredThis = true
     elseif (familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS and data.CustomMini_UsingBelial) or (familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE and data.CustomMini_WhoreActive) then
-        local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, TearVariant.BLOOD, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
+        local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLOOD, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
             return
         end
@@ -836,6 +872,24 @@ function CustomMini:ShootTear(familiar, dir)
         SFXManager():Play(SoundEffect.SOUND_BLOOD_LASER_SMALL, .8, 5, false , 1.2)
 
         data.CustomMini_FiredLaser = laser
+    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
+        local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
+        if tear == nil then
+            return
+        end
+    
+        local tearDamage = data.CustomMini_Damage + (data.CustomMini_Damage * .1 * Game():GetLevel():GetAbsoluteStage())
+        if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
+            tear.CollisionDamage = tearDamage * 2
+        else
+            tear.CollisionDamage = tearDamage
+        end
+        tear.Scale = 0.5
+        tear.Height = -6
+        tear.FallingSpeed = tear.FallingSpeed - .4
+        tear:GetData().CustomMini_FiredThis = true
+        tear.Color = Color(.8, .8, .8, .5)
+        tear:AddTearFlags(TearFlags.TEAR_SPECTRAL)
 
     elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.EDEN then
         local tearFlags = TearFlags.TEAR_NORMAL
@@ -846,7 +900,7 @@ function CustomMini:ShootTear(familiar, dir)
             tearVar = TearVariant.METALLIC
         end
 
-        local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, tearVar, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
+        local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, tearVar, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
             return
         end
@@ -864,7 +918,7 @@ function CustomMini:ShootTear(familiar, dir)
         tear:GetData().CustomMini_FiredThis = true
         
     else
-        local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
+        local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
             return
         end
@@ -947,7 +1001,7 @@ function CustomMini:OnRoomEnter(familiar)
     data.CustomMini_State = STATES.IDLE
     data.CustomMini_Target = nil
 
-    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC then
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC or familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
        if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE or  Game():GetRoom():GetType() == RoomType.ROOM_PLANETARIUM or Game():GetRoom():GetType() == RoomType.ROOM_DEVIL or Game():GetRoom():GetType() == RoomType.ROOM_ANGEL then
         CustomMini:DiceCheck(familiar)
        end
@@ -963,6 +1017,10 @@ function CustomMini:OnRoomEnter(familiar)
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LAZARUS then
        data.CustomMini_AnemicActive = false
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
+        CustomMini:RespawnMantle(familiar)
     end
 
 end
@@ -984,7 +1042,7 @@ function CustomMini:OnLevelEnter(familiar)
 end
 
 function CustomMini:DiceCheck(familiar)
-    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.ISAAC then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.ISAAC and familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LOST then
         return
     end
     local data = familiar:GetData()
@@ -1280,6 +1338,33 @@ function CustomMini:LazResCheck(familiar)
         
     end
     
+end
+
+function CustomMini:MantleCheck(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LOST then
+        return false
+    end
+    local s = familiar:GetSprite()
+    if s:GetLayer("Mantle"):IsVisible() then
+        return true
+    end
+
+    return false
+end
+
+function CustomMini:RespawnMantle(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LOST then
+        return
+    end
+    local s = familiar:GetSprite()
+    s:GetLayer("Mantle"):SetVisible(true)
+end
+
+function CustomMini:DeathCheck(familiar)
+    if familiar:HasMortalDamage() then
+        SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
+        SFXManager():Play(SoundEffect.SOUND_ISAACDIES, .6, 5, false , 1.5)
+    end
 end
 
 return CustomMini
