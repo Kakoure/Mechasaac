@@ -204,6 +204,7 @@ MechUtil.CustomMinisaacSubTypes = {
     LOST = 12,
     LILITH = 13,
     GREED = 14,
+    APOLLYON = 15,
 }
 
 MechUtil.CustomMiniEdenHairPrefix = "gfx/familiars/customMinisaac/EdenHair/minisaacEdenHair_"
@@ -260,6 +261,7 @@ MechUtil.AnmPaths = {
     CUSTOM_MINISAAC_LOST = "gfx/familiars/customMinisaac/minisaacLost.anm2",
     CUSTOM_MINISAAC_LILITH = "gfx/familiars/customMinisaac/minisaacLilith.anm2",
     CUSTOM_MINISAAC_GREED = "gfx/familiars/customMinisaac/minisaacGreed.anm2",
+    CUSTOM_MINISAAC_APOLLYON = "gfx/familiars/customMinisaac/minisaacApollyon.anm2",
 }
 
 --PngPaths--

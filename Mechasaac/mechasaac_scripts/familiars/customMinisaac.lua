@@ -97,7 +97,7 @@ function CustomMini:LoadWeightedOutcomes()
 end
 
 function CustomMini:HealableBaby(type)
-    if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY or type == MechUtil.CustomMinisaacSubTypes.AZAZEL or type == MechUtil.CustomMinisaacSubTypes.LILITH then
+    if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY or type == MechUtil.CustomMinisaacSubTypes.AZAZEL or type == MechUtil.CustomMinisaacSubTypes.LILITH or type == MechUtil.CustomMinisaacSubTypes.GREED then
         return false
     end
 
@@ -317,6 +317,10 @@ function CustomMini:SetupMinisaacAnim(familiar)
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_GREED, true)
     end
 
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.APOLLYON then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_APOLLYON, true)
+    end
+
 end
 
 function CustomMini:SetUpSpawnParams(familiar)
@@ -456,6 +460,13 @@ function CustomMini:SetUpSpawnParams(familiar)
         data.CustomMini_Speed = .9
         data.CustomMini_Damage = 2.4
         data.CustomMini_MaxFireDelay = 40
+        familiar.MaxHitPoints = familiar.MaxHitPoints - 3
+        familiar.HitPoints = familiar.MaxHitPoints
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.APOLLYON then
+        familiar.MaxHitPoints = familiar.MaxHitPoints - 2
+        familiar.HitPoints = familiar.MaxHitPoints
     end
 
 end
