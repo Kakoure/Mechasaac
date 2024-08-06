@@ -174,6 +174,7 @@ MechUtil.FamiliarVariants = {
     STRATAGEM_SENTRY = Isaac.GetEntityVariantByName("Stratagem Sentry"),
     CUSTOM_MINISAAC = Isaac.GetEntityVariantByName("Minisaac (MechasaacCustom)"),
     CUSTOM_MINISAAC_DEADBIRD = Isaac.GetEntityVariantByName("Minisaac (MechasaacCustom) - Dead Bird"),
+    CUSTOM_MINISAAC_INCUBUS = Isaac.GetEntityVariantByName("Minisaac (MechasaacCustom) - Incubus"),
 }
 
 MechUtil.TearVariants = {
@@ -201,6 +202,7 @@ MechUtil.CustomMinisaacSubTypes = {
     LAZARUS = 10,
     EDEN = 11,
     LOST = 12,
+    LILITH = 13,
 }
 
 MechUtil.CustomMiniEdenHairPrefix = "gfx/familiars/customMinisaac/EdenHair/minisaacEdenHair_"
@@ -242,6 +244,7 @@ MechUtil.AnmPaths = {
     STRATAGEMLASER = "gfx/stratagemLaser.anm2",
     STRATAGEMRESUPPLYCHEST = "gfx/stratagemResupply_chest.anm2",
     CUSTOM_MINISAAC_DEADBIRD = "gfx/familiars/customMinisaac/minisaac_deadbird.anm2",
+    CUSTOM_MINISAAC_INCUBUS = "gfx/familiars/customMinisaac/minisaac_incubus.anm2",
     CUSTOM_MINISAAC_HELLDIVER = "gfx/familiars/customMinisaac/minisaacHelldiver.anm2",
     CUSTOM_MINISAAC_ISAAC = "gfx/familiars/customMinisaac/minisaacIsaac.anm2",
     CUSTOM_MINISAAC_MAGGIE = "gfx/familiars/customMinisaac/minisaacMaggie.anm2",
@@ -254,6 +257,7 @@ MechUtil.AnmPaths = {
     CUSTOM_MINISAAC_LAZARUS = "gfx/familiars/customMinisaac/minisaacLazarus.anm2",
     CUSTOM_MINISAAC_EDEN = "gfx/familiars/customMinisaac/minisaacEden.anm2",
     CUSTOM_MINISAAC_LOST = "gfx/familiars/customMinisaac/minisaacLost.anm2",
+    CUSTOM_MINISAAC_LILITH = "gfx/familiars/customMinisaac/minisaacLilith.anm2",
 }
 
 --PngPaths--

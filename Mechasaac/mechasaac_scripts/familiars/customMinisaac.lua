@@ -97,7 +97,7 @@ function CustomMini:LoadWeightedOutcomes()
 end
 
 function CustomMini:HealableBaby(type)
-    if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY or type == MechUtil.CustomMinisaacSubTypes.AZAZEL then
+    if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY or type == MechUtil.CustomMinisaacSubTypes.AZAZEL or type == MechUtil.CustomMinisaacSubTypes.LILITH then
         return false
     end
 
@@ -138,7 +138,7 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
     CustomMini:DeadBirdCheck(minisaac)
     CustomMini:BloodyLustCheck(minisaac)
     CustomMini:AnemicCheck(minisaac)
-    SFXManager():Play(SoundEffect.SOUND_ISAAC_HURT_GRUNT, .6, 5, false , 1.5)
+    SFXManager():Play(SoundEffect.SOUND_BABY_HURT, .6, 5, false , 1.5)
 end
 
 function CustomMini:FamiliarInitCustomMini(familiar)
@@ -303,6 +303,10 @@ function CustomMini:SetupMinisaacAnim(familiar)
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_LOST, true)
     end
 
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LILITH then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_LILITH, true)
+    end
+
 end
 
 function CustomMini:SetUpSpawnParams(familiar)
@@ -432,6 +436,10 @@ function CustomMini:SetUpSpawnParams(familiar)
         familiar.SplatColor = Color(1, 1, 1, 0)
         familiar.MaxHitPoints = 1
         familiar.HitPoints = 1
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LILITH then
+        CustomMini:SpawnIncubus(familiar)
     end
 
 end
@@ -644,7 +652,7 @@ function CustomMini:HandleHeadAnimation(familiar)
         end
     end
 
-    if (familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL and Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 15) or (Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 2) then
+    if (familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL and Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 15) or (familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LILITH and Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 2) then
         s:SetOverlayFrame(1)
         s:StopOverlay()
     else
@@ -827,6 +835,7 @@ end
 function CustomMini:ShootTear(familiar, dir)
     local data = familiar:GetData()
     data.CustomMini_LastFiredFrame = Game():GetFrameCount()
+    data.CustomMini_LastFiredDir = dir
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.HELLDIVER then
         SFXManager():Play(SoundEffect.SOUND_GFUEL_GUNSHOT_SMALL)
         local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, MechUtil.TearVariants.SENTRY_TEAR, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
@@ -917,6 +926,9 @@ function CustomMini:ShootTear(familiar, dir)
         tear.FallingSpeed = tear.FallingSpeed - .4
         tear:GetData().CustomMini_FiredThis = true
         
+    elseif  familiar.SubType == MechUtil.CustomMinisaacSubTypes.LILITH then
+
+
     else
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
@@ -1021,6 +1033,12 @@ function CustomMini:OnRoomEnter(familiar)
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
         CustomMini:RespawnMantle(familiar)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LILITH then
+        data.CustomMini_LastIncubus = nil
+        CustomMini:SpawnIncubus(familiar)
+        CustomMini:FriendBoxCheck(familiar)
     end
 
 end
@@ -1360,10 +1378,35 @@ function CustomMini:RespawnMantle(familiar)
     s:GetLayer("Mantle"):SetVisible(true)
 end
 
+function CustomMini:SpawnIncubus(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LILITH then
+        return
+    end
+    local data = familiar:GetData()
+    local incubus = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC_INCUBUS, -1, familiar.Position, Vector.Zero, familiar)
+    data.CustomMini_LastIncubus = incubus
+    incubus:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
+end
+
+function CustomMini:FriendBoxCheck(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LILITH then
+        return
+    end
+
+    local data = familiar:GetData()
+    if familiar:GetDropRNG():RandomFloat() < .33 and not Game():GetRoom():IsClear() then
+        data.CustomMini_PlayingExtraAnim = true
+        familiar:GetSprite():Play("UseItem")
+        CustomMini:SpawnIncubus(familiar)
+        SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.2)
+    end
+
+end
+
 function CustomMini:DeathCheck(familiar)
     if familiar:HasMortalDamage() then
-        SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
-        SFXManager():Play(SoundEffect.SOUND_ISAACDIES, .6, 5, false , 1.5)
+        SFXManager():Stop(SoundEffect.SOUND_BABY_HURT)
+        SFXManager():Play(SoundEffect.SOUND_CHILD_ANGRY_ROAR, .6, 5, false , 1.5)
     end
 end
 

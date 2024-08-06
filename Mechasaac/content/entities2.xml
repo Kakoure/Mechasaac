@@ -65,4 +65,7 @@
   <entity anm2path="familiars/customMinisaac/minisaac_deadbird.anm2" baseHP="0" boss="0" champion="0" collisionDamage="1" collisionInterval="14" collisionMass="3" collisionRadius="6" friction="1" id="3" name="Minisaac (MechasaacCustom) - Dead Bird" numGridCollisionPoints="12" shadowSize="5" stageHP="0">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
+  <entity anm2path="familiars/customMinisaac/minisaac_incubus.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionInterval="14" collisionMass="3" collisionRadius="6" friction="1" id="3" name="Minisaac (MechasaacCustom) - Incubus" numGridCollisionPoints="12" shadowSize="5" stageHP="0">
+    <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
+  </entity>
 </entities>
