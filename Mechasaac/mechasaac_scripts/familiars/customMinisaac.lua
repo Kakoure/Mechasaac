@@ -223,6 +223,12 @@ function CustomMini:PreSpawnCleanAward(rng, spawnPos)
         if minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
             CustomMini:PoopCheck(minisaac)
         end
+
+        if minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.GREED then
+            CustomMini:NickelCheck(minisaac)
+        end
+
+        
     end
 end
 
@@ -305,6 +311,10 @@ function CustomMini:SetupMinisaacAnim(familiar)
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LILITH then
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_LILITH, true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.GREED then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_GREED, true)
     end
 
 end
@@ -440,6 +450,12 @@ function CustomMini:SetUpSpawnParams(familiar)
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LILITH then
         CustomMini:SpawnIncubus(familiar)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.GREED then
+        data.CustomMini_Speed = .9
+        data.CustomMini_Damage = 2.4
+        data.CustomMini_MaxFireDelay = 40
     end
 
 end
@@ -926,9 +942,32 @@ function CustomMini:ShootTear(familiar, dir)
         tear.FallingSpeed = tear.FallingSpeed - .4
         tear:GetData().CustomMini_FiredThis = true
         
-    elseif  familiar.SubType == MechUtil.CustomMinisaacSubTypes.LILITH then
+    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.LILITH then
 
 
+    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.GREED then
+
+        for i = 1, 3, 1 do
+            local dirMod = dir:Rotated(-10 + (5*i))
+
+            local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dirMod * 15) + (familiar.Velocity * .25), familiar):ToTear()
+            if tear == nil then
+                return
+            end
+        
+            local tearDamage = data.CustomMini_Damage + (data.CustomMini_Damage * .1 * Game():GetLevel():GetAbsoluteStage())
+            if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
+                tear.CollisionDamage = tearDamage * 2
+            else
+                tear.CollisionDamage = tearDamage
+            end
+            tear.Scale = 0.5
+            tear.Height = -6
+            tear.FallingSpeed = tear.FallingSpeed - .4
+            tear:GetData().CustomMini_FiredThis = true
+    
+        end
+    
     else
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
@@ -1400,6 +1439,31 @@ function CustomMini:FriendBoxCheck(familiar)
         CustomMini:SpawnIncubus(familiar)
         SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.2)
     end
+
+end
+
+function CustomMini:NickelCheck(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.GREED then
+        return
+    end
+
+    local data = familiar:GetData()
+
+    if data.CustomMini_PlayingExtraAnim then
+        return
+    end
+
+    data.CustomMini_PlayingExtraAnim = true
+    familiar:GetSprite():Play("UseItem")
+    
+    if familiar:GetDropRNG():RandomFloat() < .5 then
+        local spawnPos = Game():GetRoom():FindFreePickupSpawnPosition(familiar.Position)
+        local penny = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_PENNY, spawnPos, Vector.Zero, familiar)
+    end
+
+    SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.2)
+
+    
 
 end
 

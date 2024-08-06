@@ -34,6 +34,9 @@ end
 --Familiar Funcs--
 
 function MiniIncubus:CheckTarget(familiar)
+    if not familiar.SpawnerEntity then
+        return
+    end
     local data = familiar:GetData()
     local ownerData = familiar.SpawnerEntity:GetData()
     data.MiniIncubus_Target = ownerData.CustomMini_Target
@@ -46,6 +49,9 @@ function MiniIncubus:RemoveOnOwnerDeath(familiar)
 end
 
 function MiniIncubus:HandleAnimation(familiar)
+    if not familiar.SpawnerEntity then
+        return
+    end
     local s = familiar:GetSprite()
     local data = familiar:GetData()
     local ownerData = familiar.SpawnerEntity:GetData()
@@ -104,6 +110,9 @@ function MiniIncubus:HandleAnimation(familiar)
 end
 
 function MiniIncubus:HandleOwnerShoot(familiar)
+    if not familiar.SpawnerEntity then
+        return
+    end
     local ownerData = familiar.SpawnerEntity:GetData()
     if (Game():GetFrameCount() - ownerData.CustomMini_LastFiredFrame == 0) then
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (ownerData.CustomMini_LastFiredDir * 15) + (familiar.Velocity * .25), familiar):ToTear()
@@ -125,6 +134,9 @@ function MiniIncubus:HandleOwnerShoot(familiar)
 end
 
 function MiniIncubus:FlyTowardsTarget(familiar)
+    if not familiar.SpawnerEntity then
+        return
+    end
     local data = familiar:GetData()
     if data.MiniIncubus_Follow ~= nil then
         local targetPos
