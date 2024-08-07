@@ -10,6 +10,7 @@ local StratagemResupply = require("mechasaac_scripts.effects.stratagemresupply")
 local EATSupply = require("mechasaac_scripts.effects.eatsupply")
 local RecruitSupply = require("mechasaac_scripts.effects.recruitsupply")
 local VoidPip = require("mechasaac_scripts.effects.voidpip")
+local MiniSwing = require("mechasaac_scripts.effects.miniswing")
 
 function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.main)
@@ -23,6 +24,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainEATSupply, MechUtil.EffectVarants.EAT_SUPPLY)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainRecruitSupply, MechUtil.EffectVarants.RECRUIT_SUPPLY)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainVoidPip, MechUtil.EffectVarants.VOID_PIP)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainMiniSwing, MechUtil.EffectVarants.MINI_SWING)
 end
 
 
@@ -67,6 +69,10 @@ end
 
 function PostEffectUpdate:mainVoidPip(effect)
     VoidPip:PostEffectUpdateVoidPip(effect)
+end
+
+function PostEffectUpdate:mainMiniSwing(effect)
+    MiniSwing:PostEffectUpdateSwing(effect)
 end
 
 return PostEffectUpdate

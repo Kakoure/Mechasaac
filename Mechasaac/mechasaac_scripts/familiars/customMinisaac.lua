@@ -11,6 +11,7 @@ local PUSH_RADIUS = 13
 local GLOBAL_SPEED_MOD = 1.5
 local AGGRO_RADIUS = 175
 local STRAFE_MIN_DISTANCE = 80
+local STRAFE_MIN_DISTANCE_MELEE = 20
 local STRAFE_RANGE = 20
 local STRAFE_SPEED = .25
 local IFRAMES = 15
@@ -122,7 +123,7 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
         data.CustonmMini_LastDamaged = 0
     end
 
-    if Game():GetFrameCount() - data.CustonmMini_LastDamaged < IFRAMES then
+    if Game():GetFrameCount() - data.CustonmMini_LastDamaged < IFRAMES or s:GetAnimation() == "ExitBody" then
         return false
     end
 
@@ -138,6 +139,7 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
     CustomMini:DeadBirdCheck(minisaac)
     CustomMini:BloodyLustCheck(minisaac)
     CustomMini:AnemicCheck(minisaac)
+    CustomMini:CheckExitBody(minisaac)
     SFXManager():Play(SoundEffect.SOUND_BABY_HURT, .6, 5, false , 1.5)
 end
 
@@ -147,11 +149,13 @@ function CustomMini:FamiliarInitCustomMini(familiar)
 end
 
 function CustomMini:FamiliarUpdateCustomMini(familiar)
+    CustomMini:CheckHasBody(familiar)
     CustomMini:RecordSpeed(familiar)
     familiar:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
     CustomMini:HandleState(familiar)
     CustomMini:HeadTowardsTargetPos(familiar)
     CustomMini:HandleAnimationEvents(familiar)
+    CustomMini:CheckReturnBody(familiar)
     CustomMini:HandleAnimationTransitions(familiar)
     CustomMini:HandleBodyAnimation(familiar)
     CustomMini:HandleHeadAnimation(familiar)
@@ -328,6 +332,14 @@ function CustomMini:SetupMinisaacAnim(familiar)
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_APOLLYON, true)
     end
 
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_FORGOTTEN, true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_FORGOTTENSOUL, true)
+    end
+
 end
 
 function CustomMini:SetUpSpawnParams(familiar)
@@ -457,6 +469,7 @@ function CustomMini:SetUpSpawnParams(familiar)
         familiar.SplatColor = Color(1, 1, 1, 0)
         familiar.MaxHitPoints = 1
         familiar.HitPoints = 1
+        familiar:AddEntityFlags(EntityFlag.FLAG_NO_BLOOD_SPLASH)
     end
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LILITH then
@@ -474,6 +487,21 @@ function CustomMini:SetUpSpawnParams(familiar)
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.APOLLYON then
         familiar.MaxHitPoints = familiar.MaxHitPoints - 2
         familiar.HitPoints = familiar.MaxHitPoints
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+        data.CustomMini_Damage = 6
+        data.CustomMini_MaxFireDelay = 24
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
+        data.CustomMini_Flying = true
+        familiar.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+        familiar.SpriteOffset = Vector(0, -5)
+        familiar.SplatColor = Color(1, 1, 1, 0)
+        familiar.MaxHitPoints = 1
+        familiar.HitPoints = 1
+        familiar:AddEntityFlags(EntityFlag.FLAG_NO_BLOOD_SPLASH)
     end
 
 end
@@ -686,6 +714,10 @@ function CustomMini:HandleHeadAnimation(familiar)
         end
     end
 
+    if not data.CustomMini_LastFiredFrame then
+        data.CustomMini_LastFiredFrame = 0
+    end
+
     if (familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL and Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 15) or (familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LILITH and Game():GetFrameCount() - data.CustomMini_LastFiredFrame < 2) then
         s:SetOverlayFrame(1)
         s:StopOverlay()
@@ -696,9 +728,19 @@ function CustomMini:HandleHeadAnimation(familiar)
 end
 
 function CustomMini:HandleState(familiar)
+
+   
+
     local data = familiar:GetData()
     local state = data.CustomMini_State
     local player = nil
+    local s = familiar:GetSprite()
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN and s:GetAnimation() == "ExitBody" then
+        return
+    end
+
+
     data.CustomMini_TargetPos = nil
     if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() then
         player = familiar.SpawnerEntity:ToPlayer()
@@ -797,6 +839,8 @@ function CustomMini:HandleState(familiar)
         local distToUse = STRAFE_MIN_DISTANCE
         if familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL then
             distToUse = STRAFE_MIN_DISTANCE_AZAZEL
+        elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+            distToUse = STRAFE_MIN_DISTANCE_MELEE
         end
 
 
@@ -915,7 +959,7 @@ function CustomMini:ShootTear(familiar, dir)
         SFXManager():Play(SoundEffect.SOUND_BLOOD_LASER_SMALL, .8, 5, false , 1.2)
 
         data.CustomMini_FiredLaser = laser
-    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
+    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST or familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
             return
@@ -985,7 +1029,15 @@ function CustomMini:ShootTear(familiar, dir)
             tear:GetData().CustomMini_FiredThis = true
     
         end
-    
+    elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+        local tearDamage = data.CustomMini_Damage + (data.CustomMini_Damage * .1 * Game():GetLevel():GetAbsoluteStage())
+        local offset = (dir * 20)
+        local swing = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_SWING, 0, familiar.Position + offset, Vector.Zero, familiar):ToEffect()
+        swing:GetData().MiniSwingDamage = tearDamage
+        swing:GetSprite().Rotation = dir:GetAngleDegrees()
+        swing.Parent = familiar
+        swing.ParentOffset = offset
+        SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.4)
     else
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
@@ -1009,6 +1061,11 @@ end
 
 function CustomMini:HeadTowardsTargetPos(familiar)
     local data = familiar:GetData()
+    local s = familiar:GetSprite()
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN and s:GetAnimation() == "ExitBody" then
+        return
+    end
+
     if data.CustomMini_TargetPos then
         local pathFind = familiar:GetPathFinder()
         
@@ -1020,6 +1077,12 @@ end
 
 function CustomMini:PreventOverlap(familiar)
     local data = familiar:GetData()
+    local s = familiar:GetSprite()
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN and s:GetAnimation() == "ExitBody" then
+        return
+    end
+
     local otherMinis = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
 
     for key, value in pairs(otherMinis) do
@@ -1545,15 +1608,57 @@ function CustomMini:VoidCheck(familiar)
 
 end
 
-function CustomMini:RandomStatBuff(familiar)
+function CustomMini:CheckExitBody(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+        return
+    end
+    local data = familiar:GetData()
 
+    if familiar:GetDropRNG():RandomFloat() < .4 then
+        data.CustomMini_PlayingExtraAnim = true
+        familiar:GetSprite():Play("ExitBody")
+        data.CustomMini_TargetPos = nil
+        local soul = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL, familiar.Position, Vector.Zero, familiar.SpawnerEntity)
+        data.CustomMini_Soul = soul
+        soul:GetData().CustomMini_Body = familiar
+    end
 
+end
+
+function CustomMini:CheckReturnBody(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+        return
+    end
+    if familiar:GetSprite():GetAnimation() ~= "ExitBody" then
+        return
+    end
+    local data = familiar:GetData()
+    if not data.CustomMini_Soul:Exists() then
+        data.CustomMini_PlayingExtraAnim = false
+        familiar:SetColor(Color(1, 1, 1), 30, 1, true, false)
+        data.CustonmMini_LastDamaged = Game():GetFrameCount()
+    end
+end
+
+function CustomMini:CheckHasBody(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
+        return
+    end
+    local data = familiar:GetData()
+    if not data.CustomMini_Body or not data.CustomMini_Body:Exists() then
+        familiar:Remove()
+    end
 end
 
 function CustomMini:DeathCheck(familiar)
     if familiar:HasMortalDamage() then
         SFXManager():Stop(SoundEffect.SOUND_BABY_HURT)
-        SFXManager():Play(SoundEffect.SOUND_CHILD_ANGRY_ROAR, .6, 5, false , 1.5)
+        SFXManager():Play(SoundEffect.SOUND_BABY_HURT, .6, 5, false , 1.4)
+
+        if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
+            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.RIPPLE_POOF, 0, familiar.Position, Vector.Zero, nil)
+            poof.SpriteScale = Vector(.5, .5)
+        end
     end
 end
 

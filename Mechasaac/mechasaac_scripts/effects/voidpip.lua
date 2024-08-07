@@ -2,7 +2,7 @@ local MechUtil = require("mechasaac_scripts.common")
 local VoidPip = {}
 
 local FOLLOWSPEED = .2
-local MINSPEED = 4
+local MINSPEED = 10
 local COLLISIONRADIUS = 5
 
 --Callback Funcs--
