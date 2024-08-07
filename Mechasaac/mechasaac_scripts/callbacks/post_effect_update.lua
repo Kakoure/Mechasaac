@@ -9,6 +9,7 @@ local StratagemLid = require("mechasaac_scripts.effects.stratagemlid")
 local StratagemResupply = require("mechasaac_scripts.effects.stratagemresupply")
 local EATSupply = require("mechasaac_scripts.effects.eatsupply")
 local RecruitSupply = require("mechasaac_scripts.effects.recruitsupply")
+local VoidPip = require("mechasaac_scripts.effects.voidpip")
 
 function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.main)
@@ -21,6 +22,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainStratResupply, MechUtil.EffectVarants.STRATAGEM_RESUPPLY)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainEATSupply, MechUtil.EffectVarants.EAT_SUPPLY)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainRecruitSupply, MechUtil.EffectVarants.RECRUIT_SUPPLY)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainVoidPip, MechUtil.EffectVarants.VOID_PIP)
 end
 
 
@@ -61,6 +63,10 @@ end
 
 function PostEffectUpdate:mainRecruitSupply(effect)
     RecruitSupply:PostEffectUpdateRecruitSupply(effect)
+end
+
+function PostEffectUpdate:mainVoidPip(effect)
+    VoidPip:PostEffectUpdateVoidPip(effect)
 end
 
 return PostEffectUpdate

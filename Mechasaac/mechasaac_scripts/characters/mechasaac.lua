@@ -400,6 +400,8 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     if not doubleTapCD[playerDataId] then
         doubleTapCD[playerDataId] = 0
     end
+
+
     if not player:GetData().Mechasaac_ActiveHarpoons then
         player:GetData().Mechasaac_ActiveHarpoons = 0
     end
@@ -410,7 +412,7 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     doubleTapCD[playerDataId] = doubleTapCD[playerDataId] - 1
     local harpoonFired = false
 
-    if player:GetPlayerType() == MechUtil.Players.MECHA and doubleTapCD[playerDataId] < 0 and player.ControlsEnabled and not Character:PlayingTransitionAnim(player) then
+    if player:GetPlayerType() == MechUtil.Players.MECHA and doubleTapCD[playerDataId] < 0 and player.ControlsEnabled and not Character:PlayingTransitionAnim(player) and player:IsExtraAnimationFinished() then
 
         --Get tapped info
         local tappedDir = MechUtil.Funcs:TappedShoot(player.ControllerIndex)

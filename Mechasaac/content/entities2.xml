@@ -24,7 +24,7 @@
   <entity anm2path="familiars/mechaDefenseDrone/mechaDefenseDrone0.anm2" baseHP="3" boss="0" champion="0" collisionDamage="0" collisionMass="20" collisionRadius="10" friction="1" id="3" name="Mecha Defense Drone" numGridCollisionPoints="12" shadowSize="14" stageHP="0" customtags="familiarignorebffs">
       <gibs amount="3" rock_small="1" chain="1" />
   </entity>
-  <entity anm2path="items/pick ups/bombs/mechaMissileGlitchedTrailParticle.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="Mecha Missile Glitched Trail Particle" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="items/pick ups/bombs/mechaMissileGlitchedTrailParticle.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mecha Missile Glitched Trail Particle" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
   <entity anm2path="items/pick ups/bombs/mechaMissileGlitchedExp.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="Mecha Missile Glitched Explosion" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
@@ -66,6 +66,9 @@
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
   <entity anm2path="familiars/customMinisaac/minisaac_incubus.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionInterval="14" collisionMass="3" collisionRadius="6" friction="1" id="3" name="Minisaac (MechasaacCustom) - Incubus" numGridCollisionPoints="12" shadowSize="5" stageHP="0">
+    <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
+  </entity>
+  <entity anm2path="voidPip.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Void Pip" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
 </entities>

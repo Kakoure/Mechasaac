@@ -97,7 +97,6 @@ MechUtil.SpecialMechUpgrades = {
     [MechUtil.Items.MIRRORMODULE] = true,
 }
 
-
 --Costumes--
 MechUtil.Costumes = {
     ATTENAE = Isaac.GetItemIdByName("MechAttenae"),
@@ -125,7 +124,6 @@ MechUtil.EntityVariants = {
     STRATAGEM_MISSILE = Isaac.GetEntityVariantByName("Stratagem Missile"),
 }
 
-
 --EffectVariants--
 MechUtil.EffectVarants = {
     MECHA_MISSILE_GTRAIL = Isaac.GetEntityVariantByName("Mecha Missile Glitched Trail Particle"),
@@ -134,6 +132,7 @@ MechUtil.EffectVarants = {
     STRATAGEM_RESUPPLY = Isaac.GetEntityVariantByName("Stratagem Resupply"),
     EAT_SUPPLY = Isaac.GetEntityVariantByName("EAT Supply"),
     RECRUIT_SUPPLY = Isaac.GetEntityVariantByName("Recruit Supply"),
+    VOID_PIP = Isaac.GetEntityVariantByName("Void Pip"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -144,7 +143,6 @@ MechUtil.BombVariants = {
     MECHA_MISSILE = Isaac.GetEntityVariantByName("Mecha Missile"),
     EAT_MISSILE = Isaac.GetEntityVariantByName("EAT Missile"),
 }
-
 
 MechUtil.PickupVariants = {
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),

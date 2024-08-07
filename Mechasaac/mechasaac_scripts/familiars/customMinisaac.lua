@@ -188,6 +188,7 @@ function CustomMini:PostNewLevel()
             runData = {}
         end
         runData.minisaacDiceCheckedRooms = {}
+        runData.minisaacVoidCheckedRooms = {}
     end
    
 
@@ -216,6 +217,12 @@ function CustomMini:PreSpawnCleanAward(rng, spawnPos)
             Isaac.CreateTimer(function() CustomMini:DiceCheck(minisaac) end, 5, 1, false)
         end
 
+        if room:GetType() == RoomType.ROOM_BOSS and minisaac and (minisaac.SubType == MechUtil.CustomMinisaacSubTypes.APOLLYON) then
+            Isaac.CreateTimer(function()  CustomMini:VoidCheck(minisaac) end, 5, 1, false)
+        end
+
+
+       
         if minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then
             CustomMini:YumCheck(minisaac)
         end
@@ -1064,10 +1071,16 @@ function CustomMini:OnRoomEnter(familiar)
     data.CustomMini_Target = nil
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC or familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
-       if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE or  Game():GetRoom():GetType() == RoomType.ROOM_PLANETARIUM or Game():GetRoom():GetType() == RoomType.ROOM_DEVIL or Game():GetRoom():GetType() == RoomType.ROOM_ANGEL then
+       if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE or Game():GetRoom():GetType() == RoomType.ROOM_LIBRARY or Game():GetRoom():GetType() == RoomType.ROOM_PLANETARIUM or Game():GetRoom():GetType() == RoomType.ROOM_DEVIL or Game():GetRoom():GetType() == RoomType.ROOM_ANGEL then
         CustomMini:DiceCheck(familiar)
        end
     end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.APOLLYON then
+        if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE or Game():GetRoom():GetType() == RoomType.ROOM_LIBRARY or Game():GetRoom():GetType() == RoomType.ROOM_PLANETARIUM or Game():GetRoom():GetType() == RoomType.ROOM_DEVIL or Game():GetRoom():GetType() == RoomType.ROOM_ANGEL then
+            CustomMini:VoidCheck(familiar)
+        end
+     end
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS then
         CustomMini:BelialCheck(familiar)
@@ -1475,6 +1488,65 @@ function CustomMini:NickelCheck(familiar)
     SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.2)
 
     
+
+end
+
+
+function CustomMini:VoidCheck(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.APOLLYON then
+        return
+    end
+    local data = familiar:GetData()
+
+    if data.CustomMini_PlayingExtraAnim then
+        return
+    end
+
+
+    local level = Game():GetLevel()
+    local player = familiar.SpawnerEntity:ToPlayer()
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+    end
+    if not runData.minisaacVoidCheckedRooms then
+        runData.minisaacVoidCheckedRooms = {}
+    end
+
+
+    for index, value in ipairs(runData.minisaacVoidCheckedRooms) do
+        if level:GetCurrentRoomIndex() == value then
+            return
+        end
+    end
+
+    table.insert(runData.minisaacVoidCheckedRooms, level:GetCurrentRoomIndex())
+
+    data.CustomMini_PlayingExtraAnim = true
+    familiar:GetSprite():Play("UseItem")
+    SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.2)
+
+    local items = Isaac.FindByType(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE)
+
+    for index, value in ipairs(items) do
+        local randOutcome = familiar:GetDropRNG():RandomInt(0, 2)
+        if randOutcome == 0 then
+            data.CustomMini_Speed = data.CustomMini_Speed + .2
+        elseif randOutcome == 1 then
+            data.CustomMini_MaxFireDelay = data.CustomMini_MaxFireDelay - 1
+        else
+            data.CustomMini_Damage = data.CustomMini_Damage + .5
+        end
+
+
+        local voidPip = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.VOID_PIP, 0, value.Position, Vector.Zero, nil)
+        voidPip:GetData().voidpip_Target = familiar
+    end
+
+end
+
+function CustomMini:RandomStatBuff(familiar)
+
 
 end
 

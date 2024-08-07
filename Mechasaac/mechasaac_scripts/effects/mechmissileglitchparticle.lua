@@ -19,7 +19,7 @@ end
 
 function MissileParticle:UpdateSpriteAnim(effect)
     local sprite = effect:GetSprite()
-    if effect.Timeout <= 5 and not sprite:IsPlaying("Fade") then
+    if effect.Timeout <= 5 and not sprite:IsPlaying("Fade") and not sprite:IsFinished("Fade") then
         sprite:Play("Fade", true)
     end
 
