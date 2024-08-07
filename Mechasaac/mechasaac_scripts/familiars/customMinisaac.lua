@@ -27,6 +27,10 @@ local SAMSONBASEDMG = 2
 local ANEMIC_DELAY_MIN = 2
 local ANEMIC_DELAY_MAX = 20
 
+
+local CHAIN_RANGE = 60
+local CHAIN_PULL = .075
+
 local STATES = {
     SPAWN = "Spawning",
     IDLE = "Idle",
@@ -123,7 +127,7 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
         data.CustonmMini_LastDamaged = 0
     end
 
-    if Game():GetFrameCount() - data.CustonmMini_LastDamaged < IFRAMES or s:GetAnimation() == "ExitBody" then
+    if Game():GetFrameCount() - data.CustonmMini_LastDamaged < IFRAMES or (s:GetAnimation() == "ExitBody" and damageFlags & DamageFlag.DAMAGE_IGNORE_ARMOR ~= DamageFlag.DAMAGE_IGNORE_ARMOR) then
         return false
     end
 
@@ -139,7 +143,6 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
     CustomMini:DeadBirdCheck(minisaac)
     CustomMini:BloodyLustCheck(minisaac)
     CustomMini:AnemicCheck(minisaac)
-    CustomMini:CheckExitBody(minisaac)
     SFXManager():Play(SoundEffect.SOUND_BABY_HURT, .6, 5, false , 1.5)
 end
 
@@ -155,22 +158,24 @@ function CustomMini:FamiliarUpdateCustomMini(familiar)
     CustomMini:HandleState(familiar)
     CustomMini:HeadTowardsTargetPos(familiar)
     CustomMini:HandleAnimationEvents(familiar)
-    CustomMini:CheckReturnBody(familiar)
     CustomMini:HandleAnimationTransitions(familiar)
     CustomMini:HandleBodyAnimation(familiar)
     CustomMini:HandleHeadAnimation(familiar)
     CustomMini:HandleExtraAnimations(familiar)
     CustomMini:PreventOverlap(familiar)
+    CustomMini:ChainPull(familiar)
     CustomMini:UpdateSpeed(familiar)
     CustomMini:WhoreCheck(familiar)
     CustomMini:BloodyLustTint(familiar)
     CustomMini:AnemicLeak(familiar)
     CustomMini:LazResCheck(familiar)
     CustomMini:DeathCheck(familiar)
+    CustomMini:RenderChain(familiar)
 end
 
 function  CustomMini:FamiliarRenderCustomMini(familiar, renderOffset)
-
+    CustomMini:CheckReturnBody(familiar)
+    CustomMini:CheckExitBody(familiar)
 end
 
 function CustomMini:PostNewRoom()
@@ -205,6 +210,9 @@ end
 
 function CustomMini:PreFamiliarRenderCustomMini(familiar, renderOffset)
     local data = familiar:GetData()
+    if not data.CustonmMini_LastDamaged then
+        data.CustonmMini_LastDamaged = 0
+    end
     if not data.CustomMini_PlayingExtraAnim and Game():GetFrameCount() - data.CustonmMini_LastDamaged < IFRAMES and Game():GetFrameCount() % 2 == 0 then
         return false
     end
@@ -736,6 +744,10 @@ function CustomMini:HandleState(familiar)
     local player = nil
     local s = familiar:GetSprite()
 
+    if data.CustomMini_PlayingExtraAnim then
+        return
+    end
+
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN and s:GetAnimation() == "ExitBody" then
         return
     end
@@ -1094,6 +1106,10 @@ function CustomMini:PreventOverlap(familiar)
         local dir = diffVect:Normalized()
         if distance < PUSH_RADIUS then
             local pushDist = PUSH_RADIUS - distance
+
+            if not data.CustonmMini_AddedSpeed then
+                data.CustonmMini_AddedSpeed = 0
+            end
 
             data.CustonmMini_AddedSpeed = data.CustonmMini_AddedSpeed - (PUSH_POWER * pushDist * dir)
         end
@@ -1609,31 +1625,56 @@ function CustomMini:VoidCheck(familiar)
 end
 
 function CustomMini:CheckExitBody(familiar)
-    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTEN or Game():IsPaused() then
         return
     end
+
+    if familiar:GetSprite():GetAnimation() == "ExitBody" then
+        return
+    end
+
+    if not (familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and Input.IsActionTriggered(ButtonAction.ACTION_DROP, familiar.SpawnerEntity:ToPlayer().ControllerIndex)) then
+        return
+    end
+
     local data = familiar:GetData()
 
-    if familiar:GetDropRNG():RandomFloat() < .4 then
-        data.CustomMini_PlayingExtraAnim = true
-        familiar:GetSprite():Play("ExitBody")
-        data.CustomMini_TargetPos = nil
-        local soul = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL, familiar.Position, Vector.Zero, familiar.SpawnerEntity)
-        data.CustomMini_Soul = soul
-        soul:GetData().CustomMini_Body = familiar
+    if data.CustomMini_PlayingExtraAnim then
+        return
     end
+
+    data.CustomMini_PlayingExtraAnim = true
+    familiar:GetSprite():Play("ExitBody", true)
+    data.CustomMini_TargetPos = nil
+    local soul = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL, familiar.Position, Vector.Zero, familiar.SpawnerEntity)
+    soul:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
+    data.CustomMini_Soul = soul
+    soul:GetData().CustomMini_Body = familiar
+    soul:SetColor(Color(1, 1, 1), 30, 1, true, false)
+    data.CustomMini_ExitBodyFrame = Game():GetFrameCount()
 
 end
 
 function CustomMini:CheckReturnBody(familiar)
-    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTEN or Game():IsPaused() then
         return
     end
     if familiar:GetSprite():GetAnimation() ~= "ExitBody" then
         return
     end
+
     local data = familiar:GetData()
-    if not data.CustomMini_Soul:Exists() then
+
+    if data.CustomMini_ExitBodyFrame and Game():GetFrameCount() - data.CustomMini_ExitBodyFrame < IFRAMES then
+        return
+    end
+
+    if not data.CustomMini_Soul:Exists() or (familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and Input.IsActionTriggered(ButtonAction.ACTION_DROP, familiar.SpawnerEntity:ToPlayer().ControllerIndex)) then
+        if data.CustomMini_Soul:Exists() then
+            data.CustomMini_Soul:Remove()
+            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.RIPPLE_POOF, 0, data.CustomMini_Soul.Position, Vector.Zero, nil)
+            poof.SpriteScale = Vector(.5, .5)
+        end
         data.CustomMini_PlayingExtraAnim = false
         familiar:SetColor(Color(1, 1, 1), 30, 1, true, false)
         data.CustonmMini_LastDamaged = Game():GetFrameCount()
@@ -1650,6 +1691,63 @@ function CustomMini:CheckHasBody(familiar)
     end
 end
 
+function CustomMini:RenderChain(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+        return
+    end
+
+    local data = familiar:GetData()
+
+    if familiar:GetSprite():GetAnimation() ~= "ExitBody" then
+        if data.CustomMini_ChainEffects then
+            for key, value in pairs(data.CustomMini_ChainEffects) do
+                if value and value:Exists() and value:GetSprite():GetAnimation() ~= "Disappear" then
+                    value:GetSprite():Play("Disappear", true)
+                end
+                if not value:GetSprite():IsFinished("Disappear") then
+                    data.CustomMini_ChainEffects[key].Velocity = (familiar.Position - data.CustomMini_ChainEffects[key].Position) / 2
+                elseif data.CustomMini_ChainEffects[key].Velocity ~= Vector.Zero then
+                    data.CustomMini_ChainEffects[key].Velocity = Vector.Zero 
+                end
+            end
+        end
+        return
+    else
+        if not data.CustomMini_ChainEffects then
+            data.CustomMini_ChainEffects = {}
+            for i = 1, 5, 1 do
+                data.CustomMini_ChainEffects[i] = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_CHAIN, 0, familiar.Position, Vector.Zero, familiar)
+                data.CustomMini_ChainEffects[i]:GetSprite().Offset = Vector(0, -6)
+            end
+        else
+            local offset = nil
+            if data.CustomMini_Soul:Exists() then
+                local distToSoul = data.CustomMini_Soul.Position - familiar.Position
+                offset = distToSoul / 6
+            end
+
+            for i = 1, 5, 1 do
+                if not data.CustomMini_ChainEffects[i]:Exists() then
+                    data.CustomMini_ChainEffects[i] = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_CHAIN, 0, familiar.Position, Vector.Zero, familiar)
+                    data.CustomMini_ChainEffects[i]:GetSprite().Offset = Vector(0, -6)
+                end
+                if data.CustomMini_ChainEffects[i]:GetSprite():GetAnimation() ~= "Idle" then
+                    data.CustomMini_ChainEffects[i]:GetSprite():Play("Idle", true)
+                    data.CustomMini_ChainEffects[i].Position = familiar.Position
+                end
+
+                if offset then
+                    local targetPos = familiar.Position + (offset * (i))
+                    data.CustomMini_ChainEffects[i].Velocity = (targetPos - data.CustomMini_ChainEffects[i].Position) / 2
+                end
+                
+            end
+
+        end
+    end
+
+end
+
 function CustomMini:DeathCheck(familiar)
     if familiar:HasMortalDamage() then
         SFXManager():Stop(SoundEffect.SOUND_BABY_HURT)
@@ -1658,8 +1756,42 @@ function CustomMini:DeathCheck(familiar)
         if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
             local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.RIPPLE_POOF, 0, familiar.Position, Vector.Zero, nil)
             poof.SpriteScale = Vector(.5, .5)
+            if familiar:GetData().CustomMini_Body and familiar:GetData().CustomMini_Body:Exists() then
+                familiar:GetData().CustomMini_Body:TakeDamage(1,  DamageFlag.DAMAGE_IGNORE_ARMOR, EntityRef(familiar), 10)
+            end
         end
     end
+end
+
+function CustomMini:ChainPull(familiar)
+
+
+    local data = familiar:GetData()
+    local s = familiar:GetSprite()
+
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
+        return
+    end
+
+    if not data.CustomMini_Body or not data.CustomMini_Body:Exists() then
+        return
+    end
+
+    local diffVect = data.CustomMini_Body.Position - familiar.Position
+    local distance = diffVect:Length()
+    local dir = diffVect:Normalized()
+    if distance > CHAIN_RANGE then
+
+        local pullVel = dir * ((distance - CHAIN_RANGE) * CHAIN_PULL)
+
+        if not data.CustonmMini_AddedSpeed then
+            data.CustonmMini_AddedSpeed = 0
+        end
+
+        data.CustonmMini_AddedSpeed = data.CustonmMini_AddedSpeed + pullVel
+    end
+
+   
 end
 
 return CustomMini
