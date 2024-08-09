@@ -17,7 +17,8 @@ local validMinisaacs = {
     -- MechUtil.CustomMinisaacSubTypes.LILITH,
     -- MechUtil.CustomMinisaacSubTypes.GREED,
     -- MechUtil.CustomMinisaacSubTypes.APOLLYON,
-    MechUtil.CustomMinisaacSubTypes.FORGOTTEN,
+    -- MechUtil.CustomMinisaacSubTypes.FORGOTTEN,
+    MechUtil.CustomMinisaacSubTypes.BETHANY,
 }
 
 --Callback Funcs--

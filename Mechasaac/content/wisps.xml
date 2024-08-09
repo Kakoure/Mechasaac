@@ -3,7 +3,12 @@
 	<color name="core_yellow" r="325" g="325" b="50"/>
 	<color name="tear_yellow" r="260" g="250" b="40" or="40" og="40"/>
 
+	<color name="flame_blue" r="152" g="330" b="458"/>
+	<color name="core_blue" r="255" g="356" b="510"/>
+	<color name="tear_blue" or="64" og="89" ob="128"/>
+
     <!--Power Core-->
     <wisp id="27" hp="2" damage="3" layer="1" tearFlags="34" tearVariant="10" flameColor="flame_yellow" coreColor="core_yellow"/>
-
+	<!--Character Sheet (for mini beth)-->
+ 	<wisp id="34" canShoot="false" hp="2" layer="1" damage="2" flameColor="flame_blue" coreColor="core_blue" tearColor="tear_blue" />
 </wisps>

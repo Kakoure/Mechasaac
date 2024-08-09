@@ -114,6 +114,9 @@ function MiniIncubus:HandleOwnerShoot(familiar)
         return
     end
     local ownerData = familiar.SpawnerEntity:GetData()
+    if not ownerData.CustomMini_LastFiredFrame then
+        return
+    end
     if (Game():GetFrameCount() - ownerData.CustomMini_LastFiredFrame == 0) then
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (ownerData.CustomMini_LastFiredDir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then

@@ -7,9 +7,12 @@ function MiniSwing:PostEffectInitSwing(effect)
 end
 
 function MiniSwing:PostEffectUpdateSwing(effect)
-    MiniSwing:ParentPosition(effect)
     MiniSwing:HitThings(effect)
     MiniSwing:RemoveOnCompletion(effect)
+end
+
+function MiniSwing:PostEffectRenderSwing(effect)
+    MiniSwing:ParentPosition(effect)
 end
 --Effect Funcs--
 function MiniSwing:HitThings(effect)

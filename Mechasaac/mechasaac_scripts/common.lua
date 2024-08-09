@@ -135,6 +135,7 @@ MechUtil.EffectVarants = {
     VOID_PIP = Isaac.GetEntityVariantByName("Void Pip"),
     MINI_SWING = Isaac.GetEntityVariantByName("Mini Swing"),
     MINI_CHAIN = Isaac.GetEntityVariantByName("Mini Forgotten Chain"),
+    MINI_DISAPPEAR = Isaac.GetEntityVariantByName("Mini Forgotten Disappear"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -207,6 +208,7 @@ MechUtil.CustomMinisaacSubTypes = {
     APOLLYON = 15,
     FORGOTTEN = 16,
     FORGOTTENSOUL = 17,
+    BETHANY = 18,
 }
 
 MechUtil.CustomMiniEdenHairPrefix = "gfx/familiars/customMinisaac/EdenHair/minisaacEdenHair_"
@@ -267,6 +269,7 @@ MechUtil.AnmPaths = {
     CUSTOM_MINISAAC_FORGOTTEN = "gfx/familiars/customMinisaac/minisaacForgotten.anm2",
     CUSTOM_MINISAAC_FORGOTTENSOUL = "gfx/familiars/customMinisaac/minisaacForgottenSoul.anm2",
     CUSTOM_MINISAAC_FORGOTTEN_CHAIN = "gfx/miniForgottenChain.anm2",
+    CUSTOM_MINISAAC_BETHANY = "gfx/familiars/customMinisaac/minisaacBethany.anm2",
 }
 
 --PngPaths--

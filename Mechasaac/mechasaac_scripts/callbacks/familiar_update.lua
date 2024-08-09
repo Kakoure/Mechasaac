@@ -9,6 +9,7 @@ local StratagemSentry = require("mechasaac_scripts.familiars.stratagemsentry")
 local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 local MiniDeadBird = require("mechasaac_scripts.familiars.miniDeadBird")
 local MiniIncubus = require("mechasaac_scripts.familiars.miniIncubus")
+local MiniWisp = require("mechasaac_scripts.familiars.miniWisp")
 
 function FamiliarUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.main)
@@ -20,6 +21,7 @@ function FamiliarUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainCustomMini, MechUtil.FamiliarVariants.CUSTOM_MINISAAC)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainMiniDeadBird, MechUtil.FamiliarVariants.CUSTOM_MINISAAC_DEADBIRD)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainMiniIncubus, MechUtil.FamiliarVariants.CUSTOM_MINISAAC_INCUBUS)
+    mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainWisp, FamiliarVariant.WISP)
 end
 
 
@@ -57,6 +59,10 @@ end
 
 function FamiliarUpdate:mainMiniIncubus(baby)
     MiniIncubus:FamiliarUpdateMiniIncubus(baby)
+end
+
+function FamiliarUpdate:mainWisp(baby)
+    MiniWisp:FamiliarUpdateMiniWisp(baby)
 end
 
 return FamiliarUpdate

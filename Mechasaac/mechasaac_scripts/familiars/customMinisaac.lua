@@ -9,7 +9,7 @@ local DISTANCE_STOP_FOLLOW = 40
 local PUSH_POWER = 1
 local PUSH_RADIUS = 13
 local GLOBAL_SPEED_MOD = 1.5
-local AGGRO_RADIUS = 175
+local AGGRO_RADIUS = 200
 local STRAFE_MIN_DISTANCE = 80
 local STRAFE_MIN_DISTANCE_MELEE = 20
 local STRAFE_RANGE = 20
@@ -138,12 +138,27 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
         return false
     end
 
+    if minisaac:GetData().CustomMini_Body and minisaac:GetData().CustomMini_Body:Exists() then
+        minisaac:GetData().CustomMini_Body:TakeDamage(amount,  DamageFlag.DAMAGE_IGNORE_ARMOR, EntityRef(minisaac), 10)
+    end
 
     data.CustonmMini_LastDamaged = Game():GetFrameCount()
     CustomMini:DeadBirdCheck(minisaac)
     CustomMini:BloodyLustCheck(minisaac)
     CustomMini:AnemicCheck(minisaac)
-    SFXManager():Play(SoundEffect.SOUND_BABY_HURT, .6, 5, false , 1.5)
+ 
+    if entity.HitPoints <= amount then
+        SFXManager():Play(SoundEffect.SOUND_BABY_HURT, .6, 5, false , 1.2)
+        if data.CustomMini_ChainEffects then
+            for key, value in pairs(data.CustomMini_ChainEffects) do
+                value:GetSprite():Play("Disappear", true)
+                value:Remove()
+            end
+        end
+    else
+        SFXManager():Play(SoundEffect.SOUND_BABY_HURT, .6, 5, false , 1.5)
+    end
+   
 end
 
 function CustomMini:FamiliarInitCustomMini(familiar)
@@ -233,20 +248,10 @@ function CustomMini:PreSpawnCleanAward(rng, spawnPos)
             Isaac.CreateTimer(function()  CustomMini:VoidCheck(minisaac) end, 5, 1, false)
         end
 
-
-       
-        if minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then
-            CustomMini:YumCheck(minisaac)
-        end
-
-        if minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.BLUEBABY then
-            CustomMini:PoopCheck(minisaac)
-        end
-
-        if minisaac and minisaac.SubType == MechUtil.CustomMinisaacSubTypes.GREED then
-            CustomMini:NickelCheck(minisaac)
-        end
-
+        CustomMini:PoopCheck(minisaac)
+        CustomMini:NickelCheck(minisaac)
+        CustomMini:YumCheck(minisaac)
+        CustomMini:VirtueCheck(minisaac)
         
     end
 end
@@ -347,6 +352,11 @@ function CustomMini:SetupMinisaacAnim(familiar)
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_FORGOTTENSOUL, true)
     end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.BETHANY then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_BETHANY, true)
+    end
+
 
 end
 
@@ -507,9 +517,11 @@ function CustomMini:SetUpSpawnParams(familiar)
         familiar.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
         familiar.SpriteOffset = Vector(0, -5)
         familiar.SplatColor = Color(1, 1, 1, 0)
-        familiar.MaxHitPoints = 1
-        familiar.HitPoints = 1
+        data.CustomMini_Speed = 1.3
+        familiar.MaxHitPoints = 6
+        familiar.HitPoints = 6
         familiar:AddEntityFlags(EntityFlag.FLAG_NO_BLOOD_SPLASH)
+        data.CustonmMini_LastDamaged = 0
     end
 
 end
@@ -1108,7 +1120,7 @@ function CustomMini:PreventOverlap(familiar)
             local pushDist = PUSH_RADIUS - distance
 
             if not data.CustonmMini_AddedSpeed then
-                data.CustonmMini_AddedSpeed = 0
+                data.CustonmMini_AddedSpeed = Vector.Zero
             end
 
             data.CustonmMini_AddedSpeed = data.CustonmMini_AddedSpeed - (PUSH_POWER * pushDist * dir)
@@ -1672,12 +1684,12 @@ function CustomMini:CheckReturnBody(familiar)
     if not data.CustomMini_Soul:Exists() or (familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and Input.IsActionTriggered(ButtonAction.ACTION_DROP, familiar.SpawnerEntity:ToPlayer().ControllerIndex)) then
         if data.CustomMini_Soul:Exists() then
             data.CustomMini_Soul:Remove()
-            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.RIPPLE_POOF, 0, data.CustomMini_Soul.Position, Vector.Zero, nil)
-            poof.SpriteScale = Vector(.5, .5)
+            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_DISAPPEAR, 0, data.CustomMini_Soul.Position, Vector.Zero, nil)
+            poof:GetSprite().Offset = Vector(0, -8)
         end
         data.CustomMini_PlayingExtraAnim = false
         familiar:SetColor(Color(1, 1, 1), 30, 1, true, false)
-        data.CustonmMini_LastDamaged = Game():GetFrameCount()
+        --data.CustonmMini_LastDamaged = Game():GetFrameCount()
     end
 end
 
@@ -1692,7 +1704,7 @@ function CustomMini:CheckHasBody(familiar)
 end
 
 function CustomMini:RenderChain(familiar)
-    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.FORGOTTEN or familiar:HasMortalDamage() then
         return
     end
 
@@ -1754,10 +1766,14 @@ function CustomMini:DeathCheck(familiar)
         SFXManager():Play(SoundEffect.SOUND_BABY_HURT, .6, 5, false , 1.4)
 
         if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
-            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.RIPPLE_POOF, 0, familiar.Position, Vector.Zero, nil)
-            poof.SpriteScale = Vector(.5, .5)
-            if familiar:GetData().CustomMini_Body and familiar:GetData().CustomMini_Body:Exists() then
-                familiar:GetData().CustomMini_Body:TakeDamage(1,  DamageFlag.DAMAGE_IGNORE_ARMOR, EntityRef(familiar), 10)
+            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_DISAPPEAR, 0, familiar.Position, Vector.Zero, nil)
+            poof:GetSprite().Offset = Vector(0, -8)
+        end
+
+        local data = familiar:GetData()
+        if data.CustomMini_ChainEffects then
+            for key, value in pairs(data.CustomMini_ChainEffects) do
+                value:Remove()
             end
         end
     end
@@ -1785,13 +1801,40 @@ function CustomMini:ChainPull(familiar)
         local pullVel = dir * ((distance - CHAIN_RANGE) * CHAIN_PULL)
 
         if not data.CustonmMini_AddedSpeed then
-            data.CustonmMini_AddedSpeed = 0
+            data.CustonmMini_AddedSpeed = Vector.Zero
         end
 
         data.CustonmMini_AddedSpeed = data.CustonmMini_AddedSpeed + pullVel
     end
 
    
+end
+
+function CustomMini:VirtueCheck(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.BETHANY then
+        return
+    end
+
+    local data = familiar:GetData()
+
+    if data.CustomMini_PlayingExtraAnim then
+        return
+    end
+
+    if familiar:GetDropRNG():RandomFloat() < .25 then
+        data.CustomMini_PlayingExtraAnim = true
+        familiar:GetSprite():Play("UseItem")
+       
+        if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() then
+            local player = familiar.SpawnerEntity:ToPlayer()
+            local wisp = player:AddWisp(MechUtil.Items.CHARACTERSHEET, familiar.Position, false, false)
+            wisp:RemoveFromOrbit()
+            wisp:AddToOrbit(8)
+            wisp.SpawnerEntity = familiar
+        end
+        SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.2)
+    end
+
 end
 
 return CustomMini
