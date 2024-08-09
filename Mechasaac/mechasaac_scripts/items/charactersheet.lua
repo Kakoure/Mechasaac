@@ -3,22 +3,23 @@ local Item = {}
 
 
 local validMinisaacs = {
-    -- MechUtil.CustomMinisaacSubTypes.ISAAC,
-    -- MechUtil.CustomMinisaacSubTypes.MAGGIE,
-    -- MechUtil.CustomMinisaacSubTypes.CAIN,
-    -- MechUtil.CustomMinisaacSubTypes.JUDAS,
-    -- MechUtil.CustomMinisaacSubTypes.BLUEBABY,
-    -- MechUtil.CustomMinisaacSubTypes.EVE,
-    -- MechUtil.CustomMinisaacSubTypes.SAMSON,
-    -- MechUtil.CustomMinisaacSubTypes.AZAZEL,
-    -- MechUtil.CustomMinisaacSubTypes.LAZARUS,
-    -- MechUtil.CustomMinisaacSubTypes.EDEN,
-    -- MechUtil.CustomMinisaacSubTypes.LOST,
-    -- MechUtil.CustomMinisaacSubTypes.LILITH,
-    -- MechUtil.CustomMinisaacSubTypes.GREED,
-    -- MechUtil.CustomMinisaacSubTypes.APOLLYON,
-    -- MechUtil.CustomMinisaacSubTypes.FORGOTTEN,
+    MechUtil.CustomMinisaacSubTypes.ISAAC,
+    MechUtil.CustomMinisaacSubTypes.MAGGIE,
+    MechUtil.CustomMinisaacSubTypes.CAIN,
+    MechUtil.CustomMinisaacSubTypes.JUDAS,
+    MechUtil.CustomMinisaacSubTypes.BLUEBABY,
+    MechUtil.CustomMinisaacSubTypes.EVE,
+    MechUtil.CustomMinisaacSubTypes.SAMSON,
+    MechUtil.CustomMinisaacSubTypes.AZAZEL,
+    MechUtil.CustomMinisaacSubTypes.LAZARUS,
+    MechUtil.CustomMinisaacSubTypes.EDEN,
+    MechUtil.CustomMinisaacSubTypes.LOST,
+    MechUtil.CustomMinisaacSubTypes.LILITH,
+    MechUtil.CustomMinisaacSubTypes.GREED,
+    MechUtil.CustomMinisaacSubTypes.APOLLYON,
+    MechUtil.CustomMinisaacSubTypes.FORGOTTEN,
     MechUtil.CustomMinisaacSubTypes.BETHANY,
+    MechUtil.CustomMinisaacSubTypes.JACOB,
 }
 
 --Callback Funcs--
@@ -83,6 +84,12 @@ function Item:SpawnMinisaacs(player)
         local typeToSpawn = validMinisaacs[player:GetCollectibleRNG(MechUtil.Items.CHARACTERSHEET):RandomInt(1, #validMinisaacs)]
 
         local minisaac = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, typeToSpawn, player.Position, Vector.Zero, player)
+        
+        if typeToSpawn == MechUtil.CustomMinisaacSubTypes.JACOB then
+            local minisaacBro = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.ESAU, player.Position, Vector.Zero, player)
+            minisaacBro:GetData().CustomMini_Brother = minisaac
+            minisaac:GetData().CustomMini_Brother = minisaacBro
+        end
 
         existingCount = existingCount + 1
     end

@@ -209,6 +209,8 @@ MechUtil.CustomMinisaacSubTypes = {
     FORGOTTEN = 16,
     FORGOTTENSOUL = 17,
     BETHANY = 18,
+    JACOB = 19,
+    ESAU = 20,
 }
 
 MechUtil.CustomMiniEdenHairPrefix = "gfx/familiars/customMinisaac/EdenHair/minisaacEdenHair_"
@@ -270,6 +272,8 @@ MechUtil.AnmPaths = {
     CUSTOM_MINISAAC_FORGOTTENSOUL = "gfx/familiars/customMinisaac/minisaacForgottenSoul.anm2",
     CUSTOM_MINISAAC_FORGOTTEN_CHAIN = "gfx/miniForgottenChain.anm2",
     CUSTOM_MINISAAC_BETHANY = "gfx/familiars/customMinisaac/minisaacBethany.anm2",
+    CUSTOM_MINISAAC_JACOB = "gfx/familiars/customMinisaac/minisaacJacob.anm2",
+    CUSTOM_MINISAAC_ESAU = "gfx/familiars/customMinisaac/minisaacEsau.anm2",
 }
 
 --PngPaths--

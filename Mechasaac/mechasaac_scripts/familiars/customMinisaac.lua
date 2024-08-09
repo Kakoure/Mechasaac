@@ -31,6 +31,9 @@ local ANEMIC_DELAY_MAX = 20
 local CHAIN_RANGE = 60
 local CHAIN_PULL = .075
 
+local WISP_FIREDELAY = 25
+
+
 local STATES = {
     SPAWN = "Spawning",
     IDLE = "Idle",
@@ -167,6 +170,7 @@ function CustomMini:FamiliarInitCustomMini(familiar)
 end
 
 function CustomMini:FamiliarUpdateCustomMini(familiar)
+    CustomMini:BrotherCheck(familiar)
     CustomMini:CheckHasBody(familiar)
     CustomMini:RecordSpeed(familiar)
     familiar:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
@@ -357,6 +361,13 @@ function CustomMini:SetupMinisaacAnim(familiar)
         s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_BETHANY, true)
     end
 
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.JACOB then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_JACOB, true)
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ESAU then
+        s:Load(MechUtil.AnmPaths.CUSTOM_MINISAAC_ESAU, true)
+    end
 
 end
 
@@ -522,6 +533,17 @@ function CustomMini:SetUpSpawnParams(familiar)
         familiar.HitPoints = 6
         familiar:AddEntityFlags(EntityFlag.FLAG_NO_BLOOD_SPLASH)
         data.CustonmMini_LastDamaged = 0
+    end
+
+    
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.JACOB then
+        data.CustomMini_Damage = 1.75
+        data.CustomMini_MaxFireDelay = 10
+    end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ESAU then
+        data.CustomMini_Damage = 2.2
+        data.CustomMini_MaxFireDelay = 13
     end
 
 end
@@ -880,6 +902,21 @@ function CustomMini:HandleState(familiar)
             CustomMini:ShootTear(familiar, shootVect)
         end
 
+        --WispShoot
+        if familiar.SubType == MechUtil.CustomMinisaacSubTypes.BETHANY then
+            if not  data.CustomMini_LastWispFiredFrame then
+                data.CustomMini_LastWispFiredFrame = Game():GetFrameCount()
+            end
+    
+            timePassedShoot = Game():GetFrameCount() - data.CustomMini_LastWispFiredFrame
+            if timePassedShoot >= WISP_FIREDELAY then
+                --local shootVect = -dirFromTarget:Normalized()
+                local shootVect = -dirVect
+                CustomMini:ShootWisp(familiar, shootVect)
+                data.CustomMini_LastWispFiredFrame = Game():GetFrameCount()
+            end
+        end
+
     end
 
     if state == STATES.INTERACT then
@@ -957,7 +994,7 @@ function CustomMini:ShootTear(familiar, dir)
         tear.FallingSpeed = tear.FallingSpeed - .6
         tear:GetSprite():Play("RegularTear6")
         tear:GetData().CustomMini_FiredThis = true
-    elseif (familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS and data.CustomMini_UsingBelial) or (familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE and data.CustomMini_WhoreActive) then
+    elseif (familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS and data.CustomMini_UsingBelial) or (familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE and data.CustomMini_WhoreActive) or familiar.SubType == MechUtil.CustomMinisaacSubTypes.ESAU then
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLOOD, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
             return
@@ -1078,6 +1115,29 @@ function CustomMini:ShootTear(familiar, dir)
         tear.Height = -6
         tear.FallingSpeed = tear.FallingSpeed - .4
         tear:GetData().CustomMini_FiredThis = true
+    end
+
+
+end
+
+function CustomMini:ShootWisp(familiar, dir)
+    local wisps = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, FamiliarVariant.WISP, MechUtil.Items.CHARACTERSHEET, false, false)
+
+
+    for key, value in pairs(wisps) do
+        if value.SpawnerEntity and value.SpawnerEntity:ToFamiliar() and GetPtrHash(value.SpawnerEntity:ToFamiliar()) == GetPtrHash(familiar) then
+            local wisp = value:ToFamiliar()
+            if wisp then
+                local tear =  wisp:FireProjectile(dir)
+                tear.Velocity = (dir * 15) + (familiar.Velocity * .25)
+                tear.Scale = 0.5
+                tear.Height = -6
+                tear.FallingSpeed = tear.FallingSpeed - .4
+                tear:GetData().CustomMini_FiredThis = true
+                wisp:GetData().MiniWisp_LastFiredFrame = Game():GetFrameCount()
+                wisp:PlayShootAnim(Direction.RIGHT)
+            end
+        end
     end
 
 
@@ -1835,6 +1895,38 @@ function CustomMini:VirtueCheck(familiar)
         SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.2)
     end
 
+end
+
+function CustomMini:BrotherCheck(familiar)
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.JACOB and familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.ESAU then
+        return
+    end
+
+    local data = familiar:GetData()
+
+    if not data.CustomMini_Brother then
+        local potentialBroSubType = MechUtil.CustomMinisaacSubTypes.ESAU
+        if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ESAU then
+            potentialBroSubType = MechUtil.CustomMinisaacSubTypes.JACOB
+        end
+
+        local potentialBros = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, potentialBroSubType)
+        for index, value in ipairs(potentialBros) do
+            if not value:GetData().CustomMini_Brother then
+                data.CustomMini_Brother = value
+                value:GetData().CustomMini_Brother = familiar
+                return
+            end
+        end
+
+    elseif not data.CustomMini_Brother:Exists() then
+        familiar:Die()
+    end
+
+
+    if not data.CustomMini_Brother then
+        familiar:Remove()
+    end
 end
 
 return CustomMini
