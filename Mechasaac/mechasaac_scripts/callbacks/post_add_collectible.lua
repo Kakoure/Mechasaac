@@ -4,10 +4,12 @@ local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local StratagemResupplyChest = require("mechasaac_scripts.pickups.stratagemresupplychest")
 local EATSupplyChest = require("mechasaac_scripts.pickups.eatsupplychest")
 local CharacterSheet = require("mechasaac_scripts.items.charactersheet")
+local WorkSuit = require("mechasaac_scripts.items.worksuit")
 
 function PostAddCollectible:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.main)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainCharacterSheet, MechUtil.Items.CHARACTERSHEET)
+    mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainWorkSuit, MechUtil.Items.WORKSUIT)
 end
 
 
@@ -19,6 +21,10 @@ end
 
 function PostAddCollectible:mainCharacterSheet(type, charge, firstTime, slot, varData, player)
     CharacterSheet:PostAddCollectibleCharacterSheet(type, charge, firstTime, slot, varData, player)
+end
+
+function PostAddCollectible:mainWorkSuit(type, charge, firstTime, slot, varData, player)
+    WorkSuit:PostAddCollectibleWorkSuit(type, charge, firstTime, slot, varData, player)
 end
 
 return PostAddCollectible

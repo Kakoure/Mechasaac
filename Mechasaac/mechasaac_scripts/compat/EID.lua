@@ -65,6 +65,7 @@ function EIDCompat:init(mod)
     EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")
     EID:addCollectible(MechUtil.Items.STRATAGEMSPHERE, "Shows a command menu#Multiple effects when thrown based on the selected command")
     EID:addCollectible(MechUtil.Items.CHARACTERSHEET, "Spawns a minisaac resembling one of the playable characters#Another one spawns in the following room after it dies")
+    EID:addCollectible(MechUtil.Items.WORKSUIT, "Trinkets have a chance to appear randomly in unvisited rooms#Pickups can be sold by dropping them off near a special trapdoor in the starting room")
     
     --Pickups
     local eatIcon = Sprite()

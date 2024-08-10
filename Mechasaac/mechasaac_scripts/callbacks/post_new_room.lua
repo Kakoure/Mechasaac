@@ -10,6 +10,7 @@ local CharacterSheet = require("mechasaac_scripts.items.charactersheet")
 local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 local MiniDeadBird = require("mechasaac_scripts.familiars.miniDeadBird")
 local MiniIncubus = require("mechasaac_scripts.familiars.miniIncubus")
+local WorkSuit = require("mechasaac_scripts.items.worksuit")
 
 
 
@@ -29,6 +30,7 @@ function PostNewRoom:main()
    MiniDeadBird:PostNewRoom()
    MiniIncubus:PostNewRoom()
    CustomMini:PostNewRoom()
+   WorkSuit:PostNewRoom()
 end
 
 

@@ -1,0 +1,181 @@
+local MechUtil = require("mechasaac_scripts.common")
+local Item = {}
+
+local DOORGRIDPOS = 93
+local DOORGRABRADIUS = 80
+
+local BELLOFFSET = Vector(30, -5)
+local BELLRADIUS = 15
+
+local spawnedDoor = false
+
+--Callback Funcs--
+function Item:PostAddCollectibleWorkSuit(type, charge, firstTime, slot, varData, player)
+    Item:SpawnDoorClosed(type, charge, firstTime, slot, varData, player)
+end
+
+function Item:PostNewRoom()
+    spawnedDoor = false
+    Item:SpawnDoorNormal() 
+end
+
+function Item:PostEffectUpdateBellDinger(effect)
+    Item:HandleBellDing(effect)
+end
+
+
+--Item Funcs--
+function Item:SpawnDoorClosed(type, charge, firstTime, slot, varData, player)
+    if Game():GetLevel():GetStartingRoomIndex() == Game():GetLevel():GetCurrentRoomIndex() and not spawnedDoor then
+        local spawnPos = Game():GetRoom():FindFreeTilePosition(Game():GetRoom():GetGridPosition(DOORGRIDPOS), 400)
+        
+        local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
+        local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
+
+        door:GetSprite():Play("Spawn", true)
+        door.DepthOffset = -1000
+    end
+end
+
+function Item:SpawnDoorNormal()
+    if PlayerManager.AnyoneHasCollectible(MechUtil.Items.WORKSUIT) then
+
+        if  Game():GetLevel():GetStartingRoomIndex() == Game():GetLevel():GetCurrentRoomIndex() and not spawnedDoor then
+            --Sell trinkets
+            local spawnPos = Game():GetRoom():FindFreeTilePosition(Game():GetRoom():GetGridPosition(DOORGRIDPOS), 400)
+            local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
+            door.DepthOffset = -1000
+
+            local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
+
+            local trinketsToSell = Isaac.FindByType(EntityType.ENTITY_PICKUP, -1, -1, false, false)
+            local soldAny = false
+            local rng = Isaac.GetPlayer():GetCollectibleRNG(MechUtil.Items.WORKSUIT)
+            for index, entity in ipairs(trinketsToSell) do
+                if (entity.Position - door.Position):Length() < DOORGRABRADIUS then
+                    local pickup = entity:ToPickup()
+                    if not pickup then
+                        return
+                    end
+                    local money
+                    if pickup.Variant == PickupVariant.PICKUP_TRINKET then
+                        if pickup.SubType & TrinketType.TRINKET_GOLDEN_FLAG ~= 0 then     
+                            money = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_GOLDEN, pickup.Position, door:GetDropRNG():RandomVector() * .5, nil):ToPickup()
+                            money:AppearFast()
+                        else
+                            local payment = door:GetDropRNG():RandomInt(2, 4)
+                            for i = 1, payment, 1 do
+                                money = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_PENNY, pickup.Position, door:GetDropRNG():RandomVector() * .5, nil):ToPickup()
+                                money:AppearFast()
+                            end
+    
+                        end
+                        pickup:Remove()
+                        soldAny = true
+                    elseif pickup.Variant == PickupVariant.PICKUP_PILL or (pickup.Variant == PickupVariant.PICKUP_BOMB and pickup.SubType ~= BombSubType.BOMB_TROLL and pickup.SubType ~= BombSubType.BOMB_SUPERTROLL and pickup.SubType ~= BombSubType.BOMB_SUPERTROLL) or pickup.Variant == PickupVariant.PICKUP_KEY or pickup.Variant == PickupVariant.PICKUP_HEART or pickup.Variant == PickupVariant.PICKUP_TAROTCARD or pickup.Variant == PickupVariant.PICKUP_HEART or pickup.Variant == PickupVariant.PICKUP_LIL_BATTERY then
+
+                        if pickup.Variant == PickupVariant.PICKUP_PILL and pickup.SubType == PillColor.PILL_GOLD or pickup.SubType == PillColor.PILL_GOLD + PillColor.PILL_GIANT_FLAG then
+                            local payment = 1
+                            if pickup.SubType & PillColor.PILL_GIANT_FLAG ~= 0 then
+                                payment = 2
+                            end
+                            for i = 1, payment, 1 do
+                                money = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_GOLDEN, pickup.Position, door:GetDropRNG():RandomVector() * .5, nil):ToPickup()
+                                money:AppearFast()
+                            end
+                        elseif (pickup.Variant == PickupVariant.PICKUP_BOMB and pickup.SubType == BombSubType.BOMB_GOLDEN) or (pickup.Variant == PickupVariant.PICKUP_KEY and pickup.SubType == KeySubType.KEY_GOLDEN) or (pickup.Variant == PickupVariant.PICKUP_HEART and pickup.SubType == HeartSubType.HEART_GOLDEN) or (pickup.Variant == PickupVariant.PICKUP_LIL_BATTERY and pickup.SubType == BatterySubType.BATTERY_GOLDEN) then
+                            local payment = 1
+                            for i = 1, payment, 1 do
+                                money = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_GOLDEN, pickup.Position, door:GetDropRNG():RandomVector() * .5, nil):ToPickup()
+                                money:AppearFast()
+                            end
+                        elseif (pickup.Variant == PickupVariant.PICKUP_BOMB and pickup.SubType == BombSubType.BOMB_DOUBLEPACK) or (pickup.Variant == PickupVariant.PICKUP_KEY and pickup.SubType == KeySubType.KEY_DOUBLEPACK) or (pickup.Variant == PickupVariant.PICKUP_HEART and pickup.SubType == HeartSubType.HEART_DOUBLEPACK) then
+                            local payment = 1
+                            for i = 1, payment, 1 do
+                                money = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_DOUBLEPACK, pickup.Position, door:GetDropRNG():RandomVector() * .5, nil):ToPickup()
+                                money:AppearFast()
+                            end
+                        else
+                            local payment = door:GetDropRNG():RandomInt(1, 2)
+                            if pickup.SubType & PillColor.PILL_GIANT_FLAG ~= 0 then
+                                for i = 1, payment, 1 do
+                                    money = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_DOUBLEPACK, pickup.Position, door:GetDropRNG():RandomVector() * .5, nil):ToPickup()
+                                    money:AppearFast()
+                                end
+                            else
+                                for i = 1, payment, 1 do
+                                    money = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_PENNY, pickup.Position, door:GetDropRNG():RandomVector() * .5, nil):ToPickup()
+                                    money:AppearFast()
+                                end
+                            end
+                        end
+
+                       
+                        pickup:Remove()
+                        soldAny = true
+                    end
+                    
+                    
+                end
+            end
+            if soldAny then
+                door:GetSprite():Play("Closing", true)
+                SFXManager():Play(SoundEffect.SOUND_DOOR_HEAVY_CLOSE, .8, 10, false, 1.2)
+            end
+        else
+            local room =  Game():GetRoom()
+                if room:IsFirstVisit() then
+                    --Find Trinkets
+                local rng = Isaac.GetPlayer():GetCollectibleRNG(MechUtil.Items.WORKSUIT)
+
+                local outcome = rng:RandomFloat()
+                local trinketsToSpawn = 0
+                if outcome < .1 then
+                    trinketsToSpawn = 2
+                elseif outcome < .3 then
+                    trinketsToSpawn = 1
+                end
+
+                for i = 1, trinketsToSpawn, 1 do
+                    local spawnPos = room:FindFreeTilePosition(room:GetRandomPosition(40), 1000)
+                    local counter = 0
+                    while not room:IsPositionInRoom(spawnPos, 80) and counter < 10 do
+                        spawnPos = room:FindFreeTilePosition(room:GetRandomPosition(40), 1000)
+                        counter = counter + 1
+                    end
+
+                    local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, 0, spawnPos, Vector.Zero, nil):ToPickup()
+                    trinket:GetSprite():Stop()
+                end
+            end
+        end
+    end
+end
+
+function Item:HandleBellDing(effect)
+    local sprite = effect:GetSprite()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    if sprite:GetAnimation() == "Idle" then
+        for i = 0, #playerList do
+            local player = playerList[i]
+            if (player.Position - effect.Position):Length() < BELLRADIUS then
+                sprite:Play("Ding", true)
+                SFXManager():Play(MechUtil.SFX.BELLDING, 1, 1)
+            end
+        end
+
+    elseif sprite:GetAnimation() == "Ding" then
+        local canStop = true
+        for i = 0, #playerList do
+            local player = playerList[i]
+            if (player.Position - effect.Position):Length() < BELLRADIUS then
+                canStop = false
+            end
+        end
+        if canStop then
+            sprite:Play("Idle", true)
+        end
+    end
+end
+
+return Item

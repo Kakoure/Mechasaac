@@ -105,7 +105,7 @@ function CustomMini:LoadWeightedOutcomes()
 end
 
 function CustomMini:HealableBaby(type)
-    if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY or type == MechUtil.CustomMinisaacSubTypes.AZAZEL or type == MechUtil.CustomMinisaacSubTypes.LILITH or type == MechUtil.CustomMinisaacSubTypes.GREED then
+    if type == MechUtil.CustomMinisaacSubTypes.BLUEBABY or type == MechUtil.CustomMinisaacSubTypes.AZAZEL or type == MechUtil.CustomMinisaacSubTypes.LILITH or type == MechUtil.CustomMinisaacSubTypes.GREED or type == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL or type == MechUtil.CustomMinisaacSubTypes.LOST then
         return false
     end
 
@@ -273,7 +273,10 @@ function CustomMini:UseItemYumHeart(collectibleID, rngObj, playerUsingItem, useF
     local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1 ,false , false)
     for miniKey, minisaac in pairs(minisaacs) do
         if CustomMini:HealableBaby(minisaac.SubType) then
+            local indicator = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 0, Vector(minisaac.Position.X, minisaac.Position.Y - 30), Vector.Zero, nil)
+            indicator.SpriteScale = Vector(.5, .5)
             minisaac:AddHealth(1)
+            minisaac:SetColor(Color(1, .2, .2), 15, 1, true, false)
         end
     end
 end
@@ -1338,7 +1341,10 @@ function CustomMini:YumCheck(familiar)
         for miniKey, minisaac in pairs(minisaacs) do
             if GetPtrHash(minisaac) ~= GetPtrHash(familiar) then
                 if CustomMini:HealableBaby(minisaac.SubType) then
+                    local indicator = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 0, Vector(minisaac.Position.X, minisaac.Position.Y - 30), Vector.Zero, nil)
+                    indicator.SpriteScale = Vector(.5, .5)
                     minisaac:AddHealth(1)
+                    minisaac:SetColor(Color(1, .2, .2), 15, 1, true, false)
                 end
             end
         end

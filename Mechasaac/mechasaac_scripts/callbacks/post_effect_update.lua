@@ -11,6 +11,7 @@ local EATSupply = require("mechasaac_scripts.effects.eatsupply")
 local RecruitSupply = require("mechasaac_scripts.effects.recruitsupply")
 local VoidPip = require("mechasaac_scripts.effects.voidpip")
 local MiniSwing = require("mechasaac_scripts.effects.miniswing")
+local WorkSuit = require("mechasaac_scripts.items.worksuit")
 
 function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.main)
@@ -25,6 +26,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainRecruitSupply, MechUtil.EffectVarants.RECRUIT_SUPPLY)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainVoidPip, MechUtil.EffectVarants.VOID_PIP)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainMiniSwing, MechUtil.EffectVarants.MINI_SWING)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainBellDinger, MechUtil.EffectVarants.BELL_DINGER)
 end
 
 
@@ -73,6 +75,10 @@ end
 
 function PostEffectUpdate:mainMiniSwing(effect)
     MiniSwing:PostEffectUpdateSwing(effect)
+end
+
+function PostEffectUpdate:mainBellDinger(effect)
+    WorkSuit:PostEffectUpdateBellDinger(effect)
 end
 
 return PostEffectUpdate

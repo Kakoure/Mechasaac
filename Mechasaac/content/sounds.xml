@@ -23,7 +23,10 @@
     <sound name="inscrypt_glitch_fire">
         <sample weight="1" path="inscryptGlitchFire.wav" />
     </sound>
-        <sound name="gun_load">
+    <sound name="gun_load">
         <sample weight="1" path="gunLoadSound.wav" />
+    </sound>
+    <sound name="bell_ding">
+        <sample weight="1" path="BellDing.wav" />
     </sound>
 </sounds>

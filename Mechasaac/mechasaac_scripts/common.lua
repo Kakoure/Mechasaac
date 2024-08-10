@@ -47,6 +47,7 @@ MechUtil.Items = {
     STRATAGEMSPHEREGREEN = Isaac.GetItemIdByName("Stratagem Sphere (Green)"),
     EAT_17_ITEM =  Isaac.GetItemIdByName("EATItem"),
     CHARACTERSHEET = Isaac.GetItemIdByName("Character Sheet"),
+    WORKSUIT = Isaac.GetItemIdByName("Work Suit"),
 }
 
 --Mech Card Upgrade Items--
@@ -136,6 +137,8 @@ MechUtil.EffectVarants = {
     MINI_SWING = Isaac.GetEntityVariantByName("Mini Swing"),
     MINI_CHAIN = Isaac.GetEntityVariantByName("Mini Forgotten Chain"),
     MINI_DISAPPEAR = Isaac.GetEntityVariantByName("Mini Forgotten Disappear"),
+    LETHAL_DOOR = Isaac.GetEntityVariantByName("Lethal Door"),
+    BELL_DINGER = Isaac.GetEntityVariantByName("Bell Dinger"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -227,6 +230,7 @@ MechUtil.SFX = {
     INSCRYPTGLITCH = Isaac.GetSoundIdByName("inscrypt_glitch"),
     INSCRYPTGLITCHFIRE = Isaac.GetSoundIdByName("inscrypt_glitch_fire"),
     GUNLOAD = Isaac.GetSoundIdByName("gun_load"),
+    BELLDING = Isaac.GetSoundIdByName("bell_ding"),
 }
 
 --anm2Paths--
