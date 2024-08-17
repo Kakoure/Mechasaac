@@ -48,6 +48,7 @@ MechUtil.Items = {
     EAT_17_ITEM =  Isaac.GetItemIdByName("EATItem"),
     CHARACTERSHEET = Isaac.GetItemIdByName("Character Sheet"),
     WORKSUIT = Isaac.GetItemIdByName("Work Suit"),
+    DIMENSIONALRIFT = Isaac.GetItemIdByName("Dimensional Rift"),
 }
 
 --Mech Card Upgrade Items--
@@ -139,6 +140,7 @@ MechUtil.EffectVarants = {
     MINI_DISAPPEAR = Isaac.GetEntityVariantByName("Mini Forgotten Disappear"),
     LETHAL_DOOR = Isaac.GetEntityVariantByName("Lethal Door"),
     BELL_DINGER = Isaac.GetEntityVariantByName("Bell Dinger"),
+    DIM_RIFT = Isaac.GetEntityVariantByName("Dim Rift Effect"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -304,6 +306,11 @@ MechUtil.ImagePaths = {
     SENTRYTEAR = "gfx/sentry_tears.png",
     EAT_17_ITEM = "gfx/items/collectibles/EAT-17.png",
     EATGIB = "gfx/effects/EatGib.png",
+}
+
+--ShaderPaths--
+MechUtil.ShaderPaths = {
+    DIMRIFT = "gfx/shaders/coloroffset_rift"
 }
 
 MechUtil.WhiteList = {}
@@ -1276,6 +1283,123 @@ function MechUtil.Funcs:ReplaceObjectPickupSound()
 	end
 end
 
+function MechUtil.Funcs:IsOffScreen(position)
+    local screenPos = Isaac.WorldToScreen(position)
+    if screenPos.X < 0 or screenPos.Y < 0 or screenPos.X > Isaac.GetScreenWidth() or screenPos.Y > Isaac.GetScreenHeight() then
+    return true
+
+    end
+    return false
+end
+
+local ROOM_ROW_COUNT = 13
+local ROOM_COL_COUNT = 13
+
+local ROOM_WIDTH = 520
+local ROOM_HEIGHT = 280
+
+local ROOM_LEFT_OFFSET = 60
+local ROOM_DOWN_OFFSET = 141.5
+
+function MechUtil.Funcs:GetTrueCurrentRoomIndex(position)
+    
+    local currIndex = Game():GetLevel():GetCurrentRoomIndex()
+
+    local room =  Game():GetLevel():GetCurrentRoomDesc().Data
+    if not room then
+        return currIndex
+    end
+    local shape = room.Shape
+    local index =  Game():GetLevel():GetRoomByIdx(currIndex).GridIndex
+
+
+
+    if shape == RoomShape.ROOMSHAPE_1x1 or shape == RoomShape.ROOMSHAPE_IH or shape == RoomShape.ROOMSHAPE_IV then
+        return currIndex
+    end
+
+
+    local roomBasedPos = Game():GetRoom():GetClampedPosition(position, 10) - Vector(ROOM_LEFT_OFFSET, ROOM_DOWN_OFFSET)
+
+    if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_IIV then
+        --Vertical offset only
+        if roomBasedPos.Y <= ROOM_HEIGHT then
+            return index
+        elseif roomBasedPos.Y > ROOM_HEIGHT then
+            return index + 13
+        end
+    end
+
+    if shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_IIH then
+        --Horizontal offset only
+        if roomBasedPos.X <= ROOM_WIDTH then
+            return index
+        elseif roomBasedPos.X > ROOM_WIDTH then
+            return index + 1
+        end
+    end
+
+
+
+
+
+    if roomBasedPos.X <= ROOM_WIDTH and roomBasedPos.Y <= ROOM_HEIGHT then
+        return index
+    elseif roomBasedPos.X > ROOM_WIDTH and roomBasedPos.Y > ROOM_HEIGHT then
+        return index + 14
+    elseif roomBasedPos.X > ROOM_WIDTH  then
+        return index + 1
+    elseif roomBasedPos.Y > ROOM_HEIGHT then
+        return index + 13
+    end
+    
+end
+
+function MechUtil.Funcs:GetNextRoomWrapped(currIndex, direction)
+    if direction == Direction.NO_DIRECTION then
+        return currIndex
+    end
+
+    local step = 0
+    if direction == Direction.RIGHT then
+        step = 1
+    end
+
+    if direction == Direction.LEFT then
+        step = -1
+    end
+
+    if direction == Direction.UP then
+        step = -13
+    end
+
+    if direction == Direction.DOWN then
+        step = 13
+    end
+
+    if math.abs(step) < 2 then
+        local currRow = currIndex // ROOM_COL_COUNT
+
+        for i = 1, ROOM_COL_COUNT, 1 do
+            local testIndex = ((currIndex + step * i) % ROOM_COL_COUNT) + (currRow * ROOM_COL_COUNT)
+            local desc = Game():GetLevel():GetRoomByIdx(testIndex)
+            if desc.Data then
+                return testIndex
+            end
+        end
+    elseif math.abs(step) > 12 then
+        for i = 1, ROOM_ROW_COUNT, 1 do
+            local testIndex = (currIndex + step * i) % (ROOM_COL_COUNT * ROOM_COL_COUNT)
+            local desc = Game():GetLevel():GetRoomByIdx(testIndex)
+            if desc.Data then
+                return testIndex
+            end
+        end
+    end
+    return currIndex
+end
+
+
 --Callback Funcs--
 function MechUtil.CallBackFuncs:PostRender()
     mouseLastFrame = mouseThisFrame
@@ -1289,6 +1413,7 @@ end
 function MechUtil.CallBackFuncs:PrePickupCollision(pickup, collider, low)
     MechUtil.Funcs:QueueObjectPickupSoundReplacement(pickup, collider, low)
 end
+
 
 
 return MechUtil

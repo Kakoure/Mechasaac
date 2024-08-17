@@ -11,7 +11,7 @@ local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 local MiniDeadBird = require("mechasaac_scripts.familiars.miniDeadBird")
 local MiniIncubus = require("mechasaac_scripts.familiars.miniIncubus")
 local WorkSuit = require("mechasaac_scripts.items.worksuit")
-
+local DimRift = require("mechasaac_scripts.items.dimensionalrift")
 
 
 function PostNewRoom:init(mod)
@@ -31,6 +31,7 @@ function PostNewRoom:main()
    MiniIncubus:PostNewRoom()
    CustomMini:PostNewRoom()
    WorkSuit:PostNewRoom()
+   DimRift:PostNewRoom()
 end
 
 
