@@ -1,14 +1,15 @@
 local SaveManager = require("mechasaac_scripts.util.save_manager")
 local MechCore = {}
 
+
+local LoadedScripts = {}
+
 function MechCore:init()
     MechasaacMod = RegisterMod("Mechasaac", 1)
     SaveManager.Init(MechasaacMod)
     if not REPENTANCE then return end
     
-    local ScriptsToLoad = {
-        "mechasaac_scripts.compat.EID"
-    }
+
 
     local CallbacksToLoad = {
         "(custom)post_call_mech",
@@ -73,10 +74,15 @@ function MechCore:init()
         "use_pill",
 
     }
+
+    local ScriptsToLoad = {
+        "mechasaac_scripts.compat.EID",
+        "mechasaac_scripts.compat.TheFuture"
+    }
+
     --load required scripts--
     for i = 1, #ScriptsToLoad do
-        local script = require(ScriptsToLoad[i])
-        script:init(MechasaacMod)
+        LoadedScripts[i] = require(ScriptsToLoad[i])
     end
     
     --load required callbacks--
@@ -85,6 +91,17 @@ function MechCore:init()
         callback:init(MechasaacMod)
     end
     
+
+    MechasaacMod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, MechCore.LoadCompat)
+
+end
+
+
+function MechCore:LoadCompat()
+    for i = 1, #LoadedScripts do
+        local script = LoadedScripts[i]
+        script:init()
+    end
 end
 
 return MechCore

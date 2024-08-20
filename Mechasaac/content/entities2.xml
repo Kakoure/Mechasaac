@@ -89,4 +89,7 @@
   <entity anm2path="DimRift.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Dim Rift Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
+  <entity anm2path="DimensionalRift.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Dimensional Rift Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+    <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
+  </entity>
 </entities>

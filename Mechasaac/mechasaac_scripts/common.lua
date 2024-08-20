@@ -48,7 +48,7 @@ MechUtil.Items = {
     EAT_17_ITEM =  Isaac.GetItemIdByName("EATItem"),
     CHARACTERSHEET = Isaac.GetItemIdByName("Character Sheet"),
     WORKSUIT = Isaac.GetItemIdByName("Work Suit"),
-    DIMENSIONALRIFT = Isaac.GetItemIdByName("Dimensional Rift"),
+    WARPCAP = Isaac.GetItemIdByName("WARP Cap"),
 }
 
 --Mech Card Upgrade Items--
@@ -141,6 +141,7 @@ MechUtil.EffectVarants = {
     LETHAL_DOOR = Isaac.GetEntityVariantByName("Lethal Door"),
     BELL_DINGER = Isaac.GetEntityVariantByName("Bell Dinger"),
     DIM_RIFT = Isaac.GetEntityVariantByName("Dim Rift Effect"),
+    DIMESNIONAL_RIFT = Isaac.GetEntityVariantByName("Dimensional Rift Effect"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -565,6 +566,23 @@ function MechUtil.Funcs:TappedShoot(controllerIndex)
         return Direction.UP
     end
     if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTRIGHT , controllerIndex) then
+        return Direction.RIGHT
+    end
+    return nil
+end
+
+function MechUtil.Funcs:TappedMove(controllerIndex)
+
+    if Input.IsActionTriggered(ButtonAction.ACTION_DOWN , controllerIndex) then
+        return Direction.DOWN
+    end
+    if Input.IsActionTriggered(ButtonAction.ACTION_LEFT , controllerIndex) then
+        return Direction.LEFT
+    end
+    if Input.IsActionTriggered(ButtonAction.ACTION_UP , controllerIndex) then
+        return Direction.UP
+    end
+    if Input.IsActionTriggered(ButtonAction.ACTION_RIGHT , controllerIndex) then
         return Direction.RIGHT
     end
     return nil
@@ -1356,6 +1374,9 @@ function MechUtil.Funcs:GetTrueCurrentRoomIndex(position)
 end
 
 function MechUtil.Funcs:GetNextRoomWrapped(currIndex, direction)
+
+    local safeIndex = Game():GetLevel():GetRoomByIdx(currIndex).SafeGridIndex
+
     if direction == Direction.NO_DIRECTION then
         return currIndex
     end
@@ -1383,16 +1404,18 @@ function MechUtil.Funcs:GetNextRoomWrapped(currIndex, direction)
         for i = 1, ROOM_COL_COUNT, 1 do
             local testIndex = ((currIndex + step * i) % ROOM_COL_COUNT) + (currRow * ROOM_COL_COUNT)
             local desc = Game():GetLevel():GetRoomByIdx(testIndex)
-            if desc.Data then
-                return testIndex
+            if desc.Data and desc.SafeGridIndex ~= safeIndex then
+                local wrapped = (direction == Direction.RIGHT and testIndex < currIndex) or (direction == Direction.LEFT and testIndex > currIndex)
+                return testIndex, wrapped
             end
         end
     elseif math.abs(step) > 12 then
         for i = 1, ROOM_ROW_COUNT, 1 do
             local testIndex = (currIndex + step * i) % (ROOM_COL_COUNT * ROOM_COL_COUNT)
             local desc = Game():GetLevel():GetRoomByIdx(testIndex)
-            if desc.Data then
-                return testIndex
+            if desc.Data and desc.SafeGridIndex ~= safeIndex then
+                local wrapped = (direction == Direction.DOWN and testIndex < currIndex) or (direction == Direction.UP and testIndex > currIndex)
+                return testIndex, wrapped
             end
         end
     end
