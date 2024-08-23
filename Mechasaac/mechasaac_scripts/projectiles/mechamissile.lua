@@ -233,7 +233,8 @@ function Missile:GlitchExplosionEffect(bomb, expPos)
 
 end
 
-function Missile:InitPlayerLvl(bomb, player, level)
+function Missile:InitPlayerLvl(bomb, player, level, dmgOverride, dmgMult)
+    dmgMult = dmgMult or 1
     local sprite = bomb:GetSprite()
     local missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. level .. ".anm2"
     local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
@@ -269,12 +270,17 @@ function Missile:InitPlayerLvl(bomb, player, level)
         bomb.ExplosionDamage = player.Damage * 10
     end
 
+    if dmgOverride then
+        bomb.ExplosionDamage = dmgOverride
+    end
 
     if player:HasCollectible(CollectibleType.COLLECTIBLE_MR_MEGA) then
         bomb.RadiusMultiplier = bomb.RadiusMultiplier * 1.5
         bomb.ExplosionDamage = bomb.ExplosionDamage * 1.5
     end
     
+    bomb.ExplosionDamage =  bomb.ExplosionDamage * dmgMult
+
 end
 
 function Missile:InitScatterMissile(bomb, spawnerBomb)

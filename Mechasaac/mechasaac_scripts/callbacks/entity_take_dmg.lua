@@ -9,6 +9,7 @@ local PowerCore = require("mechasaac_scripts.items.powercore")
 local StratagemSphere = require("mechasaac_scripts.items.stratagemsphere")
 local EAT17 = require("mechasaac_scripts.pickups.eat17")
 local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
+local ATG = require("mechasaac_scripts.items.atgMissileLauncher")
 
 
 function EntityTakeDmg:init(mod)
@@ -38,6 +39,10 @@ function EntityTakeDmg:main(entity, amount, damageFlags, source, countdownframes
         return retVal
     end
     retVal = EAT17:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
+    retVal = ATG:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end

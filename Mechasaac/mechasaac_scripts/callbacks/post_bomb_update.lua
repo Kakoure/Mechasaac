@@ -2,6 +2,7 @@ local PostBombUpdate = {}
 local MechUtil = require("mechasaac_scripts.common")
 local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 local EATMissile = require("mechasaac_scripts.projectiles.eatmissile")
+local PhotonBombs = require("mechasaac_scripts.items.photonBombs")
 
 
 function PostBombUpdate:init(mod)
@@ -12,7 +13,7 @@ end
 
 
 function PostBombUpdate:main(bomb)
-
+    PhotonBombs:PostBombUpdate(bomb)
 end
 
 function PostBombUpdate:mainMechMissile(bomb)

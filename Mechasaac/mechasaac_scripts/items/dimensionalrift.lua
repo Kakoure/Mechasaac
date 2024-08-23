@@ -28,13 +28,7 @@ end
 function Item:PostNewRoom()
     spawnedDimRiftFx = {}
     ambushCheck = {}
-    local playerList = MechUtil.Funcs:GetPlayerList()
-    for i = 0, #playerList do
-        local player = playerList[i]
-        if not player:HasCollectible(MechUtil.Items.WARPCAP) then
-            return
-        end
-    end
+    
     Item:ResetVars()
     Item:WarpFinish()
 end
@@ -160,6 +154,7 @@ function Item:WarpFinish()
         warpFinished = false
         warpDir = nil
 
+
         for i = 0, #playerList do
             local player = playerList[i]
             local color = Color(.6, .57, 1)
@@ -167,6 +162,7 @@ function Item:WarpFinish()
             player:SetColor(color, 15, 1, true, false)
             player:PlayExtraAnimation("Jump")
             player.Position = rift.Position
+            player:SetMinDamageCooldown(30)
         end
     end
 end

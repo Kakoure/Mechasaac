@@ -63,7 +63,7 @@ function Item:SpawnDoorNormal()
                             money = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_GOLDEN, pickup.Position, door:GetDropRNG():RandomVector() * .5, nil):ToPickup()
                             money:AppearFast()
                         else
-                            local payment = door:GetDropRNG():RandomInt(2, 4)
+                            local payment = door:GetDropRNG():RandomInt(2, 3)
                             for i = 1, payment, 1 do
                                 money = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COIN, CoinSubType.COIN_PENNY, pickup.Position, door:GetDropRNG():RandomVector() * .5, nil):ToPickup()
                                 money:AppearFast()
@@ -130,9 +130,9 @@ function Item:SpawnDoorNormal()
 
                 local outcome = rng:RandomFloat()
                 local trinketsToSpawn = 0
-                if outcome < .1 then
+                if outcome < .05 then
                     trinketsToSpawn = 2
-                elseif outcome < .3 then
+                elseif outcome < .2 then
                     trinketsToSpawn = 1
                 end
 
@@ -161,6 +161,9 @@ function Item:HandleBellDing(effect)
             if (player.Position - effect.Position):Length() < BELLRADIUS then
                 sprite:Play("Ding", true)
                 SFXManager():Play(MechUtil.SFX.BELLDING, 1, 1)
+
+                player:DropTrinket(effect.Position - BELLOFFSET, false)
+                player:DropPocketItem(0, effect.Position - BELLOFFSET)
             end
         end
 

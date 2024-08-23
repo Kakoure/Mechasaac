@@ -49,6 +49,8 @@ MechUtil.Items = {
     CHARACTERSHEET = Isaac.GetItemIdByName("Character Sheet"),
     WORKSUIT = Isaac.GetItemIdByName("Work Suit"),
     WARPCAP = Isaac.GetItemIdByName("WARP Cap"),
+    ATGMISSILES = Isaac.GetItemIdByName("ATG Missile Launcher"),
+    PHOTONBOMBS = Isaac.GetItemIdByName("Photon Bombs"),
 }
 
 --Mech Card Upgrade Items--
@@ -334,6 +336,9 @@ MechUtil.WhiteList.MISSILEMODULE = {
     [CollectibleType.COLLECTIBLE_BOMB_BAG] = true,
     [CollectibleType.COLLECTIBLE_DR_FETUS] = true,
     [CollectibleType.COLLECTIBLE_EPIC_FETUS] = true,
+
+    
+    [MechUtil.Items.ATGMISSILES] = true,
 }
 
 MechUtil.BlackList.MISSILEMODULE = {}
@@ -391,6 +396,8 @@ MechUtil.WhiteList.GREEDMODULE = {
     [CollectibleType.COLLECTIBLE_FANNY_PACK] = true,
     [CollectibleType.COLLECTIBLE_KEEPERS_SACK] = true,
     [CollectibleType.COLLECTIBLE_KEEPERS_KIN] = true,
+
+    [MechUtil.Items.WORKSUIT] = true,
 }
 
 MechUtil.BlackList.GREEDMODULE = {}
@@ -454,6 +461,8 @@ MechUtil.BlackList.SELFDESTRUCTMODULE = {}
 
 MechUtil.WhiteList.DRONEMODULE = {
     [CollectibleType.COLLECTIBLE_BFFS] = true,
+
+    [MechUtil.Items.CHARACTERSHEET] = true,
 }
 
 MechUtil.BlackList.DRONEMODULE = {}

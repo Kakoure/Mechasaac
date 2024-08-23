@@ -2062,7 +2062,7 @@ function Character:MissileSpawnCheck(player, entity)
     checkMissileThisFrame[MechUtil.Funcs:GetPlayerID(player)] = true
    
     --Spawn the missile
-    if (numModules > 0 or oldDataCount > 0) and rng:RandomFloat() <= Character:GetMissileChance(player) then
+    if (numModules > 0 or oldDataCount > 0) and player:GetCollectibleRNG(MechUtil.Items.MISSILEMODULE):RandomFloat() <= Character:GetMissileChance(player) then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, player.Position, Vector.Zero, player)
        
         local missileType = MechUtil.Funcs:Clamp(numModules - 1, -1, 3)
@@ -2075,13 +2075,13 @@ function Character:MissileSpawnCheck(player, entity)
         missile:GetData().Mechasaac_MechMissileLevel = missileType
         missile:GetData().Mechasaac_MechaMissileTarget = entity
         local missileToEntityVect = (entity.Position - missile.Position):Normalized()
-        missileToEntityVect = missileToEntityVect:Rotated((rng:RandomFloat() * 90) + 135)
+        missileToEntityVect = missileToEntityVect:Rotated((player:GetCollectibleRNG(MechUtil.Items.MISSILEMODULE):RandomFloat() * 90) + 135)
         missile.Velocity = missileToEntityVect * 15
 
         --Old data effect
         if oldDataCount > 0 then
             local glitchChance = oldDataCount * .15
-            if rng:RandomFloat() <= glitchChance then
+            if player:GetCollectibleRNG(MechUtil.Items.MISSILEMODULE):RandomFloat() <= glitchChance then
                 missile:GetData().Mechasaac_MechaMissileGlitched = true
             end
         end

@@ -8,7 +8,10 @@ function MechCore:init()
     MechasaacMod = RegisterMod("Mechasaac", 1)
     SaveManager.Init(MechasaacMod)
     if not REPENTANCE then return end
-    
+    if not REPENTOGON then 
+        print("MECHASAAC: REPENTOGON not enabled! Not cancelling mod script loading...")
+        return
+    end
 
 
     local CallbacksToLoad = {
@@ -85,6 +88,8 @@ function MechCore:init()
         LoadedScripts[i] = require(ScriptsToLoad[i])
     end
     
+    MechCore:LoadCompat()
+
     --load required callbacks--
     for i = 1, #CallbacksToLoad do
         local callback = require("mechasaac_scripts.callbacks." .. CallbacksToLoad[i])
@@ -93,7 +98,7 @@ function MechCore:init()
     
 
     MechasaacMod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, MechCore.LoadCompat)
-
+   
 end
 
 
