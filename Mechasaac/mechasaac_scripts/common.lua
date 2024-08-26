@@ -9,6 +9,7 @@ local persistentData = {
 MechUtil.Players = {
     MECHA = Isaac.GetPlayerTypeByName("Mechasaac"),
     MINISAAC = Isaac.GetPlayerTypeByName("Minisaac"),
+    MINISAAC_PURE = Isaac.GetPlayerTypeByName("Minisaac-Plain"),
 }
 --Items--
 MechUtil.Items = {
@@ -51,6 +52,11 @@ MechUtil.Items = {
     WARPCAP = Isaac.GetItemIdByName("WARP Cap"),
     ATGMISSILES = Isaac.GetItemIdByName("ATG Missile Launcher"),
     PHOTONBOMBS = Isaac.GetItemIdByName("Photon Bombs"),
+    OUTERCHILD = Isaac.GetItemIdByName("Outer Child"),
+}
+
+MechUtil.NullItems = {
+    OUTERCHILDMARKER = Isaac.GetNullItemIdByName("Outer Child Marker"),
 }
 
 --Mech Card Upgrade Items--

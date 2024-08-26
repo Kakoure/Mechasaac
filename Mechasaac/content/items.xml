@@ -34,8 +34,10 @@
     <active id="32" name="Stratagem Sphere (Green)"  description="Orbital Support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Green.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <active id="33" name="EATItem"  description="Missile Time" maxcharges = "6" chargetype="normal" initcharge="6" gfx="EAT-17.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="34" name="Character Sheet" description="Who am I?" gfx="Character Sheet.png" devilprice="1" shopprice="15" quality="2" tags="offensive"/>
-    <passive id="35" name="Work Suit" description="Scavenge and Sell" gfx="Work Suit.png" devilprice="1" shopprice="15" quality="1"  tags="offensive"/>
-    <passive id="36" name="WARP Cap" description="Leap through space" gfx="WARP Cap.png" devilprice="1" shopprice="15" quality="3" tags="offensive"/>
-    <passive id="37" name="ATG Missile Launcher" description="Wearable missile launcher" gfx="ATG Missile Launcher.png" devilprice="1" shopprice="15" quality="3" tags="offensive"/>
-    <passive id="38" name="Photon Bombs" description="Lightspeed bombs" gfx="Photon Bombs.png" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive"/>
+    <passive id="35" name="Work Suit" description="Scavenge and Sell" gfx="Work Suit.png" devilprice="1" shopprice="15" quality="1"  tags="offensive summonable lazarussharedglobal"/>
+    <passive id="36" name="WARP Cap" description="Leap through space" gfx="WARP Cap.png" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
+    <passive id="37" name="ATG Missile Launcher" description="Wearable missile launcher" gfx="ATG Missile Launcher.png" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
+    <passive id="38" name="Photon Bombs" description="Lightspeed bombs" gfx="Photon Bombs.png" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
+    <passive id="39" name="Outer Child" description="Just like me!" cache="speed" gfx="Outer Child.png" devilprice="2" shopprice="30" quality="4" tags="offensive"/>
+    <null id="39" name="Outer Child Marker" cache="speed" persistent="true"/>
 </items>

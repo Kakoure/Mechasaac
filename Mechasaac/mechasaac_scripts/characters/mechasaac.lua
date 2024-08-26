@@ -287,6 +287,10 @@ function Character:PreNPCUpdateSucker(npc)
 end
 
 function Character:PrePickupCollision(pickup, collider, low)
+    local retVal = Character:PreventModulePickup(pickup, collider, low)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function Character:PrePickupCollisionHeart(pickup, collider, low)
@@ -301,6 +305,10 @@ function Character:PrePlayerCollision(player, collider, low)
     if retVal ~= nil then
         return retVal
     end
+    -- local retVal = Character:PreventModulePickup(player, collider, low)
+    -- if retVal ~= nil then
+    --     return retVal
+    -- end
 end
 
 function Character:PreRoomExit(player, newLevel)
@@ -488,7 +496,7 @@ function Character:SetSpritesheet(player, cacheFlag)
             updated = true
         end
     end
-    if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE then
         if s:GetFilename() ~= MechUtil.AnmPaths.MINISAAC then
             s:Load(MechUtil.AnmPaths.MINISAAC, true)
             s:Update()
@@ -508,7 +516,7 @@ function Character:SetSpritesheet(player, cacheFlag)
                 end
             end
         end
-        if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE then
             for i=0,14 do
                 if i ~= 13 then --don't replace ghost spritesheet
                     s:ReplaceSpritesheet(i, MechUtil.ImagePaths.MINISPRITEBASE..colorAppend)
@@ -560,7 +568,7 @@ function Character:SetPowerCoreLevel(player, playerDataId)
 end
 
 function Character:EjectionStats(player, cacheFlag)
-    if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE then
         if(cacheFlag & CacheFlag.CACHE_SPEED == CacheFlag.CACHE_SPEED) then
             player.MoveSpeed = player.MoveSpeed + EJECTED_STAT_CHANGES.speedChange
         end
@@ -568,18 +576,21 @@ function Character:EjectionStats(player, cacheFlag)
         if(cacheFlag & CacheFlag.CACHE_SIZE == CacheFlag.CACHE_SIZE) then
             player.SpriteScale = player.SpriteScale * EJECTED_STAT_CHANGES.sizeChange
         end
+
+        if  not (player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE and player:HasCollectible(CollectibleType.COLLECTIBLE_BIRTHRIGHT)) then    
+            if(cacheFlag & CacheFlag.CACHE_DAMAGE == CacheFlag.CACHE_DAMAGE) then
+                player.Damage = player.Damage * EJECTED_STAT_CHANGES.damageChange
+            end
+
+            if(cacheFlag & CacheFlag.CACHE_RANGE == CacheFlag.CACHE_RANGE) then
+                player.TearRange = player.TearRange * EJECTED_STAT_CHANGES.tearRangeChange
+            end
+
+            if(cacheFlag & CacheFlag.CACHE_RANGE == CacheFlag.CACHE_RANGE) then
+                player.TearHeight = player.TearHeight * EJECTED_STAT_CHANGES.tearHeightChange
+            end
+        end
     
-        if(cacheFlag & CacheFlag.CACHE_DAMAGE == CacheFlag.CACHE_DAMAGE) then
-            player.Damage = player.Damage * EJECTED_STAT_CHANGES.damageChange
-        end
-
-        if(cacheFlag & CacheFlag.CACHE_RANGE == CacheFlag.CACHE_RANGE) then
-            player.TearRange = player.TearRange * EJECTED_STAT_CHANGES.tearRangeChange
-        end
-
-        if(cacheFlag & CacheFlag.CACHE_RANGE == CacheFlag.CACHE_RANGE) then
-            player.TearHeight = player.TearHeight * EJECTED_STAT_CHANGES.tearHeightChange
-        end
 
         if(cacheFlag & CacheFlag.CACHE_FIREDELAY == CacheFlag.CACHE_FIREDELAY) then
             player.MaxFireDelay = player.MaxFireDelay * EJECTED_STAT_CHANGES.fireDelayChange
@@ -1131,10 +1142,14 @@ function Character:ResizeMinisaacTears(Tear)
     end
 
     player = player:ToPlayer()
-
-    if player:GetPlayerType() == MechUtil.Players.MINISAAC and Tear.FrameCount == 0 then
-        Tear.Scale = Tear.Scale * EJECTED_STAT_CHANGES.tearSizeChange
     
+    if  not player or (player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE and player:HasCollectible(CollectibleType.COLLECTIBLE_BIRTHRIGHT)) then
+        return
+    end
+
+    
+    if (player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE) and Tear.FrameCount == 0 then
+        Tear.Scale = Tear.Scale * EJECTED_STAT_CHANGES.tearSizeChange
     end
     
 end
@@ -1954,8 +1969,10 @@ function Character:DropExcessModules(player)
             local oldest = Character:GetOldestSpecialUpgrade(player)
             if oldest ~= nil then
                 player:RemoveCollectible(oldest, true)
-                SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
-                Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, oldest, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
+                if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+                    SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
+                    Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, oldest, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
+                end
             end
             total = total - 1
         end      
@@ -1963,10 +1980,56 @@ function Character:DropExcessModules(player)
     for key, value in pairs(MechUtil.CommonMechUpgrades) do
         if player:GetCollectibleNum(key, true) > MechUtil.Funcs:GetModuleCapacity(player, key) then
             player:RemoveCollectible(key, true)
-            SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
-            Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, key, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
+            if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+                SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
+                Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, key, Isaac.GetFreeNearPosition(player.Position, MechUtil.GRID_TILE_SIZE), Vector.Zero, nil)
+            end
         end 
     end
+end
+
+--Prevents module pickup as non mech characters
+function Character:PreventModulePickup(pickup, collider, low)
+
+    local player = collider:ToPlayer()
+    if not player then
+        return
+    end
+
+    -- local pickup = collider:ToPickup()
+    -- if not pickup then
+    --     return
+    -- end
+
+    if pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and MechUtil.MechUpgrades[pickup.SubType] then
+        
+        if player then
+            if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+                return {Collide = true, SkipCollisionEffects = true}
+            end
+
+            if MechUtil.CommonMechUpgrades[pickup.SubType] then
+                if player:GetCollectibleNum(pickup.SubType, true) >= MechUtil.Funcs:GetModuleCapacity(player, pickup.SubType) then
+                    return {Collide = true, SkipCollisionEffects = true}
+                end 
+
+            elseif MechUtil.SpecialMechUpgrades[pickup.SubType] then
+                local total = 0
+                for key, value in pairs(MechUtil.SpecialMechUpgrades) do
+                    if player:GetCollectibleNum(key, true) > 0 and key ~= pickup.SubType then
+                        return
+                    end
+                    total = total + player:GetCollectibleNum(key, true)
+                end
+                if total >= MechUtil.Funcs:GetModuleCapacity(player, pickup.SubType) then
+                    return {Collide = true, SkipCollisionEffects = true}
+                end
+                
+            end
+        
+        end
+    end
+
 end
 
 function Character:GetOldestSpecialUpgrade(player)
@@ -3085,6 +3148,11 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
 end
 
 function Character:RenderPowerCoreChargeCircle(player)
+
+    if not (player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC) then
+        return
+    end
+
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if not powerCoreChargeSpriteLoaded[playerDataId] then
         if not powerCoreChargeSprite[playerDataId] then

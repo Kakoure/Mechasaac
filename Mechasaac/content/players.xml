@@ -6,6 +6,9 @@
 	nameimage="playername_minisaac.png" portrait="playerportrait_minisaac.png" skin="character_minisaac.png" skinColor="-1" costumeSuffix="minisaac" hidden="true"
 	completionparent="Mechasaac"
 	/>
+	<player heartcontainers="2" redhearts="2" healthlimit="6" birthright="Penalty Removal" name="Minisaac-Plain"
+	nameimage="playername_minisaac.png" portrait="playerportrait_minisaac.png" skin="character_minisaac.png" skinColor="-1" costumeSuffix="minisaac" hidden="true" nomarks="true"
+	/>
 </players>
 <!--
 	Skin Colors:

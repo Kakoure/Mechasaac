@@ -4,7 +4,7 @@ local Item = {}
 
 --Callback Funcs--
 function Item:PostBombInit(bomb)
-    if bomb.SpawnerEntity and bomb.SpawnerEntity:ToPlayer() then
+    if bomb.SpawnerEntity and bomb.SpawnerEntity:ToPlayer() and bomb.SpawnerEntity:ToPlayer():HasCollectible(MechUtil.Items.PHOTONBOMBS) then
         bomb:GetData().Mechasaac_PhotonTriggered = false
     end
     
@@ -12,7 +12,7 @@ end
 
 function Item:PostBombUpdate(bomb)
     if bomb.SpawnerEntity and bomb.SpawnerEntity:ToPlayer() then
-        if bomb:GetExplosionCountdown() <= 0 and not bomb:GetData().Mechasaac_PhotonTriggered then
+        if bomb:GetExplosionCountdown() <= 0 and bomb:GetData().Mechasaac_PhotonTriggered == false then
             bomb:GetData().Mechasaac_PhotonTriggered = true
             local nearbyEnemies = Isaac.FindInRadius(bomb.Position, 10000, EntityPartition.ENEMY)
             local hitTarget = nil

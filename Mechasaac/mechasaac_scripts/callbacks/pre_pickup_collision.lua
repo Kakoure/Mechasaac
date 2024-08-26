@@ -4,6 +4,7 @@ local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local MechRubble = require("mechasaac_scripts.pickups.mechrubble")
 local StratagemResupplyChest = require("mechasaac_scripts.pickups.stratagemresupplychest")
 local EATSupplyChest = require("mechasaac_scripts.pickups.eatsupplychest")
+local OuterChild = require("mechasaac_scripts.items.outerChild")
 
 function PrePickupCollision:init(mod)
     mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.main)
@@ -20,6 +21,10 @@ function PrePickupCollision:main(pickup, collider, low)
         return retVal
     end
     retVal = Mechasaac:PrePickupCollision(pickup, collider, low)
+    if retVal ~= nil then
+        return retVal
+    end
+    retVal = OuterChild:PrePickupCollision(pickup, collider, low)
     if retVal ~= nil then
         return retVal
     end

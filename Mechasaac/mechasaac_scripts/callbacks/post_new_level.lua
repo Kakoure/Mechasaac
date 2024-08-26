@@ -1,7 +1,7 @@
 local PostNewLevel = {}
 local MechUtil = require("mechasaac_scripts.common")
 local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
-
+local OuterChild = require("mechasaac_scripts.items.outerChild")
 
 
 function PostNewLevel:init(mod)
@@ -11,6 +11,7 @@ end
 
 function PostNewLevel:main()
    CustomMini:PostNewLevel()
+   OuterChild:PostNewLevel()
 end
 
 
