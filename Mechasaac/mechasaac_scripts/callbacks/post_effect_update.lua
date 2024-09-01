@@ -13,6 +13,7 @@ local VoidPip = require("mechasaac_scripts.effects.voidpip")
 local MiniSwing = require("mechasaac_scripts.effects.miniswing")
 local WorkSuit = require("mechasaac_scripts.items.worksuit")
 local DimRift = require("mechasaac_scripts.effects.dimRift")
+local SnowDrop = require("mechasaac_scripts.effects.snowdrop")
 
 function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.main)
@@ -29,6 +30,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainMiniSwing, MechUtil.EffectVarants.MINI_SWING)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainBellDinger, MechUtil.EffectVarants.BELL_DINGER)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainDimRift, MechUtil.EffectVarants.DIM_RIFT)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainSnowDrop, MechUtil.EffectVarants.SNOWDROP)
 end
 
 
@@ -85,6 +87,10 @@ end
 
 function PostEffectUpdate:mainDimRift(effect)
     DimRift:PostEffectUpdateDimRift(effect)
+end
+
+function PostEffectUpdate:mainSnowDrop(effect)
+    SnowDrop:PostEffectUpdateSnowDrop(effect)
 end
 
 return PostEffectUpdate

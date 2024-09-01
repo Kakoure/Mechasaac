@@ -1,9 +1,9 @@
 local MechUtil = require("mechasaac_scripts.common")
 local VoidPip = {}
 
-local FOLLOWSPEED = .2
-local MINSPEED = 10
-local COLLISIONRADIUS = 5
+local const FOLLOWSPEED = .2
+local const MINSPEED = 10
+local const COLLISIONRADIUS = 5
 
 --Callback Funcs--
 function VoidPip:PostEffectInitVoidPip(effect)

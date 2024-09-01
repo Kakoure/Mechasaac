@@ -2521,10 +2521,7 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
     if not SaveManager.IsLoaded() then
         return nil
     end
-    local runData = SaveManager.GetRunSave(player)
-    if not runData then
-        runData = {}
-    end
+    local runData = MechUtil.Funcs:GetRunSaveData()
     if sbContainerSprite[playerDataId] == nil then
         sbContainerSprite[playerDataId] = Sprite()
         sbContainerSprite[playerDataId]:Load(MechUtil.AnmPaths.SOULBATTERYCONTAINER, true)
@@ -2620,10 +2617,7 @@ function Character:DisableBulbNearMechTransform(npc)
 end
 
 function Character:AddSoulCharge(player, amount)
-    local runData = SaveManager.GetRunSave(player)
-    if not runData then
-        runData = {}
-    end
+    local runData = MechUtil.Funcs:GetRunSaveData()
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     
@@ -2650,10 +2644,7 @@ function Character:CanAddSoulCharge(player, amount)
     if amount == nil then
         amount = 1
     end
-    local runData = SaveManager.GetRunSave(player)
-    if not runData then
-        runData = {}
-    end
+    local runData = MechUtil.Funcs:GetRunSaveData()
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
@@ -2675,10 +2666,7 @@ function Character:CanAddSoulCharge(player, amount)
 end
 
 function Character:AddBlackCharge(player, amount)
-    local runData = SaveManager.GetRunSave(player)
-    if not runData then
-        runData = {}
-    end
+    local runData = MechUtil.Funcs:GetRunSaveData()
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
@@ -2717,10 +2705,7 @@ function Character:CanAddBlackCharge(player, amount)
     if amount == nil then
         amount = 1
     end
-    local runData = SaveManager.GetRunSave(player)
-    if not runData then
-        runData = {}
-    end
+    local runData = MechUtil.Funcs:GetRunSaveData()
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then

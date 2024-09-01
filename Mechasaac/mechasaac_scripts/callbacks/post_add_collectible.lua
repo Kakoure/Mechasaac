@@ -6,12 +6,14 @@ local EATSupplyChest = require("mechasaac_scripts.pickups.eatsupplychest")
 local CharacterSheet = require("mechasaac_scripts.items.charactersheet")
 local WorkSuit = require("mechasaac_scripts.items.worksuit")
 local OuterChild = require("mechasaac_scripts.items.outerChild")
+local PolarizedPlanet = require("mechasaac_scripts.items.polarizedPlanet")
 
 function PostAddCollectible:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.main)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainCharacterSheet, MechUtil.Items.CHARACTERSHEET)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainWorkSuit, MechUtil.Items.WORKSUIT)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainOuterChild, MechUtil.Items.OUTERCHILD)
+    mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainClimateChange, MechUtil.Items.CLIMATECHANGE)
 end
 
 
@@ -32,6 +34,10 @@ end
 
 function PostAddCollectible:mainOuterChild(type, charge, firstTime, slot, varData, player)
     OuterChild:PostAddCollectibleOuterChild(type, charge, firstTime, slot, varData, player)
+end
+
+function PostAddCollectible:mainClimateChange(type, charge, firstTime, slot, varData, player)
+    PolarizedPlanet:PostAddCollectiblePolarizedPlanet(type, charge, firstTime, slot, varData, player)
 end
 
 return PostAddCollectible

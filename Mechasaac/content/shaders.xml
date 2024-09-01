@@ -1,0 +1,248 @@
+<shaders>
+    <!-- Shader based off of https://www.shadertoy.com/view/lljGDt -->
+    <!-- Distortion component from oatwelon -->
+    <shader name="PolarizedSunlight">
+        <parameters>
+            <param name="Enabled" type="float"/>
+            <param name="Time" type="float"/>
+            <param name="Intensity" type="float"/>
+        </parameters>
+        <vertex><![CDATA[
+            attribute vec3 Position;
+            attribute vec4 Color;
+            attribute vec2 TexCoord;
+            attribute vec4 RenderData;
+            attribute float Scale;
+            attribute vec2 PlayerPos;
+            attribute float Time;
+            attribute float Intensity;
+            attribute float Enabled;
+            varying vec4 Color0;
+            varying vec2 TexCoord0;
+            varying vec4 RenderDataOut;
+            varying float ScaleOut;
+            varying vec2 PlayerPosOut;
+            varying float TimeOut;
+            varying float IntensityOut;
+            varying float EnabledOut;
+            uniform mat4 Transform;
+            void main(void)
+            {
+                RenderDataOut = RenderData;
+                ScaleOut = Scale;           // Passing data to fragment shader
+                EnabledOut = Enabled;	    // Passing data to fragment shader
+                TimeOut = Time;             // Passing data to fragment shader
+                IntensityOut = Intensity;   // Passing data to fragment shader
+                Color0 = Color;
+                TexCoord0 = TexCoord;
+                gl_Position = Transform * vec4(Position.xyz, 1.0);
+            }
+        ]]></vertex>
+        <fragment><![CDATA[
+            varying lowp vec4 Color0;
+            varying mediump vec2 TexCoord0;
+            varying lowp vec4 RenderDataOut;
+            varying lowp float ScaleOut;
+            varying lowp float TimeOut;
+            varying lowp float EnabledOut;
+            varying lowp float IntensityOut;
+            uniform sampler2D Texture0;
+            
+            vec2 hash( vec2 p ) // replace this by something better
+            {
+                p = vec2( dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3)) );
+                return -1.0 + 2.0*fract(sin(p)*43758.5453123);
+            }
+
+            float noise( in vec2 p )
+            {
+                const float K1 = 0.366025404; // (sqrt(3)-1)/2;
+                const float K2 = 0.211324865; // (3-sqrt(3))/6;
+
+                vec2  i = floor( p + (p.x+p.y)*K1 );
+                vec2  a = p - i + (i.x+i.y)*K2;
+                float m = step(a.y,a.x); 
+                vec2  o = vec2(m,1.0-m);
+                vec2  b = a - o + K2;
+                vec2  c = a - 1.0 + 2.0*K2;
+                vec3  h = max( 0.5-vec3(dot(a,a), dot(b,b), dot(c,c) ), 0.0 );
+                vec3  n = h*h*h*vec3( dot(a,hash(i+0.0)), dot(b,hash(i+o)), dot(c,hash(i+1.0)));
+                return dot( n, vec3(70.0) );
+            }
+
+            vec2 SineWave(vec2 p) {
+                float speedMod = .01;
+                float tCur = TimeOut * speedMod;
+                float yo = .01 * IntensityOut;
+                // wave distortion
+                float x = noise(vec2(p.x, p.y) * 30.5 + tCur) * 0.05 * yo;
+                float y = noise(vec2(-p.y, p.x) * 29.3 - tCur) * 0.05 * yo;
+                return vec2(p.x+x, p.y+y);
+            }
+            
+            float rayStrength(vec2 raySource, vec2 rayRefDirection, vec2 coord, float seedA, float seedB, float speed)
+            {
+                float speedMod = .01;
+                float tCur = TimeOut * speedMod;
+                vec2 sourceToCoord = coord - raySource;
+                float cosAngle = dot(normalize(sourceToCoord), rayRefDirection);
+                
+                
+                return clamp(
+                    (0.45 + 0.15 * sin(cosAngle * seedA + tCur * speed)) +
+                    (0.3 + 0.2 * cos(-cosAngle * seedB + tCur * speed)),
+                    0.0, 1.0) *
+                    clamp((RenderDataOut.x - length(sourceToCoord)) / RenderDataOut.x, 0.5, 1.0);
+            }
+
+            
+            void main(void)
+            {
+                vec4 Color = Color0 * texture2D(Texture0, TexCoord0);
+                if(EnabledOut==1 && IntensityOut > .0001){
+                    Color = Color0 * texture2D(Texture0, SineWave(TexCoord0));
+                    vec2 uv = gl_FragCoord.xy / RenderDataOut.xy;
+                    uv.y = 1.0 - uv.y;
+                    vec2 coord = vec2(gl_FragCoord.x, RenderDataOut.y - gl_FragCoord.y);
+                    
+                    
+                    // Set the parameters of the sun rays
+                    vec2 rayPos1 = vec2(RenderDataOut.x * 0.7, RenderDataOut.y * 1.4);
+                    vec2 rayRefDir1 = normalize(vec2(1.0, -0.116));
+                    float raySeedA1 = 36.2214;
+                    float raySeedB1 = 21.11349;
+                    float raySpeed1 = 1.5;
+                    
+                    vec2 rayPos2 = vec2(RenderDataOut.x * 0.8, RenderDataOut.y * 1.6);
+                    vec2 rayRefDir2 = normalize(vec2(1.0, 0.241));
+                    const float raySeedA2 = 22.39910;
+                    const float raySeedB2 = 18.0234;
+                    const float raySpeed2 = 1.1;
+                    
+                    // Calculate the colour of the sun rays on the current fragment
+                    vec4 rays1 =
+                        vec4(1.0, 1.0, 1.0, 1.0) *
+                        rayStrength(rayPos1, rayRefDir1, coord, raySeedA1, raySeedB1, raySpeed1);
+                    
+                    vec4 rays2 =
+                        vec4(1.0, 1.0, 1.0, 1.0) *
+                        rayStrength(rayPos2, rayRefDir2, coord, raySeedA2, raySeedB2, raySpeed2);
+                    
+                    vec4 rayColor = rays1 * 0.5 + rays2 * 0.4;
+                    
+                    // Attenuate brightness towards the bottom, simulating light-loss due to depth.
+                    // Give the whole thing a blue-green tinge as well.
+                    float brightness = 1.0 + (coord.y / RenderDataOut.y);
+                    rayColor.x *= 0.4 + (brightness * 0.8);
+                    rayColor.y *= 0.1 + (brightness * 0.6);
+                    rayColor.z *= 0.1 + (brightness * 0.5);
+
+                    Color += (rayColor * .5 * IntensityOut);
+                }
+                gl_FragColor = Color;
+            }
+        ]]></fragment>
+    </shader>
+    <!-- Shader based off of https://www.shadertoy.com/view/ldsGDn -->
+    <shader name="PolarizedSnow">
+        <parameters>
+            <param name="Enabled" type="float"/>
+            <param name="Time" type="float"/>
+            <param name="Intensity" type="float"/>
+        </parameters>
+        <vertex><![CDATA[
+            attribute vec3 Position;
+            attribute vec4 Color;
+            attribute vec2 TexCoord;
+            attribute vec4 RenderData;
+            attribute float Scale;
+            attribute vec2 PlayerPos;
+            attribute float Time;
+            attribute float Intensity;
+            attribute float Enabled;
+            varying vec4 Color0;
+            varying vec2 TexCoord0;
+            varying vec4 RenderDataOut;
+            varying float ScaleOut;
+            varying vec2 PlayerPosOut;
+            varying float TimeOut;
+            varying float IntensityOut;
+            varying float EnabledOut;
+            uniform mat4 Transform;
+            void main(void)
+            {
+                RenderDataOut = RenderData;
+                ScaleOut = Scale;           // Passing data to fragment shader
+                EnabledOut = Enabled;	    // Passing data to fragment shader
+                TimeOut = Time;             // Passing data to fragment shader
+                IntensityOut = Intensity;   // Passing data to fragment shader
+                Color0 = Color;
+                TexCoord0 = TexCoord;
+                gl_Position = Transform * vec4(Position.xyz, 1.0);
+            }
+        ]]></vertex>
+        <fragment><![CDATA[
+            varying lowp vec4 Color0;
+            varying mediump vec2 TexCoord0;
+            varying lowp vec4 RenderDataOut;
+            varying lowp float ScaleOut;
+            varying lowp float TimeOut;
+            varying lowp float EnabledOut;
+            varying lowp float IntensityOut;
+            uniform sampler2D Texture0;
+            
+            //#define LIGHT_SNOW // Comment this out for a blizzard
+
+            #ifdef LIGHT_SNOW
+                #define LAYERS 50.
+                #define DEPTH .5
+                #define WIDTH .3
+                #define SPEED .6
+            #else // BLIZZARD
+                #define LAYERS 50.
+                #define DEPTH .05
+                #define WIDTH 1.
+                #define SPEED -2.5
+            #endif
+            
+            void main(void)
+            {
+                vec4 Color = Color0 * texture2D(Texture0, TexCoord0);
+                if(EnabledOut==1 && IntensityOut > .0001){
+
+                    float gray = 0.21 * Color.r + 0.71 * Color.g + 0.07 * Color.b;
+                    Color = vec4(Color.rgb * (1.0 - IntensityOut * .5) + (gray * IntensityOut * .5), Color.a);
+                    Color.b += (gray * IntensityOut * 1.5);
+
+                    const mat3 p = mat3(13.323122, 23.5112, 21.71123,
+                                        21.1212,   28.7312, 11.9312,
+                                        21.8112,   14.7212, 61.3934  );
+                    vec2 uv = gl_FragCoord.xy / RenderDataOut.xy;
+                    float speedMod = .01;
+                    float tCur = TimeOut * speedMod;
+                    float dof = 5.*sin(tCur*.1);
+                    
+                    for (float i=0.; i<LAYERS; i++) 
+                    {
+                        vec2 q = uv * (1.+i*DEPTH);
+                        q += vec2( q.y* WIDTH *( fract(i*7.238917) + 1.0 ),
+                                SPEED * tCur / (1.+i*DEPTH*.03) );
+                        vec3 n = vec3(floor(q), 31.189+i),
+                            m = floor(n)/1e5 + fract(n),
+                            mp = (31415.9+m) / fract(p*m),
+                            r = fract(mp);
+                        vec2 s =       abs( fract(q)-.5 +.9*r.xy-.45 )
+                                + .01*abs( 2.*fract(10.*q.yx) - 1. ); 
+                        float d = .6* (s.x+s.y) + max(s.x,s.y) -.01;
+                        float edge = .005+ .05* min( .5* abs(i-5.-dof), 1.);
+                        
+
+                        Color += (smoothstep(edge,-edge,d) * r.x / (1.+.02*i*DEPTH)) * IntensityOut;
+                        
+                    }
+                }
+                gl_FragColor = Color;
+            }
+        ]]></fragment>
+    </shader>
+</shaders>

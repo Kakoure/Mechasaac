@@ -29,4 +29,10 @@
     <sound name="bell_ding">
         <sample weight="1" path="BellDing.wav" />
     </sound>
+    <sound name="snow_loop">
+        <sample weight="1" path="blizzardWindLoop.wav" />
+    </sound>
+    <sound name="snow_freeze">
+        <sample weight="1" path="blizzardFreezeWind.wav" />
+    </sound>
 </sounds>

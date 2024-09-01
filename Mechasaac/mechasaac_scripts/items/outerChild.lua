@@ -13,6 +13,9 @@ function Item:PostAddCollectible(type, charge, firstTime, slot, varData, player)
     Item:GiveOuterChildrenSameItems(player, type)
 end
 
+function Item:PostRemoveCollectible(player, collectible)
+    Item:TakeOuterChildrenSameItems(player, collectible)
+end
 
 function Item:PostNewLevel()
     local playerList = MechUtil.Funcs:GetPlayerList()
@@ -110,6 +113,25 @@ function Item:GiveOuterChildrenSameItems(player, item)
                 
             else
                 otherPlayer:AddCollectible(item, 0, false)
+            end
+        end
+    end
+end
+
+function Item:TakeOuterChildrenSameItems(player, item)
+
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local otherPlayer = playerList[i]
+        if otherPlayer:GetPlayerType() == MechUtil.Players.MINISAAC_PURE and otherPlayer:GetEffects():HasNullEffect(MechUtil.NullItems.OUTERCHILDMARKER) and otherPlayer.Parent and GetPtrHash(otherPlayer.Parent) == GetPtrHash(player) then
+            if item == MechUtil.Items.OUTERCHILD then
+            
+            elseif MechUtil.MechUpgrades[item] then
+                
+            elseif Isaac.GetItemConfig():GetCollectible(item).Type == ItemType.ITEM_ACTIVE then
+                
+            else
+                otherPlayer:RemoveCollectible(item)
             end
         end
     end

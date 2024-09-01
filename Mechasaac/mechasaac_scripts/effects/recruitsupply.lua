@@ -1,9 +1,9 @@
 local MechUtil = require("mechasaac_scripts.common")
 local RecruitSupply = {}
 
-local IMPACTDAMAGE = 20
-local IMPACTRADIUS = 40
-local NUM_RECRUITS = 3
+local const IMPACTDAMAGE = 20
+local const IMPACTRADIUS = 40
+local const NUM_RECRUITS = 3
 
 --Callback Funcs--
 function RecruitSupply:PostEffectInitRecruitSupply(effect)

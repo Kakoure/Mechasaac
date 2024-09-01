@@ -25,6 +25,7 @@ function MechCore:init()
         "evaluate_cache",
         "familiar_init",
         "familiar_update",
+        "get_shader_params",
         "input_action",
         "npc_update",
         "post_add_collectible",

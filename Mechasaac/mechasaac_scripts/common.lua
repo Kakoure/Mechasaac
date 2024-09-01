@@ -1,3 +1,5 @@
+local SaveManager = require("mechasaac_scripts.util.save_manager")
+
 local MechUtil = {}
 
 --PersistentData--
@@ -53,6 +55,7 @@ MechUtil.Items = {
     ATGMISSILES = Isaac.GetItemIdByName("ATG Missile Launcher"),
     PHOTONBOMBS = Isaac.GetItemIdByName("Photon Bombs"),
     OUTERCHILD = Isaac.GetItemIdByName("Outer Child"),
+    CLIMATECHANGE = Isaac.GetItemIdByName("Climate Change"),
 }
 
 MechUtil.NullItems = {
@@ -150,6 +153,7 @@ MechUtil.EffectVarants = {
     BELL_DINGER = Isaac.GetEntityVariantByName("Bell Dinger"),
     DIM_RIFT = Isaac.GetEntityVariantByName("Dim Rift Effect"),
     DIMESNIONAL_RIFT = Isaac.GetEntityVariantByName("Dimensional Rift Effect"),
+    SNOWDROP = Isaac.GetEntityVariantByName("Snow Drop Effect"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -242,6 +246,8 @@ MechUtil.SFX = {
     INSCRYPTGLITCHFIRE = Isaac.GetSoundIdByName("inscrypt_glitch_fire"),
     GUNLOAD = Isaac.GetSoundIdByName("gun_load"),
     BELLDING = Isaac.GetSoundIdByName("bell_ding"),
+    WINDLOOP = Isaac.GetSoundIdByName("snow_loop"),
+    WINDFREEZE = Isaac.GetSoundIdByName("snow_freeze"),
 }
 
 --anm2Paths--
@@ -520,6 +526,18 @@ MechUtil.GuppyEyeOffsets = {
 --Utility Functions--
 MechUtil.Funcs = {}
 MechUtil.CallBackFuncs = {}
+
+function MechUtil.Funcs:GetRunSaveData()
+    if not SaveManager.IsLoaded() then
+        return {}
+    end
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+    end
+
+    return runData
+end
 
 function MechUtil.Funcs:GetSkinColorName(skinColor)
     if skinColor == SkinColor.SKIN_PINK then

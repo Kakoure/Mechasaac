@@ -1,8 +1,8 @@
 local MechUtil = require("mechasaac_scripts.common")
 local EATSupply = {}
 
-local IMPACTDAMAGE = 20
-local IMPACTRADIUS = 40
+local const IMPACTDAMAGE = 20
+local const IMPACTRADIUS = 40
 
 --Callback Funcs--
 function EATSupply:PostEffectInitEATSupply(effect)

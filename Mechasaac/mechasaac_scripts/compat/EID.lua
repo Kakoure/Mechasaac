@@ -66,9 +66,10 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.STRATAGEMSPHERE, "Shows a command menu#Multiple effects when thrown based on the selected command")
     EID:addCollectible(MechUtil.Items.CHARACTERSHEET, "Spawns a minisaac resembling one of the playable characters#Another one spawns in the following room after it dies")
     EID:addCollectible(MechUtil.Items.WORKSUIT, "Trinkets have a chance to appear randomly in unvisited rooms#Pickups can be sold by dropping them off near a special trapdoor in the starting room")
-    EID:addCollectible(MechUtil.Items.WARPCAP, "In a cleared room, jump into a rift after tripple-tapping a direction which teleports you to the next room in that direction")
+    EID:addCollectible(MechUtil.Items.WARPCAP, "Triple-tapping a movement key in a cleared room teleports you to the next room in that direction")
     EID:addCollectible(MechUtil.Items.ATGMISSILES, "10% chance on hit to fire a homing missile dealing 3x the dealt damage#{{Luck}} 100% chance at 30 luck")
     EID:addCollectible(MechUtil.Items.PHOTONBOMBS, "{{Bomb}} +5 Bombs#Bombs blink towards enemies when they are about to explode")
+    EID:addCollectible(MechUtil.Items.OUTERCHILD, "{{Player"..MechUtil.Players.MINISAAC.."}} Spawns a controllable minisaac as a second character#Minisaac has the effects of all items in the inventory#A new minisaac will spawn in the next floor if the previous one dies")
 
     --Pickups
     local eatIcon = Sprite()

@@ -6,7 +6,6 @@ local EATSupplyChest = require("mechasaac_scripts.pickups.eatsupplychest")
 
 function PostTriggerCollectibleRemoved:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_TRIGGER_COLLECTIBLE_REMOVED, PostTriggerCollectibleRemoved.main)
-
 end
 
 
