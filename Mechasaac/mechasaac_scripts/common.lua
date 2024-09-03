@@ -248,6 +248,7 @@ MechUtil.SFX = {
     BELLDING = Isaac.GetSoundIdByName("bell_ding"),
     WINDLOOP = Isaac.GetSoundIdByName("snow_loop"),
     WINDFREEZE = Isaac.GetSoundIdByName("snow_freeze"),
+    RAINLOOP = Isaac.GetSoundIdByName("rain_loop"),
 }
 
 --anm2Paths--
@@ -1455,6 +1456,30 @@ function MechUtil.Funcs:GetNextRoomWrapped(currIndex, direction)
     return currIndex
 end
 
+--Shamelessly Stolen from StageAPI cause I needed some of the overlay stuff but not everything else
+function MechUtil.Funcs.GetScreenBottomRight()
+    return Game():GetRoom():GetRenderSurfaceTopLeft() * 2 + Vector(442,286)
+end
+
+function MechUtil.Funcs.RenderSpriteTiled(sprite, position, size, centerCorrect)
+    local screenBottomRight = MechUtil.Funcs.GetScreenBottomRight()
+    local screenFitX = screenBottomRight.X / size.X
+    local screenFitY = screenBottomRight.Y / size.Y
+    local timesRendered = 0
+    for x = -1, math.ceil(screenFitX) do
+        for y = -1, math.ceil(screenFitY) do
+            local pos = position + Vector(size.X * x, size.Y * y):Rotated(sprite.Rotation)
+            if centerCorrect then
+                pos = pos + Vector(
+                    size.X * x,
+                    size.Y * y
+                ):Rotated(sprite.Rotation)
+            end
+
+            sprite:Render(pos, Vector.Zero, Vector.Zero)
+        end
+    end
+end
 
 --Callback Funcs--
 function MechUtil.CallBackFuncs:PostRender()

@@ -35,4 +35,7 @@
     <sound name="snow_freeze">
         <sample weight="1" path="blizzardFreezeWind.wav" />
     </sound>
+    <sound name="rain_loop">
+        <sample weight="1" path="rainFallLoop.wav" />
+    </sound>
 </sounds>

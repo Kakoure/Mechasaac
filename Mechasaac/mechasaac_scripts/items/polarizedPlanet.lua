@@ -5,15 +5,21 @@ local const TRANSITIONSTEP = 1 / 30
 local const MINDURATIONROOMS = 5
 local const MAXDURATIONROOMS = 10
 
+local const RAINAPLHAMOD = .3
+local const DROPLETAPLHAMOD = .8
+
+
 local const WEATHERS = {
     NONE = 0,
     HEAT = 1,
     SNOW = 2,
+    RAIN = 3,
 }
 
 local const possibleWeathers = {
     WEATHERS.HEAT,
     WEATHERS.SNOW,
+    WEATHERS.RAIN,
 }
 
 local remainingDur = 0
@@ -26,7 +32,52 @@ local targetSnow = 0
 local currSnow = 0
 local snowEnabled = false
 
+local targetRain = 0
+local currRain = 0
+local lastRainStrength = 0
+local lastDropletStrength = 0
+local rainEnabled = false
+
 local weatherInit = false
+
+local polarizedRainOverlays = {}
+local polarizedDropletOverlays = {}
+local dropletEffect;
+
+--Implementation for rain effects stolen from the future mostly
+for i = 1, 12 do
+    if i < 10 then
+
+        local angle, off
+        if i < 3 then
+            angle = 120 + (i * 5)
+            off = Vector.Zero
+        else
+            angle = 120 + (math.random(5, 15))
+            off = Vector(math.random(0, 511), math.random(0, 511))
+        end
+
+        local rainOverlay = {}
+        rainOverlay.Sprite = Sprite()
+        rainOverlay.Sprite:Load("gfx/backdrop/mecha/rain.anm2", true)
+        rainOverlay.Sprite:Play("Idle", true)
+        rainOverlay.Position = Vector.Zero
+        rainOverlay.Size = Vector(512, 512)
+        rainOverlay.Sprite.Rotation = angle - 90
+        rainOverlay.Velocity = Vector.FromAngle(angle) * 15
+        rainOverlay.Offset = Vector(math.random(0, 511), math.random(0, 511))
+        polarizedRainOverlays[#polarizedRainOverlays + 1] = rainOverlay
+    end
+
+    local dropOverlay = {}
+    dropOverlay.Sprite = Sprite()
+    dropOverlay.Sprite:Load("gfx/backdrop/mecha/droplets.anm2", true)
+    dropOverlay.Sprite:Play("Idle", true)
+    dropOverlay.Position = Vector.Zero
+    dropOverlay.Size = Vector(512, 512)
+    dropOverlay.Offset = Vector(math.random(0, 511), math.random(0, 511))
+    polarizedDropletOverlays[#polarizedDropletOverlays + 1] = dropOverlay
+end
 
 --Callback Funcs--
 function Item:GetShaderParams(shaderName)
@@ -47,6 +98,15 @@ function Item:GetShaderParams(shaderName)
         }
         return params;
     end
+
+    if shaderName == 'PolarizedRain' then
+        local params = {
+            Time = Isaac.GetFrameCount(),
+            Enabled = (rainEnabled and 1 or 0),
+            Intensity = currRain
+        }
+        return params;
+    end
 end
 
 function Item:PostAddCollectiblePolarizedPlanet(type, charge, firstTime, slot, varData, player)
@@ -56,8 +116,30 @@ function Item:PostAddCollectiblePolarizedPlanet(type, charge, firstTime, slot, v
     end
 end
 
+function Item:PostEffectRenderCreepRed(effect)
+    Item:RenderDroplets(effect, currRain)
+end
+
+function Item:PostNewRoom()
+    Item:SpawnDropletEffect()
+end
+
+function Item:PreNewRoom(room, descriptor)
+    if rainEnabled then
+        if descriptor.Data.Type == RoomType.ROOM_DUNGEON then
+            return
+        end
+        if PlayerManager.AnyoneHasCollectible(MechUtil.Items.CLIMATECHANGE) == false then
+            return
+        end
+        descriptor.HasWater = true
+        descriptor.Flags = descriptor.Flags | RoomDescriptor.FLAG_FLOODED
+    end
+
+end
+
 function Item:PostRemoveCollectible(player, collectible)
-    Item:CheckStopWeather()
+    --Item:CheckStopWeather()
 end
 
 function Item:PreSpawnCleanAward(rng, spawnPos)
@@ -75,6 +157,7 @@ function Item:PostRender()
 
     local trueTargetHeat = targetHeat
     local trueTargetSnow = targetSnow
+    local trueTargetRain = targetRain
 
     if Item:DistFromSnowSlowFrame(true) < 10 then
         trueTargetSnow = trueTargetSnow * 1.5
@@ -83,6 +166,7 @@ function Item:PostRender()
     if Game():IsPauseMenuOpen() then
         trueTargetHeat = 0
         trueTargetSnow = 0
+        trueTargetRain = 0
     end
 
     if heatEnabled then
@@ -108,6 +192,20 @@ function Item:PostRender()
             snowEnabled = false
         end
     end
+
+    if rainEnabled then
+        if currRain < trueTargetRain then
+            currRain = math.min(currRain + TRANSITIONSTEP, trueTargetRain)
+        elseif currRain > trueTargetRain then
+            currRain = math.max(currRain - TRANSITIONSTEP, trueTargetRain)
+        end
+
+        if currRain == 0 and targetRain == 0 then
+            rainEnabled = false
+        end
+    end
+
+    Item:RenderRain(currRain)
     
 end
 
@@ -120,6 +218,10 @@ function Item:PostUpdate()
     Item:SpawnHeatFires()
     Item:HeatBurnEffect()
     Item:HeatRemoveDarkness()
+    Item:HandleSnowSound()
+    Item:HandleRainSound()
+    Item:CheckStopWeather()
+    Item:SetRainWaterLevel(currRain)
 end
 
 function Item:PostGameStarted(isContinued)
@@ -145,23 +247,37 @@ function Item:UpdateFromWeather()
     if runData.MechWeather == WEATHERS.NONE then
         targetHeat = 0
         targetSnow = 0
+        targetRain = 0
     elseif runData.MechWeather == WEATHERS.HEAT then
         targetHeat = 1
         targetSnow = 0
+        targetRain = 0
         heatEnabled = true
     elseif runData.MechWeather == WEATHERS.SNOW then
         targetHeat = 0
         targetSnow = 1
+        targetRain = 0
         snowEnabled = true
         SFXManager():Play(MechUtil.SFX.WINDLOOP, 1, 0, true)
+    elseif runData.MechWeather == WEATHERS.RAIN then
+        targetHeat = 0
+        targetSnow = 0
+        targetRain = 1
+        rainEnabled = true
+        SFXManager():Play(MechUtil.SFX.RAINLOOP, 1, 0, true)
+        if Game():GetRoom():GetType() ~= RoomType.ROOM_DUNGEON and Game():GetRoom():GetWaterAmount() < .5 then
+            Game():GetRoom():SetWaterAmount(.01)
+        end
+        Item:SpawnDropletEffect()
     end
     weatherInit = true
 end
 
 function Item:CheckStopWeather()
-    if not PlayerManager.AnyoneHasCollectible(MechUtil.Items.CLIMATECHANGE) then
+    if PlayerManager.AnyoneHasCollectible(MechUtil.Items.CLIMATECHANGE) == false then
         local runData = MechUtil.Funcs:GetRunSaveData()
         runData.MechWeather = WEATHERS.NONE
+        Item:UpdateFromWeather()
     end
 end
 
@@ -192,6 +308,24 @@ function Item:SpawnSnowRipples()
    
 end
 
+function Item:HandleSnowSound()
+    if snowEnabled and not SFXManager():IsPlaying(MechUtil.SFX.WINDLOOP) then
+        SFXManager():Play(MechUtil.SFX.WINDLOOP, 1, 0, true)
+    elseif not snowEnabled and SFXManager():IsPlaying(MechUtil.SFX.WINDLOOP) then
+        SFXManager():Stop(MechUtil.SFX.WINDLOOP)
+    end
+    
+end
+
+function Item:HandleRainSound()
+    if rainEnabled and not SFXManager():IsPlaying(MechUtil.SFX.RAINLOOP) then
+        SFXManager():Play(MechUtil.SFX.RAINLOOP, 1, 0, true)
+    elseif not rainEnabled and SFXManager():IsPlaying(MechUtil.SFX.RAINLOOP) then
+        SFXManager():Stop(MechUtil.SFX.RAINLOOP)
+    end
+    
+end
+
 function Item:SnowSlowEffect()
     if snowEnabled then
         if Item:DistFromSnowSlowFrame() == 0 then
@@ -211,6 +345,9 @@ function Item:SnowSlowEffect()
 end
 
 function Item:DistFromSnowSlowFrame(loop)
+    if Game():GetRoom():IsClear() and not Game():GetRoom():IsAmbushActive() then
+        return 300
+    end
     loop = loop or false
     local ret = (Game():GetRoom():GetFrameCount() - 60) % 300
     if loop then
@@ -256,6 +393,102 @@ function Item:HeatRemoveDarkness()
     if Game():GetLevel():GetCurses() & LevelCurse.CURSE_OF_DARKNESS == LevelCurse.CURSE_OF_DARKNESS then
         Game():GetLevel():RemoveCurses(LevelCurse.CURSE_OF_DARKNESS)
     end
+end
+
+function Item:RenderRain(intensity)
+    --Dont do stuff if not needed
+    if intensity == 0 and lastRainStrength == 0 then
+        return
+    end
+
+    --Move rain
+    for index, value in ipairs(polarizedRainOverlays) do
+        if value.Velocity then
+            value.Position = value.Position + value.Velocity
+    
+            value.Position = value.Position:Rotated(-value.Sprite.Rotation)
+    
+            if value.Position.X >= value.Size.X then
+                value.Position = Vector(value.Position.X - value.Size.X, value.Position.Y)
+            end
+    
+            if value.Position.Y >= value.Size.Y then
+                value.Position = Vector(value.Position.X, value.Position.Y - value.Size.Y)
+            end
+    
+            if value.Position.X < 0 then
+                value.Position = Vector(value.Position.X + value.Size.X, value.Position.Y)
+            end
+    
+            if value.Position.Y < 0 then
+                value.Position = Vector(value.Position.X, value.Position.Y + value.Size.Y)
+            end
+    
+            value.Position = value.Position:Rotated(value.Sprite.Rotation)
+        end
+
+        if (intensity*RAINAPLHAMOD) ~= lastRainStrength then
+            value.Sprite.Color = Color(value.Sprite.Color.R, value.Sprite.Color.G, value.Sprite.Color.B, (intensity*RAINAPLHAMOD), value.Sprite.Color.RO, value.Sprite.Color.GO, value.Sprite.Color.BO)
+        end
+
+        MechUtil.Funcs.RenderSpriteTiled(value.Sprite, value.Position + (value.Offset or Vector.Zero) + Game():GetRoom():GetRenderScrollOffset(), value.Size, false)
+    end
+    
+
+    lastRainStrength = (intensity*RAINAPLHAMOD)
+end
+
+function Item:RenderDroplets(effect, intensity)
+    if not effect or not effect:GetData().Mechasaac_Droplets then
+        return
+    end
+    if effect.Timeout < 10 then
+        effect.Timeout = 10
+    end
+    if effect.LifeSpan < 10 then
+        effect.LifeSpan = 10
+    end
+    --Dont do stuff if not needed
+    if intensity == 0 and lastDropletStrength == 0 then
+        return
+    end
+    for index, value in ipairs(polarizedDropletOverlays) do
+    
+        if (intensity*DROPLETAPLHAMOD) ~= lastDropletStrength then
+            value.Sprite.Color = Color(value.Sprite.Color.R, value.Sprite.Color.G, value.Sprite.Color.B, (intensity*DROPLETAPLHAMOD), value.Sprite.Color.RO, value.Sprite.Color.GO, value.Sprite.Color.BO)
+        end
+
+        local nextFrame = value.Sprite:GetFrame() + 1
+        if nextFrame >= 4 then
+            value.Offset = Vector(math.random(0, 511), math.random(0, 511))
+            nextFrame = 0
+        end
+
+        value.Sprite:SetFrame("Idle", nextFrame)
+
+
+        MechUtil.Funcs.RenderSpriteTiled(value.Sprite, value.Position + (value.Offset or Vector.Zero) + Game():GetRoom():GetRenderScrollOffset(), value.Size, false)
+    end
+
+    lastRainStrength = (intensity*DROPLETAPLHAMOD)
+end
+
+function Item:SetRainWaterLevel(intensity)
+    if not rainEnabled or Game():GetRoom():GetType() == RoomType.ROOM_DUNGEON then
+        return
+    end
+    if Game():GetRoom():GetWaterAmount() ~= 0 and Game():GetRoom():GetWaterAmount() < intensity then
+        Game():GetRoom():SetWaterAmount(intensity)
+    end
+
+end
+
+function Item:SpawnDropletEffect()
+    dropletEffect = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.PLAYER_CREEP_RED, 5555, Vector.Zero, Vector.Zero, Isaac.GetPlayer()):ToEffect()
+    dropletEffect:GetData().Mechasaac_Droplets = true
+    dropletEffect.Timeout = -1
+    dropletEffect.LifeSpan = -1
+    dropletEffect.CollisionDamage = 0
 end
 
 return Item

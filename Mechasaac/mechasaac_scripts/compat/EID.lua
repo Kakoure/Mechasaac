@@ -70,6 +70,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.ATGMISSILES, "10% chance on hit to fire a homing missile dealing 3x the dealt damage#{{Luck}} 100% chance at 30 luck")
     EID:addCollectible(MechUtil.Items.PHOTONBOMBS, "{{Bomb}} +5 Bombs#Bombs blink towards enemies when they are about to explode")
     EID:addCollectible(MechUtil.Items.OUTERCHILD, "{{Player"..MechUtil.Players.MINISAAC.."}} Spawns a controllable minisaac as a second character#Minisaac has the effects of all items in the inventory#A new minisaac will spawn in the next floor if the previous one dies")
+    EID:addCollectible(MechUtil.Items.CLIMATECHANGE, "Causes various weather conditions which swap every few rooms#{{Burning}} Droughts sporadically spawn fires and ignite enemies#{{Freezing}} Blizzards occasionally slow all enemies#{{TearsizeSmall}} Storms haven't been finished yet")
 
     --Pickups
     local eatIcon = Sprite()

@@ -1,7 +1,7 @@
 local MechUtil = require("mechasaac_scripts.common")
 local StratagemLid = {}
 
-local STARTHEIGHT = 20
+local const STARTHEIGHT = 20
 
 --Callback Funcs--
 function StratagemLid:PostEffectInitStratLid(effect)

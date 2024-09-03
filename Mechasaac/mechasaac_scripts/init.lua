@@ -66,6 +66,7 @@ function MechCore:init()
         "pre_effect_render",
         "pre_entity_spawn",
         "pre_familiar_render",
+        "pre_new_room",
         "pre_npc_update",
         "pre_pickup_collision",
         "pre_player_collision",
