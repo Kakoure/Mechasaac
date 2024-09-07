@@ -119,7 +119,7 @@ local EJECTED_STAT_CHANGES = {
     tearSizeChange = .5,
     tearHeightChange = .25,
     tearRangeChange = .75,
-    fireDelayChange = .8,
+    fireDelayChange = 1,
 }
 
 --RNG obj--
@@ -297,6 +297,20 @@ function Character:PrePickupCollisionHeart(pickup, collider, low)
     local retVal = Character:HandleHeartPickup(pickup, collider, low)
     if retVal ~= nil then
         return retVal
+    end
+end
+
+function Character:PrePlayerAddHearts(player, amount, addhealthType, optionalArg)
+    if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        if addhealthType == AddHealthType.BLACK then
+            Character:AddBlackCharge(player, amount)
+            return 0
+        end
+
+        if addhealthType == AddHealthType.SOUL then
+            Character:AddSoulCharge(player, amount)
+            return 0
+        end
     end
 end
 

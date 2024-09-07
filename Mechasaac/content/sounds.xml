@@ -11,31 +11,37 @@
     <sound name="mech_arcade_beep">
         <sample weight="1" path="mechArcadeBeep.wav" />
     </sound>
-    <sound name="mini_jump">
+    <sound name="mech_mini_jump">
         <sample weight="1" path="miniJump.wav" />
     </sound>
-    <sound name="mini_land">
+    <sound name="mech_mini_land">
         <sample weight="1" path="miniLand.wav" />
     </sound>
-    <sound name="inscrypt_glitch">
+    <sound name="mech_inscrypt_glitch">
         <sample weight="1" path="inscryptGlitch.wav" />
     </sound>
-    <sound name="inscrypt_glitch_fire">
+    <sound name="mech_inscrypt_glitch_fire">
         <sample weight="1" path="inscryptGlitchFire.wav" />
     </sound>
-    <sound name="gun_load">
+    <sound name="mech_gun_load">
         <sample weight="1" path="gunLoadSound.wav" />
     </sound>
-    <sound name="bell_ding">
+    <sound name="mech_bell_ding">
         <sample weight="1" path="BellDing.wav" />
     </sound>
-    <sound name="snow_loop">
+    <sound name="mech_snow_loop">
         <sample weight="1" path="blizzardWindLoop.wav" />
     </sound>
-    <sound name="snow_freeze">
+    <sound name="mech_snow_freeze">
         <sample weight="1" path="blizzardFreezeWind.wav" />
     </sound>
-    <sound name="rain_loop">
+    <sound name="mech_rain_loop">
         <sample weight="1" path="rainFallLoop.wav" />
+    </sound>
+    <sound name="mech_lightning_strike">
+        <sample weight="1" path="Lightning_Strike1.wav" />
+        <sample weight="1" path="Lightning_Strike2.wav" />
+        <sample weight="1" path="Lightning_Strike3.wav" />
+        <sample weight="1" path="Lightning_Strike4.wav" />
     </sound>
 </sounds>

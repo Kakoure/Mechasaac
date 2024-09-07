@@ -133,11 +133,11 @@
                     // Attenuate brightness towards the bottom, simulating light-loss due to depth.
                     // Give the whole thing a blue-green tinge as well.
                     float brightness = 1.0 + (coord.y / RenderDataOut.y);
-                    rayColor.x *= 0.4 + (brightness * 0.8);
+                    rayColor.x *= 0.1 + (brightness * 0.8);
                     rayColor.y *= 0.1 + (brightness * 0.6);
                     rayColor.z *= 0.1 + (brightness * 0.5);
 
-                    Color += (rayColor * .5 * IntensityOut);
+                    Color += (rayColor * .2 * IntensityOut);
                 }
                 gl_FragColor = Color;
             }
@@ -212,7 +212,7 @@
 
                     float gray = 0.21 * Color.r + 0.71 * Color.g + 0.07 * Color.b;
                     Color = vec4(Color.rgb * (1.0 - IntensityOut * .5) + (gray * IntensityOut * .5), Color.a);
-                    Color.b += (gray * IntensityOut * 1.5);
+                    Color.b += (gray * IntensityOut * 2);
 
                     const mat3 p = mat3(13.323122, 23.5112, 21.71123,
                                         21.1212,   28.7312, 11.9312,
@@ -245,11 +245,13 @@
             }
         ]]></fragment>
     </shader>
+        <!-- Distortion component from oatwelon -->
         <shader name="PolarizedRain">
         <parameters>
             <param name="Enabled" type="float"/>
             <param name="Time" type="float"/>
             <param name="Intensity" type="float"/>
+            <param name="IntensityL" type="float"/>
         </parameters>
         <vertex><![CDATA[
             attribute vec3 Position;
@@ -260,6 +262,7 @@
             attribute vec2 PlayerPos;
             attribute float Time;
             attribute float Intensity;
+            attribute float IntensityL;
             attribute float Enabled;
             varying vec4 Color0;
             varying vec2 TexCoord0;
@@ -268,6 +271,7 @@
             varying vec2 PlayerPosOut;
             varying float TimeOut;
             varying float IntensityOut;
+            varying float IntensityLOut;
             varying float EnabledOut;
             uniform mat4 Transform;
             void main(void)
@@ -277,6 +281,7 @@
                 EnabledOut = Enabled;	    // Passing data to fragment shader
                 TimeOut = Time;             // Passing data to fragment shader
                 IntensityOut = Intensity;   // Passing data to fragment shader
+                IntensityLOut = IntensityL;   // Passing data to fragment shader
                 Color0 = Color;
                 TexCoord0 = TexCoord;
                 gl_Position = Transform * vec4(Position.xyz, 1.0);
@@ -290,6 +295,7 @@
             varying lowp float TimeOut;
             varying lowp float EnabledOut;
             varying lowp float IntensityOut;
+            varying lowp float IntensityLOut;
             uniform sampler2D Texture0;
             
             
@@ -331,7 +337,7 @@
                 if(EnabledOut==1 && IntensityOut > .0001){
                     Color = Color0 * texture2D(Texture0, SineWave(TexCoord0));
                     float gray = 0.21 * Color.r + 0.71 * Color.g + 0.07 * Color.b;
-                    Color = vec4(Color.rgb * (1.0 - IntensityOut * .4) + (gray * IntensityOut * .1), Color.a);
+                    Color = vec4(Color.rgb * (1.0 - IntensityOut * .4) + (gray * IntensityOut * .1) + (gray * IntensityLOut * .5), Color.a);
                     Color.b += (gray * IntensityOut * .3);
 
 

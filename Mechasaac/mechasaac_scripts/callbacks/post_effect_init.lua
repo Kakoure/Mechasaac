@@ -13,6 +13,7 @@ local VoidPip = require("mechasaac_scripts.effects.voidpip")
 local MiniSwing = require("mechasaac_scripts.effects.miniswing")
 local DimRift = require("mechasaac_scripts.effects.dimRift")
 local SnowDrop = require("mechasaac_scripts.effects.snowdrop")
+local Lightning = require("mechasaac_scripts.effects.lightning")
 
 function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.main)
@@ -29,6 +30,7 @@ function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainMiniSwing, MechUtil.EffectVarants.MINI_SWING)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainDimRift, MechUtil.EffectVarants.DIM_RIFT)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainSnowDrop, MechUtil.EffectVarants.SNOWDROP)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainLightning, MechUtil.EffectVarants.CLIMATELIGHTNING)
 end
 
 
@@ -85,6 +87,10 @@ end
 
 function PostEffectInit:mainSnowDrop(effect)
     SnowDrop:PostEffectInitSnowDrop(effect)
+end
+
+function PostEffectInit:mainLightning(effect)
+    Lightning:PostEffectInitLightning(effect)
 end
 
 

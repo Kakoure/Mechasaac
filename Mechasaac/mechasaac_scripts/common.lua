@@ -154,6 +154,7 @@ MechUtil.EffectVarants = {
     DIM_RIFT = Isaac.GetEntityVariantByName("Dim Rift Effect"),
     DIMESNIONAL_RIFT = Isaac.GetEntityVariantByName("Dimensional Rift Effect"),
     SNOWDROP = Isaac.GetEntityVariantByName("Snow Drop Effect"),
+    CLIMATELIGHTNING = Isaac.GetEntityVariantByName("Climate Change Lightning"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -240,15 +241,16 @@ MechUtil.SFX = {
     WARNBEEP = Isaac.GetSoundIdByName("mech_warn_beep"),
     ARCADEBEEP = Isaac.GetSoundIdByName("mech_arcade_beep"),
     USEPIP = Isaac.GetSoundIdByName("mech_use_pip"),
-    MINIJUMP = Isaac.GetSoundIdByName("mini_jump"),
-    MINILAND = Isaac.GetSoundIdByName("mini_land"),
-    INSCRYPTGLITCH = Isaac.GetSoundIdByName("inscrypt_glitch"),
-    INSCRYPTGLITCHFIRE = Isaac.GetSoundIdByName("inscrypt_glitch_fire"),
-    GUNLOAD = Isaac.GetSoundIdByName("gun_load"),
-    BELLDING = Isaac.GetSoundIdByName("bell_ding"),
-    WINDLOOP = Isaac.GetSoundIdByName("snow_loop"),
-    WINDFREEZE = Isaac.GetSoundIdByName("snow_freeze"),
-    RAINLOOP = Isaac.GetSoundIdByName("rain_loop"),
+    MINIJUMP = Isaac.GetSoundIdByName("mech_mini_jump"),
+    MINILAND = Isaac.GetSoundIdByName("mech_mini_land"),
+    INSCRYPTGLITCH = Isaac.GetSoundIdByName("mech_inscrypt_glitch"),
+    INSCRYPTGLITCHFIRE = Isaac.GetSoundIdByName("mech_inscrypt_glitch_fire"),
+    GUNLOAD = Isaac.GetSoundIdByName("mech_gun_load"),
+    BELLDING = Isaac.GetSoundIdByName("mech_bell_ding"),
+    WINDLOOP = Isaac.GetSoundIdByName("mech_snow_loop"),
+    WINDFREEZE = Isaac.GetSoundIdByName("mech_snow_freeze"),
+    RAINLOOP = Isaac.GetSoundIdByName("mech_rain_loop"),
+    LIGHTNING = Isaac.GetSoundIdByName("mech_lightning_strike"),
 }
 
 --anm2Paths--

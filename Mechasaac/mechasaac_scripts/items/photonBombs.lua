@@ -6,6 +6,11 @@ local Item = {}
 function Item:PostBombInit(bomb)
     if bomb.SpawnerEntity and bomb.SpawnerEntity:ToPlayer() and bomb.SpawnerEntity:ToPlayer():HasCollectible(MechUtil.Items.PHOTONBOMBS) then
         bomb:GetData().Mechasaac_PhotonTriggered = false
+        bomb:GetData().Mechasaac_PhotonSprite = Sprite()
+        bomb:GetData().Mechasaac_PhotonSprite:Load(bomb:GetSprite():GetFilename(), true)
+        bomb:GetData().Mechasaac_PhotonSprite:ReplaceSpritesheet(0, bomb:GetSprite():GetLayer(0):GetSpritesheetPath())
+        bomb:GetData().Mechasaac_PhotonSprite.Color = Color(1, 1, 1, 1, 1, 1, 0)
+        bomb:GetData().Mechasaac_PhotonSprite.Scale = bomb:GetSprite().Scale * 1.1
     end
     
 end
@@ -50,7 +55,20 @@ function Item:PostBombUpdate(bomb)
             bomb.Position = explodePos
         end
     end
- end
+end
+
+function Item:PreBombRender(bomb, renderOffset)
+    if bomb:GetData().Mechasaac_PhotonSprite then
+        if bomb:GetSprite():GetFilename() ~= bomb:GetData().Mechasaac_PhotonSprite:GetFilename() then
+            bomb:GetData().Mechasaac_PhotonSprite:Load(bomb:GetSprite():GetFilename(), true)
+            bomb:GetData().Mechasaac_PhotonSprite:ReplaceSpritesheet(0, bomb:GetSprite():GetLayer(0):GetSpritesheetPath())
+        end
+        bomb:GetData().Mechasaac_PhotonSprite:SetFrame(bomb:GetSprite():GetAnimation(), bomb:GetSprite():GetFrame())
+        bomb:GetData().Mechasaac_PhotonSprite.Offset = bomb:GetSprite().Offset + bomb.SpriteOffset
+        bomb:GetData().Mechasaac_PhotonSprite:Render(Isaac.WorldToRenderPosition(bomb.Position + Vector(0, -bomb:GetHeight()))  + renderOffset)
+    end
+
+end
 
 --Item Funcs--
 function Item:SpawnTrail(bomb)

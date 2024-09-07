@@ -37,6 +37,12 @@ local currRain = 0
 local lastRainStrength = 0
 local lastDropletStrength = 0
 local rainEnabled = false
+local currLightning = 0
+
+local lastBurnFrame = 0
+local lastFireFrame = 0
+local lastThunderFrame = 0
+local lastLightningFrame = 0
 
 local weatherInit = false
 
@@ -44,7 +50,7 @@ local polarizedRainOverlays = {}
 local polarizedDropletOverlays = {}
 local dropletEffect;
 
---Implementation for rain effects stolen from the future mostly
+--Implementation for rain/droplet effects stolen from The Future/StageAPI mostly
 for i = 1, 12 do
     if i < 10 then
 
@@ -103,7 +109,8 @@ function Item:GetShaderParams(shaderName)
         local params = {
             Time = Isaac.GetFrameCount(),
             Enabled = (rainEnabled and 1 or 0),
-            Intensity = currRain
+            Intensity = currRain,
+            IntensityL = currLightning,
         }
         return params;
     end
@@ -205,6 +212,8 @@ function Item:PostRender()
         end
     end
 
+    currLightning = math.max(currLightning - TRANSITIONSTEP, 0)
+
     Item:RenderRain(currRain)
     
 end
@@ -217,9 +226,11 @@ function Item:PostUpdate()
     Item:SnowSlowEffect()
     Item:SpawnHeatFires()
     Item:HeatBurnEffect()
+    Item:RainLightningEffect()
     Item:HeatRemoveDarkness()
     Item:HandleSnowSound()
     Item:HandleRainSound()
+    Item:HandleThunderSound()
     Item:CheckStopWeather()
     Item:SetRainWaterLevel(currRain)
 end
@@ -236,6 +247,9 @@ end
 
 
 --Item Funcs--
+function Item:SetLightningIntensity(val)
+    currLightning = val
+end
 
 function Item:UpdateFromWeather()
     local runData = MechUtil.Funcs:GetRunSaveData()
@@ -253,6 +267,8 @@ function Item:UpdateFromWeather()
         targetSnow = 0
         targetRain = 0
         heatEnabled = true
+        lastBurnFrame = Game():GetFrameCount()
+        lastFireFrame = Game():GetFrameCount()
     elseif runData.MechWeather == WEATHERS.SNOW then
         targetHeat = 0
         targetSnow = 1
@@ -268,6 +284,8 @@ function Item:UpdateFromWeather()
         if Game():GetRoom():GetType() ~= RoomType.ROOM_DUNGEON and Game():GetRoom():GetWaterAmount() < .5 then
             Game():GetRoom():SetWaterAmount(.01)
         end
+        lastLightningFrame = Game():GetFrameCount()
+        lastThunderFrame = Game():GetFrameCount()
         Item:SpawnDropletEffect()
     end
     weatherInit = true
@@ -283,7 +301,7 @@ end
 
 function Item:SelectNewWeather()
     local runData = MechUtil.Funcs:GetRunSaveData()
-    local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.CHARACTERSHEET)
+    local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.CLIMATECHANGE)
     local type = possibleWeathers[rng:RandomInt(1, #possibleWeathers)]
     local counter = 0
     while (runData.MechWeather and type == runData.MechWeather) and counter < 10 do
@@ -326,6 +344,19 @@ function Item:HandleRainSound()
     
 end
 
+function Item:HandleThunderSound()
+    if rainEnabled then
+        if Game():GetFrameCount() - lastThunderFrame > 1000 then
+            if math.random() < .01 then
+                SFXManager():Play(SoundEffect.SOUND_THUNDER)
+                lastThunderFrame = Game():GetFrameCount()
+            end
+        end
+    
+    end
+    
+end
+
 function Item:SnowSlowEffect()
     if snowEnabled then
         if Item:DistFromSnowSlowFrame() == 0 then
@@ -334,8 +365,8 @@ function Item:SnowSlowEffect()
                 if entity:IsActiveEnemy() then
                     local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE))
                     local slowColor = Color(1, 1, 1, 1, .25, .4, .5)
-                    entity:AddSlowing(source, 90, .5, slowColor)
-                    entity:AddIce(source, 90)
+                    entity:AddSlowing(source, 75, .8, slowColor)
+                    entity:AddIce(source, 75)
                 end
             end
         elseif 300 - Item:DistFromSnowSlowFrame() == 15 then
@@ -358,8 +389,16 @@ end
 
 function Item:SpawnHeatFires()
     if heatEnabled then
-        local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.CHARACTERSHEET)
-        if rng:RandomFloat() < .01 then
+        local timeSinceFire = Game():GetFrameCount() - lastFireFrame
+
+        if timeSinceFire < 30 then
+            return
+        end
+
+        local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.STRATAGEMSPHEREBLUE)
+        local fireChance = .005 + ((timeSinceFire - 30) * .0005)
+        if rng:RandomFloat() < fireChance then
+            lastFireFrame = Game():GetFrameCount()
             local pos = Game():GetRoom():GetRandomPosition(20)
             if Game():GetRoom():GetGridCollisionAtPos(pos) == GridCollisionClass.COLLISION_NONE then
                 local source = PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE)
@@ -375,23 +414,80 @@ end
 
 function Item:HeatBurnEffect()
     if heatEnabled then
-        if Game():GetRoom():GetFrameCount() % 30 == 1 then
-            local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.CHARACTERSHEET)
-            for index, entity in ipairs(Isaac.GetRoomEntities()) do
-                if rng:RandomFloat() < .05 then
-                    if entity:IsVulnerableEnemy() then
-                        local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE))
-                        entity:AddBurn(source, 90, 5)
+        local timeSinceBurn = Game():GetFrameCount() - lastBurnFrame
+        if Game():GetRoom():GetFrameCount() % 30 == 1 and timeSinceBurn > 30 then
+            local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.STRATAGEMSPHEREBLUE)
+            
+            local entityList = Isaac.GetRoomEntities()
+                local enemyList = {}
+                for index, entity in ipairs(entityList) do
+                    if (entity:IsVulnerableEnemy() and entity:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY ~= EntityFlag.FLAG_FRIENDLY) then
+                        table.insert(enemyList, entity)
                     end
+                end
+    
+                if #enemyList <= 0 then
+                    lastBurnFrame = Game():GetFrameCount()
+                    return
+                end
+            
+            local burnChance = (.001 + ((timeSinceBurn - 30) * .0005)) * (math.max(1,#enemyList / 2))
+
+            if rng:RandomFloat() < burnChance then
+                lastBurnFrame = Game():GetFrameCount()
+                
+    
+                local entity = enemyList[rng:RandomInt(1, #enemyList)]
+               
+                local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE))
+                entity:AddBurn(source, 90, 5)
+    
+                if entity:GetBurnCountdown() == 90 then
+                    local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.FIRE_JET, 0, entity.Position, Vector.Zero, source.Entity)
+                    poof.CollisionDamage = 0
                 end
             end
         end
     end
 end
 
+function Item:RainLightningEffect()
+    if rainEnabled then
+        local timeSinceLightning = Game():GetFrameCount() - lastLightningFrame
+        if Game():GetRoom():GetFrameCount() > 30 and timeSinceLightning > 200  then
+            local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.STRATAGEMSPHEREBLUE)
+
+            local lightningChance = .005 + ((timeSinceLightning - 30) * .0005)
+
+            if rng:RandomFloat() < lightningChance then
+                lastLightningFrame = Game():GetFrameCount()
+                local entityList = Isaac.GetRoomEntities()
+                local enemyList = {}
+                for index, entity in ipairs(entityList) do
+                    if (entity:IsVulnerableEnemy() and entity:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY ~= EntityFlag.FLAG_FRIENDLY) then
+                        table.insert(enemyList, entity)
+                    end
+                end
+
+                if #enemyList <= 0 then
+                    return
+                end
+
+                local entity = enemyList[rng:RandomInt(1, #enemyList)]
+              
+                local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE))
+                local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.CLIMATELIGHTNING, 0, entity.Position, Vector.Zero, source.Entity)
+            end
+
+        end
+    end
+end
+
 function Item:HeatRemoveDarkness()
-    if Game():GetLevel():GetCurses() & LevelCurse.CURSE_OF_DARKNESS == LevelCurse.CURSE_OF_DARKNESS then
-        Game():GetLevel():RemoveCurses(LevelCurse.CURSE_OF_DARKNESS)
+    if heatEnabled then
+        if Game():GetLevel():GetCurses() & LevelCurse.CURSE_OF_DARKNESS == LevelCurse.CURSE_OF_DARKNESS then
+            Game():GetLevel():RemoveCurses(LevelCurse.CURSE_OF_DARKNESS)
+        end
     end
 end
 
