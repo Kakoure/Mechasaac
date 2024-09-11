@@ -1,5 +1,6 @@
 <costumes anm2root="gfx/characters/">
   <costume anm2path="mechasaac_cockpit.anm2" type="none" priority="99"/>
+  <costume anm2path="minisaac_boneHead.anm2" type="none" priority="10" overwriteColor="true" skinColor="5" forceHeadColor="true" forceBodyColor="true"/>
   <costume id="0" anm2path="mechasaac_attenae.anm2" type="none" priority="99" hasSkinAlt="true"/>
   <costume id="35" anm2path="workSuit.anm2" type="passive" priority="0" hasSkinAlt="false"/>
   <costume id="36" anm2path="warpHat.anm2" type="passive" priority="0" hasSkinAlt="false"/>

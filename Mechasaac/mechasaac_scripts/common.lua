@@ -56,6 +56,7 @@ MechUtil.Items = {
     PHOTONBOMBS = Isaac.GetItemIdByName("Photon Bombs"),
     OUTERCHILD = Isaac.GetItemIdByName("Outer Child"),
     CLIMATECHANGE = Isaac.GetItemIdByName("Climate Change"),
+    DEADCHILD = Isaac.GetItemIdByName("Dead Child"),
 }
 
 MechUtil.NullItems = {
@@ -114,6 +115,7 @@ MechUtil.SpecialMechUpgrades = {
 MechUtil.Costumes = {
     ATTENAE = Isaac.GetItemIdByName("MechAttenae"),
     COCKPIT = Isaac.GetCostumeIdByPath("gfx/characters/mechasaac_cockpit.anm2"),
+    MINIBONEHEAD = Isaac.GetCostumeIdByPath("gfx/characters/minisaac_boneHead.anm2"),
     MINIHEADOFFSET = Isaac.GetItemIdByName("MinisaacBody"),
 }
 

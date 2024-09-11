@@ -4,6 +4,7 @@ local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local PowerCore = require("mechasaac_scripts.items.powercore")
 local StratagemSphere = require("mechasaac_scripts.items.stratagemsphere")
 local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
+local OuterChild = require("mechasaac_scripts.items.outerChild")
 
 function UseItem:init(mod)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.main)
@@ -18,6 +19,8 @@ function UseItem:init(mod)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainPowerCoreItem, MechUtil.Items.POWERCOREITEM)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainStratagemSphere, MechUtil.Items.STRATAGEMSPHERE)
     mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainYumHeart, CollectibleType.COLLECTIBLE_YUM_HEART)
+    mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainDeadChild, MechUtil.Items.DEADCHILD)
+    mod:AddCallback(ModCallbacks.MC_USE_ITEM, UseItem.mainBookOfTheDead, CollectibleType.COLLECTIBLE_BOOK_OF_THE_DEAD)
 end
 
 
@@ -65,6 +68,20 @@ end
 
 function UseItem:mainStratagemSphere(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     local retVal =  StratagemSphere:UseItemStratagem(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function UseItem:mainDeadChild(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    local retVal =  OuterChild:UseItemDeadChild(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function UseItem:mainBookOfTheDead(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    local retVal = OuterChild:UseItemBookOfTheDead(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     if retVal ~= nil then
         return retVal
     end

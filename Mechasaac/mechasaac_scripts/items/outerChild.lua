@@ -1,12 +1,14 @@
 local MechUtil = require("mechasaac_scripts.common")
 local Item = {}
 
-
 --Callback Funcs--
 function Item:PostAddCollectibleOuterChild(type, charge, firstTime, slot, varData, player)
+    Item:SpawnOuterChild(player)
+    --[[
     while not Item:HasEnoughOuterChildren(player) do
         Item:SpawnOuterChild(player)
    end
+   ]]
 end
 
 function Item:PostAddCollectible(type, charge, firstTime, slot, varData, player)
@@ -18,6 +20,7 @@ function Item:PostRemoveCollectible(player, collectible)
 end
 
 function Item:PostNewLevel()
+    --[[
     local playerList = MechUtil.Funcs:GetPlayerList()
     for i = 0, #playerList do
         local player = playerList[i]
@@ -25,6 +28,11 @@ function Item:PostNewLevel()
             Item:SpawnOuterChild(player)
        end
     end
+    ]]
+ end
+
+ function Item:PostUseCardRDeath(card, player, useFlags)
+    Item:ResurrectDeadChildren(player)
  end
 
  function Item:PrePickupCollision(pickup, collider, low)
@@ -34,9 +42,57 @@ function Item:PostNewLevel()
     end
 end
 
+function Item:UseItemBookOfTheDead(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+    Item:ResurrectDeadChildren(playerUsingItem)
+end
+
+function Item:UseItemDeadChild(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
+
+    local rez = false
+
+    if playerUsingItem:GetHealthType() == HealthType.NO_HEALTH then
+        rez = true
+    end
+
+    if ((playerUsingItem:GetHealthType() == HealthType.RED or playerUsingItem:GetHealthType() == HealthType.COIN) and playerUsingItem:GetMaxHearts() >= 2) then
+        playerUsingItem:AddMaxHearts(-2)
+        rez = true
+    end
+
+
+    if (playerUsingItem:GetHealthType() == HealthType.SOUL and playerUsingItem:GetSoulHearts() >= 6) then
+        playerUsingItem:AddSoulHearts(-6)
+        rez = true
+    end
+
+    if (playerUsingItem:GetHealthType() == HealthType.BONE and playerUsingItem:GetBoneHearts() >= 1) then
+        playerUsingItem:AddBoneHearts(-1)
+        rez = true
+    end
+
+    if rez then
+        SFXManager():Play(SoundEffect.SOUND_DEATH_BURST_LARGE)
+        Item:SpawnOuterChild(playerUsingItem, true)
+        return
+        {
+            ShowAnim = true,
+            Discharge = true,
+            Remove = true,
+        }
+    end
+
+end
+
+function Item:TriggerPlayerDeathPostRevive(player)
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE and player:GetEffects():HasNullEffect(MechUtil.NullItems.OUTERCHILDMARKER) then
+       player:BloodExplode()
+       Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, MechUtil.Items.DEADCHILD, player.Position, Vector.Zero, player)
+    end
+end
+
 --Item Funcs--
 
-function Item:SpawnOuterChild(player)
+function Item:SpawnOuterChild(player, deadRez)
     --local mini = PlayerManager.SpawnCoPlayer2(MechUtil.Players.MINISAAC_PURE)
     --mini.Parent = player
     local mini = Item:CustomStrawman(MechUtil.Players.MINISAAC_PURE, player)
@@ -56,8 +112,30 @@ function Item:SpawnOuterChild(player)
             mini:AddCollectible(value:GetItemID(), 0, false)
         end
     end
-
+    if deadRez then
+        local bloodExplostion = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLOOD_EXPLOSION, 0, mini.Position, Vector.Zero, mini)
+    end
+   
     mini:GetEffects():AddNullEffect(MechUtil.NullItems.OUTERCHILDMARKER, true, 1)
+
+    return mini
+end
+
+function Item:ResurrectDeadChildren(player)
+    local items = Isaac.FindByType(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, MechUtil.Items.DEADCHILD)
+
+    for index, value in ipairs(items) do
+        
+        local mini = Item:SpawnOuterChild(player)
+        mini.Position = value.Position
+        value:Remove()
+        mini:AddCollectible(CollectibleType.COLLECTIBLE_COMPOUND_FRACTURE, 0, false)
+        mini:AddCollectible(CollectibleType.COLLECTIBLE_BRITTLE_BONES, 0, true)
+        mini:AddBoneHearts(-2)
+        mini:AddNullCostume(MechUtil.Costumes.MINIBONEHEAD)
+        SFXManager():Play(SoundEffect.SOUND_DEATH_BURST_BONE)
+        local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOF01, 0, mini.Position, Vector.Zero, mini)
+    end
 end
 
 function Item:HasEnoughOuterChildren(player)

@@ -41,4 +41,5 @@
     <passive id="39" name="Outer Child" description="Just like me!" cache="speed" gfx="Outer Child.png" devilprice="2" shopprice="30" quality="4" tags="offensive"/>
     <null id="39" name="Outer Child Marker" cache="speed" persistent="true"/>
     <passive id="40" name="Climate Change" description="Extreme weather conditions" gfx="Climate Change.png" devilprice="2" shopprice="30" quality="3" tags="offensive lazarusshared"/>
+    <active id="41" name="Dead Child"  description="It needs a heart" maxcharges = "0" chargetype="special" initcharge="0" gfx="Dead Child.png" devilprice="1" shopprice="15" quality="4" tags="offensive"/>
 </items>

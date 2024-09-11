@@ -69,9 +69,9 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.WARPCAP, "Triple-tapping a movement key in a cleared room teleports you to the next room in that direction")
     EID:addCollectible(MechUtil.Items.ATGMISSILES, "10% chance on hit to fire a homing missile dealing 3x the dealt damage#{{Luck}} 100% chance at 30 luck")
     EID:addCollectible(MechUtil.Items.PHOTONBOMBS, "{{Bomb}} +5 Bombs#Bombs blink towards enemies when they are about to explode")
-    EID:addCollectible(MechUtil.Items.OUTERCHILD, "{{Player"..MechUtil.Players.MINISAAC.."}} Spawns a controllable minisaac as a second character#Minisaac has the effects of all items in the inventory#A new minisaac will spawn in the next floor if the previous one dies")
+    EID:addCollectible(MechUtil.Items.OUTERCHILD, "{{Player"..MechUtil.Players.MINISAAC.."}} Spawns a controllable minisaac as a second character#Minisaac has the effects of all items in the inventory#{{Warning}} Costs 1 max health to revive if it dies")
     EID:addCollectible(MechUtil.Items.CLIMATECHANGE, "Causes various weather conditions which swap every few rooms#{{Burning}} Droughts sporadically spawn fires and ignite enemies#{{Freezing}} Blizzards occasionally slow all enemies#{{TearsizeSmall}} Storms periodically cause lightning to strike a random enemy")
-
+    EID:addCollectible(MechUtil.Items.DEADCHILD, "{{Player"..MechUtil.Players.MINISAAC.."}} Respawns the outer child#{{Warning}} Consumes one heart container")
     --Pickups
     local eatIcon = Sprite()
 	eatIcon:Load("gfx/EAT-17.anm2", true)

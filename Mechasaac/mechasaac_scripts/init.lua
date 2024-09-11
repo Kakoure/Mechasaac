@@ -76,6 +76,7 @@ function MechCore:init()
         "pre_room_exit",
         "pre_spawn_clean_award",
         "pre_use_item",
+        "trigger_player_death_post_check_revives",
         "use_card",
         "use_item",
         "use_pill",
