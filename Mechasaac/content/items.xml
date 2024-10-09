@@ -1,5 +1,5 @@
 <items gfxroot = "gfx/items/" deathanm2="gfx/death_items.anm2" version="1">
-    <active id="0" name="Call Mech"  description="Call in the big guns" maxcharges = "600" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
+    <active id="0" name="Mecha Remote"  description="Call in the big guns" maxcharges = "600" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
     <active id="1" name="Power Core Mk 0"  description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
     <familiar id="2" name="Robo-Baby 3.0?" description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png" hidden="true"/>
     <passive id="3" name="Durability Module"  description="Beefier core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
@@ -41,5 +41,5 @@
     <passive id="39" name="Outer Child" description="Just like me!" cache="speed" gfx="Outer Child.png" devilprice="2" shopprice="30" quality="4" tags="offensive"/>
     <null id="39" name="Outer Child Marker" cache="speed" persistent="true"/>
     <passive id="40" name="Climate Change" description="Extreme weather conditions" gfx="Climate Change.png" devilprice="2" shopprice="30" quality="3" tags="offensive lazarusshared"/>
-    <active id="41" name="Dead Child"  description="It needs a heart" maxcharges = "0" chargetype="special" initcharge="0" gfx="Dead Child.png" devilprice="1" shopprice="15" quality="4" tags="offensive"/>
+    <active id="41" name="Dead Child"  description="It needs a heart" maxcharges = "0" chargetype="special" initcharge="0" gfx="Dead Child.png" devilprice="1" shopprice="15" quality="0" tags="offensive" hidden="true"/>
 </items>

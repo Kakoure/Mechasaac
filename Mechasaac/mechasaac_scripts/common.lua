@@ -15,7 +15,7 @@ MechUtil.Players = {
 }
 --Items--
 MechUtil.Items = {
-    CALLMECH = Isaac.GetItemIdByName("Call Mech"),
+    CALLMECH = Isaac.GetItemIdByName("Mecha Remote"),
     POWERCORE = Isaac.GetItemIdByName("Power Core Mk 0"),
     POWERCORE1 = Isaac.GetItemIdByName("Power Core Mk I"),
     POWERCORE2 = Isaac.GetItemIdByName("Power Core Mk II"),
@@ -532,9 +532,12 @@ MechUtil.GuppyEyeOffsets = {
 MechUtil.Funcs = {}
 MechUtil.CallBackFuncs = {}
 
-function MechUtil.Funcs:GetRunSaveData()
+function MechUtil.Funcs:GetRunSaveData(player)
     if not SaveManager.IsLoaded() then
         return {}
+    end
+    if not player then
+        player = Isaac.GetPlayer()
     end
     local runData = SaveManager.GetRunSave(player)
     if not runData then

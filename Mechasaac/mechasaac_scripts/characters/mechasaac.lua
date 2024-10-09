@@ -138,15 +138,23 @@ end
 
 function Character:PostPlayerHUDRenderHearts(offset, heartSprite, position, unknown, player)
     --Record player index
-    local frame = Isaac.GetFrameCount()
-    if playerHUDsRenderedFrame ~= frame then
-        playerHUDsRenderedFrame = frame
-        numHUDSRenderedAtFrame = 0
+    local pIndex = 1;
+    local playerList = MechUtil.Funcs:GetPlayerList()
+
+    for i = 0, #playerList do
+        local playerCheck = playerList[i]
+        if GetPtrHash(player) == GetPtrHash(playerCheck) then
+           pIndex = i + 1
+        end
     end
-    numHUDSRenderedAtFrame = numHUDSRenderedAtFrame + 1
+
+
+
+
+
     --Callback Funcs here
-    Character:RenderNormalBattery(offset, heartSprite, position, unknown, player, numHUDSRenderedAtFrame)
-    Character:RenderSoulBattery(offset, heartSprite, position, unknown, player, numHUDSRenderedAtFrame)
+    Character:RenderNormalBattery(offset, heartSprite, position, unknown, player, pIndex)
+    Character:RenderSoulBattery(offset, heartSprite, position, unknown, player, pIndex)
     Character:RenderPowerCoreChargeCircle(player)
     --
 end
@@ -712,7 +720,7 @@ function Character:HandleFormSwap(player, playerDataId)
             player.SplatColor = Color(1, 1, 1, 1)
             localGhostSpritesheetChanged[playerDataId] = false
         else
-            player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
+            --player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
         end
     end
 end
@@ -864,7 +872,7 @@ function Character:EjectFromMech(player)
     mechaDied[playerDataId] = false
     local playerSize = player.SpriteScale
     player:ChangePlayerType(MechUtil.Players.MINISAAC)
-    player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
+    --player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
     player.SplatColor = Color(1, 0, 0, 1)
     player:PlayExtraAnimation("JumpMech")
     player:SetMinDamageCooldown(45)
@@ -903,12 +911,12 @@ end
 function Character:HandleRevival(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         if(wasMecha[playerDataId])then
-            player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
+            --player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
         end
 
         --Add revival passive
         local s = player:GetSprite()
-        player:GetEffects():AddNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
+        --player:GetEffects():AddNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
         --Check if revival happening
         if(Character:PlayingDeathAnim(player)) then
             mechaDied[playerDataId] = true
@@ -931,7 +939,7 @@ function Character:HandleRevival(player, playerDataId)
             
             mechaDied[playerDataId] = false
             player:ChangePlayerType(MechUtil.Players.MINISAAC)
-            player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
+            --player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
             player.SplatColor = Color(1, 0, 0, 1)
             player:PlayExtraAnimation("Jump")
             player:SetMinDamageCooldown(120)
@@ -2535,7 +2543,7 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
     if not SaveManager.IsLoaded() then
         return nil
     end
-    local runData = MechUtil.Funcs:GetRunSaveData()
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
     if sbContainerSprite[playerDataId] == nil then
         sbContainerSprite[playerDataId] = Sprite()
         sbContainerSprite[playerDataId]:Load(MechUtil.AnmPaths.SOULBATTERYCONTAINER, true)
@@ -2554,6 +2562,7 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
     if not runData.sbContents[playerSaveId] then
         runData.sbContents[playerSaveId] = {}
     end
+
     for i=1,SBPIPLIMIT do
         if not runData.sbContents[playerSaveId][i] then
             runData.sbContents[playerSaveId][i] = SOULPIP.NONE
@@ -2631,7 +2640,7 @@ function Character:DisableBulbNearMechTransform(npc)
 end
 
 function Character:AddSoulCharge(player, amount)
-    local runData = MechUtil.Funcs:GetRunSaveData()
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     
@@ -2658,7 +2667,7 @@ function Character:CanAddSoulCharge(player, amount)
     if amount == nil then
         amount = 1
     end
-    local runData = MechUtil.Funcs:GetRunSaveData()
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
@@ -2680,7 +2689,7 @@ function Character:CanAddSoulCharge(player, amount)
 end
 
 function Character:AddBlackCharge(player, amount)
-    local runData = MechUtil.Funcs:GetRunSaveData()
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
@@ -2719,7 +2728,7 @@ function Character:CanAddBlackCharge(player, amount)
     if amount == nil then
         amount = 1
     end
-    local runData = MechUtil.Funcs:GetRunSaveData()
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
     local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
