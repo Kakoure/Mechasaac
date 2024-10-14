@@ -206,20 +206,6 @@ function CustomMini:PostNewRoom()
 end
 
 function CustomMini:PostNewLevel()
-    local playerList = MechUtil.Funcs:GetPlayerList()
-    for i = 0, #playerList do
-        local player = playerList[i]
-        local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-        local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
-        local runData = SaveManager.GetRunSave(player)
-        if not runData then
-            runData = {}
-        end
-        runData.minisaacDiceCheckedRooms = {}
-        runData.minisaacVoidCheckedRooms = {}
-    end
-   
-
     local minisaacs = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, -1, false, false)
     for key, value in pairs(minisaacs) do
         local minisaac = value:ToFamiliar()
@@ -1289,22 +1275,22 @@ function CustomMini:DiceCheck(familiar)
 
     local level = Game():GetLevel()
     local player = familiar.SpawnerEntity:ToPlayer()
-    local runData = SaveManager.GetRunSave(player)
-    if not runData then
-        runData = {}
+    local floorData = SaveManager.GetFloorSave()
+    if not floorData then
+        floorData = {}
     end
-    if not runData.minisaacDiceCheckedRooms then
-        runData.minisaacDiceCheckedRooms = {}
+    if not floorData.minisaacDiceCheckedRooms then
+        floorData.minisaacDiceCheckedRooms = {}
     end
 
 
-    for index, value in ipairs(runData.minisaacDiceCheckedRooms) do
+    for index, value in ipairs(floorData.minisaacDiceCheckedRooms) do
         if level:GetCurrentRoomIndex() == value then
             return
         end
     end
 
-    table.insert(runData.minisaacDiceCheckedRooms, level:GetCurrentRoomIndex())
+    table.insert(floorData.minisaacDiceCheckedRooms, level:GetCurrentRoomIndex())
 
     if familiar:GetDropRNG():RandomFloat() > .5 then
         data.CustomMini_PlayingExtraAnim = true
@@ -1662,22 +1648,22 @@ function CustomMini:VoidCheck(familiar)
 
     local level = Game():GetLevel()
     local player = familiar.SpawnerEntity:ToPlayer()
-    local runData = SaveManager.GetRunSave(player)
-    if not runData then
-        runData = {}
+    local floorData = SaveManager.GetFloorSave()
+    if not floorData then
+        floorData = {}
     end
-    if not runData.minisaacVoidCheckedRooms then
-        runData.minisaacVoidCheckedRooms = {}
+    if not floorData.minisaacVoidCheckedRooms then
+        floorData.minisaacVoidCheckedRooms = {}
     end
 
 
-    for index, value in ipairs(runData.minisaacVoidCheckedRooms) do
+    for index, value in ipairs(floorData.minisaacVoidCheckedRooms) do
         if level:GetCurrentRoomIndex() == value then
             return
         end
     end
 
-    table.insert(runData.minisaacVoidCheckedRooms, level:GetCurrentRoomIndex())
+    table.insert(floorData.minisaacVoidCheckedRooms, level:GetCurrentRoomIndex())
 
     data.CustomMini_PlayingExtraAnim = true
     familiar:GetSprite():Play("UseItem")

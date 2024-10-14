@@ -57,6 +57,7 @@ MechUtil.Items = {
     OUTERCHILD = Isaac.GetItemIdByName("Outer Child"),
     CLIMATECHANGE = Isaac.GetItemIdByName("Climate Change"),
     DEADCHILD = Isaac.GetItemIdByName("Dead Child"),
+    BREACHINGBOMBS = Isaac.GetItemIdByName("Breaching Bombs"),
 }
 
 MechUtil.NullItems = {
@@ -157,6 +158,7 @@ MechUtil.EffectVarants = {
     DIMESNIONAL_RIFT = Isaac.GetEntityVariantByName("Dimensional Rift Effect"),
     SNOWDROP = Isaac.GetEntityVariantByName("Snow Drop Effect"),
     CLIMATELIGHTNING = Isaac.GetEntityVariantByName("Climate Change Lightning"),
+    BREACHBOMBPLANTED = Isaac.GetEntityVariantByName("Breach Bomb Planted"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -1486,6 +1488,175 @@ function MechUtil.Funcs.RenderSpriteTiled(sprite, position, size, centerCorrect)
             sprite:Render(pos, Vector.Zero, Vector.Zero)
         end
     end
+end
+
+function MechUtil.Funcs:GetRoomTransitionDoorSlots()
+    local currentRoomIndex = Game():GetLevel():GetCurrentRoomIndex()
+    local previousRoomIndex = Game():GetLevel():GetPreviousRoomIndex()
+    
+    local currRoomDesc = Game():GetLevel():GetCurrentRoomDesc()
+    local prevRoomDesc = Game():GetLevel():GetLastRoomDesc()
+
+    local diff = currentRoomIndex - previousRoomIndex
+    local diffX = math.fmod(diff, ROOM_COL_COUNT)
+    local diffYInt = diff / 13
+    local diffY
+    if diffYInt < 0 then
+        diffY = math.ceil(diffYInt)
+    else 
+        diffY = math.floor(diffYInt)
+    end
+
+    local ret = {}
+    ret.DoorSlotCurrent = DoorSlot.NO_DOOR_SLOT
+    ret.DoorSlotPrevious = DoorSlot.NO_DOOR_SLOT
+
+    if diffX == 0 and diffY == 1 then
+        --Current room below previous room
+        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex, Direction.UP)
+        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex, Direction.DOWN)
+    elseif diffX == 0 and diffY == -1 then
+        --Current room above previous room
+        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex, Direction.DOWN)
+        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex, Direction.UP)
+    elseif diffX == 1 and diffY == 0 then
+        --Current room right of previous room
+        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex, Direction.LEFT)
+        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex, Direction.RIGHT)
+    elseif diffX == -1 and diffY == 0 then
+        --Current room left of previous room
+        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex, Direction.RIGHT)
+        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex, Direction.LEFT)
+    end
+    
+    return ret
+
+end
+
+function MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(roomDesc, roomIndex, dir)
+    local shape = roomDesc.Data.Shape
+    local indexDiff = roomIndex - roomDesc.GridIndex
+    --indexDiff = 0 - same as top left
+    --indexDiff = 1 - one block to the right
+    --indexDiff = 13 - one block to the bottom
+    --indexDiff = 14 - one block to the right and one to the bottom
+    if dir == Direction.DOWN then
+        if indexDiff == 0 then
+            if shape == RoomShape.ROOMSHAPE_1x1 or shape == RoomShape.ROOMSHAPE_IV or shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_LBL then
+                return DoorSlot.DOWN0
+            end
+        end
+        if indexDiff == 1 then
+            if shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_LBR then
+                return DoorSlot.DOWN1
+            end
+        end
+        if indexDiff == ROOM_COL_COUNT then
+            if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_IIV or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBR then
+                return DoorSlot.DOWN0
+            end
+            
+        end
+        if indexDiff == ROOM_COL_COUNT + 1 then
+            if shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBL then
+                return DoorSlot.DOWN1
+            end
+        end
+    end
+
+
+    if dir == Direction.UP then
+        if indexDiff == 0 then
+            if shape == RoomShape.ROOMSHAPE_1x1 or shape == RoomShape.ROOMSHAPE_IV or shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_IIV or shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR then
+                return DoorSlot.UP0
+            end
+        end
+        if indexDiff == 1 then
+            if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_2x2  or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR then
+                return DoorSlot.UP1
+            end
+        end
+        if indexDiff == ROOM_COL_COUNT then
+            if shape == RoomShape.ROOMSHAPE_LTL then
+                return DoorSlot.UP0
+            end
+        end
+        if indexDiff == ROOM_COL_COUNT + 1 then
+            if shape == RoomShape.ROOMSHAPE_LTR then
+                return DoorSlot.UP1
+            end
+        end
+    end
+
+    if dir == Direction.LEFT then
+        if indexDiff == 0 then
+            if shape == RoomShape.ROOMSHAPE_1x1 or shape == RoomShape.ROOMSHAPE_IH or shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_IIH or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR then
+                return DoorSlot.LEFT0
+            end
+        end
+        if indexDiff == 1 then
+            if shape == RoomShape.ROOMSHAPE_LTL then
+                return DoorSlot.LEFT0
+            end
+        end
+        if indexDiff == ROOM_COL_COUNT then
+            if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBR then
+                return DoorSlot.LEFT1
+            end
+        end
+        if indexDiff == ROOM_COL_COUNT + 1 then
+            if shape == RoomShape.ROOMSHAPE_LBL then
+                return DoorSlot.LEFT1
+            end
+        end
+    end
+
+    if dir == Direction.RIGHT then
+        if indexDiff == 0 then
+            if shape == RoomShape.ROOMSHAPE_1x1 or shape == RoomShape.ROOMSHAPE_IH or shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_LTR then
+                return DoorSlot.RIGHT0
+            end
+        end
+        if indexDiff == 1 then
+            if shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_IIH or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR then
+                return DoorSlot.RIGHT0
+            end
+        end
+        if indexDiff == ROOM_COL_COUNT then
+            if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_LBR then
+                return DoorSlot.RIGHT1
+            end
+        end
+        if indexDiff == ROOM_COL_COUNT + 1 then
+            if shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBL then
+                return DoorSlot.RIGHT1
+            end
+        end
+    end
+
+
+    return DoorSlot.NO_DOOR_SLOT
+end
+
+function MechUtil.Funcs:GetEntranceDirFromDoorSlot(doorSlot)
+    if doorSlot == DoorSlot.DOWN0 or doorSlot == DoorSlot.DOWN1 then
+        return Direction.UP
+    end
+
+    if doorSlot == DoorSlot.UP0 or doorSlot == DoorSlot.UP1 then
+        return Direction.DOWN
+    end
+
+    if doorSlot == DoorSlot.LEFT0 or doorSlot == DoorSlot.LEFT1 then
+        return Direction.RIGHT
+    end
+
+    if doorSlot == DoorSlot.RIGHT0 or doorSlot == DoorSlot.RIGHT1 then
+        return Direction.LEFT
+    end
+ 
+
+    return Direction.NO_DIRECTION
 end
 
 --Callback Funcs--

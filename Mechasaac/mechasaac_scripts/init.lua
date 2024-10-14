@@ -28,6 +28,7 @@ function MechCore:init()
         "get_shader_params",
         "input_action",
         "npc_update",
+        "player_grid_collision",
         "post_add_collectible",
         "post_bomb_init",
         "post_bomb_update",
@@ -52,6 +53,7 @@ function MechCore:init()
         "post_pickup_selection",
         "post_player_render",
         "post_player_update",
+        "post_player_use_bomb",
         "post_playerhud_render_hearts",
         "post_render",
         "post_tear_init",
@@ -70,8 +72,10 @@ function MechCore:init()
         "pre_new_room",
         "pre_npc_update",
         "pre_pickup_collision",
+        "pre_player_use_bomb",
         "pre_player_add_hearts",
         "pre_player_collision",
+        "pre_player_render",
         "pre_playerhud_render_hearts",
         "pre_room_exit",
         "pre_spawn_clean_award",
@@ -80,12 +84,11 @@ function MechCore:init()
         "use_card",
         "use_item",
         "use_pill",
-
     }
 
     local ScriptsToLoad = {
         "mechasaac_scripts.compat.EID",
-        "mechasaac_scripts.compat.TheFuture"
+        "mechasaac_scripts.compat.TheFuture",
     }
 
     --load required scripts--

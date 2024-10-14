@@ -1,0 +1,418 @@
+local MechUtil = require("mechasaac_scripts.common")
+local SaveManager = require("mechasaac_scripts.util.save_manager")
+local Item = {}
+
+local doingBreachTransition = false
+local lastPlayerPos = Vector.Zero
+local breachExplosionReady = false
+local breachExplosionDoor = nil
+local breachExplosionDirection = Direction.NO_DIRECTION
+local lastBombPlacedFrame = 0
+
+--Callback Funcs--
+function Item:PostPlayerUseBomb(player, bomb)
+    if not player:HasCollectible(MechUtil.Items.BREACHINGBOMBS) then
+        return
+    end
+    Item:PlaceBreachCharge(player, bomb)
+end
+
+function Item:PostNewRoom()
+    Item:ActivateBreachEntry()
+    Item:ReloadBreachCharges()
+end
+
+function Item:PostUpdate()
+    Item:TriggerBreachExplosion()
+    Item:CheckBreachDoorTransition()
+end
+
+function Item:PrePlayerRender(player, offset)
+
+    if breachExplosionReady then
+        return false
+    end
+
+end
+
+--Item Funcs--
+function Item:CheckBreachDoorTransition()
+    if Game():GetFrameCount() - lastBombPlacedFrame < 5 or Game():GetRoom():GetFrameCount() < 30 then
+        return
+    end
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        local touchedGrid = Game():GetRoom():GetGridEntityFromPos(player.Position)
+
+        if touchedGrid and touchedGrid:ToDoor() then
+            local door = touchedGrid:ToDoor()
+
+            local floorData = SaveManager.GetFloorSave()
+            if not floorData then
+                return
+            end
+            if not floorData.breachingBombRooms then
+                return
+            end
+        
+            local breachSavedRoom = nil
+        
+            for key, value in pairs(floorData.breachingBombRooms) do
+                if value.RoomIndex == Game():GetLevel():GetCurrentRoomDesc().GridIndex then
+                    breachSavedRoom = value
+                end
+            end
+        
+            if not breachSavedRoom then
+                return
+            end
+
+            local breachData = breachSavedRoom.SlotData[Item:GetSlotString(door.Slot)]
+
+            if not breachData then
+                return
+            end
+            
+            doingBreachTransition = true
+            player.Visible = false
+            
+            
+            player.Position = door.Position
+
+        end
+
+    end
+end
+
+function Item:PlaceBreachCharge(player, bomb)
+
+    local floorData = SaveManager.GetFloorSave()
+    if not floorData then
+        floorData = {}
+    end
+    if not floorData.breachingBombRooms then
+        floorData.breachingBombRooms = {}
+    end
+
+    local breachSavedRoom = nil
+
+    for key, value in pairs(floorData.breachingBombRooms) do
+        if value.RoomIndex == Game():GetLevel():GetCurrentRoomDesc().GridIndex then
+            breachSavedRoom = value
+        end
+    end
+
+    if not breachSavedRoom then
+        breachSavedRoom = {}
+        breachSavedRoom.RoomIndex = Game():GetLevel():GetCurrentRoomDesc().GridIndex
+        breachSavedRoom.SlotData = {}
+
+        table.insert(floorData.breachingBombRooms, breachSavedRoom)
+    end
+
+    local minDist = 50
+    local closestDoor = nil
+    for i = 0, DoorSlot.NUM_DOOR_SLOTS - 1, 1 do
+        local door = Game():GetRoom():GetDoor(i)
+        if door and door.TargetRoomIndex >= 0 and not breachSavedRoom.SlotData[Item:GetSlotString(door.Slot)] and (door.Position - Isaac.GetPlayer().Position):Length() < minDist then
+            closestDoor = door
+            minDist = (door.Position - Isaac.GetPlayer().Position):Length()
+        end
+    end
+
+    if closestDoor and (closestDoor:GetSprite():GetLayer("Frame") or closestDoor:GetVariant() == DoorVariant.DOOR_HIDDEN or closestDoor.State == DoorState.STATE_CLOSED) then
+        
+        if closestDoor:IsOpen() then
+            
+            if closestDoor:GetSprite():GetLayer("Frame") then
+                closestDoor.OpenAnimation = "Closed"
+                closestDoor:GetSprite():Play("Close", true)
+            else
+                
+            end
+        else
+            closestDoor:Open()
+            if closestDoor:GetSprite():GetLayer("Frame") then
+                closestDoor:GetSprite():Play("Closed", true)
+                closestDoor.OpenAnimation = "Closed"
+            else
+               
+            end
+        end
+        closestDoor.State = DoorState.STATE_OPEN
+
+        if not closestDoor:GetSprite():GetLayer("Frame") then
+            closestDoor:GetSprite():Play("Close", true)
+            closestDoor:GetSprite():SetLastFrame()
+        end
+
+        local plantedBomb = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, closestDoor.Position, Vector.Zero, player)
+        plantedBomb:GetSprite().Rotation = closestDoor:GetSprite().Rotation
+        plantedBomb:GetSprite():Play("Place", true)
+        bomb:Remove()
+
+
+        lastBombPlacedFrame = Game():GetFrameCount()
+        breachSavedRoom.SlotData[Item:GetSlotString(closestDoor.Slot)] = player
+        
+    end
+
+end
+
+function Item:ReloadBreachCharges()
+    local floorData = SaveManager.GetFloorSave()
+    if not floorData then
+        return
+    end
+    if not floorData.breachingBombRooms then
+        return
+    end
+
+    local breachSavedRoom = nil
+
+    for key, value in pairs(floorData.breachingBombRooms) do
+        if value.RoomIndex == Game():GetLevel():GetCurrentRoomDesc().GridIndex then
+            breachSavedRoom = value
+        end
+    end
+
+    if not breachSavedRoom then
+        return
+    end
+
+    for i = 0, DoorSlot.NUM_DOOR_SLOTS - 1, 1 do
+        local door = Game():GetRoom():GetDoor(i)
+        local currItem = nil
+        if door then
+            currItem = breachSavedRoom.SlotData[Item:GetSlotString(door.Slot)]
+        end
+       
+
+        if door and not door:GetSprite():GetLayer("Frame") and door:GetSprite():GetAnimation() ~= "Hidden" then 
+            breachSavedRoom.SlotData[Item:GetSlotString(door.Slot)] = nil
+            currItem = nil
+        end
+
+
+        if door and currItem ~= nil then
+            local player = currItem
+                if not door:IsOpen() then
+                    door:Open()
+                end
+                door.State = DoorState.STATE_OPEN
+            
+                if door:GetSprite():GetLayer("Frame") then
+                    door.OpenAnimation = "Closed"
+                    door:GetSprite():Play("Closed", true)
+                end
+                
+                local plantedBomb = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, door.Position, Vector.Zero, player)
+                plantedBomb:GetSprite().Rotation = door:GetSprite().Rotation
+                plantedBomb:GetSprite():Play("Idle", true)
+
+        end
+    end
+
+end
+
+function Item:ActivateBreachEntry()
+
+    doingBreachTransition = false
+
+    local floorData = SaveManager.GetFloorSave()
+    if not floorData then
+        return
+    end
+    if not floorData.breachingBombRooms then
+        return
+    end
+
+    local breachPrevRoom = nil
+    local breachCurrentRoom = nil
+
+    for key, value in pairs(floorData.breachingBombRooms) do
+        if value.RoomIndex == Game():GetLevel():GetLastRoomDesc().GridIndex then
+            breachPrevRoom = value
+        end
+        if value.RoomIndex == Game():GetLevel():GetCurrentRoomDesc().GridIndex then
+            breachCurrentRoom = value
+        end
+    end
+
+    if not breachPrevRoom and not breachCurrentRoom then
+        return
+    end
+
+    local currItem = nil
+    local prevItem = nil
+
+    local doorData = MechUtil.Funcs:GetRoomTransitionDoorSlots()
+    local doorCurrent = Game():GetRoom():GetDoor(doorData.DoorSlotCurrent);
+    local doorPrev = Game():GetRoom():GetDoor(doorData.DoorSlotPrevious);
+
+    if doorCurrent ~= -1 and doorPrev ~= -1 then
+        if breachPrevRoom then
+            prevItem = breachPrevRoom.SlotData[Item:GetSlotString(doorData.DoorSlotPrevious)]
+        end
+        if breachCurrentRoom then
+            currItem = breachCurrentRoom.SlotData[Item:GetSlotString(doorData.DoorSlotCurrent)]
+        end
+        
+    end
+
+    if (currItem or prevItem) then
+        local playerWhoTriggered = prevItem
+        if not playerWhoTriggered then
+            playerWhoTriggered = currItem
+        end
+        local playerList = MechUtil.Funcs:GetPlayerList()
+        for i = 0, #playerList do
+            local player = playerList[i]
+            player.ControlsEnabled = false
+            player.Visible = false
+        end
+
+        breachExplosionDoor = doorCurrent
+        breachExplosionDirection = MechUtil.Funcs:GetEntranceDirFromDoorSlot(doorData.DoorSlotCurrent)
+
+        if breachExplosionDoor then
+            if breachExplosionDoor:GetSprite():GetLayer("Frame") then
+                breachExplosionDoor:GetSprite():Play("Closed", true)
+                breachExplosionDoor:GetSprite():SetLastFrame()
+            end
+           
+
+            if not breachExplosionDoor:GetSprite():GetLayer("Frame") then
+                breachExplosionDoor:GetSprite():Play("Close", true)
+                breachExplosionDoor:GetSprite():SetLastFrame()
+            end
+            breachExplosionDoor.State = DoorState.STATE_CLOSED
+            
+
+        end
+        
+
+        breachExplosionReady = true
+
+    end
+        
+end
+
+function Item:TriggerBreachExplosion()
+    
+    if breachExplosionReady and Game():GetRoom():GetFrameCount() >= 10 then
+        breachExplosionReady = false
+
+        local floorData = SaveManager.GetFloorSave()
+        if not floorData then
+            return
+        end
+        if not floorData.breachingBombRooms then
+            return
+        end
+    
+        local breachPrevRoom = nil
+        local breachCurrentRoom = nil
+    
+        for key, value in pairs(floorData.breachingBombRooms) do
+            if value.RoomIndex == Game():GetLevel():GetLastRoomDesc().GridIndex then
+                breachPrevRoom = value
+            end
+            if value.RoomIndex == Game():GetLevel():GetCurrentRoomDesc().GridIndex  then
+                breachCurrentRoom = value
+            end
+        end
+    
+        if not breachPrevRoom and not breachCurrentRoom then
+            return
+        end
+
+        local doorData = MechUtil.Funcs:GetRoomTransitionDoorSlots()
+        local doorCurrent = Game():GetRoom():GetDoor(doorData.DoorSlotCurrent);
+        local doorPrev = Game():GetRoom():GetDoor(doorData.DoorSlotPrevious);
+
+        local currItem = nil
+        local prevItem = nil
+
+        if doorCurrent ~= -1 and doorPrev ~= -1 then
+            if breachPrevRoom then
+                prevItem = breachPrevRoom.SlotData[Item:GetSlotString(doorData.DoorSlotPrevious)]
+                --breachPrevRoom.SlotData[Item:GetSlotString(doorData.DoorSlotPrevious)] = nil
+            end
+            if breachCurrentRoom then
+                currItem = breachCurrentRoom.SlotData[Item:GetSlotString(doorData.DoorSlotCurrent)]
+                --breachCurrentRoom.SlotData[Item:GetSlotString(doorData.DoorSlotCurrent)] = nil
+            end
+            
+        end
+
+        if (currItem or prevItem) then
+            local playerWhoTriggered = prevItem
+            if not playerWhoTriggered then
+                playerWhoTriggered = currItem
+            end
+
+            Game():BombExplosionEffects(doorCurrent.Position, 100, TearFlags.TEAR_NORMAL, Color.Default, playerWhoTriggered, 3, true, false)
+   
+        end
+
+        if breachPrevRoom then
+            breachPrevRoom.SlotData[Item:GetSlotString(doorData.DoorSlotPrevious)] = nil
+        end
+        if breachCurrentRoom then
+            breachCurrentRoom.SlotData[Item:GetSlotString(doorData.DoorSlotCurrent)] = nil
+        end
+
+        if breachExplosionDoor then
+
+            if breachExplosionDoor:GetSprite():GetLayer("Frame") and not breachExplosionDoor:CanBlowOpen() then
+                breachExplosionDoor:Open()
+                breachExplosionDoor:GetSprite():Play("BrokenOpen", true)
+            end
+            breachExplosionDoor.Busted = true
+        end
+        
+
+
+        local playerList = MechUtil.Funcs:GetPlayerList()
+        for i = 0, #playerList do
+            local player = playerList[i]
+            player.ControlsEnabled = true
+            player.Visible = true
+            player.Velocity = Vector(10, 10) * MechUtil.Funcs:DirectionToVector(breachExplosionDirection)
+        end
+    elseif breachExplosionReady then
+        local playerList = MechUtil.Funcs:GetPlayerList()
+        for i = 0, #playerList do
+            local player = playerList[i]
+            player.ControlsEnabled = false
+            player.Visible = false
+            player:SetMinDamageCooldown(60)
+            player:SetShadowSize(0)
+        end
+
+        if breachExplosionDoor and breachExplosionDoor:GetSprite():IsPlaying("Close") then
+            breachExplosionDoor:GetSprite():SetLastFrame()
+        elseif breachExplosionDoor and (breachExplosionDoor:GetSprite():GetAnimation() == "Open" or breachExplosionDoor:GetSprite():GetAnimation() == "Opened") then
+            if breachExplosionDoor:GetSprite():GetLayer("Frame") then
+                breachExplosionDoor.OpenAnimation = "Closed"
+                breachExplosionDoor:GetSprite():Play("Closed", true)
+            end
+            
+            if not breachExplosionDoor:GetSprite():GetLayer("Frame") then
+                breachExplosionDoor:GetSprite():Play("Close", true)
+                breachExplosionDoor:GetSprite():SetLastFrame()
+            end
+            breachExplosionDoor.State = DoorState.STATE_CLOSED
+        end
+    end
+
+   
+end
+
+function Item:GetSlotString(doorSlot)
+    return "Slot" .. doorSlot
+end
+
+return Item

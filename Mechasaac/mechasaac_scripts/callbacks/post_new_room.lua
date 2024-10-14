@@ -13,6 +13,7 @@ local MiniIncubus = require("mechasaac_scripts.familiars.miniIncubus")
 local WorkSuit = require("mechasaac_scripts.items.worksuit")
 local DimRift = require("mechasaac_scripts.items.dimensionalrift")
 local PolarizedPlanet = require("mechasaac_scripts.items.polarizedPlanet")
+local BreachingBombs = require("mechasaac_scripts.items.breachingBombs")
 
 
 function PostNewRoom:init(mod)
@@ -21,19 +22,20 @@ end
 
 
 function PostNewRoom:main()
-   Mechasaac:PostNewRoom()
-   MechaDrone:PostNewRoom()
-   StratagemSphere:PostNewRoom()
-   StratagemBall:PostNewRoom()
-   EATMissile:PostNewRoom()
-   EAT17:PostNewRoom()
-   CharacterSheet:PostNewRoom()
-   MiniDeadBird:PostNewRoom()
-   MiniIncubus:PostNewRoom()
-   CustomMini:PostNewRoom()
-   WorkSuit:PostNewRoom()
-   DimRift:PostNewRoom()
-   PolarizedPlanet:PostNewRoom()
+    Mechasaac:PostNewRoom()
+    MechaDrone:PostNewRoom()
+    StratagemSphere:PostNewRoom()
+    StratagemBall:PostNewRoom()
+    EATMissile:PostNewRoom()
+    EAT17:PostNewRoom()
+    CharacterSheet:PostNewRoom()
+    MiniDeadBird:PostNewRoom()
+    MiniIncubus:PostNewRoom()
+    CustomMini:PostNewRoom()
+    WorkSuit:PostNewRoom()
+    DimRift:PostNewRoom()
+    PolarizedPlanet:PostNewRoom()
+    BreachingBombs:PostNewRoom()
 end
 
 
