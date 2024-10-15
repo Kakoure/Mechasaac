@@ -353,7 +353,42 @@ function Item:TriggerBreachExplosion()
                 playerWhoTriggered = currItem
             end
 
-            Game():BombExplosionEffects(doorCurrent.Position, 100, TearFlags.TEAR_NORMAL, Color.Default, playerWhoTriggered, 3, true, false)
+            local expPos = doorCurrent.Position +  (MechUtil.Funcs:DirectionToVector(breachExplosionDirection) * 40)
+            local expDir = MechUtil.Funcs:DirectionToVector(breachExplosionDirection):GetAngleDegrees()
+
+            --Game():BombExplosionEffects(expPos, 100, TearFlags.TEAR_NORMAL, Color.Default, playerWhoTriggered, 3, true, false)
+
+            Game():BombDamage(expPos, 100, 150, true, playerWhoTriggered, playerWhoTriggered:GetBombFlags())
+            Game():BombTearflagEffects(expPos, 150, playerWhoTriggered:GetBombFlags(), playerWhoTriggered, 1)
+            Game():SpawnBombCrater(expPos, 1.5)
+            Game():ShakeScreen(20)
+            SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
+            local expEffect = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHEXPLOSION, 0, expPos, Vector.Zero, playerWhoTriggered)
+            expEffect.SpriteScale = Vector(3, 3)
+            expEffect.SpriteRotation = expDir
+
+            local potentialTargets = Isaac.FindInRadius(expPos, 250, EntityPartition.ENEMY)
+            local hitTarget = nil
+            local closestLen = nil
+            local rng = playerWhoTriggered:GetCollectibleRNG(MechUtil.Items.BREACHINGBOMBS)
+            for _, entity in ipairs(potentialTargets) do
+                entity:AddConfusion(EntityRef(playerWhoTriggered), 60, false)
+                entity:AddKnockback(EntityRef(playerWhoTriggered), (entity.Position - doorCurrent.Position) / 25, 5, true)
+            end
+
+            for i = expDir - 60, expDir + 60, 20 do
+                local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.ROCK, 0, doorCurrent.Position, (Vector(1,0):Rotated(i + (-10 + rng:RandomFloat() * 20)) * 20), playerWhoTriggered):ToTear()
+                if tear == nil then
+                    return
+                end
+                
+                tear.FallingSpeed = (1 + rng:RandomFloat() * 2) * -8
+                tear.FallingAcceleration = 1
+                tear.CollisionDamage = 5
+                tear:AddTearFlags(TearFlags.TEAR_ROCK)
+            end
+
+
    
         end
 

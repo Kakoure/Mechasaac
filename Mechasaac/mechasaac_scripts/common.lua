@@ -159,6 +159,7 @@ MechUtil.EffectVarants = {
     SNOWDROP = Isaac.GetEntityVariantByName("Snow Drop Effect"),
     CLIMATELIGHTNING = Isaac.GetEntityVariantByName("Climate Change Lightning"),
     BREACHBOMBPLANTED = Isaac.GetEntityVariantByName("Breach Bomb Planted"),
+    BREACHEXPLOSION = Isaac.GetEntityVariantByName("Breach Explosion"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -1572,7 +1573,7 @@ function MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(roomDesc, roomI
             end
         end
         if indexDiff == 1 then
-            if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_2x2  or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR then
+            if shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_2x2  or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR then
                 return DoorSlot.UP1
             end
         end
@@ -1590,7 +1591,7 @@ function MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(roomDesc, roomI
 
     if dir == Direction.LEFT then
         if indexDiff == 0 then
-            if shape == RoomShape.ROOMSHAPE_1x1 or shape == RoomShape.ROOMSHAPE_IH or shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_IIH or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR then
+            if shape == RoomShape.ROOMSHAPE_1x1 or shape == RoomShape.ROOMSHAPE_IH or shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_IIH or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR or shape == RoomShape.ROOMSHAPE_IV or shape == RoomShape.ROOMSHAPE_IIV then
                 return DoorSlot.LEFT0
             end
         end
@@ -1600,7 +1601,7 @@ function MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(roomDesc, roomI
             end
         end
         if indexDiff == ROOM_COL_COUNT then
-            if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBR then
+            if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBR or shape == RoomShape.ROOMSHAPE_LBR or shape == RoomShape.ROOMSHAPE_IV or shape == RoomShape.ROOMSHAPE_IIV then
                 return DoorSlot.LEFT1
             end
         end
@@ -1613,7 +1614,7 @@ function MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(roomDesc, roomI
 
     if dir == Direction.RIGHT then
         if indexDiff == 0 then
-            if shape == RoomShape.ROOMSHAPE_1x1 or shape == RoomShape.ROOMSHAPE_IH or shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_LTR then
+            if shape == RoomShape.ROOMSHAPE_1x1 or shape == RoomShape.ROOMSHAPE_IH or shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBR or shape == RoomShape.ROOMSHAPE_IV or shape == RoomShape.ROOMSHAPE_IIV then
                 return DoorSlot.RIGHT0
             end
         end
@@ -1623,7 +1624,7 @@ function MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(roomDesc, roomI
             end
         end
         if indexDiff == ROOM_COL_COUNT then
-            if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_LBR then
+            if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_LBR or shape == RoomShape.ROOMSHAPE_LBR or shape == RoomShape.ROOMSHAPE_IV or shape == RoomShape.ROOMSHAPE_IIV then
                 return DoorSlot.RIGHT1
             end
         end

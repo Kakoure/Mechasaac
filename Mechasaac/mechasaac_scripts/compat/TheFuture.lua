@@ -9,14 +9,14 @@ function FutureCompat:init()
 
     TheFuture.ModdedCharacterDialogue["Mechasaac"] = {
         "hey lil guy",
-        "...",
-        "maybe you'll be bigger in the future"
+        "nice suit you got there",
+        "you should try taking that to the future"
     }
 
     TheFuture.ModdedCharacterDialogue["Minisaac"] = {
         "hey lil guy",
-        "...",
-        "maybe you'll be bigger in the future"
+        "split off from a giant cell?",
+        "why don't you come on in?"
     }
 end
 

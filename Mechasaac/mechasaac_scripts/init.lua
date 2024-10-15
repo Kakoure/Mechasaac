@@ -89,6 +89,7 @@ function MechCore:init()
     local ScriptsToLoad = {
         "mechasaac_scripts.compat.EID",
         "mechasaac_scripts.compat.TheFuture",
+        "mechasaac_scripts.compat.UniqueProgressBarIcons",
     }
 
     --load required scripts--
