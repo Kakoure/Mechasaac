@@ -43,4 +43,5 @@
     <passive id="40" name="Climate Change" description="Extreme weather conditions" gfx="Climate Change.png" devilprice="2" shopprice="30" quality="3" tags="offensive lazarusshared"/>
     <active id="41" name="Dead Child"  description="It needs a heart" maxcharges = "0" chargetype="special" initcharge="0" gfx="Dead Child.png" devilprice="1" shopprice="15" quality="0" tags="offensive" hidden="true"/>
     <passive id="42" name="Breaching Bombs" description="Explosive Entrance +5 bombs" gfx="Breaching Bombs.png" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
+    <familiar id="43" name="Medical Drone"  description="Doctor on demand" gfx="Medical Drone.png" devilprice="1" shopprice="15" quality="3" tags="offensive cansacrifice"/>
 </items>

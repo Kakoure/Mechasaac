@@ -58,6 +58,7 @@ MechUtil.Items = {
     CLIMATECHANGE = Isaac.GetItemIdByName("Climate Change"),
     DEADCHILD = Isaac.GetItemIdByName("Dead Child"),
     BREACHINGBOMBS = Isaac.GetItemIdByName("Breaching Bombs"),
+    MEDICALDRONE = Isaac.GetItemIdByName("Medical Drone"),
 }
 
 MechUtil.NullItems = {
@@ -125,6 +126,7 @@ MechUtil.EntityTypes = {
     MECHA_RUBBLE = Isaac.GetEntityTypeByName("Mecha Rubble"),
     MECHA_MISSILE = Isaac.GetEntityTypeByName("Mecha Missile"),
     MECHA_HARPOON = Isaac.GetEntityTypeByName("Mecha Harpoon"),
+    MEDICAL_HARPOON = Isaac.GetEntityTypeByName("Medical Harpoon"),
     STRATAGEM_BALL = Isaac.GetEntityTypeByName("Stratagem Ball"),
     STRATAGEM_MISSILE = Isaac.GetEntityTypeByName("Stratagem Missile"),
     STRATAGEM_SENTRY = Isaac.GetEntityTypeByName("Stratagem Sentry"),
@@ -136,6 +138,7 @@ MechUtil.EntityVariants = {
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
     MECHA_MISSILE = Isaac.GetEntityVariantByName("Mecha Missile"),
     MECHA_HARPOON = Isaac.GetEntityVariantByName("Mecha Harpoon"),
+    MEDICAL_HARPOON = Isaac.GetEntityVariantByName("Medical Harpoon"),
     STRATAGEM_BALL = Isaac.GetEntityVariantByName("Stratagem Ball"),
     STRATAGEM_MISSILE = Isaac.GetEntityVariantByName("Stratagem Missile"),
 }
@@ -200,6 +203,7 @@ MechUtil.FamiliarVariants = {
     CUSTOM_MINISAAC = Isaac.GetEntityVariantByName("Minisaac (MechasaacCustom)"),
     CUSTOM_MINISAAC_DEADBIRD = Isaac.GetEntityVariantByName("Minisaac (MechasaacCustom) - Dead Bird"),
     CUSTOM_MINISAAC_INCUBUS = Isaac.GetEntityVariantByName("Minisaac (MechasaacCustom) - Incubus"),
+    MEDICAL_DRONE = Isaac.GetEntityVariantByName("Medical Drone"),
 }
 
 MechUtil.TearVariants = {
@@ -303,6 +307,9 @@ MechUtil.AnmPaths = {
     CUSTOM_MINISAAC_BETHANY = "gfx/familiars/customMinisaac/minisaacBethany.anm2",
     CUSTOM_MINISAAC_JACOB = "gfx/familiars/customMinisaac/minisaacJacob.anm2",
     CUSTOM_MINISAAC_ESAU = "gfx/familiars/customMinisaac/minisaacEsau.anm2",
+    MEDICAL_DRONE_EYE = "gfx/healingDroneEye.anm2",
+    MEDICAL_HARPOONROPE = "gfx/medicalHarpoonRope.anm2",
+    MEDICAL_HARPOONROPE_HEAL = "gfx/medicalHarpoonRopeHealing.anm2",
 }
 
 --PngPaths--

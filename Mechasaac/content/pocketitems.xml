@@ -1,4 +1,4 @@
 <pocketitems>
 <!--Cards-->
-	<card type="object" name="EAT-17" description="Disposable Rocket Launcher" hud="EAT-17" mimiccharge="3" pickup="505"/>
+	<card type="object" name="EAT-17" description="Disposable Rocket Launcher" hud="EAT-17" mimiccharge="3" pickup="505" hidden="true"/>
 </pocketitems>

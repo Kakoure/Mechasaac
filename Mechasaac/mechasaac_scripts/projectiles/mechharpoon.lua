@@ -36,6 +36,15 @@ function Harpoon:PostMechDoubleTap(player, dir)
     end
 end
 
+function Harpoon:PostEntityRemoveHarpoon(entity)
+    if entity.Variant ~= MechUtil.EntityVariants.MECHA_HARPOON then
+        return
+    end
+    if entity:GetData().MechasaacHarpoonChain then
+        entity:GetData().MechasaacHarpoonChain:Remove()
+    end
+end
+
 
 --Item Funcs--
 

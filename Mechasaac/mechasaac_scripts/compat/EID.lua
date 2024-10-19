@@ -73,6 +73,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.CLIMATECHANGE, "Causes various weather conditions which swap every few rooms#{{Burning}} Droughts sporadically spawn fires and ignite enemies#{{Freezing}} Blizzards occasionally slow all enemies#{{TearsizeSmall}} Storms periodically cause lightning to strike a random enemy")
     EID:addCollectible(MechUtil.Items.DEADCHILD, "{{Player"..MechUtil.Players.MINISAAC.."}} Respawns the outer child#{{Warning}} Consumes one heart container")
     EID:addCollectible(MechUtil.Items.BREACHINGBOMBS, "{{Bomb}} +5 Bombs#Placing a bomb near a doorway plants a breaching charge#Entering a doorway with a breaching charge starts the next room with a large explosion")
+    EID:addCollectible(MechUtil.Items.MEDICALDRONE, "During combat, perodically poisons enemies or increases Isaac's damage#Once per floor, heals Isaac if he is at one or less total hearts")
     --Pickups
     local eatIcon = Sprite()
 	eatIcon:Load("gfx/EAT-17.anm2", true)

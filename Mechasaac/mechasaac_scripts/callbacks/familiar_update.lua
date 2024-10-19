@@ -10,6 +10,7 @@ local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 local MiniDeadBird = require("mechasaac_scripts.familiars.miniDeadBird")
 local MiniIncubus = require("mechasaac_scripts.familiars.miniIncubus")
 local MiniWisp = require("mechasaac_scripts.familiars.miniWisp")
+local MedicalDrone = require("mechasaac_scripts.familiars.medicalDrone")
 
 function FamiliarUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.main)
@@ -22,6 +23,7 @@ function FamiliarUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainMiniDeadBird, MechUtil.FamiliarVariants.CUSTOM_MINISAAC_DEADBIRD)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainMiniIncubus, MechUtil.FamiliarVariants.CUSTOM_MINISAAC_INCUBUS)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainWisp, FamiliarVariant.WISP)
+    mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.mainMedicalDrone, MechUtil.FamiliarVariants.MEDICAL_DRONE)
 end
 
 
@@ -64,5 +66,10 @@ end
 function FamiliarUpdate:mainWisp(baby)
     MiniWisp:FamiliarUpdateMiniWisp(baby)
 end
+
+function FamiliarUpdate:mainMedicalDrone(baby)
+    MedicalDrone:FamiliarUpdateDrone(baby)
+end
+
 
 return FamiliarUpdate

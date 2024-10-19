@@ -15,6 +15,7 @@ local WorkSuit = require("mechasaac_scripts.items.worksuit")
 local DimRift = require("mechasaac_scripts.effects.dimRift")
 local SnowDrop = require("mechasaac_scripts.effects.snowdrop")
 local Lightning = require("mechasaac_scripts.effects.lightning")
+local MedicalHarpoon = require("mechasaac_scripts.projectiles.medicalHarpoon")
 
 function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.main)
@@ -33,6 +34,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainDimRift, MechUtil.EffectVarants.DIM_RIFT)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainSnowDrop, MechUtil.EffectVarants.SNOWDROP)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainLightning, MechUtil.EffectVarants.CLIMATELIGHTNING)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainMedicalHarpoon, MechUtil.EntityVariants.MEDICAL_HARPOON)
 end
 
 
@@ -97,6 +99,10 @@ end
 
 function PostEffectUpdate:mainLightning(effect)
     Lightning:PostEffectUpdateLightning(effect)
+end
+
+function PostEffectUpdate:mainMedicalHarpoon(effect)
+    MedicalHarpoon:PostEffectUpdateHarpoon(effect)
 end
 
 return PostEffectUpdate

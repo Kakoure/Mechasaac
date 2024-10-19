@@ -14,6 +14,7 @@ local MiniSwing = require("mechasaac_scripts.effects.miniswing")
 local DimRift = require("mechasaac_scripts.effects.dimRift")
 local SnowDrop = require("mechasaac_scripts.effects.snowdrop")
 local Lightning = require("mechasaac_scripts.effects.lightning")
+local MedicalHarpoon = require("mechasaac_scripts.projectiles.medicalHarpoon")
 
 function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.main)
@@ -31,6 +32,7 @@ function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainDimRift, MechUtil.EffectVarants.DIM_RIFT)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainSnowDrop, MechUtil.EffectVarants.SNOWDROP)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainLightning, MechUtil.EffectVarants.CLIMATELIGHTNING)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainMedicalHarpoon, MechUtil.EntityVariants.MEDICAL_HARPOON)
 end
 
 
@@ -93,5 +95,8 @@ function PostEffectInit:mainLightning(effect)
     Lightning:PostEffectInitLightning(effect)
 end
 
+function PostEffectInit:mainMedicalHarpoon(effect)
+    MedicalHarpoon:PostEffectInitHarpoon(effect)
+end
 
 return PostEffectInit
