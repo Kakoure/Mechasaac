@@ -1,0 +1,18 @@
+<achievements gfxroot="gfx/ui/achievement/">
+
+
+	<!-- Mechasaac unlocks -->
+	<achievement name="Photon Bombs" text='Mechasaac Isaac' gfx="achievement_mecha_photonbombs.png" />						<!--Isaac />-->
+	<achievement name="Media Player" text='Mechasaac Satan' gfx="achievement_mecha_mediaplayer.png" />					    <!--Satan />-->
+	<achievement name="Breaching Bombs" text='Mechasaac Boss Rush' gfx="achievement_mecha_breachingbombs.png"	/>		    <!--Boss Rush />-->
+	<achievement name="Character Sheet" text='Mechasaac Blue Baby' gfx="achievement_mecha_charactersheet.png" />			<!--Blue Baby />-->
+	<achievement name="ATG Missile Launcher" text='Mechasaac Lamb' gfx="achievement_mecha_atgmissile.png" />				<!--Lamb />-->
+	<achievement name="Work Suit" text='Mechasaac Ultra Greedier' gfx="achievement_mecha_worksuit.png" />			        <!--Ultra Greedier />-->
+	<achievement name="WARP Cap" text='Mechasaac Hush' gfx="achievement_mecha_warpcap.png" />				                <!--Hush />-->
+	<achievement name="Power Core" text='Mechasaac Delirium' gfx="achievement_mecha_powercore.png" />			            <!--Delerium />-->
+	<achievement name="Stratagem Sphere" text='Mechasaac Mother' gfx="achievement_mecha_stratagemsphere.png" />			    <!--Mother />-->
+	<achievement name="Climate Change" text='Mechasaac Beast' gfx="achievement_mecha_climatechange.png" />	                <!--Beast />-->
+	<achievement name="Medical Drone" text='Mechasaac Mega Satan' gfx="achievement_mecha_medicaldrone.png" />	            <!--Mega Satan />-->
+    <achievement name="Outer Child" text='Mechasaac All Hard Marks' gfx="achievement_mecha_outerchild.png" />	            <!--All Hardmode Marks />-->
+	
+</achievements>

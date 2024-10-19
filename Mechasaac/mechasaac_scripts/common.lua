@@ -65,6 +65,21 @@ MechUtil.NullItems = {
     OUTERCHILDMARKER = Isaac.GetNullItemIdByName("Outer Child Marker"),
 }
 
+MechUtil.Achievements = {
+    PHOTONBOMBS = Isaac.GetAchievementIdByName("Photon Bombs"),
+    MEDIAPLAYER = Isaac.GetAchievementIdByName("Media Player"),
+    BREACHINGBOMBS = Isaac.GetAchievementIdByName("Breaching Bombs"),
+    CHARACTERSHEET = Isaac.GetAchievementIdByName("Character Sheet"),
+    ATGMISSILES = Isaac.GetAchievementIdByName("ATG Missile Launcher"),
+    WARPCAP = Isaac.GetAchievementIdByName("WARP Cap"),
+    WORKSUIT = Isaac.GetAchievementIdByName("Work Suit"),
+    POWERCORE = Isaac.GetAchievementIdByName("Power Core"),
+    OUTERCHILD = Isaac.GetAchievementIdByName("Outer Child"),
+    MEDICALDRONE = Isaac.GetAchievementIdByName("Medical Drone"),
+    STRATAGEMSPHERE = Isaac.GetAchievementIdByName("Stratagem Sphere"),
+    CLIMATECHANGE = Isaac.GetAchievementIdByName("Climate Change"),
+}
+
 --Mech Card Upgrade Items--
 MechUtil.MechUpgrades = {
     [MechUtil.Items.DURABILITYMODULE] = true,

@@ -32,6 +32,7 @@ function MechCore:init()
         "post_add_collectible",
         "post_bomb_init",
         "post_bomb_update",
+        "post_completion_event",
         "post_effect_init",
         "post_effect_render",
         "post_effect_update",
