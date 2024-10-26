@@ -103,6 +103,7 @@ local OVERHEAT_STAT_CHANGES = {
 local SOULPIP = {
     SOUL = "S",
     BLACK = "B",
+    IMMORAL = "I",
     NONE = "0",
 }
 
@@ -287,6 +288,18 @@ function Character:PreAddCollectible(type, charge, firstTime, slot, varData, pla
     Character:ResetUnstableFlag(player)
 end
 
+function Character:PreAddImmoralHearts(player, key, hp)
+    if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        if not CustomHealthAPI or not FiendFolio then
+            Character:AddSoulCharge(player, hp)
+            return key, 0
+        else
+            Character:AddImmoralCharge(player, hp)
+            return key, 0
+        end
+    end
+end
+
 function Character:PreNPCUpdateSucker(npc)
     local retVal = Character:DisableBulbNearMechTransform(npc)
     if retVal ~= nil then
@@ -296,6 +309,13 @@ end
 
 function Character:PrePickupCollision(pickup, collider, low)
     local retVal = Character:PreventModulePickup(pickup, collider, low)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function Character:PrePickupCollisionImmoralHeart(pickup, collider, low)
+    local retVal = Character:HandleImmoralHeartPickup(pickup, collider, low)
     if retVal ~= nil then
         return retVal
     end
@@ -860,7 +880,8 @@ end
 function Character:StartMechDeath(player)
     player:PlayExtraAnimation("MechDeath")
     player:SetMinDamageCooldown(60)
-    SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ)
+    SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ, .8, 0, false, 1)
+    --SFXManager():Play(MechUtil.SFX.WARNDING)
     player.ControlsEnabled = false
     if player:GetData().Mechasaac_UsingPowerCore then
         player:GetData().Mechasaac_UsingPowerCore = false
@@ -1653,6 +1674,11 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
             player:SetMinDamageCooldown(dmgCooldown)
 
+            --Activate Stored Immoral charges
+            if damageFlags & DamageFlag.DAMAGE_NO_PENALTIES ~=  DamageFlag.DAMAGE_NO_PENALTIES then
+                Character:TriggerStoredImmoralCharage(player)
+            end
+            
            --Die if hit 0 or lost curse otherwise do hit fx
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 if player:GetData().Mechasaac_UsingPowerCore then
@@ -2575,6 +2601,10 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
             if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Soul Pip" then
                 sbPipSprites[playerDataId][i]:Play("Soul Pip", true)
             end
+        elseif runData.sbContents[playerSaveId][i] == SOULPIP.IMMORAL then
+            if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Immoral Pip" then
+                sbPipSprites[playerDataId][i]:Play("Immoral Pip", true)
+            end
         elseif runData.sbContents[playerSaveId][i] == SOULPIP.BLACK then
             if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Black Pip" then
                 sbPipSprites[playerDataId][i]:Play("Black Pip", true)
@@ -2713,7 +2743,7 @@ function Character:AddBlackCharge(player, amount)
         local swapped = false
         local j = SBPIPLIMIT
         while j >= 1 and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL then
+            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL or runData.sbContents[playerSaveId][j] == SOULPIP.IMMORAL then
                 runData.sbContents[playerSaveId][j] = SOULPIP.BLACK
                 added = added + 1
                 swapped = true
@@ -2725,6 +2755,79 @@ function Character:AddBlackCharge(player, amount)
 end
 
 function Character:CanAddBlackCharge(player, amount)
+    if amount == nil then
+        amount = 1
+    end
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if amount == 0 then
+        return 0
+    end
+    local added = 0
+    for i = 1,amount do
+        local swapped = false
+        local j = 1
+        while j <= SBPIPLIMIT and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
+                added = added + 1
+                swapped = true
+            end
+            j = j + 1
+        end
+    end
+    local left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL or runData.sbContents[playerSaveId][j] == SOULPIP.IMMORAL then
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
+        end
+    end
+    return added == amount
+end
+
+function Character:AddImmoralCharge(player, amount)
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if amount == 0 then
+        return 0
+    end
+    local added = 0
+    for i = 1,amount do
+        local swapped = false
+        local j = 1
+        while j <= SBPIPLIMIT and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
+                runData.sbContents[playerSaveId][j] = SOULPIP.IMMORAL
+                added = added + 1
+                swapped = true
+            end
+            j = j + 1
+        end
+    end
+    local left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
+            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL then
+                runData.sbContents[playerSaveId][j] = SOULPIP.IMMORAL
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
+        end
+    end
+    return added
+end
+
+function Character:CanAddImmoralCharge(player, amount)
     if amount == nil then
         amount = 1
     end
@@ -2800,6 +2903,7 @@ function Character:HandleHeartPickup(pickup, collider, low)
         return nil
     end
 
+
     if pickup.SubType == HeartSubType.HEART_SOUL or pickup.SubType == HeartSubType.HEART_HALF_SOUL then
         if Character:CanAddSoulCharge(player) == false then
             return false   
@@ -2825,6 +2929,24 @@ function Character:HandleHeartPickup(pickup, collider, low)
     end
 
 end
+
+function Character:HandleImmoralHeartPickup(pickup, collider, low)
+    local player = collider:ToPlayer()
+    if not player then
+        return nil
+    end
+
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return nil
+    end
+
+    if Character:CanAddImmoralCharge(player) == false then
+        return false
+    end
+    return nil
+
+end
+
 
 function Character:LimitHealth(player)
     --Limit max amount of hearts based on MAX_HEALTH
@@ -2923,6 +3045,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
     local chargeMaxed = false
     local pipUsed = false
     local blackPipUsed = false
+    local immoralPipUsed = false
     while amountUsed < amount and index > 0 and chargeMaxed == false do
         --Activate pip effect
         if latestCharge == SOULPIP.NONE then
@@ -2931,6 +3054,16 @@ function Character:SpendSoulBatteryCharge(player, amount)
             local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) // 2, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
+                runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+                amountUsed = amountUsed + 1
+            else
+                chargeMaxed = true
+            end
+        elseif latestCharge == SOULPIP.IMMORAL then
+            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) // 2, ActiveSlot.SLOT_POCKET)
+            if added > 0 then
+                pipUsed = true
+                immoralPipUsed = true
                 runData.sbContents[playerSaveId][index] = SOULPIP.NONE
                 amountUsed = amountUsed + 1
             else
@@ -2954,13 +3087,20 @@ function Character:SpendSoulBatteryCharge(player, amount)
     --Effects that shouldn't trigger twice if multiple pips used at once
     if pipUsed then
         lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
-        SFXManager():Play(MechUtil.SFX.USEPIP)
         mechaCombatFrames[playerDataId] = 0
         lastChargePercentage[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
-        if not blackPipUsed then
+        if not blackPipUsed and not immoralPipUsed then
+            --Soul FX
             player:SetColor(Color(.5, .5, 1, 1), 30, -1, true, true)
+            SFXManager():Play(MechUtil.SFX.USEPIP)
+        elseif not blackPipUsed then
+            --Immoral FX
+            player:SetColor(Color(.5, .3, .5, 1), 30, -1, true, true)
+            SFXManager():Play(MechUtil.SFX.USEPIP, 1, 0, false, .8)
         else
+            --Black FX
             player:SetColor(Color(.1, .1, .1, 1), 30, -1, true, true)
+            SFXManager():Play(MechUtil.SFX.USEPIP, 1, 0, false, .8)
         end
         player:AddCacheFlags(CacheFlag.CACHE_SPEED)
         if player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) then
@@ -2972,6 +3112,59 @@ function Character:SpendSoulBatteryCharge(player, amount)
         player:UseActiveItem(CollectibleType.COLLECTIBLE_NECRONOMICON, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
     end
     return amountUsed
+end
+
+function Character:TriggerStoredImmoralCharage(player)
+    if not FiendFolio then
+        return
+    end
+
+    local amountToSummon = 0
+    --Get latest charge
+    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+        runData.sbContents = {}
+        runData.sbContents[playerSaveId] = {}
+    end
+    local latestCharge = SOULPIP.NONE
+    local counter = #runData.sbContents[playerSaveId]
+    local index = counter
+    while latestCharge == SOULPIP.NONE and counter > 0 do
+        latestCharge = runData.sbContents[playerSaveId][counter]
+        index = counter
+        counter = counter - 1
+    end
+
+    while latestCharge == SOULPIP.IMMORAL do
+        amountToSummon = amountToSummon + 1
+        runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+        index = index - 1
+        latestCharge = runData.sbContents[playerSaveId][index]  
+    end
+    --Summon minions
+    while amountToSummon > 0 do
+        local egg
+        
+        if amountToSummon >= 2 then
+            egg = Isaac.Spawn(5, FiendFolio.PICKUP.VARIANT.FIEND_MINION, 2, player.Position, Vector(math.random(-5, 5), math.random(-5, 5)), player):ToPickup()
+        else
+            egg = Isaac.Spawn(5, FiendFolio.PICKUP.VARIANT.FIEND_MINION, 3, player.Position, Vector(math.random(-5, 5), math.random(-5, 5)), player):ToPickup()
+            egg:GetData().hollowimmoral = true
+        end
+
+        egg:GetSprite():Play("Drop", true)
+        if math.random(2) == 1 then
+            egg:GetSprite().FlipX = true
+        end
+
+        egg.Parent = player
+        egg:Update()
+
+        amountToSummon = amountToSummon - 2
+    end
 end
 
 function Character:CanSpendSoulBatteryCharge(player)

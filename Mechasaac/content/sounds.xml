@@ -3,7 +3,10 @@
         <sample weight="1" path="discord_ping_sound_effect.wav" />
     </sound>
     <sound name="mech_warn_beep">
-        <sample weight="1" path="mechWarnBeep.wav" />
+        <sample weight="1" path="mechaWarnBeep3.wav" />
+    </sound>
+    <sound name="mech_warn_ding">
+        <sample weight="1" path="mechaDing.wav" />
     </sound>
     <sound name="mech_use_pip">
         <sample weight="1" path="mechUsePip.wav" />

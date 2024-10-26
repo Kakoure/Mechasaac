@@ -7,6 +7,11 @@ function FutureCompat:init()
         return
     end
 
+    FutureCompat:AddStevenDialogue()
+end
+
+
+function FutureCompat:AddStevenDialogue()
     TheFuture.ModdedCharacterDialogue["Mechasaac"] = {
         "hey lil guy",
         "nice suit you got there",
@@ -19,7 +24,6 @@ function FutureCompat:init()
         "why don't you come on in?"
     }
 end
-
 
 
 return FutureCompat

@@ -12,6 +12,13 @@ function PrePickupCollision:init(mod)
     mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.mainRubble, MechUtil.PickupVariants.MECHA_RUBBLE)
     mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.mainStratChest, MechUtil.PickupVariants.STRATAGEM_RESUPPLY_CHEST)
     mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.mainEATChest, MechUtil.PickupVariants.EAT_SUPPLY_CHEST)
+
+
+    --FiendFolio
+    if FiendFolio then
+        mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.mainImmoralHeart, FiendFolio.PICKUP.VARIANT.IMMORAL_HEART)
+        mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, PrePickupCollision.mainImmoralHeart, FiendFolio.PICKUP.VARIANT.HALF_IMMORAL_HEART)
+    end
 end
 
 
@@ -32,6 +39,13 @@ end
 
 function PrePickupCollision:mainHeart(pickup, collider, low)
     local retVal = Mechasaac:PrePickupCollisionHeart(pickup, collider, low)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function PrePickupCollision:mainImmoralHeart(pickup, collider, low)
+    local retVal = Mechasaac:PrePickupCollisionImmoralHeart(pickup, collider, low)
     if retVal ~= nil then
         return retVal
     end

@@ -2,6 +2,8 @@ local SaveManager = require("mechasaac_scripts.util.save_manager")
 
 local MechUtil = {}
 
+MechasaacMod.MechUtil = MechUtil
+
 --PersistentData--
 local persistentData = {
 
@@ -263,6 +265,7 @@ MechUtil.CustomMiniEdenHairCount = 40
 MechUtil.SFX = {
     DISCORDPING = Isaac.GetSoundIdByName("discord_ping"),
     WARNBEEP = Isaac.GetSoundIdByName("mech_warn_beep"),
+    WARNDING = Isaac.GetSoundIdByName("mech_warn_ding"),
     ARCADEBEEP = Isaac.GetSoundIdByName("mech_arcade_beep"),
     USEPIP = Isaac.GetSoundIdByName("mech_use_pip"),
     MINIJUMP = Isaac.GetSoundIdByName("mech_mini_jump"),
@@ -385,7 +388,7 @@ MechUtil.WhiteList.MISSILEMODULE = {
 
 MechUtil.BlackList.MISSILEMODULE = {}
 
---Should be metal/sharp things
+--Should be metal/sharp things or double-tap items
 MechUtil.WhiteList.HARPOONMODULE = {
     [CollectibleType.COLLECTIBLE_CAT_O_NINE_TAILS] = true,
     [CollectibleType.COLLECTIBLE_CUPIDS_ARROW] = true,
@@ -412,12 +415,18 @@ MechUtil.WhiteList.HARPOONMODULE = {
     [CollectibleType.COLLECTIBLE_SPIRIT_SWORD] = true,
     [CollectibleType.COLLECTIBLE_STAPLER] = true,
     [CollectibleType.COLLECTIBLE_TOOTH_AND_NAIL] = true,
+
+    --Double Tap
+    [CollectibleType.COLLECTIBLE_DIVINE_INTERVENTION] = true,
+    [CollectibleType.COLLECTIBLE_MARS] = true,
+    [MechUtil.Items.WARPCAP] = true,
 }
 
 MechUtil.BlackList.HARPOONMODULE = {}
 
 --Should be wealth/greed related items
 MechUtil.WhiteList.GREEDMODULE = {
+    [CollectibleType.COLLECTIBLE_BOX] = true,
     [CollectibleType.COLLECTIBLE_HUMBLEING_BUNDLE] = true,
     [CollectibleType.COLLECTIBLE_LUCKY_FOOT] = true,
     [CollectibleType.COLLECTIBLE_MIDAS_TOUCH] = true,
@@ -516,6 +525,9 @@ MechUtil.BlackList.LASERMODULE = {}
 MechUtil.WhiteList.DEFENSEMODULE = {
     [CollectibleType.COLLECTIBLE_BOZO] = true,
     [CollectibleType.COLLECTIBLE_CANCER] = true,
+
+    [CollectibleType.COLLECTIBLE_1UP] = true,
+    [CollectibleType.COLLECTIBLE_DEAD_CAT] = true,
 }
 
 MechUtil.BlackList.DEFENSEMODULE = {}
@@ -556,6 +568,70 @@ MechUtil.GuppyEyeOffsets = {
 --Utility Functions--
 MechUtil.Funcs = {}
 MechUtil.CallBackFuncs = {}
+
+function MechUtil.Funcs:ModuleWhitelistItem(moduleType, itemID)
+    if not itemID then
+        return
+    end
+
+    local selectedList = nil
+
+    if moduleType == MechUtil.Items.LASERMODULE then
+        selectedList = MechUtil.WhiteList.LASERMODULE
+    elseif moduleType == MechUtil.Items.DEFENSEMODULE then
+        selectedList = MechUtil.WhiteList.DEFENSEMODULE
+    elseif moduleType == MechUtil.Items.HARPOONMODULE then
+        selectedList = MechUtil.WhiteList.HARPOONMODULE
+    elseif moduleType == MechUtil.Items.MISSILEMODULE then
+        selectedList = MechUtil.WhiteList.MISSILEMODULE
+    elseif moduleType == MechUtil.Items.SELFDESTRUCTMODULE then
+        selectedList = MechUtil.WhiteList.SELFDESTRUCTMODULE
+    elseif moduleType == MechUtil.Items.DURABILITYMODULE then
+        selectedList = MechUtil.WhiteList.DURABILITYMODULE
+    elseif moduleType == MechUtil.Items.DRONEMODULE then
+        selectedList = MechUtil.WhiteList.DRONEMODULE
+    elseif moduleType == MechUtil.Items.GREEDMODULE then
+        selectedList = MechUtil.WhiteList.GREEDMODULE
+    elseif moduleType == "battery" then
+        selectedList = MechUtil.WhiteList.BATTERY
+    end
+
+    if selectedList then
+        selectedList[itemID] = true
+    end
+end
+
+function MechUtil.Funcs:ModuleBlacklistItem(moduleType, itemID)
+    if not itemID then
+        return
+    end
+
+    local selectedList = nil
+
+    if moduleType == MechUtil.Items.LASERMODULE then
+        selectedList = MechUtil.BlackList.LASERMODULE
+    elseif moduleType == MechUtil.Items.DEFENSEMODULE then
+        selectedList = MechUtil.BlackList.DEFENSEMODULE
+    elseif moduleType == MechUtil.Items.HARPOONMODULE then
+        selectedList = MechUtil.BlackList.HARPOONMODULE
+    elseif moduleType == MechUtil.Items.MISSILEMODULE then
+        selectedList = MechUtil.BlackList.MISSILEMODULE
+    elseif moduleType == MechUtil.Items.SELFDESTRUCTMODULE then
+        selectedList = MechUtil.BlackList.SELFDESTRUCTMODULE
+    elseif moduleType == MechUtil.Items.DURABILITYMODULE then
+        selectedList = MechUtil.BlackList.DURABILITYMODULE
+    elseif moduleType == MechUtil.Items.DRONEMODULE then
+        selectedList = MechUtil.BlackList.DRONEMODULE
+    elseif moduleType == MechUtil.Items.GREEDMODULE then
+        selectedList = MechUtil.BlackList.GREEDMODULE
+    elseif moduleType == "battery" then
+        selectedList = MechUtil.BlackList.BATTERY
+    end
+
+    if selectedList then
+        table.insert(selectedList, itemID, true)
+    end
+end
 
 function MechUtil.Funcs:GetRunSaveData(player)
     if not SaveManager.IsLoaded() then

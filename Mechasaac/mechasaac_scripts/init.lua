@@ -3,18 +3,20 @@ local MechCore = {}
 
 
 local LoadedScripts = {}
+local LoadedPriorityScripts = {}
 
 function MechCore:init()
     MechasaacMod = RegisterMod("Mechasaac", 1)
     SaveManager.Init(MechasaacMod)
     if not REPENTANCE then return end
     if not REPENTOGON then 
-        print("MECHASAAC: REPENTOGON not enabled! Not cancelling mod script loading...")
+        print("MECHASAAC: REPENTOGON not enabled! Cancelling mod script loading...")
         return
     end
 
 
     local CallbacksToLoad = {
+        "(chapi)pre_add_health",
         "(custom)post_call_mech",
         "(custom)post_mech_doubletap",
         "(custom)post_mech_harpoon",
@@ -89,18 +91,29 @@ function MechCore:init()
         "use_pill",
     }
 
-    local ScriptsToLoad = {
+    local PriorityScriptsToLoad = {
+        "mechasaac_scripts.compat.CHAPI",
+    }
+
+    local ScriptsToLoad = {     
         "mechasaac_scripts.compat.EID",
         "mechasaac_scripts.compat.TheFuture",
         "mechasaac_scripts.compat.UniqueProgressBarIcons",
+        "mechasaac_scripts.compat.FF",
+        "mechasaac_scripts.compat.Sheriff",
+        "mechasaac_scripts.compat.Epiphany",
     }
 
     --load required scripts--
+    for i = 1, #PriorityScriptsToLoad do
+        LoadedPriorityScripts[i] = require(PriorityScriptsToLoad[i])
+    end
+
     for i = 1, #ScriptsToLoad do
         LoadedScripts[i] = require(ScriptsToLoad[i])
     end
-    
-    MechCore:LoadCompat()
+
+    MechCore:LoadPriority()
 
     --load required callbacks--
     for i = 1, #CallbacksToLoad do
@@ -113,6 +126,12 @@ function MechCore:init()
    
 end
 
+function MechCore:LoadPriority()
+    for i = 1, #LoadedPriorityScripts do
+        local script = LoadedPriorityScripts[i]
+        script:init()
+    end
+end
 
 function MechCore:LoadCompat()
     for i = 1, #LoadedScripts do
