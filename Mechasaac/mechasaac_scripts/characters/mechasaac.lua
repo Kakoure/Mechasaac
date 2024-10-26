@@ -51,6 +51,7 @@ local DMGDRAINMULT = 2 --Mult for how much charge is lost on mech dmg
 local CHARGETOCALLMULT = 100 --How much timed core charge one charge pip is worth for mini
 local CHARGEDRAINRATE = 1 --Charge drain per frame as mecha
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
+local CHARGEGAINFRAMES = 2 --Number of frames between charge gain ticks
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
 local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt as mecha
 local COMBATFRAMESONDMG = 90 --How much taking dmg accelerates overheat gague
@@ -1792,7 +1793,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         end
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
         --Gain charge normally removed to add dealing dmg as alternative to stalling
-        if Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT then
+        if (Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT) and (Game():GetFrameCount() % CHARGEGAINFRAMES == 0) then
             player:AddActiveCharge(CHARGEGAINRATE, ActiveSlot.SLOT_POCKET, false, false, false)
         end        
     elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] and not (player:GetData().Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then

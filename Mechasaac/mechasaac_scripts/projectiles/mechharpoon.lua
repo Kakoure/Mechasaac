@@ -143,6 +143,13 @@ function Harpoon:HandleState(effect)
     local baseData = baseHarpoon:GetData()
     local player = Harpoon:GetPlayer(effect)
     if state == "flying" then
+        local harpoonDmg = nil
+        if effect:GetData().MechasaacHarpoonLvl >= 1 then
+           harpoonDmg = player.Damage * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3
+        else
+            harpoonDmg = (player.Damage / 2) * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3
+        end
+
         Harpoon:RotateTowardsDir(effect)
         --check for hit enemy
         local potentialTargets = Isaac.FindInRadius(effect.Position, 10, EntityPartition.ENEMY)
@@ -151,8 +158,12 @@ function Harpoon:HandleState(effect)
         for _, entity in ipairs(potentialTargets) do
             if entity:IsVulnerableEnemy() and not baseData.MechasaacHarpoonHitTable[GetPtrHash(entity)] then
                 if not closestLen or (entity.Position - effect.Position):LengthSquared() < closestLen then
-                    closestLen = (entity.Position - effect.Position):LengthSquared()
-                    hitTarget = entity
+                    if entity.HitPoints < harpoonDmg then
+                        entity:TakeDamage(harpoonDmg,  0, EntityRef(effect), 10)
+                    else
+                        closestLen = (entity.Position - effect.Position):LengthSquared()
+                        hitTarget = entity
+                    end
                 end
             end
         end
@@ -163,11 +174,11 @@ function Harpoon:HandleState(effect)
 
             if effect:GetData().MechasaacHarpoonLvl >= 1 then
                 hitTarget:AddKnockback(EntityRef(effect), effect.Velocity * .75, 5, false)
-                hitTarget:TakeDamage(player.Damage * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)
+                hitTarget:TakeDamage(harpoonDmg,  0, EntityRef(effect), 10)
             else
                 hitTarget:AddVelocity(effect.Velocity * .75)
                 hitTarget:AddKnockback(EntityRef(effect), effect.Velocity * .25, 5, false)
-                hitTarget:TakeDamage((player.Damage / 2) * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)
+                hitTarget:TakeDamage(harpoonDmg,  0, EntityRef(effect), 10)
             end
 
             

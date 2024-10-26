@@ -1,6 +1,6 @@
 local SaveManager = require("mechasaac_scripts.util.save_manager")
 local MechCore = {}
-
+local version = "1.0.0"
 
 local LoadedScripts = {}
 local LoadedPriorityScripts = {}
@@ -123,7 +123,12 @@ function MechCore:init()
     
 
     MechasaacMod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, MechCore.LoadCompat)
-   
+
+
+
+    local debugMessage = MechasaacMod.Name .. " v" .. version .. " loaded successfully\n"
+    Isaac.ConsoleOutput(debugMessage)
+    Isaac.DebugString(debugMessage)
 end
 
 function MechCore:LoadPriority()
