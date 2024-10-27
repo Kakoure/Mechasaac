@@ -49,7 +49,8 @@ local mechaCombatFrames = {} --Frames in active room as mecha
 local CHARGETOCOREMULT = 300 --How much timed core charge one charge pip is worth for mecha
 local DMGDRAINMULT = 2 --Mult for how much charge is lost on mech dmg
 local CHARGETOCALLMULT = 100 --How much timed core charge one charge pip is worth for mini
-local CHARGEDRAINRATE = 1 --Charge drain per frame as mecha
+local CHARGEDRAINRATE = 3 --Charge drain per frame as mecha
+local CHARGEDRAINFRAMES = 2 --Number of frames between charge gain ticks
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
 local CHARGEGAINFRAMES = 2 --Number of frames between charge gain ticks
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
@@ -69,7 +70,7 @@ local coreFirstPressed = {}
 local coreHoldPercentage = {}
 local RELEASETIMER = 10 --How short a press is to put core away
 local CHARGETIME = 20 --How long to hold to charge item
-local POSTTRANSFORMIFRAMES = 25 -- num iframes after transforming
+local POSTTRANSFORMIFRAMES = 35 -- num iframes after transforming
 local powerCoreChargeSprite = {}
 local powerCoreChargeSpriteLoaded = {}
 local autoCallMechReadyLastFrame = {}
@@ -1775,7 +1776,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
    end
 
-    if player:GetPlayerType() == MechUtil.Players.MECHA and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
+    if player:GetPlayerType() == MechUtil.Players.MECHA and (Game():GetFrameCount() % CHARGEDRAINFRAMES == 0) and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
         local overheat = Character:GetMechaOverheat(player, playerDataId)
         local chargePercentage = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
         --Drain charge normally
