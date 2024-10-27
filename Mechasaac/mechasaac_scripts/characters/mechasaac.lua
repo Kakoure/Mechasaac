@@ -44,8 +44,8 @@ local lastCoreOverheat = {}
 local mechaCombatFrames = {} --Frames in active room as mecha
 local CHARGETOCOREMULT = 300 --How much timed core charge one charge pip is worth for mecha
 local CHARGETOCALLMULT = 100 --How much timed core charge one charge pip is worth for mini
-local CHARGEDRAINRATE = 2 --Charge drain per frame as mecha
-local CHARGEDRAINFRAMES = 3 --Number of frames between charge drain ticks
+local CHARGEDRAINRATE = 1 --Charge drain per frame as mecha
+local CHARGEDRAINFRAMES = 1 --Number of frames between charge drain ticks
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
 local CHARGEGAINFRAMES = 2 --Number of frames between charge gain ticks
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
@@ -1563,8 +1563,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
     
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-        if (not mechaDied[playerDataId] and damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~=  DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE) then
-            
+        if (not mechaDied[playerDataId] and damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~= DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE and not(Game():GetRoom():GetType() == RoomType.ROOM_SACRIFICE  and damageFlags & DamageFlag.DAMAGE_SPIKES == DamageFlag.DAMAGE_SPIKES)) then
             local overheat = Character:GetMechaOverheat(player, playerDataId)
             local volume = 1
             local pitch = 1
@@ -1581,7 +1580,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
             --calculate charge drain
-            local chargeToAdd = -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) - Character:GetMechaOverheat(player, playerDataId))))
+            local chargeToAdd = -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) - overheat)))
             if Character:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
@@ -1605,7 +1604,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             if damageFlags & DamageFlag.DAMAGE_NO_PENALTIES ~=  DamageFlag.DAMAGE_NO_PENALTIES then
                 Character:TriggerStoredImmoralCharage(player)
             end
-            
+
            --Die if hit 0 or lost curse otherwise do hit fx
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 if player:GetData().Mechasaac_UsingPowerCore then
@@ -1613,16 +1612,8 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 end
                 player:PlayExtraAnimation("Hit")          
             else
-                --[[ Used to use pips before mech dying
-                if not Character:SpendSoulBatteryCharge(player) then
-                    Character:StartMechDeath(player)
-                end
-                ]]--
                 Character:StartMechDeath(player)
             end
-            
-
-           
 
             SFXManager():Play(SoundEffect.SOUND_BATTERYDISCHARGE, volume , 0, false, pitch)
             SFXManager():Play(SoundEffect.SOUND_POT_BREAK, .5)

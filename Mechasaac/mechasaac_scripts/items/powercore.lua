@@ -35,7 +35,7 @@ function Item:CoreDmgIntercept(entity, amount, damageFlags, source, countdownfra
     end
     
     if coreSlot ~= nil then
-        if (player:GetTotalActiveCharge(coreSlot) + CHARGEONHIT >= 0 and damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~=  DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE) then
+        if (player:GetTotalActiveCharge(coreSlot) + CHARGEONHIT >= 0 and damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~=  DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE and not(Game():GetRoom():GetType() == RoomType.ROOM_SACRIFICE  and damageFlags & DamageFlag.DAMAGE_SPIKES == DamageFlag.DAMAGE_SPIKES)) then
             
             local volume = 1
             local pitch = 1

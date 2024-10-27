@@ -3,7 +3,7 @@ local MechUtil = require("mechasaac_scripts.common")
 local mod = MechasaacMod
 
 local MechBirthrightDesc = {
-    [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: +40% duration, survives +4 dmg",
+    [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: +20s duration, survives +4 dmg",
     [MechUtil.Items.LASERMODULE] = "Lvl 4: 1/1 fire rate",
     [MechUtil.Items.MISSILEMODULE] = "Lvl 4: 25% chance, 10x damage",
     [MechUtil.Items.DRONEMODULE] = "Lvl 4: All previous effects enhanced",
@@ -43,7 +43,7 @@ function EIDCompat:init()
     EID:addBirthright(MechUtil.Players.MINISAAC, "One additional copy of each normal module can be held#One additional special module can be held#Spawns a pedestal rotating between all normal module types")
     --Collectibles(Modules)
     EID:addCollectible(MechUtil.Items.LASERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: Fire lasers at 1/5th fire rate#Lvl 1: 1/4th fire rate#Lvl 2: 1/3rd fire rate#Lvl 3: 1/2 fire rate")
-    EID:addCollectible(MechUtil.Items.DURABILITYMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: +10% mech duration, mech survives +1 additional point of damage#Lvl 2: +20% duration, survives +2 dmg#Lvl 3: +30% duration, survives +3 dmg")
+    EID:addCollectible(MechUtil.Items.DURABILITYMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: +5s mech duration, mech survives +1 additional point of damage#Lvl 2: +10s duration, survives +2 dmg#Lvl 3: +15s duration, survives +3 dmg")
     EID:addCollectible(MechUtil.Items.MISSILEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: 15% chance on hit to spawn missile with 3x damage#Lvl 2: 17.5% chance, 5x damage#Lvl 3: 20% chance, 7x damage")
     EID:addCollectible(MechUtil.Items.DRONEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Spawns a drone mimicking {{Collectible"..MechUtil.Items.LASERMODULE.."}}{{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} effects with reduced power#Lvl 2: Drone reveals adjacent secret rooms and tinted/crawlspace rocks, mimics {{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.SELFDESTRUCTMODULE.."}}#Lvl 3: Drone occasionally fires lasers intercepting projectiles")
     EID:addCollectible(MechUtil.Items.HARPOONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Double-tapping the fire key fires a harpoon dealing damage on impact and while stuck#Lvl 2: Double-tapping again pulls out the harpoon for bonus damage#Lvl 3: Pulling the harpoon out causes {{BleedingOut}} bleed")

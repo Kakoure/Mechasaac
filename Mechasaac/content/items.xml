@@ -9,11 +9,11 @@
     <passive id="7"     name="Greed Module"                 description="Greedier mecha" gfx="Greed Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <familiar id="8"    name="Drone Module"                 description="Mecha friend" gfx="Drone Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="9"     name="Self-Destruct Module"         description="Explosive exit" gfx="Self-Destruct Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <active id="10"     name="Power Core Mk I"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="11"     name="Power Core Mk II"             description="Charge = health" maxcharges = "1320" chargetype="normal" initcharge="1400" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="12"     name="Power Core Mk III"            description="Charge = health" maxcharges = "1440" chargetype="normal" initcharge="1600" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="13"     name="Power Core Mk IV"             description="Charge = health" maxcharges = "1560" chargetype="normal" initcharge="1800" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="14"     name="Power Core Mk V"              description="Charge = health" maxcharges = "1680" chargetype="normal" initcharge="2000" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="10"     name="Power Core Mk I"              description="Charge = health" maxcharges = "900" chargetype="normal" initcharge="900" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="11"     name="Power Core Mk II"             description="Charge = health" maxcharges = "1050" chargetype="normal" initcharge="1050" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="12"     name="Power Core Mk III"            description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="13"     name="Power Core Mk IV"             description="Charge = health" maxcharges = "1350" chargetype="normal" initcharge="1350" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="14"     name="Power Core Mk V"              description="Charge = health" maxcharges = "1500" chargetype="normal" initcharge="1500" gfx="power_core.png" hidden="true" tags="quest"/>
     <passive id="15"    name="Pain Module"                  description="Synthetic suffering" gfx="Pain Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="16"    name="Angelic Module"               description="Holy lasers" gfx="Angelic Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="17"    name="Demonic Module"               description="Unholy lasers" gfx="Demonic Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
