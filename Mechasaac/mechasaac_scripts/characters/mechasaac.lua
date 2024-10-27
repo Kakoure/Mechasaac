@@ -822,7 +822,10 @@ function Character:TriggerMechLanding(player)
         for _, v in pairs(nearbyEnemies) do
             local dirFromPlayer = v.Position - player.Position
             local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
-            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
+            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, false)
+            if dirFromPlayer:Length() < 40 and v:IsVulnerableEnemy() then
+                v:TakeDamage(10, DamageFlag.DAMAGE_IGNORE_ARMOR ,EntityRef(player), 10)
+            end
         end
         --[[
         for _, v in pairs(nearbyProjectiles) do
@@ -959,12 +962,14 @@ function Character:TriggerSelfDestruct(player, expPosition, damageSource)
     local selfDestructLevel = Character:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE)
     if selfDestructLevel <= 0 then
         Game():BombExplosionEffects(expPosition, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-    elseif selfDestructLevel <= 2 then
+    elseif selfDestructLevel == 1 then
         Game():BombExplosionEffects(expPosition, 100, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+    elseif selfDestructLevel == 2 then
+        Game():BombExplosionEffects(expPosition, 150, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     elseif selfDestructLevel == 3 then
-        Game():BombExplosionEffects(expPosition, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+        Game():BombExplosionEffects(expPosition, 200, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     elseif selfDestructLevel >= 4 then
-        Game():BombExplosionEffects(expPosition, 150, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+        Game():BombExplosionEffects(expPosition, 200, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
         Game():GetRoom():MamaMegaExplosion(expPosition)
     end
     Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
