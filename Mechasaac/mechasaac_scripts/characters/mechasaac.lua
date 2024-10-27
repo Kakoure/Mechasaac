@@ -47,10 +47,9 @@ local lastCoreCharge = {} --Amount of charge last time it was checked
 local lastCoreOverheat = {}
 local mechaCombatFrames = {} --Frames in active room as mecha
 local CHARGETOCOREMULT = 300 --How much timed core charge one charge pip is worth for mecha
-local DMGDRAINMULT = 2 --Mult for how much charge is lost on mech dmg
 local CHARGETOCALLMULT = 100 --How much timed core charge one charge pip is worth for mini
-local CHARGEDRAINRATE = 3 --Charge drain per frame as mecha
-local CHARGEDRAINFRAMES = 2 --Number of frames between charge gain ticks
+local CHARGEDRAINRATE = 2 --Charge drain per frame as mecha
+local CHARGEDRAINFRAMES = 3 --Number of frames between charge drain ticks
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
 local CHARGEGAINFRAMES = 2 --Number of frames between charge gain ticks
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
@@ -1643,20 +1642,20 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             local overheat = Character:GetMechaOverheat(player, playerDataId)
             local volume = 1
             local pitch = 1
-            local dmgCooldown = 30
+            local dmgCooldown = 45
 
             --Show charge drain icons
             if amount >= 2 then
                 volume = 1.5
                 pitch = .5
-                dmgCooldown = 60
+                dmgCooldown = 90
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X + 5, player.Position.Y - 75), Vector.Zero, player)
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X - 5, player.Position.Y - 75), Vector.Zero, player)
             else
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
             --calculate charge drain
-            local chargeToAdd = ((-amount * CHARGETOCOREMULT * CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD * CHARGETOCOREMULT)) * DMGDRAINMULT
+            local chargeToAdd = -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) - Character:GetMechaOverheat(player, playerDataId))))
             if Character:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
@@ -1672,7 +1671,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 player:ResetDamageCooldown()
             end
             --Do the charge drain, set last core charge as this is internal charge change
-            player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
+            player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
             lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
             player:SetMinDamageCooldown(dmgCooldown)
 
@@ -1762,8 +1761,8 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
          if math.abs(chargeDiff) > 12 then
             chargeDiff = chargeDiff // CHARGETOCOREMULT
          end
-         local chargeToAdd = (chargeDiff * CHARGETOCOREMULT * CHARGEDRAINRATE) - chargeDiff
-         player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
+         local chargeToAdd = (chargeDiff * CHARGETOCOREMULT * CHARGEDRAINRATE / CHARGEDRAINFRAMES) - chargeDiff
+         player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
 
     end
     if player:GetPlayerType() == MechUtil.Players.MINISAAC then
@@ -1773,14 +1772,14 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
             chargeDiff = chargeDiff // CHARGETOCOREMULT
         end
         local chargeToAdd = (chargeDiff * CHARGETOCALLMULT) - chargeDiff
-        player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, true, false, true)
+        player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
    end
 
     if player:GetPlayerType() == MechUtil.Players.MECHA and (Game():GetFrameCount() % CHARGEDRAINFRAMES == 0) and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
         local overheat = Character:GetMechaOverheat(player, playerDataId)
         local chargePercentage = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
         --Drain charge normally
-        player:AddActiveCharge(-(CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD), ActiveSlot.SLOT_POCKET, false, false, false)
+        player:AddActiveCharge(math.floor(-(CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD)), ActiveSlot.SLOT_POCKET, false, false, false)
         mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] + 1
         if lastCoreOverheat[playerDataId] ~= overheat then
             player:AddCacheFlags(CacheFlag.CACHE_DAMAGE)
@@ -1918,7 +1917,7 @@ function Character:AddChargeVamp(entity, amount, damageFlags, source, countdownf
     if player:GetPlayerType() == MechUtil.Players.MINISAAC then
         chargeToAdd = math.ceil(Character:GetChargeVampMult() * CHARGEDMGGAINRATEMINI * dmgDone * voltCollMult)
     end
-    player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET, false, false, false)
+    player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, false, false, false)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
 

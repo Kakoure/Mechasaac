@@ -427,6 +427,7 @@ MechUtil.BlackList.HARPOONMODULE = {}
 --Should be wealth/greed related items
 MechUtil.WhiteList.GREEDMODULE = {
     [CollectibleType.COLLECTIBLE_BOX] = true,
+    [CollectibleType.COLLECTIBLE_MOMS_COIN_PURSE] = true,
     [CollectibleType.COLLECTIBLE_HUMBLEING_BUNDLE] = true,
     [CollectibleType.COLLECTIBLE_LUCKY_FOOT] = true,
     [CollectibleType.COLLECTIBLE_MIDAS_TOUCH] = true,
