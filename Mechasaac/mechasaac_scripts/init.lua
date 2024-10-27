@@ -57,6 +57,7 @@ function MechCore:init()
         "post_player_init",
         "post_pickup_selection",
         "post_player_render",
+        "post_player_revive",
         "post_player_update",
         "post_player_use_bomb",
         "post_playerhud_render_hearts",
