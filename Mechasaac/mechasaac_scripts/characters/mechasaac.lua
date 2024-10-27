@@ -210,9 +210,13 @@ function Character:PostFireTechLaser(Laser)
 
 end
 
-function Character:PostGameStarted(isContinued) 
+function Character:PostGameStarted(isContinued)
     Character:InitRNG()
-    Character:GenerateErrorModuleTables(false) 
+    Character:GenerateErrorModuleTables(false)
+
+    if not isContinued then
+        Character:GiveStartingSoulBatteryCharge()
+    end
 end
 
 function Character:PostLaserCollision(laser, collider)
@@ -223,7 +227,7 @@ function Character:PostNewRoom()
     Character:ResetActiveHarpoons()
     Character:ReturnPowerCoreOnNewRoom()
     Character:ForceSpawnMecha()
-    Character:GenerateErrorModuleTables(true) 
+    Character:GenerateErrorModuleTables(true)
 end
 
 function Character:PostNPCDeath(npc)
@@ -506,6 +510,17 @@ function Character:ResetActiveHarpoons()
     
 end
 
+function Character:GiveStartingSoulBatteryCharge()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+            Character:AddSoulCharge(player, 2)
+        end
+        
+    end
+end
+
 function Character:InitLocals(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     mechaUnstableFired[playerDataId] = nil
@@ -672,6 +687,10 @@ function Character:HandleFormSwap(player, playerDataId)
             player:SetPocketActiveItem(MechUtil.Items.CALLMECH, ActiveSlot.SLOT_POCKET, true)
             lastCoreCharge[playerDataId] = 0
             transformCharge[playerDataId] = 0
+            if player:HasCollectible(CollectibleType.COLLECTIBLE_9_VOLT) then
+                Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 1, Vector(player.Position.X, player.Position.Y - 50), Vector.Zero, player)
+                player:AddActiveCharge(1, ActiveSlot.SLOT_POCKET, true, false, true)
+            end
         end   
        
     end
@@ -2484,12 +2503,25 @@ function Character:RenderNormalBattery(offset, heartSprite, position, unknown, p
     nbOverChargeSprite[playerDataId]:Update()
 end
 
+function Character:InitSoulBattery(player)
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
+
+    if not runData.sbContents then
+        runData.sbContents = {}
+
+        for i=1,SBPIPLIMIT do
+            if not runData.sbContents[i] then
+                runData.sbContents[i] = SOULPIP.NONE
+            end
+        end
+    end
+end
+
 function Character:RenderSoulBattery(offset, heartSprite, position, unknown, player, pIndex)
     if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
         return nil
     end
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     if not SaveManager.IsLoaded() then
         return nil
     end
@@ -2506,39 +2538,34 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
         end
     end
     --Set correct animations
-    if not runData.sbContents then
-        runData.sbContents = {}
-    end
-    if not runData.sbContents[playerSaveId] then
-        runData.sbContents[playerSaveId] = {}
-    end
+    Character:InitSoulBattery(player)
 
     for i=1,SBPIPLIMIT do
-        if not runData.sbContents[playerSaveId][i] then
-            runData.sbContents[playerSaveId][i] = SOULPIP.NONE
+        if not runData.sbContents[i] then
+            runData.sbContents[i] = SOULPIP.NONE
             sbPipSprites[playerDataId][i]:Play("Hidden", true)
-        elseif runData.sbContents[playerSaveId][i] == SOULPIP.NONE then
+        elseif runData.sbContents[i] == SOULPIP.NONE then
             if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Hidden" then
                 sbPipSprites[playerDataId][i]:Play("Hidden", true)
             end
-        elseif runData.sbContents[playerSaveId][i] == SOULPIP.SOUL then
+        elseif runData.sbContents[i] == SOULPIP.SOUL then
             if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Soul Pip" then
                 sbPipSprites[playerDataId][i]:Play("Soul Pip", true)
             end
-        elseif runData.sbContents[playerSaveId][i] == SOULPIP.IMMORAL then
+        elseif runData.sbContents[i] == SOULPIP.IMMORAL then
             if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Immoral Pip" then
                 sbPipSprites[playerDataId][i]:Play("Immoral Pip", true)
             end
-        elseif runData.sbContents[playerSaveId][i] == SOULPIP.BLACK then
+        elseif runData.sbContents[i] == SOULPIP.BLACK then
             if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Black Pip" then
                 sbPipSprites[playerDataId][i]:Play("Black Pip", true)
             end
         end
     end
 
-    if sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOn" and runData.sbContents[playerSaveId][1] == SOULPIP.NONE then
+    if sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOn" and runData.sbContents[1] == SOULPIP.NONE then
         sbContainerSprite[playerDataId]:Play("ContainerOff", true)
-    elseif sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOff" and runData.sbContents[playerSaveId][1] ~= SOULPIP.NONE then
+    elseif sbContainerSprite[playerDataId]:GetAnimation() == "ContainerOff" and runData.sbContents[1] ~= SOULPIP.NONE then
         sbContainerSprite[playerDataId]:Play("ContainerOn", true)
     elseif sbContainerSprite[playerDataId]:IsFinished("NoChargeShake") then
         sbContainerSprite[playerDataId]:Play("ContainerOff", true)
@@ -2595,19 +2622,20 @@ end
 
 function Character:AddSoulCharge(player, amount)
     local runData = MechUtil.Funcs:GetRunSaveData(player)
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-    
+
     if amount == 0 then
         return 0
     end
+    
+    Character:InitSoulBattery(player)
+
     local added = 0
     for i = 1,amount do
         local swapped = false
         local j = 1
         while j <= SBPIPLIMIT and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
-                runData.sbContents[playerSaveId][j] = SOULPIP.SOUL
+            if runData.sbContents[j] == SOULPIP.NONE then
+                runData.sbContents[j] = SOULPIP.SOUL
                 added = added + 1
                 swapped = true
             end
@@ -2622,8 +2650,6 @@ function Character:CanAddSoulCharge(player, amount)
         amount = 1
     end
     local runData = MechUtil.Funcs:GetRunSaveData(player)
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
         return 0
     end
@@ -2632,7 +2658,7 @@ function Character:CanAddSoulCharge(player, amount)
         local swapped = false
         local j = 1
         while j <= SBPIPLIMIT and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
+            if runData.sbContents[j] == SOULPIP.NONE then
                 added = added + 1
                 swapped = true
             end
@@ -2644,8 +2670,6 @@ end
 
 function Character:AddBlackCharge(player, amount)
     local runData = MechUtil.Funcs:GetRunSaveData(player)
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
         return 0
     end
@@ -2654,8 +2678,8 @@ function Character:AddBlackCharge(player, amount)
         local swapped = false
         local j = 1
         while j <= SBPIPLIMIT and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
-                runData.sbContents[playerSaveId][j] = SOULPIP.BLACK
+            if runData.sbContents[j] == SOULPIP.NONE then
+                runData.sbContents[j] = SOULPIP.BLACK
                 added = added + 1
                 swapped = true
             end
@@ -2667,8 +2691,8 @@ function Character:AddBlackCharge(player, amount)
         local swapped = false
         local j = SBPIPLIMIT
         while j >= 1 and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL or runData.sbContents[playerSaveId][j] == SOULPIP.IMMORAL then
-                runData.sbContents[playerSaveId][j] = SOULPIP.BLACK
+            if runData.sbContents[j] == SOULPIP.SOUL or runData.sbContents[j] == SOULPIP.IMMORAL then
+                runData.sbContents[j] = SOULPIP.BLACK
                 added = added + 1
                 swapped = true
             end
@@ -2683,8 +2707,6 @@ function Character:CanAddBlackCharge(player, amount)
         amount = 1
     end
     local runData = MechUtil.Funcs:GetRunSaveData(player)
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
         return 0
     end
@@ -2693,7 +2715,7 @@ function Character:CanAddBlackCharge(player, amount)
         local swapped = false
         local j = 1
         while j <= SBPIPLIMIT and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
+            if runData.sbContents[j] == SOULPIP.NONE then
                 added = added + 1
                 swapped = true
             end
@@ -2705,7 +2727,7 @@ function Character:CanAddBlackCharge(player, amount)
         local swapped = false
         local j = SBPIPLIMIT
         while j >= 1 and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL or runData.sbContents[playerSaveId][j] == SOULPIP.IMMORAL then
+            if runData.sbContents[j] == SOULPIP.SOUL or runData.sbContents[j] == SOULPIP.IMMORAL then
                 added = added + 1
                 swapped = true
             end
@@ -2717,8 +2739,6 @@ end
 
 function Character:AddImmoralCharge(player, amount)
     local runData = MechUtil.Funcs:GetRunSaveData(player)
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
         return 0
     end
@@ -2727,8 +2747,8 @@ function Character:AddImmoralCharge(player, amount)
         local swapped = false
         local j = 1
         while j <= SBPIPLIMIT and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
-                runData.sbContents[playerSaveId][j] = SOULPIP.IMMORAL
+            if runData.sbContents[j] == SOULPIP.NONE then
+                runData.sbContents[j] = SOULPIP.IMMORAL
                 added = added + 1
                 swapped = true
             end
@@ -2740,8 +2760,8 @@ function Character:AddImmoralCharge(player, amount)
         local swapped = false
         local j = SBPIPLIMIT
         while j >= 1 and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL then
-                runData.sbContents[playerSaveId][j] = SOULPIP.IMMORAL
+            if runData.sbContents[j] == SOULPIP.SOUL then
+                runData.sbContents[j] = SOULPIP.IMMORAL
                 added = added + 1
                 swapped = true
             end
@@ -2756,8 +2776,6 @@ function Character:CanAddImmoralCharge(player, amount)
         amount = 1
     end
     local runData = MechUtil.Funcs:GetRunSaveData(player)
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     if amount == 0 then
         return 0
     end
@@ -2766,7 +2784,7 @@ function Character:CanAddImmoralCharge(player, amount)
         local swapped = false
         local j = 1
         while j <= SBPIPLIMIT and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.NONE then
+            if runData.sbContents[j] == SOULPIP.NONE then
                 added = added + 1
                 swapped = true
             end
@@ -2778,7 +2796,7 @@ function Character:CanAddImmoralCharge(player, amount)
         local swapped = false
         local j = SBPIPLIMIT
         while j >= 1 and not swapped do
-            if runData.sbContents[playerSaveId][j] == SOULPIP.SOUL then
+            if runData.sbContents[j] == SOULPIP.SOUL then
                 added = added + 1
                 swapped = true
             end
@@ -2949,19 +2967,18 @@ function Character:SpendSoulBatteryCharge(player, amount)
         amount = 1
     end
     --Get latest charge
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     local runData = SaveManager.GetRunSave(player)
     if not runData then
         runData = {}
         runData.sbContents = {}
-        runData.sbContents[playerSaveId] = {}
+        runData.sbContents = {}
     end
     local latestCharge = SOULPIP.NONE
-    local counter = #runData.sbContents[playerSaveId]
+    local counter = #runData.sbContents
     local index = counter
     while latestCharge == SOULPIP.NONE and counter > 0 do
-        latestCharge = runData.sbContents[playerSaveId][counter]
+        latestCharge = runData.sbContents[counter]
         index = counter
         counter = counter - 1
     end
@@ -2978,7 +2995,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
             local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) // 2, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
-                runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+                runData.sbContents[index] = SOULPIP.NONE
                 amountUsed = amountUsed + 1
             else
                 chargeMaxed = true
@@ -2988,7 +3005,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
             if added > 0 then
                 pipUsed = true
                 immoralPipUsed = true
-                runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+                runData.sbContents[index] = SOULPIP.NONE
                 amountUsed = amountUsed + 1
             else
                 chargeMaxed = true
@@ -2998,14 +3015,14 @@ function Character:SpendSoulBatteryCharge(player, amount)
             if added > 0 then
                 pipUsed = true
                 blackPipUsed = true
-                runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+                runData.sbContents[index] = SOULPIP.NONE
                 amountUsed = amountUsed + 1
             else
                 chargeMaxed = true
             end
         end
         index = index - 1
-        latestCharge = runData.sbContents[playerSaveId][index]
+        latestCharge = runData.sbContents[index]
         
     end
     --Effects that shouldn't trigger twice if multiple pips used at once
@@ -3045,28 +3062,25 @@ function Character:TriggerStoredImmoralCharage(player)
 
     local amountToSummon = 0
     --Get latest charge
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     local runData = SaveManager.GetRunSave(player)
     if not runData then
         runData = {}
         runData.sbContents = {}
-        runData.sbContents[playerSaveId] = {}
     end
     local latestCharge = SOULPIP.NONE
-    local counter = #runData.sbContents[playerSaveId]
+    local counter = #runData.sbContents
     local index = counter
     while latestCharge == SOULPIP.NONE and counter > 0 do
-        latestCharge = runData.sbContents[playerSaveId][counter]
+        latestCharge = runData.sbContents[counter]
         index = counter
         counter = counter - 1
     end
 
     while latestCharge == SOULPIP.IMMORAL do
         amountToSummon = amountToSummon + 1
-        runData.sbContents[playerSaveId][index] = SOULPIP.NONE
+        runData.sbContents[index] = SOULPIP.NONE
         index = index - 1
-        latestCharge = runData.sbContents[playerSaveId][index]  
+        latestCharge = runData.sbContents[index]  
     end
     --Summon minions
     while amountToSummon > 0 do
@@ -3092,18 +3106,16 @@ function Character:TriggerStoredImmoralCharage(player)
 end
 
 function Character:CanSpendSoulBatteryCharge(player)
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     local runData = SaveManager.GetRunSave(player)
     if not runData then
         runData = {}
         runData.sbContents = {}
-        runData.sbContents[playerSaveId] = {}
     end
     local latestCharge = SOULPIP.NONE
-    local counter = #runData.sbContents[playerSaveId]
+    local counter = #runData.sbContents
     while latestCharge == SOULPIP.NONE and counter > 0 do
-        latestCharge = runData.sbContents[playerSaveId][counter]
+        latestCharge = runData.sbContents[counter]
         counter = counter - 1
     end
     --Activate pip effect
@@ -3115,16 +3127,14 @@ function Character:CanSpendSoulBatteryCharge(player)
 end
 
 function Character:GetSoulBatteryPips(player)
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local runData = SaveManager.GetRunSave(player)
     if not runData then
         runData = {}
         runData.sbContents = {}
-        runData.sbContents[playerSaveId] = {}
     end
     local counter = 0
     for i=1,SBPIPLIMIT do
-        if runData.sbContents[playerSaveId][i] ~= SOULPIP.NONE then
+        if runData.sbContents[i] ~= SOULPIP.NONE then
             counter = counter + 1
         end
     end
@@ -3135,18 +3145,16 @@ function Character:RemoveSoulBatteryPips(player, amount)
     if amount == nil then
         amount = 1
     end
-    local playerSaveId = SaveManager.Utility.GetPlayerIndex(player)
     local runData = SaveManager.GetRunSave(player)
     if not runData then
         runData = {}
         runData.sbContents = {}
-        runData.sbContents[playerSaveId] = {}
     end
     local counter = 0
     for i=SBPIPLIMIT,1,-1 do
-        if counter < amount and runData.sbContents[playerSaveId][i] ~= SOULPIP.NONE then
+        if counter < amount and runData.sbContents[i] ~= SOULPIP.NONE then
             counter = counter + 1
-            runData.sbContents[playerSaveId][i] = SOULPIP.NONE
+            runData.sbContents[i] = SOULPIP.NONE
         end
     end
     return counter

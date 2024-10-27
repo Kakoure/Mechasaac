@@ -1,6 +1,6 @@
 local EIDCompat = {}
 local MechUtil = require("mechasaac_scripts.common")
-local mod = MechasaacMod
+local mod = Mechasaac
 
 local MechBirthrightDesc = {
     [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: +20s duration, survives +4 dmg",

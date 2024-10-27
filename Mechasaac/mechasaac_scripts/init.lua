@@ -6,8 +6,8 @@ local LoadedScripts = {}
 local LoadedPriorityScripts = {}
 
 function MechCore:init()
-    MechasaacMod = RegisterMod("Mechasaac", 1)
-    SaveManager.Init(MechasaacMod)
+    Mechasaac = RegisterMod("Mechasaac", 1)
+    SaveManager.Init(Mechasaac)
     if not REPENTANCE then return end
     if not REPENTOGON then 
         print("MECHASAAC: REPENTOGON not enabled! Cancelling mod script loading...")
@@ -94,6 +94,7 @@ function MechCore:init()
 
     local PriorityScriptsToLoad = {
         "mechasaac_scripts.compat.CHAPI",
+        "mechasaac_scripts.misc.imgui",
     }
 
     local ScriptsToLoad = {     
@@ -119,15 +120,15 @@ function MechCore:init()
     --load required callbacks--
     for i = 1, #CallbacksToLoad do
         local callback = require("mechasaac_scripts.callbacks." .. CallbacksToLoad[i])
-        callback:init(MechasaacMod)
+        callback:init(Mechasaac)
     end
     
 
-    MechasaacMod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, MechCore.LoadCompat)
+    Mechasaac:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, MechCore.LoadCompat)
 
 
 
-    local debugMessage = MechasaacMod.Name .. " v" .. version .. " loaded successfully\n"
+    local debugMessage = Mechasaac.Name .. " v" .. version .. " loaded successfully\n"
     Isaac.ConsoleOutput(debugMessage)
     Isaac.DebugString(debugMessage)
 end

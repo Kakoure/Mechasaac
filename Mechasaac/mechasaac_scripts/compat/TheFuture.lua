@@ -1,6 +1,6 @@
 local FutureCompat = {}
 local MechUtil = require("mechasaac_scripts.common")
-local mod = MechasaacMod
+local mod = Mechasaac
 
 function FutureCompat:init()
     if not TheFuture then

@@ -1,6 +1,6 @@
 local EpiphanyCompat = {}
 local MechUtil = require("mechasaac_scripts.common")
-local mod = MechasaacMod
+local mod = Mechasaac
 
 function EpiphanyCompat:init()
     if not Epiphany then

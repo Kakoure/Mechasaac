@@ -1,6 +1,6 @@
 local SheriffCompat = {}
 local MechUtil = require("mechasaac_scripts.common")
-local mod = MechasaacMod
+local mod = Mechasaac
 
 function SheriffCompat:init()
     if not Sheriff then

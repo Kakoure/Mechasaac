@@ -2,7 +2,7 @@ local SaveManager = require("mechasaac_scripts.util.save_manager")
 
 local MechUtil = {}
 
-MechasaacMod.MechUtil = MechUtil
+Mechasaac.MechUtil = MechUtil
 
 --PersistentData--
 local persistentData = {

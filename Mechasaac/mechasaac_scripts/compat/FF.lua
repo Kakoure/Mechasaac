@@ -1,6 +1,6 @@
 local FFCompat = {}
 local MechUtil = require("mechasaac_scripts.common")
-local mod = MechasaacMod
+local mod = Mechasaac
 
 function FFCompat:init()
     if not FiendFolio then
@@ -9,6 +9,7 @@ function FFCompat:init()
 
     FFCompat:AddModuleTransforms()
     FFCompat:AddFuzzyRefs()
+    FFCompat:AddStackableItems()
 end
 
 
@@ -84,11 +85,22 @@ function FFCompat:AddFuzzyRefs()
         table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.CHARACTERSHEET,            Reference = "Dungeons and Dragons"})
         table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.MEDICALDRONE,              Reference = "Limbus Company", Partial = true})
         table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.OLDDATA,                   Reference = "Inscryption"})
+        table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.CLIMATECHANGE,             Reference = "Science"})
     end
 
     if FiendFolio.ReferenceItems.Actives then
         table.insert(FiendFolio.ReferenceItems.Actives, {ID = MechUtil.Items.STRATAGEMSPHERE,           Reference = "HELLDIVERS"})
     end
+end
+
+function FFCompat:AddStackableItems()
+    FiendFolio:AddStackableItems({
+        MechUtil.Items.ATGMISSILES,
+        MechUtil.Items.CHARACTERSHEET,
+        MechUtil.Items.MEDICALDRONE,
+        MechUtil.Items.MEDIAPLAYER,
+    })
+
 end
 
 
