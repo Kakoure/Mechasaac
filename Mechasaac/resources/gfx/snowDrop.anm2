@@ -1,5 +1,5 @@
 <AnimatedActor>
-	<Info CreatedBy="robot" CreatedOn="9/1/2024 1:16:11 PM" Version="38" Fps="30"/>
+	<Info CreatedBy="robot" CreatedOn="10/27/2024 3:28:16 PM" Version="39" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="effects\Snowdrop.png" Id="0"/>

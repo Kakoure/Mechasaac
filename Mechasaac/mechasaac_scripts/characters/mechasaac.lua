@@ -4,7 +4,6 @@ local SaveManager = require("mechasaac_scripts.util.save_manager")
 local Character = {}
 --####Local Variables###--
 --Config stuff--
-local JUMPWALLSENABLED = false
 
 --Custom coop ghost--
 local localGhostSpritesheetChanged = {}
@@ -42,12 +41,12 @@ local coreCharged = {}
 local lastCoreCharge = {} --Amount of charge last time it was checked
 local lastCoreOverheat = {}
 local mechaCombatFrames = {} --Frames in active room as mecha
-local CHARGETOCOREMULT = 300 --How much timed core charge one charge pip is worth for mecha
-local CHARGETOCALLMULT = 100 --How much timed core charge one charge pip is worth for mini
+local CHARGETOCOREMULT = 200 --How much timed core charge one charge pip is worth for mecha
+local CHARGETOCALLMULT = 200 --How much timed core charge one charge pip is worth for mini
 local CHARGEDRAINRATE = 1 --Charge drain per frame as mecha
 local CHARGEDRAINFRAMES = 1 --Number of frames between charge drain ticks
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
-local CHARGEGAINFRAMES = 2 --Number of frames between charge gain ticks
+local CHARGEGAINFRAMES = 1 --Number of frames between charge gain ticks
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
 local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt as mecha
 local COMBATFRAMESONDMG = 90 --How much taking dmg accelerates overheat gague
@@ -65,7 +64,7 @@ local coreFirstPressed = {}
 local coreHoldPercentage = {}
 local RELEASETIMER = 10 --How short a press is to put core away
 local CHARGETIME = 20 --How long to hold to charge item
-local POSTTRANSFORMIFRAMES = 35 -- num iframes after transforming
+local POSTTRANSFORMIFRAMES = 60 -- num iframes after transforming
 local powerCoreChargeSprite = {}
 local powerCoreChargeSpriteLoaded = {}
 local autoCallMechReadyLastFrame = {}
@@ -782,18 +781,12 @@ function Character:HandleAnimationEvents(player, playerDataId)
              --Check if land on pit
             local room = Game():GetRoom()
             local gridcoll = room:GetGridCollisionAtPos(player.Position)
-            if JUMPWALLSENABLED and gridcoll == GridCollisionClass.COLLISION_PIT and not player.CanFly then
-                player:ResetDamageCooldown()
-                player:AnimatePitfallIn()
-                player.Velocity = Vector.Zero
-            else
-                if not player.CanFly and not (gridcoll >= 2 and gridcoll <= 4) then
-                    player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
-                end
-                SFXManager():Play(MechUtil.SFX.MINILAND, 2)
-                player:ResetDamageCooldown()
-                player:SetMinDamageCooldown(POSTTRANSFORMIFRAMES)
+            if not player.CanFly and not (gridcoll >= 2 and gridcoll <= 4) then
+                player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
             end
+            SFXManager():Play(MechUtil.SFX.MINILAND, 2)
+            player:ResetDamageCooldown()
+            player:SetMinDamageCooldown(POSTTRANSFORMIFRAMES)
         end
         
         --failsafe for bulb shenanegains 
@@ -811,57 +804,51 @@ function Character:TriggerMechLanding(player)
     --Check if land on pit
     local room = Game():GetRoom()
     local gridcoll = room:GetGridCollisionAtPos(player.Position)
-    if JUMPWALLSENABLED and gridcoll == GridCollisionClass.COLLISION_PIT and not player.CanFly then
-        player:ResetDamageCooldown()
-        player:AnimatePitfallIn()
-        player.Velocity = Vector.Zero
-    else
-        if not player.CanFly and not (gridcoll >= 2 and gridcoll <= 4) then
-            player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
-        end
-        --shockwaves for fat mechs    
-        if player:CanCrushRocks() then
-            SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
-            player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
-            SFXManager():Stop(SoundEffect.SOUND_FART)
-        else
-            SFXManager():Play(SoundEffect.SOUND_FORESTBOSS_STOMPS)
-            --Pushback nearby enemies and projectiles
-            local nearbyEnemies = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.ENEMY)
-            local nearbyProjectiles = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.BULLET)
-            local nearbyPickups = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.PICKUP)
-
-            for _, v in pairs(nearbyEnemies) do
-                local dirFromPlayer = v.Position - player.Position
-                local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
-                v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
-            end
-            --[[
-            for _, v in pairs(nearbyProjectiles) do
-                local dirFromPlayer = v.Position - player.Position
-                local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
-                local projectile = v:ToProjectile()
-                if projectile ~= nil then
-                    projectile:AddProjectileFlags(ProjectileFlags.HIT_ENEMIES)
-                    projectile.Velocity = dirFromPlayer:Normalized() * projectile.Velocity:Length()
-                else
-                    v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 1, true)
-                end
-            end
-            ]]
-            
-            for _, v in pairs(nearbyPickups) do
-                local dirFromPlayer = v.Position - player.Position
-                local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
-                v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
-            end
-        end
-
-
-        Game():ShakeScreen(30)
-        Game():MakeShockwave(player.Position, .1, .025, 10)
-        player:SetMinDamageCooldown(POSTTRANSFORMIFRAMES)
+    if not player.CanFly and not (gridcoll >= 2 and gridcoll <= 4) then
+        player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
     end
+    --shockwaves for fat mechs    
+    if player:CanCrushRocks() then
+        SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
+        player:UseActiveItem(CollectibleType.COLLECTIBLE_WAIT_WHAT, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
+        SFXManager():Stop(SoundEffect.SOUND_FART)
+    else
+        SFXManager():Play(SoundEffect.SOUND_FORESTBOSS_STOMPS)
+        --Pushback nearby enemies and projectiles
+        local nearbyEnemies = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.ENEMY)
+        local nearbyProjectiles = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.BULLET)
+        local nearbyPickups = Isaac.FindInRadius(player.Position, LANDKBRANGE, EntityPartition.PICKUP)
+
+        for _, v in pairs(nearbyEnemies) do
+            local dirFromPlayer = v.Position - player.Position
+            local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
+            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
+        end
+        --[[
+        for _, v in pairs(nearbyProjectiles) do
+            local dirFromPlayer = v.Position - player.Position
+            local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
+            local projectile = v:ToProjectile()
+            if projectile ~= nil then
+                projectile:AddProjectileFlags(ProjectileFlags.HIT_ENEMIES)
+                projectile.Velocity = dirFromPlayer:Normalized() * projectile.Velocity:Length()
+            else
+                v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 1, true)
+            end
+        end
+        ]]
+        
+        for _, v in pairs(nearbyPickups) do
+            local dirFromPlayer = v.Position - player.Position
+            local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
+            v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, true)
+        end
+    end
+
+
+    Game():ShakeScreen(30)
+    Game():MakeShockwave(player.Position, .1, .025, 10)
+    player:SetMinDamageCooldown(POSTTRANSFORMIFRAMES)
    
     mechLandingTriggered[MechUtil.Funcs:GetPlayerID(player)] = true
 end
@@ -1599,7 +1586,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
             --calculate charge drain
-            local chargeToAdd = -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) - overheat)))
+            local chargeToAdd = amount * -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) - overheat)))
             if Character:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
