@@ -24,7 +24,7 @@ function MechImGui:CreateImguiWindows()
     ImGui.AddTab("Mechasaac_SettingsTabs", "Mechasaac_UnlocksTab", "Unlocks")
     ImGui.AddCheckbox("Mechasaac_UnlocksTab", "Mechasaac_UnlockAll", "Unlock All Mechasaac Completion Mark Unlocks", 
     function (bool)
-        CompletionUnlocks:UnlockAllMarksForMecha(bool, true, true)
+        CompletionUnlocks:ToggleAllMarksForMecha(bool, true, true)
         MechImGui:UpdateUnlockBoxValues()
     end)
 end

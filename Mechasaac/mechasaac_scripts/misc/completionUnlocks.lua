@@ -63,7 +63,7 @@ function CompletionUnlocks:Lock(achievement)
     Isaac.ExecuteCommand('lockachievement '..achievement)
 end
 
-function CompletionUnlocks:UnlockAllMarksForMecha(unlock, force, blockPaper)
+function CompletionUnlocks:ToggleAllMarksForMecha(unlock, force, blockPaper)
     for key, value in pairs(mechaMarks) do
         if unlock then
             CompletionUnlocks:Unlock(value, force, blockPaper)

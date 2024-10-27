@@ -2808,7 +2808,7 @@ function Character:HandleHeartPickup(pickup, collider, low)
         return nil
     end
 
-    if pickup.SubType == HeartSubType.HEART_ETERNAL or pickup.SubType == HeartSubType.HEART_GOLDEN then
+    if pickup.SubType == HeartSubType.HEART_ETERNAL or pickup.SubType == HeartSubType.HEART_GOLDEN or pickup.SubType == HeartSubType.HEART_ROTTEN then
         return nil
     end
 
