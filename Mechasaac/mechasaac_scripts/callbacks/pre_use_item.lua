@@ -8,7 +8,10 @@ end
 
 
 function PreUseItem:main(collectibleType, rng, player, useFlags, slot)
-    Mechasaac:PreUseItem(collectibleType, rng, player, useFlags, slot)
+    local retVal = Mechasaac:PreUseItem(collectibleType, rng, player, useFlags, slot)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 

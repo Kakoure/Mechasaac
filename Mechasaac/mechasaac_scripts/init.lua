@@ -62,6 +62,7 @@ function MechCore:init()
         "post_player_use_bomb",
         "post_playerhud_render_hearts",
         "post_render",
+        "post_saveslot_load",
         "post_tear_init",
         "post_tear_update",
         "post_trigger_collectible_removed",

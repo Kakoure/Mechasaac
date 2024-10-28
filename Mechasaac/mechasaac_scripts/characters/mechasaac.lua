@@ -365,7 +365,14 @@ function Character:PreSpawnCleanAward(rng, spawnPos)
 end
 
 function Character:PreUseItem(collectibleType, rng, player, useFlags, slot)
-    Character:SetItemFlag(collectibleType, rng, player, useFlags, slot)
+    local retVal = Character:CancelItemOnTransiton(collectibleType, rng, player, useFlags, slot)
+    if retVal ~= nil then
+        return retVal
+    end
+    retVal = Character:SetItemFlag(collectibleType, rng, player, useFlags, slot)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function Character:UseCard(card, player, useFlags)
@@ -1332,6 +1339,18 @@ function Character:UnstableTechTearEffect(player, playerDataId)
     end
 
 end
+
+function Character:CancelItemOnTransiton(collectibleType, rng, player, useFlags, slot)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return
+    end
+
+    if Character:PlayingTransitionAnim(player) then
+        return true
+    end
+
+end
+
 
 function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     --Pocket as Minisaac

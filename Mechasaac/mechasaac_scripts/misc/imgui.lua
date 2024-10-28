@@ -1,9 +1,9 @@
 local MechUtil = require("mechasaac_scripts.common")
 local CompletionUnlocks = require("mechasaac_scripts.misc.completionUnlocks")
+local SaveManager = require("mechasaac_scripts.util.save_manager")
 local MechImGui = {}
 
 local menu = "Mechasaac"
-
 
 function MechImGui:init()
     MechImGui:CreateMenu()
@@ -18,19 +18,65 @@ function MechImGui:CreateMenu()
 	end
 end
 
-
 function MechImGui:CreateImguiWindows()
     ImGui.AddTabBar("Mechasaac_SettingWindow", "Mechasaac_SettingsTabs")
     ImGui.AddTab("Mechasaac_SettingsTabs", "Mechasaac_UnlocksTab", "Unlocks")
-    ImGui.AddCheckbox("Mechasaac_UnlocksTab", "Mechasaac_UnlockAll", "Unlock All Mechasaac Completion Mark Unlocks", 
+
+    local settingData = SaveManager.GetSettingsSave()
+    local achievementsEnabled = nil
+    if settingData then
+        achievementsEnabled = settingData.AchievementsEnabled
+    end
+
+    ImGui.AddCheckbox("Mechasaac_UnlocksTab", "Mechasaac_EnableUnlocks", "Enable Mechasaac Unlocks",
     function (bool)
-        CompletionUnlocks:ToggleAllMarksForMecha(bool, true, true)
-        MechImGui:UpdateUnlockBoxValues()
+        local settingsSave = SaveManager.GetSettingsSave()
+        if not settingsSave then
+            return
+        end
+        settingsSave.AchievementsEnabled = bool
     end)
+
+    ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
+    ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Text, "\n")
+	ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
+
+    ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.SeparatorText, "Mechasaac Mark Unlocks")
+    ImGui.AddCheckbox("Mechasaac_UnlocksTab", "Mechasaac_UnlockAll", "Unlock All Mechasaac Completion Mark Unlocks",
+        function (bool)
+            CompletionUnlocks:ToggleAllMarksForMecha(bool, true, true)
+            MechImGui:UpdateUnlockBoxValues()
+        end)
+    ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
+    ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Text, "\n")
+	ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
+    for index, value in pairs(CompletionUnlocks.mechaMarks) do
+        if value then
+            ImGui.AddCheckbox("Mechasaac_UnlocksTab", "Mechasaac_Unlock_" .. MechUtil.AchievementNames[value], "Unlock " .. MechUtil.AchievementNames[value],
+            function (bool)
+                CompletionUnlocks:ToggleMarkForMecha(value, bool, true, true)
+                MechImGui:UpdateUnlockBoxValues()
+            end)
+        end
+    end
+
 end
 
 function MechImGui:UpdateUnlockBoxValues()
+    local settingsSave = SaveManager.GetSettingsSave()
+    if settingsSave then
+        if not settingsSave.AchievementsEnabled == nil then
+            settingsSave.AchievementsEnabled = true
+        end
+        ImGui.UpdateData("Mechasaac_EnableUnlocks", ImGuiData.Value, settingsSave.AchievementsEnabled)
+    end
+
     ImGui.UpdateData("Mechasaac_UnlockAll", ImGuiData.Value, CompletionUnlocks:AreAllMechaMarksUnlocked())
+    for index, value in pairs(CompletionUnlocks.mechaMarks) do
+        if value then
+            ImGui.UpdateData("Mechasaac_Unlock_" .. MechUtil.AchievementNames[value], ImGuiData.Value, CompletionUnlocks:IsMechaMarkUnlocked(value))
+        end
+    end
 end
 
 function MechImGui:OnSaveSlotLoad(saveSlot, isSlotSelected, rawSlot)
@@ -50,8 +96,5 @@ function MechImGui:OnSaveSlotLoad(saveSlot, isSlotSelected, rawSlot)
 		return
 	end
 end
-
-Mechasaac:AddCallback(ModCallbacks.MC_POST_SAVESLOT_LOAD, MechImGui.OnSaveSlotLoad)
-
 
 return MechImGui

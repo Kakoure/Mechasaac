@@ -51,6 +51,10 @@ function Item:ResetVars()
 end
 
 function Item:CheckTripleTap(player, playerDataId)
+    if player:IsDead() then
+        return
+    end
+
     if warpStarted or not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive() then
         return
     end

@@ -82,6 +82,22 @@ MechUtil.Achievements = {
     CLIMATECHANGE = Isaac.GetAchievementIdByName("Climate Change"),
 }
 
+MechUtil.AchievementNames = {
+    [MechUtil.Achievements.PHOTONBOMBS] ="Photon Bombs",
+    [MechUtil.Achievements.MEDIAPLAYER] = "Media Player",
+    [MechUtil.Achievements.BREACHINGBOMBS] = "Breaching Bombs",
+    [MechUtil.Achievements.CHARACTERSHEET] = "Character Sheet",
+    [MechUtil.Achievements.ATGMISSILES] = "ATG Missile Launcher",
+    [MechUtil.Achievements.WARPCAP] = "WARP Cap",
+    [MechUtil.Achievements.WORKSUIT] = "Work Suit",
+    [MechUtil.Achievements.POWERCORE] = "Power Core",
+    [MechUtil.Achievements.OUTERCHILD] = "Outer Child",
+    [MechUtil.Achievements.MEDICALDRONE] = "Medical Drone",
+    [MechUtil.Achievements.STRATAGEMSPHERE] = "Stratagem Sphere",
+    [MechUtil.Achievements.CLIMATECHANGE] = "Climate Change",
+}
+
+
 --Mech Card Upgrade Items--
 MechUtil.MechUpgrades = {
     [MechUtil.Items.DURABILITYMODULE] = true,
@@ -419,6 +435,7 @@ MechUtil.WhiteList.HARPOONMODULE = {
     --Double Tap
     [CollectibleType.COLLECTIBLE_DIVINE_INTERVENTION] = true,
     [CollectibleType.COLLECTIBLE_MARS] = true,
+    [CollectibleType.COLLECTIBLE_HEMOPTYSIS] = true,
     [MechUtil.Items.WARPCAP] = true,
 }
 

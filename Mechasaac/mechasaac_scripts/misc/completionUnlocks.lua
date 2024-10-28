@@ -1,7 +1,8 @@
 local MechUtil = require("mechasaac_scripts.common")
+local SaveManager = require("mechasaac_scripts.util.save_manager")
 local CompletionUnlocks = {}
 
-local mechaMarks = {
+CompletionUnlocks.mechaMarks = {
     [CompletionType.MOMS_HEART] = nil,
     [CompletionType.ISAAC] = MechUtil.Achievements.PHOTONBOMBS,
     [CompletionType.SATAN] = MechUtil.Achievements.MEDIAPLAYER,
@@ -15,11 +16,22 @@ local mechaMarks = {
     [CompletionType.MOTHER] = MechUtil.Achievements.STRATAGEMSPHERE,
     [CompletionType.BEAST] = MechUtil.Achievements.CLIMATECHANGE,
     [CompletionType.HUSH] = MechUtil.Achievements.WARPCAP,
+    ["AllHardMarks"] = MechUtil.Achievements.OUTERCHILD,
 }
 
 --Callback Funcs--
 function CompletionUnlocks:PostCompletionEvent(completionType)
-    CompletionUnlocks:CheckMechaUnlocks(completionType)
+    local settingsSave = SaveManager.GetSettingsSave()
+    if not settingsSave then
+        return
+    end
+    if not settingsSave.AchievementsEnabled then
+        settingsSave.AchievementsEnabled = true
+    end
+
+    if settingsSave.AchievementsEnabled then
+        CompletionUnlocks:CheckMechaUnlocks(completionType)
+    end
 end
 
 --Item Funcs--
@@ -31,13 +43,17 @@ function CompletionUnlocks:CheckMechaUnlocks(completionType)
         local player = playerList[i]
        
         if (player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC) and not player.Parent then
-           
-            if completionType == CompletionType.ULTRA_GREEDIER and mechaMarks[CompletionType.ULTRA_GREED] then
-                CompletionUnlocks:Unlock((mechaMarks[CompletionType.ULTRA_GREED]));
+            if completionType == CompletionType.ULTRA_GREEDIER and CompletionUnlocks.mechaMarks[CompletionType.ULTRA_GREED] then
+                CompletionUnlocks:Unlock((CompletionUnlocks.mechaMarks[CompletionType.ULTRA_GREED]));
             end
-            if mechaMarks[completionType] then
-                CompletionUnlocks:Unlock((mechaMarks[completionType]));
+            if CompletionUnlocks.mechaMarks[completionType] then
+                CompletionUnlocks:Unlock((CompletionUnlocks.mechaMarks[completionType]));
             end
+
+            if CompletionUnlocks:AreAllHardMarksObtained() then
+                CompletionUnlocks:Unlock("AllHardMarks");
+            end
+
         end
 
     end
@@ -63,20 +79,47 @@ function CompletionUnlocks:Lock(achievement)
     Isaac.ExecuteCommand('lockachievement '..achievement)
 end
 
+function CompletionUnlocks:ToggleMarkForMecha(mark, unlock, force, blockPaper)
+    if unlock then
+        CompletionUnlocks:Unlock(mark, force, blockPaper)
+    else
+        CompletionUnlocks:Lock(mark)
+    end
+end
+
 function CompletionUnlocks:ToggleAllMarksForMecha(unlock, force, blockPaper)
-    for key, value in pairs(mechaMarks) do
-        if unlock then
-            CompletionUnlocks:Unlock(value, force, blockPaper)
-        else
-            CompletionUnlocks:Lock(value)
+    for key, value in pairs(CompletionUnlocks.mechaMarks) do
+        if value then
+            CompletionUnlocks:ToggleMarkForMecha(value, unlock, force, blockPaper)
         end
+        
     end
 end
 
 function CompletionUnlocks:AreAllMechaMarksUnlocked()
     local pgd = Isaac.GetPersistentGameData()
-    for key, value in pairs(mechaMarks) do
-        if not pgd:Unlocked(value) then
+    for key, value in pairs(CompletionUnlocks.mechaMarks) do
+        if value then
+            if not pgd:Unlocked(value) then
+                return false
+            end
+        end
+    end
+    return true
+end
+
+function CompletionUnlocks:IsMechaMarkUnlocked(mark)
+    local pgd = Isaac.GetPersistentGameData()
+    if not pgd:Unlocked(mark) then
+        return false
+    end
+    return true
+end
+
+function CompletionUnlocks:AreAllHardMarksObtained()
+    local marks = Isaac.GetCompletionMarks(MechUtil.Players.MECHA)
+    for key, value in pairs(marks) do
+        if value ~= 2 and key ~= "UltraGreedier" then
             return false
         end
     end

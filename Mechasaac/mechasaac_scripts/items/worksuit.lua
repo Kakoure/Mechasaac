@@ -4,7 +4,7 @@ local Item = {}
 local DOORGRIDPOS = 93
 local DOORGRABRADIUS = 80
 
-local BELLOFFSET = Vector(30, -5)
+local BELLOFFSET = Vector(40, -5)
 local BELLRADIUS = 15
 
 local spawnedDoor = false
