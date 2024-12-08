@@ -5,6 +5,7 @@ local MechImGui = {}
 
 local menu = "Mechasaac"
 
+
 function MechImGui:init()
     MechImGui:CreateMenu()
 end
@@ -20,22 +21,22 @@ end
 
 function MechImGui:CreateImguiWindows()
     ImGui.AddTabBar("Mechasaac_SettingWindow", "Mechasaac_SettingsTabs")
+    ImGui.AddTab("Mechasaac_SettingsTabs", "Mechasaac_GeneralTab", "General")
     ImGui.AddTab("Mechasaac_SettingsTabs", "Mechasaac_UnlocksTab", "Unlocks")
 
-    local settingData = SaveManager.GetSettingsSave()
-    local achievementsEnabled = nil
-    if settingData then
-        achievementsEnabled = settingData.AchievementsEnabled
-    end
-
-    ImGui.AddCheckbox("Mechasaac_UnlocksTab", "Mechasaac_EnableUnlocks", "Enable Mechasaac Unlocks",
-    function (bool)
-        local settingsSave = SaveManager.GetSettingsSave()
-        if not settingsSave then
-            return
-        end
-        settingsSave.AchievementsEnabled = bool
-    end)
+    for _, setting in pairs(MechUtil.SettingsInfo) do
+		local varName = MechUtil.Funcs:GetSettingsVarName(setting)
+		local elementName = MechUtil.Funcs:GetSettingsVarName(setting, true)
+		ImGui.AddCheckbox(setting.ParentElement, elementName, setting.Name,
+			function(bool)
+				local settingsSave = SaveManager.GetSettingsSave()
+				if not settingsSave then return end
+				settingsSave[varName] = bool
+				SaveManager.Save()
+			end,
+			MechUtil.Funcs:GetSettingsVarValue(setting))
+		ImGui.SetHelpmarker(elementName, setting.Helpmarker)
+	end
 
     ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
     ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Text, "\n")
@@ -63,12 +64,11 @@ function MechImGui:CreateImguiWindows()
 end
 
 function MechImGui:UpdateUnlockBoxValues()
-    local settingsSave = SaveManager.GetSettingsSave()
-    if settingsSave then
-        if not settingsSave.AchievementsEnabled == nil then
-            settingsSave.AchievementsEnabled = true
-        end
-        ImGui.UpdateData("Mechasaac_EnableUnlocks", ImGuiData.Value, settingsSave.AchievementsEnabled)
+
+    
+    local unlocksEnabled = MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.ENABLEUNLOCKS)
+    if unlocksEnabled ~= nil then
+        ImGui.UpdateData("Mechasaac_EnableUnlocks", ImGuiData.Value, unlocksEnabled)
     end
 
     ImGui.UpdateData("Mechasaac_UnlockAll", ImGuiData.Value, CompletionUnlocks:AreAllMechaMarksUnlocked())

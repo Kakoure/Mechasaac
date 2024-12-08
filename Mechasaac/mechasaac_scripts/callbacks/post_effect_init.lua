@@ -15,6 +15,7 @@ local DimRift = require("mechasaac_scripts.effects.dimRift")
 local SnowDrop = require("mechasaac_scripts.effects.snowdrop")
 local Lightning = require("mechasaac_scripts.effects.lightning")
 local MedicalHarpoon = require("mechasaac_scripts.projectiles.medicalHarpoon")
+local BreachBombPlaced = require("mechasaac_scripts.effects.breachBombPlaced")
 
 function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.main)
@@ -33,6 +34,7 @@ function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainSnowDrop, MechUtil.EffectVarants.SNOWDROP)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainLightning, MechUtil.EffectVarants.CLIMATELIGHTNING)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainMedicalHarpoon, MechUtil.EntityVariants.MEDICAL_HARPOON)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainBreachBombPlaced, MechUtil.EffectVarants.BREACHBOMBPLANTED)
 end
 
 
@@ -97,6 +99,10 @@ end
 
 function PostEffectInit:mainMedicalHarpoon(effect)
     MedicalHarpoon:PostEffectInitHarpoon(effect)
+end
+
+function PostEffectInit:mainBreachBombPlaced(effect)
+    BreachBombPlaced:PostEffectInitBreachBomb(effect)
 end
 
 return PostEffectInit

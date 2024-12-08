@@ -7,6 +7,7 @@ local CharacterSheet = require("mechasaac_scripts.items.charactersheet")
 local WorkSuit = require("mechasaac_scripts.items.worksuit")
 local OuterChild = require("mechasaac_scripts.items.outerChild")
 local PolarizedPlanet = require("mechasaac_scripts.items.polarizedPlanet")
+local LightningBugs = require("mechasaac_scripts.items.lightningbugs")
 
 function PostAddCollectible:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.main)
@@ -14,12 +15,14 @@ function PostAddCollectible:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainWorkSuit, MechUtil.Items.WORKSUIT)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainOuterChild, MechUtil.Items.OUTERCHILD)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainClimateChange, MechUtil.Items.CLIMATECHANGE)
+    mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainLightningBugs, MechUtil.Items.LIGHTNINGBUGS)
 end
 
 
 function PostAddCollectible:main(type, charge, firstTime, slot, varData, player)
     Mechasaac:PostAddCollectible(type, charge, firstTime, slot, varData, player)
     OuterChild:PostAddCollectible(type, charge, firstTime, slot, varData, player)
+    LightningBugs:PostAddCollectible(type, charge, firstTime, slot, varData, player)
     StratagemResupplyChest:RegnerateMechChests()
     EATSupplyChest:RegnerateMechChests()
 end
@@ -38,6 +41,10 @@ end
 
 function PostAddCollectible:mainClimateChange(type, charge, firstTime, slot, varData, player)
     PolarizedPlanet:PostAddCollectiblePolarizedPlanet(type, charge, firstTime, slot, varData, player)
+end
+
+function PostAddCollectible:mainLightningBugs(type, charge, firstTime, slot, varData, player)
+    LightningBugs:PostAddCollectibleLightningBugs(type, charge, firstTime, slot, varData, player)
 end
 
 return PostAddCollectible

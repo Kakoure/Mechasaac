@@ -14,6 +14,10 @@ function ConfigSettings:init()
         settingsSave.AchievementsEnabled = true
     end
 
+    if not settingsSave.WarningBeepEnabled then
+        settingsSave.WarningBeepEnabled = true
+    end
+
 
     MechImGui:UpdateUnlockBoxValues()
 end

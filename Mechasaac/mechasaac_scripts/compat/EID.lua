@@ -74,6 +74,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.DEADCHILD, "{{Player"..MechUtil.Players.MINISAAC.."}} Respawns the outer child#{{Warning}} Consumes one heart container")
     EID:addCollectible(MechUtil.Items.BREACHINGBOMBS, "{{Bomb}} +5 Bombs#Placing a bomb near a doorway plants a breaching charge#Entering a doorway with a breaching charge starts the next room with a large explosion")
     EID:addCollectible(MechUtil.Items.MEDICALDRONE, "During combat, perodically poisons enemies or buffs Isaac's damage#Once per floor, heals Isaac if he is at one or less total hearts")
+    EID:addCollectible(MechUtil.Items.LIGHTNINGBUGS, "Spawns 3 blue flies#Blue flies release chain lighting when hitting enemies#Comsuming charge from active items, excluding pocket items, spawns blue flies")
     --Pickups
     local eatIcon = Sprite()
 	eatIcon:Load("gfx/EAT-17.anm2", true)

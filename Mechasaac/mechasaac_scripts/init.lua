@@ -40,6 +40,7 @@ function MechCore:init()
         "post_effect_update",
         "post_entity_kill",
         "post_entity_remove",
+        "post_familiar_collision",
         "post_familiar_render",
         "post_fire_brimstone",
         "post_fire_tear",

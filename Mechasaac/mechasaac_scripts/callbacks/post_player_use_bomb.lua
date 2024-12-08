@@ -8,7 +8,7 @@ end
 
 
 function PostUseBomb:main(player, bomb)
-    BreachingBombs:PostPlayerUseBomb(player, bomb)
+    --BreachingBombs:PostPlayerUseBomb(player, bomb)
 end
 
 

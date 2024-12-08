@@ -9,6 +9,15 @@ local persistentData = {
 
 }
 
+--Config Info--
+
+MechUtil.SettingsInfo = {
+    DEATHBUZZ = { ParentElement = "Mechasaac_GeneralTab", Name = "Mecha Eject Buzzer", DefaultValue = true,  Helpmarker = "Mechasaac will play a buzzer sound when out of charge." },
+	WARNINGBEEP = { ParentElement = "Mechasaac_GeneralTab", Name = "Mecha Warning Beep", DefaultValue = true,  Helpmarker = "Mechasaac will play a beeping sound when the mech is at low charge." },
+    WARNINGFLASH = { ParentElement = "Mechasaac_GeneralTab", Name = "Mecha Warning Flash", DefaultValue = true,  Helpmarker = "Mechasaac will flash in an orange color when the mech is at low charge." },
+    ENABLEUNLOCKS = { ParentElement = "Mechasaac_UnlocksTab", Name = "Enable Unlocks", DefaultValue = true,  Helpmarker = "Getting completion marks as Mechasaac will unlock the corresponding achievements." },
+}
+
 --Players--
 MechUtil.Players = {
     MECHA = Isaac.GetPlayerTypeByName("Mechasaac"),
@@ -61,6 +70,7 @@ MechUtil.Items = {
     DEADCHILD = Isaac.GetItemIdByName("Dead Child"),
     BREACHINGBOMBS = Isaac.GetItemIdByName("Breaching Bombs"),
     MEDICALDRONE = Isaac.GetItemIdByName("Medical Drone"),
+    LIGHTNINGBUGS = Isaac.GetItemIdByName("Lightning Bugs"),
 }
 
 MechUtil.NullItems = {
@@ -74,6 +84,7 @@ MechUtil.Achievements = {
     CHARACTERSHEET = Isaac.GetAchievementIdByName("Character Sheet"),
     ATGMISSILES = Isaac.GetAchievementIdByName("ATG Missile Launcher"),
     WARPCAP = Isaac.GetAchievementIdByName("WARP Cap"),
+    LIGHTNINGBUGS = Isaac.GetAchievementIdByName("Lightning Bugs"),
     WORKSUIT = Isaac.GetAchievementIdByName("Work Suit"),
     POWERCORE = Isaac.GetAchievementIdByName("Power Core"),
     OUTERCHILD = Isaac.GetAchievementIdByName("Outer Child"),
@@ -89,6 +100,7 @@ MechUtil.AchievementNames = {
     [MechUtil.Achievements.CHARACTERSHEET] = "Character Sheet",
     [MechUtil.Achievements.ATGMISSILES] = "ATG Missile Launcher",
     [MechUtil.Achievements.WARPCAP] = "WARP Cap",
+    [MechUtil.Achievements.LIGHTNINGBUGS] = "Lightning Bugs",
     [MechUtil.Achievements.WORKSUIT] = "Work Suit",
     [MechUtil.Achievements.POWERCORE] = "Power Core",
     [MechUtil.Achievements.OUTERCHILD] = "Outer Child",
@@ -586,6 +598,29 @@ MechUtil.GuppyEyeOffsets = {
 --Utility Functions--
 MechUtil.Funcs = {}
 MechUtil.CallBackFuncs = {}
+
+function MechUtil.Funcs:GetSettingsVarName(setting, element)
+	local varName = string.gsub(setting.Name, " ", "")
+	if element then
+		varName = "Mechasaac_" .. varName
+	end
+	return varName
+end
+
+function MechUtil.Funcs:GetSettingsVarValue(setting)
+    local settingData = SaveManager.GetSettingsSave()
+    if not settingData then
+        return
+    end
+
+    local varName = MechUtil.Funcs:GetSettingsVarName(setting)
+
+    if settingData[varName] == nil then
+        settingData[varName] = setting.DefaultValue
+    end
+
+    return settingData[varName]
+end
 
 function MechUtil.Funcs:ModuleWhitelistItem(moduleType, itemID)
     if not itemID then

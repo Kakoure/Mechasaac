@@ -9,17 +9,31 @@ local breachExplosionDoor = nil
 local breachExplosionDirection = Direction.NO_DIRECTION
 local lastBombPlacedFrame = 0
 
+local BREACH_PLACEMENT_RANGE = 50
+
+local const BREACHBOMBTYPES = {
+    DEFAULT = 0,
+    GOLDEN = 1,
+    GIGA = 2,
+}
+
 --Callback Funcs--
-function Item:PostPlayerUseBomb(player, bomb)
+function Item:PrePlayerUseBomb(player)
     if not player:HasCollectible(MechUtil.Items.BREACHINGBOMBS) then
         return
     end
-    Item:PlaceBreachCharge(player, bomb)
+    if player:GetNumBombs() >= 1 or player:HasGoldenBomb() then
+        return Item:PlaceBreachCharge(player);
+    end
 end
 
 function Item:PostNewRoom()
     Item:ActivateBreachEntry()
     Item:ReloadBreachCharges()
+end
+
+function Item:PostPlayerUpdate(player)
+    Item:UpdateBreachPreview(player)
 end
 
 function Item:PostUpdate()
@@ -36,6 +50,57 @@ function Item:PrePlayerRender(player, offset)
 end
 
 --Item Funcs--
+function Item:UpdateBreachPreview(player)
+    local hasItem = player:HasCollectible(MechUtil.Items.BREACHINGBOMBS)
+    local canPlace = player:GetNumBombs() >= 1 or player:HasGoldenBomb()
+    local validIndex = Game():GetLevel():GetCurrentRoomIndex() > 0
+
+    if not hasItem or not canPlace or not validIndex then
+        if player:GetData().Mechasaac_BreachBombPreview and player:GetData().Mechasaac_BreachBombPreview:Exists() and player:GetData().Mechasaac_BreachBombPreview:IsVisible() then
+            player:GetData().Mechasaac_BreachBombPreview.Visible = false
+        end
+        return
+    end
+
+    local breachSavedRoom = Item:GetCurrentBreachSavedRoom()
+    local minDist = BREACH_PLACEMENT_RANGE
+    local closestDoor = nil
+
+    for i = 0, DoorSlot.NUM_DOOR_SLOTS - 1, 1 do
+        local door = Game():GetRoom():GetDoor(i)
+        if door and door.TargetRoomIndex >= 0 and not breachSavedRoom.SlotData[Item:GetSlotString(door.Slot)] and (door.Position - Isaac.GetPlayer().Position):Length() < minDist then
+            closestDoor = door
+            minDist = (door.Position - Isaac.GetPlayer().Position):Length()
+        end
+    end
+
+    if not breachExplosionReady and closestDoor and closestDoor:GetSprite():GetLayer("Frame") then
+        if not player:GetData().Mechasaac_BreachBombPreview or not player:GetData().Mechasaac_BreachBombPreview:Exists() then
+            player:GetData().Mechasaac_BreachBombPreview = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, closestDoor.Position, Vector.Zero, player)
+            player:GetData().Mechasaac_BreachBombPreview:GetSprite():Play("Preview", true)
+            player:GetData().Mechasaac_BreachBombPreview:GetSprite().Rotation = closestDoor:GetSprite().Rotation
+        else
+            if not player:GetData().Mechasaac_BreachBombPreview:IsVisible() then
+                player:GetData().Mechasaac_BreachBombPreview.Visible = true
+                player:GetData().Mechasaac_BreachBombPreview:GetSprite().Rotation = closestDoor:GetSprite().Rotation
+                player:GetData().Mechasaac_BreachBombPreview.Position = closestDoor.Position
+            end
+
+            if player:GetData().Mechasaac_BreachBombPreview:GetSprite():GetAnimation() == "Preview" and player:GetNumGigaBombs() > 0 then
+                player:GetData().Mechasaac_BreachBombPreview:GetSprite():Play("PreviewGiga", true)
+            elseif player:GetData().Mechasaac_BreachBombPreview:GetSprite():GetAnimation() == "PreviewGiga" and player:GetNumGigaBombs() <= 0 then
+                player:GetData().Mechasaac_BreachBombPreview:GetSprite():Play("Preview", true)
+            end
+       end
+    else
+        if player:GetData().Mechasaac_BreachBombPreview and player:GetData().Mechasaac_BreachBombPreview:Exists() and player:GetData().Mechasaac_BreachBombPreview:IsVisible() then
+            player:GetData().Mechasaac_BreachBombPreview.Visible = false
+        end
+    end
+
+end
+
+
 function Item:CheckBreachDoorTransition()
     if Game():GetFrameCount() - lastBombPlacedFrame < 5 or Game():GetRoom():GetFrameCount() < 30 then
         return
@@ -85,8 +150,7 @@ function Item:CheckBreachDoorTransition()
     end
 end
 
-function Item:PlaceBreachCharge(player, bomb)
-
+function Item:GetCurrentBreachSavedRoom()
     local floorData = SaveManager.GetFloorSave()
     if not floorData then
         floorData = {}
@@ -111,7 +175,17 @@ function Item:PlaceBreachCharge(player, bomb)
         table.insert(floorData.breachingBombRooms, breachSavedRoom)
     end
 
-    local minDist = 50
+    return breachSavedRoom
+
+end
+
+function Item:PlaceBreachCharge(player)
+    if Game():GetLevel():GetCurrentRoomIndex() < 0 then
+        return
+    end
+
+    local breachSavedRoom = Item:GetCurrentBreachSavedRoom()
+    local minDist = BREACH_PLACEMENT_RANGE
     local closestDoor = nil
     for i = 0, DoorSlot.NUM_DOOR_SLOTS - 1, 1 do
         local door = Game():GetRoom():GetDoor(i)
@@ -149,13 +223,33 @@ function Item:PlaceBreachCharge(player, bomb)
 
         local plantedBomb = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, closestDoor.Position, Vector.Zero, player)
         plantedBomb:GetSprite().Rotation = closestDoor:GetSprite().Rotation
-        plantedBomb:GetSprite():Play("Place", true)
-        bomb:Remove()
+        
 
 
         lastBombPlacedFrame = Game():GetFrameCount()
-        breachSavedRoom.SlotData[Item:GetSlotString(closestDoor.Slot)] = player
+
+        local placedBreachData = {}
+        placedBreachData.Player = player
+        placedBreachData.Type = BREACHBOMBTYPES.DEFAULT
         
+        if player:GetNumGigaBombs() > 0 then
+            placedBreachData.Type = BREACHBOMBTYPES.GIGA
+            player:AddGigaBombs(-1)
+            plantedBomb:GetSprite():Play("PlaceGiga", true)
+        elseif player:HasGoldenBomb() then
+            placedBreachData.Type = BREACHBOMBTYPES.GOLDEN
+            plantedBomb:GetSprite():Play("PlaceGolden", true)
+        else
+            plantedBomb:GetSprite():Play("Place", true)
+        end
+
+        if not player:HasGoldenBomb() then
+            player:AddBombs(-1)
+        end
+
+        breachSavedRoom.SlotData[Item:GetSlotString(closestDoor.Slot)] = placedBreachData
+        
+        return false
     end
 
 end
@@ -196,7 +290,7 @@ function Item:ReloadBreachCharges()
 
 
         if door and currItem ~= nil then
-            local player = currItem
+            local player = currItem.Player
                 if not door:IsOpen() then
                     door:Open()
                 end
@@ -209,7 +303,16 @@ function Item:ReloadBreachCharges()
                 
                 local plantedBomb = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, door.Position, Vector.Zero, player)
                 plantedBomb:GetSprite().Rotation = door:GetSprite().Rotation
-                plantedBomb:GetSprite():Play("Idle", true)
+
+                if currItem.Type == BREACHBOMBTYPES.GIGA then
+                    plantedBomb:GetSprite():Play("IdleGiga", true)
+                elseif currItem.Type == BREACHBOMBTYPES.GOLDEN then
+                    plantedBomb:GetSprite():Play("IdleGolden", true)
+                else
+                    plantedBomb:GetSprite():Play("Idle", true)
+                end
+
+                
 
         end
     end
@@ -348,9 +451,27 @@ function Item:TriggerBreachExplosion()
         end
 
         if (currItem or prevItem) then
-            local playerWhoTriggered = prevItem
+            local isGiga = false
+            local playerWhoTriggered = nil
+           
+            if prevItem and prevItem.Player then
+                playerWhoTriggered = prevItem.Player
+                if prevItem.Type then
+                    isGiga = prevItem.Type == BREACHBOMBTYPES.GIGA
+                end
+            end
+
             if not playerWhoTriggered then
-                playerWhoTriggered = currItem
+                if currItem and currItem.Player then
+                    playerWhoTriggered = currItem.Player
+                    if currItem.Type then
+                        isGiga = currItem.Type == BREACHBOMBTYPES.GIGA
+                    end
+                end
+            end
+
+            if playerWhoTriggered == nil then
+                return
             end
 
             local expPos = doorCurrent.Position +  (MechUtil.Funcs:DirectionToVector(breachExplosionDirection) * 40)
@@ -366,6 +487,10 @@ function Item:TriggerBreachExplosion()
             local expEffect = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHEXPLOSION, 0, expPos, Vector.Zero, playerWhoTriggered)
             expEffect.SpriteScale = Vector(3, 3)
             expEffect.SpriteRotation = expDir
+
+            if isGiga then
+                Game():GetRoom():MamaMegaExplosion(expPos)
+            end
 
             local potentialTargets = Isaac.FindInRadius(expPos, 250, EntityPartition.ENEMY)
             local hitTarget = nil

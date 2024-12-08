@@ -875,7 +875,9 @@ end
 function Character:StartMechDeath(player)
     player:PlayExtraAnimation("MechDeath")
     player:SetMinDamageCooldown(60)
-    SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ, .8, 0, false, 1)
+    if MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.DEATHBUZZ) then
+        SFXManager():Play(SoundEffect.SOUND_BOSS2INTRO_ERRORBUZZ, .8, 0, false, 1)
+    end 
     --SFXManager():Play(MechUtil.SFX.WARNDING)
     player.ControlsEnabled = false
     if player:GetData().Mechasaac_UsingPowerCore then
@@ -1800,8 +1802,12 @@ function Character:LowCoreSoundWarning(player, playerDataId)
 end
 
 function Character:DoBeep(player, playerDataId)
-    SFXManager():Play(MechUtil.SFX.WARNBEEP, 3, 0, false, 1)
-    player:SetColor(Color(1, .6, .05, 1), 15, 1, true, false)
+    if MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.WARNINGBEEP) then
+        SFXManager():Play(MechUtil.SFX.WARNBEEP, 3, 0, false, 1)
+    end
+    if MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.WARNINGFLASH) then
+        player:SetColor(Color(1, .6, .05, 1), 15, 1, true, false)
+    end
     mechLastBeepFrame[playerDataId] = Game():GetFrameCount()
 end
 

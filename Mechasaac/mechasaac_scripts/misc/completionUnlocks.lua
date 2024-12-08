@@ -10,7 +10,7 @@ CompletionUnlocks.mechaMarks = {
     [CompletionType.BLUE_BABY] = MechUtil.Achievements.CHARACTERSHEET,
     [CompletionType.LAMB] = MechUtil.Achievements.ATGMISSILES,
     [CompletionType.MEGA_SATAN] = MechUtil.Achievements.MEDICALDRONE,
-    [CompletionType.ULTRA_GREED] = nil,
+    [CompletionType.ULTRA_GREED] = MechUtil.Achievements.LIGHTNINGBUGS,
     [CompletionType.ULTRA_GREEDIER] = MechUtil.Achievements.WORKSUIT,
     [CompletionType.DELIRIUM] = MechUtil.Achievements.POWERCORE,
     [CompletionType.MOTHER] = MechUtil.Achievements.STRATAGEMSPHERE,
@@ -31,6 +31,9 @@ function CompletionUnlocks:PostCompletionEvent(completionType)
 
     if settingsSave.AchievementsEnabled then
         CompletionUnlocks:CheckMechaUnlocks(completionType)
+        if completionType == CompletionType.ULTRA_GREEDIER then
+            CompletionUnlocks:CheckMechaUnlocks(CompletionType.ULTRA_GREED)
+        end
     end
 end
 
@@ -43,9 +46,6 @@ function CompletionUnlocks:CheckMechaUnlocks(completionType)
         local player = playerList[i]
        
         if (player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC) and not player.Parent then
-            if completionType == CompletionType.ULTRA_GREEDIER and CompletionUnlocks.mechaMarks[CompletionType.ULTRA_GREED] then
-                CompletionUnlocks:Unlock((CompletionUnlocks.mechaMarks[CompletionType.ULTRA_GREED]));
-            end
             if CompletionUnlocks.mechaMarks[completionType] then
                 CompletionUnlocks:Unlock((CompletionUnlocks.mechaMarks[completionType]));
             end

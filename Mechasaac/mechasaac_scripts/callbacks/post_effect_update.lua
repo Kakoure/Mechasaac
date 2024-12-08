@@ -16,6 +16,7 @@ local DimRift = require("mechasaac_scripts.effects.dimRift")
 local SnowDrop = require("mechasaac_scripts.effects.snowdrop")
 local Lightning = require("mechasaac_scripts.effects.lightning")
 local MedicalHarpoon = require("mechasaac_scripts.projectiles.medicalHarpoon")
+local BreachBombPlaced = require("mechasaac_scripts.effects.breachBombPlaced")
 
 function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.main)
@@ -35,6 +36,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainSnowDrop, MechUtil.EffectVarants.SNOWDROP)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainLightning, MechUtil.EffectVarants.CLIMATELIGHTNING)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainMedicalHarpoon, MechUtil.EntityVariants.MEDICAL_HARPOON)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainBreachBombPlaced, MechUtil.EffectVarants.BREACHBOMBPLANTED)
 end
 
 
@@ -103,6 +105,10 @@ end
 
 function PostEffectUpdate:mainMedicalHarpoon(effect)
     MedicalHarpoon:PostEffectUpdateHarpoon(effect)
+end
+
+function PostEffectUpdate:mainBreachBombPlaced(effect)
+    BreachBombPlaced:PostEffectUpdateBreachBomb(effect)
 end
 
 return PostEffectUpdate
