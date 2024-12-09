@@ -11,5 +11,4 @@ function PostPlayerInit:main(player)
     Mechasaac:PostPlayerInit(player)
 end
 
-
 return PostPlayerInit

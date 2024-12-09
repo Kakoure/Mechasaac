@@ -80,6 +80,7 @@ function MechCore:init()
         "pre_new_room",
         "pre_npc_update",
         "pre_pickup_collision",
+        "pre_pickup_get_loot_list",
         "pre_player_use_bomb",
         "pre_player_add_hearts",
         "pre_player_collision",

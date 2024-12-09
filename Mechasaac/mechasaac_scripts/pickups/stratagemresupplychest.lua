@@ -56,6 +56,12 @@ function Resupply:PostPickupRenderStratChest(pickup, offset)
     Resupply:RenderGuppyPreview(pickup, offset)
 end
 
+function Resupply:PrePickupGetLootList(pickup)
+    if pickup.Variant == MechUtil.PickupVariants.STRATAGEM_RESUPPLY_CHEST then
+        return Resupply:GetLootList(pickup)
+    end
+end
+
 --Pickup Funcs--
 function Resupply:HandleAnimation(pickup)
     local s = pickup:GetSprite()
@@ -253,6 +259,20 @@ function Resupply:CheckPlayerOpenChest(pickup, collider, low)
 
         pickup.OptionsPickupIndex = 0
     end
+end
+
+function Resupply:GetLootList(pickup)
+    if not pickup:GetData().StratSupplyDrops then
+        Resupply:InitDrops(pickup)
+    end
+
+    local lootList = LootList()
+
+    for index, value in ipairs(pickup:GetData().StratSupplyDrops) do
+        lootList:PushEntry(value.Id, value.Variant, value.SubType)
+    end
+
+    return lootList
 end
 
 function Resupply:RenderGuppyPreview(pickup, offset)

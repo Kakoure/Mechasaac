@@ -215,10 +215,6 @@ end
 function Character:PostGameStarted(isContinued)
     Character:InitRNG()
     Character:GenerateErrorModuleTables(false)
-
-    if not isContinued then
-        Character:GiveStartingSoulBatteryCharge()
-    end
 end
 
 function Character:PostLaserCollision(laser, collider)
@@ -246,6 +242,7 @@ end
 
 function Character:PostPlayerInit(player)
     Character:InitLocals(player)
+    Character:GiveStartingSoulBatteryCharge(player)
 end
 
 function Character:PostPlayerRevive(player)
@@ -519,14 +516,11 @@ function Character:ResetActiveHarpoons()
     
 end
 
-function Character:GiveStartingSoulBatteryCharge()
-    local playerList = MechUtil.Funcs:GetPlayerList()
-    for i = 0, #playerList do
-        local player = playerList[i]
-        if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+function Character:GiveStartingSoulBatteryCharge(player)
+    if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        if not Character:IsSoulBatteryInit(player) then --Only add for new mechs, not continued runs
             Character:AddSoulCharge(player, 2)
         end
-        
     end
 end
 
@@ -765,7 +759,9 @@ function Character:HandleAnimationEvents(player, playerDataId)
         
         --Check for mech landed
         if player:GetSprite():IsEventTriggered("Impact") then
-            Character:TriggerMechLanding(player)
+            if not mechLandingTriggered[playerDataId] then
+                Character:TriggerMechLanding(player)
+            end
         end
 
         if player:GetSprite():IsEventTriggered("SwapComplete") then
@@ -837,7 +833,7 @@ function Character:TriggerMechLanding(player)
             local kbMulti = (LANDKBRANGE - dirFromPlayer:Length()) / LANDKBRANGE
             v:AddKnockback(EntityRef(player), dirFromPlayer:Normalized() * kbMulti * LANDMAXKB, 5, false)
             if dirFromPlayer:Length() < 40 and v:IsVulnerableEnemy() then
-                v:TakeDamage(10, DamageFlag.DAMAGE_IGNORE_ARMOR ,EntityRef(player), 10)
+                v:TakeDamage(MechUtil.Funcs:GetPlayerDPS(player), DamageFlag.DAMAGE_CRUSH ,EntityRef(player), 10)
             end
         end
         --[[
@@ -1472,8 +1468,6 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                 if not MechUtil.Funcs:IsModule(collectibleType) and collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
                     pickup:GetData().Mechasaac_OriginalForm = nil
                 end
-
-                print(pickup:GetData().Mechasaac_PaperModLevel)
                 if pickup:GetData().Mechasaac_OriginalForm and collectibleType == pickup:GetData().Mechasaac_OriginalForm and pickup:GetData().Mechasaac_PaperModLevel and pickup:GetData().Mechasaac_PaperModLevel ~= Character:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE) then
                     pickup:GetData().Mechasaac_OriginalForm = nil
                 end
@@ -2570,6 +2564,11 @@ function Character:InitSoulBattery(player)
     end
 end
 
+function Character:IsSoulBatteryInit(player)
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
+    return runData.sbContents ~= nil
+end
+
 function Character:RenderSoulBattery(offset, heartSprite, position, unknown, player, pIndex)
     if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
         return nil
@@ -2626,6 +2625,8 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
         sbContainerSprite[playerDataId]:Play("ContainerOn", true)
     elseif sbContainerSprite[playerDataId]:IsFinished("NoChargeShake") then
         sbContainerSprite[playerDataId]:Play("ContainerOff", true)
+    elseif sbContainerSprite[playerDataId]:IsFinished("ChargeGainFlash") then
+        sbContainerSprite[playerDataId]:Play("ContainerOn", true)
     end
 
     --Set Color
@@ -2677,6 +2678,15 @@ function Character:DisableBulbNearMechTransform(npc)
     end
 end
 
+function Character:SoulBatteryChargeGainVisuals(player)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+
+    if sbContainerSprite[playerDataId] then
+        sbContainerSprite[playerDataId]:Play("ChargeGainFlash", true)
+    end
+    
+end
+
 function Character:AddSoulCharge(player, amount)
     local runData = MechUtil.Funcs:GetRunSaveData(player)
 
@@ -2712,6 +2722,11 @@ function Character:AddSoulCharge(player, amount)
             j = j - 1
         end
     end
+
+    if added >= 1 then
+        Character:SoulBatteryChargeGainVisuals(player)
+    end
+    
     return added
 end
 
@@ -2794,6 +2809,11 @@ function Character:AddBlackCharge(player, amount)
             j = j - 1
         end
     end
+
+    if added >= 1 then
+        Character:SoulBatteryChargeGainVisuals(player)
+    end
+
     return added
 end
 
@@ -2888,6 +2908,11 @@ function Character:AddImmoralCharge(player, amount)
             j = j - 1
         end
     end
+
+    if added >= 1 then
+        Character:SoulBatteryChargeGainVisuals(player)
+    end
+
     return added
 end
 
@@ -2960,6 +2985,11 @@ function Character:AddFadedCharge(player, amount)
             j = j + 1
         end
     end
+
+    if added >= 1 then
+        Character:SoulBatteryChargeGainVisuals(player)
+    end
+
     return added
 end
 
@@ -3168,7 +3198,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
     local blackPipUsed = false
     local immoralPipUsed = false
 
-    local hasDecrepit = Character:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE)
+    local hasDecrepit = Character:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE) > 0
     local decrepitChargeGainMod = 1
     if hasDecrepit then
         decrepitChargeGainMod = 2
@@ -3178,7 +3208,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
         --Activate pip effect
         if latestCharge == SOULPIP.NONE then
         elseif latestCharge == SOULPIP.FADED then
-            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod // 4, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod) // 4, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
@@ -3187,7 +3217,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.SOUL then
-            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod // 2, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
@@ -3196,7 +3226,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.IMMORAL then
-            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod // 2, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 immoralPipUsed = true
@@ -3206,7 +3236,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.BLACK then
-            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod // 2, ActiveSlot.SLOT_POCKET) 
+            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod) // 2, ActiveSlot.SLOT_POCKET) 
             if added > 0 then
                 pipUsed = true
                 blackPipUsed = true

@@ -12,11 +12,22 @@ local persistentData = {
 --Config Info--
 
 MechUtil.SettingsInfo = {
-    DEATHBUZZ = { ParentElement = "Mechasaac_GeneralTab", Name = "Mecha Eject Buzzer", DefaultValue = true,  Helpmarker = "Mechasaac will play a buzzer sound when out of charge." },
-	WARNINGBEEP = { ParentElement = "Mechasaac_GeneralTab", Name = "Mecha Warning Beep", DefaultValue = true,  Helpmarker = "Mechasaac will play a beeping sound when the mech is at low charge." },
-    WARNINGFLASH = { ParentElement = "Mechasaac_GeneralTab", Name = "Mecha Warning Flash", DefaultValue = true,  Helpmarker = "Mechasaac will flash in an orange color when the mech is at low charge." },
-    ENABLEUNLOCKS = { ParentElement = "Mechasaac_UnlocksTab", Name = "Enable Unlocks", DefaultValue = true,  Helpmarker = "Getting completion marks as Mechasaac will unlock the corresponding achievements." },
+    DEATHBUZZ = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Eject Buzzer", DefaultValue = true,  Helpmarker = "Mechasaac will play a buzzer sound when out of charge." },
+	WARNINGBEEP = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Beep", DefaultValue = true,  Helpmarker = "Mechasaac will play a beeping sound when the mech is at low charge." },
+    WARNINGFLASH = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Flash", DefaultValue = true,  Helpmarker = "Mechasaac will flash in an orange color when the mech is at low charge." },
+    CLIMATEINTENSITY = { ParentElement = "Mechasaac_GeneralTab", ElementType = "FloatSlider", Name = "Climate Change Shader Intensity", DefaultValue = .5,  Helpmarker = "Adjusts the strength of the visual effects of the climate change item." },
+    ENABLEUNLOCKS = { ParentElement = "Mechasaac_UnlocksTab", ElementType = "Checkbox", Name = "Enable Unlocks", DefaultValue = true,  Helpmarker = "Getting completion marks as Mechasaac will unlock the corresponding achievements." },
 }
+
+--Order in which configs are loaded into imgui screens
+MechUtil.SettingsOrdered = {
+    MechUtil.SettingsInfo.DEATHBUZZ,
+    MechUtil.SettingsInfo.WARNINGBEEP,
+    MechUtil.SettingsInfo.WARNINGFLASH,
+    MechUtil.SettingsInfo.CLIMATEINTENSITY,
+    MechUtil.SettingsInfo.ENABLEUNLOCKS,
+}
+
 
 --Players--
 MechUtil.Players = {
@@ -1867,6 +1878,10 @@ function MechUtil.Funcs:GetEntranceDirFromDoorSlot(doorSlot)
     return Direction.NO_DIRECTION
 end
 
+function MechUtil.Funcs:GetPlayerDPS(player)
+    --Returns estimated dps ignoring non stat-related damage sources
+    return player.Damage * 30 / player.MaxFireDelay * player:GetMultiShotParams():GetNumTears()
+end
 
 --Callback Funcs--
 function MechUtil.CallBackFuncs:PostRender()

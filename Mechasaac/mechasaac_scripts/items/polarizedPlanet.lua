@@ -5,8 +5,8 @@ local const TRANSITIONSTEP = 1 / 30
 local const MINDURATIONROOMS = 5
 local const MAXDURATIONROOMS = 10
 
-local const RAINAPLHAMOD = .3
-local const DROPLETAPLHAMOD = .8
+local const RAINAPLHAMOD = .5
+local const DROPLETALPHAMOD = 1.6
 
 
 local const WEATHERS = {
@@ -91,7 +91,7 @@ function Item:GetShaderParams(shaderName)
         local params = {
             Time = Isaac.GetFrameCount(),
             Enabled = (heatEnabled and 1 or 0),
-            Intensity = currHeat
+            Intensity = currHeat * MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.CLIMATEINTENSITY)
         }
         return params;
     end
@@ -100,7 +100,7 @@ function Item:GetShaderParams(shaderName)
         local params = {
             Time = Isaac.GetFrameCount(),
             Enabled = (snowEnabled and 1 or 0),
-            Intensity = currSnow
+            Intensity = currSnow * MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.CLIMATEINTENSITY)
         }
         return params;
     end
@@ -109,8 +109,8 @@ function Item:GetShaderParams(shaderName)
         local params = {
             Time = Isaac.GetFrameCount(),
             Enabled = (rainEnabled and 1 or 0),
-            Intensity = currRain,
-            IntensityL = currLightning,
+            Intensity = currRain * MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.CLIMATEINTENSITY),
+            IntensityL = currLightning * MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.CLIMATEINTENSITY),
         }
         return params;
     end
@@ -496,7 +496,7 @@ function Item:RenderRain(intensity)
     if intensity == 0 and lastRainStrength == 0 then
         return
     end
-
+    local currAlpha = (intensity*RAINAPLHAMOD*MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.CLIMATEINTENSITY))
     --Move rain
     for index, value in ipairs(polarizedRainOverlays) do
         if value.Velocity then
@@ -523,15 +523,15 @@ function Item:RenderRain(intensity)
             value.Position = value.Position:Rotated(value.Sprite.Rotation)
         end
 
-        if (intensity*RAINAPLHAMOD) ~= lastRainStrength then
-            value.Sprite.Color = Color(value.Sprite.Color.R, value.Sprite.Color.G, value.Sprite.Color.B, (intensity*RAINAPLHAMOD), value.Sprite.Color.RO, value.Sprite.Color.GO, value.Sprite.Color.BO)
+        if currAlpha ~= lastRainStrength then
+            value.Sprite.Color = Color(value.Sprite.Color.R, value.Sprite.Color.G, value.Sprite.Color.B, currAlpha, value.Sprite.Color.RO, value.Sprite.Color.GO, value.Sprite.Color.BO)
         end
 
         MechUtil.Funcs.RenderSpriteTiled(value.Sprite, value.Position + (value.Offset or Vector.Zero) + Game():GetRoom():GetRenderScrollOffset(), value.Size, false)
     end
     
 
-    lastRainStrength = (intensity*RAINAPLHAMOD)
+    lastRainStrength = currAlpha
 end
 
 function Item:RenderDroplets(effect, intensity)
@@ -548,10 +548,12 @@ function Item:RenderDroplets(effect, intensity)
     if intensity == 0 and lastDropletStrength == 0 then
         return
     end
+    local currAlpha = (intensity*DROPLETALPHAMOD*MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.CLIMATEINTENSITY))
     for index, value in ipairs(polarizedDropletOverlays) do
-    
-        if (intensity*DROPLETAPLHAMOD) ~= lastDropletStrength then
-            value.Sprite.Color = Color(value.Sprite.Color.R, value.Sprite.Color.G, value.Sprite.Color.B, (intensity*DROPLETAPLHAMOD), value.Sprite.Color.RO, value.Sprite.Color.GO, value.Sprite.Color.BO)
+        
+        
+        if currAlpha ~= lastDropletStrength then
+            value.Sprite.Color = Color(value.Sprite.Color.R, value.Sprite.Color.G, value.Sprite.Color.B, currAlpha, value.Sprite.Color.RO, value.Sprite.Color.GO, value.Sprite.Color.BO)
         end
 
         local nextFrame = value.Sprite:GetFrame() + 1
@@ -566,7 +568,7 @@ function Item:RenderDroplets(effect, intensity)
         MechUtil.Funcs.RenderSpriteTiled(value.Sprite, value.Position + (value.Offset or Vector.Zero) + Game():GetRoom():GetRenderScrollOffset(), value.Size, false)
     end
 
-    lastRainStrength = (intensity*DROPLETAPLHAMOD)
+    lastDropletStrength = currAlpha
 end
 
 function Item:SetRainWaterLevel(intensity)

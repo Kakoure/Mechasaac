@@ -73,7 +73,7 @@
             vec2 SineWave(vec2 p) {
                 float speedMod = .01;
                 float tCur = TimeOut * speedMod;
-                float yo = .005 * IntensityOut;
+                float yo = .02 * IntensityOut;
                 // wave distortion
                 float x = noise(vec2(p.x, p.y) * 30.5 + tCur) * 0.025 * yo;
                 float y = noise(vec2(-p.y, p.x) * 29.3 - tCur) * 0.025 * yo;
@@ -137,7 +137,7 @@
                     rayColor.y *= 0.1 + (brightness * 0.6);
                     rayColor.z *= 0.1 + (brightness * 0.5);
 
-                    Color += (rayColor * .1 * IntensityOut);
+                    Color += (rayColor * .2 * IntensityOut);
                 }
                 gl_FragColor = Color;
             }
@@ -211,8 +211,8 @@
                 if(EnabledOut==1 && IntensityOut > .0001){
 
                     float gray = 0.21 * Color.r + 0.71 * Color.g + 0.07 * Color.b;
-                    Color = vec4(Color.rgb * (1.0 - IntensityOut * .1) + (gray * IntensityOut * .1), Color.a);
-                    Color.b += (gray * IntensityOut * .4);
+                    Color = vec4(Color.rgb * (1.0 - IntensityOut * .2) + (gray * IntensityOut * .2), Color.a);
+                    Color.b += (gray * IntensityOut * .8);
 
                     const mat3 p = mat3(13.323122, 23.5112, 21.71123,
                                         21.1212,   28.7312, 11.9312,
@@ -237,7 +237,7 @@
                         float edge = .005+ .05* min( .5* abs(i-5.-dof), 1.);
                         
 
-                        Color += (smoothstep(edge,-edge,d) * r.x / (1.+.02*i*DEPTH)) * IntensityOut * .25;
+                        Color += (smoothstep(edge,-edge,d) * r.x / (1.+.02*i*DEPTH)) * IntensityOut * .5;
                         
                     }
                 }
@@ -324,7 +324,7 @@
             vec2 SineWave(vec2 p) {
                 float speedMod = .2;
                 float tCur = TimeOut * speedMod;
-                float yo = .006 * IntensityOut;
+                float yo = .012 * IntensityOut;
                 // wave distortion
                 float x = noise(vec2(p.x, p.y) * 30.5 + tCur) * 0.05 * yo;
                 float y = noise(vec2(-p.y, p.x) * 29.3 - tCur) * 0.05 * yo;

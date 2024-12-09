@@ -24,18 +24,35 @@ function MechImGui:CreateImguiWindows()
     ImGui.AddTab("Mechasaac_SettingsTabs", "Mechasaac_GeneralTab", "General")
     ImGui.AddTab("Mechasaac_SettingsTabs", "Mechasaac_UnlocksTab", "Unlocks")
 
-    for _, setting in pairs(MechUtil.SettingsInfo) do
-		local varName = MechUtil.Funcs:GetSettingsVarName(setting)
-		local elementName = MechUtil.Funcs:GetSettingsVarName(setting, true)
-		ImGui.AddCheckbox(setting.ParentElement, elementName, setting.Name,
-			function(bool)
-				local settingsSave = SaveManager.GetSettingsSave()
-				if not settingsSave then return end
-				settingsSave[varName] = bool
-				SaveManager.Save()
-			end,
-			MechUtil.Funcs:GetSettingsVarValue(setting))
-		ImGui.SetHelpmarker(elementName, setting.Helpmarker)
+    for _, setting in ipairs(MechUtil.SettingsOrdered) do
+        if setting.ElementType == "Checkbox" then
+            local varName = MechUtil.Funcs:GetSettingsVarName(setting)
+		    local elementName = MechUtil.Funcs:GetSettingsVarName(setting, true)
+		    ImGui.AddCheckbox(setting.ParentElement, elementName, setting.Name,
+                function(bool)
+                    local settingsSave = SaveManager.GetSettingsSave()
+                    if not settingsSave then return end
+                    settingsSave[varName] = bool
+                    SaveManager.Save()
+                end,
+			    MechUtil.Funcs:GetSettingsVarValue(setting))
+		    ImGui.SetHelpmarker(elementName, setting.Helpmarker)
+        end
+
+        if setting.ElementType == "FloatSlider" then
+            local varName = MechUtil.Funcs:GetSettingsVarName(setting)
+		    local elementName = MechUtil.Funcs:GetSettingsVarName(setting, true)
+		    ImGui.AddSliderFloat(setting.ParentElement, elementName, setting.Name,
+                function(float)
+                    local settingsSave = SaveManager.GetSettingsSave()
+                    if not settingsSave then return end
+                    settingsSave[varName] = float
+                    SaveManager.Save()
+                end,
+			    MechUtil.Funcs:GetSettingsVarValue(setting), 0, 1)
+		    ImGui.SetHelpmarker(elementName, setting.Helpmarker)
+        end
+		
 	end
 
     ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
