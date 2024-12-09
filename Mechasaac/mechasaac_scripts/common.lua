@@ -52,6 +52,10 @@ MechUtil.Items = {
     LOCKEDMODULE = Isaac.GetItemIdByName("Locked Module"),
     DEFENSEMODULE = Isaac.GetItemIdByName("Defense Module"),
     MIRRORMODULE = Isaac.GetItemIdByName("Mirror Module"),
+    PAPERMODULE = Isaac.GetItemIdByName("Paper Module"),
+    DECREPITMODULE = Isaac.GetItemIdByName("Decrepit Module"),
+    TITANIUMMODULE = Isaac.GetItemIdByName("Titanium Module"),
+    FLOPPYDISK = Isaac.GetItemIdByName("Floppy Disk"),
     MEDIAPLAYER = Isaac.GetItemIdByName("Media Player"),
     POWERCOREITEM = Isaac.GetItemIdByName("Power Core"),
     STRATAGEMSPHERE = Isaac.GetItemIdByName("Stratagem Sphere"),
@@ -130,8 +134,10 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.LOCKEDMODULE] = true,
     [MechUtil.Items.DEFENSEMODULE] = true,
     [MechUtil.Items.MIRRORMODULE] = true,
-
-
+    [MechUtil.Items.PAPERMODULE] = true,
+    [MechUtil.Items.DECREPITMODULE] = true,
+    [MechUtil.Items.TITANIUMMODULE] = true,
+    [MechUtil.Items.FLOPPYDISK] = true,
 }
 
 MechUtil.CommonMechUpgrades = {
@@ -156,6 +162,10 @@ MechUtil.SpecialMechUpgrades = {
     [MechUtil.Items.OLDDATA] = true,
     [MechUtil.Items.LOCKEDMODULE] = true,
     [MechUtil.Items.MIRRORMODULE] = true,
+    [MechUtil.Items.PAPERMODULE] = true,
+    [MechUtil.Items.DECREPITMODULE] = true,
+    [MechUtil.Items.TITANIUMMODULE] = true,
+    [MechUtil.Items.FLOPPYDISK] = true,
 }
 
 --Costumes--
@@ -1146,21 +1156,57 @@ function MechUtil.Funcs:CanModuleMorph(entity)
 end
 
 --Gets the modules a given collectibleType can morph into, returns -1 if morphs into battery
-function MechUtil.Funcs:GetModuleMorphList(collectibleType)
+function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
+    paperModLevel = paperModLevel or 0
     local retList = {}
     local config = Isaac.GetItemConfig():GetCollectible(collectibleType)
     local curRoomType = Game():GetRoom():GetType()
     local curRoom = Game():GetRoom()
     local normalModAdded = false
+    local potentialBattery = false
     --Battery Rules
     if MechUtil.WhiteList.BATTERY[collectibleType] then
-        return -1
+        potentialBattery = true
     else
         if not MechUtil.BlackList.BATTERY[collectibleType] then
             if config.Type == ItemType.ITEM_ACTIVE then
-               return -1
+               potentialBattery = true
             end
         end
+    end
+
+    if potentialBattery and paperModLevel <= 0 then
+        return -1
+    elseif potentialBattery then
+        --Paper Module Effect
+        local seed = math.abs(Game():GetSeeds():GetStartSeed() + collectibleType)
+        if seed == 0 then
+            seed = 1
+        end
+        local rng = RNG()
+        rng:SetSeed(seed, MechUtil.RECOMMENDED_SHIFT_IDX)
+        if paperModLevel >= 1 then
+            local keysetCommon = {}
+            for k in pairs(MechUtil.CommonMechUpgrades) do
+                table.insert(keysetCommon, k)
+            end
+    
+           local randomCommonMod = keysetCommon[rng:RandomInt(1, #keysetCommon)]
+           table.insert(retList, randomCommonMod)
+        end
+    
+    
+        if paperModLevel >= 2 then
+            local keysetRare = {}
+            for k in pairs(MechUtil.SpecialMechUpgrades) do
+                table.insert( keysetRare, k)
+            end
+    
+            local randomRareMod =  keysetRare[rng:RandomInt(1, #keysetRare)]
+            table.insert(retList, randomRareMod)
+         end
+
+         return retList
     end
 
     --Mirror module rules
@@ -1184,8 +1230,13 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     end
 
     --Arcade module rules
-    if curRoomType == RoomType.ROOM_ARCADE or curRoomType == RoomType.ROOM_LIBRARY then
+    if curRoomType == RoomType.ROOM_ARCADE then
         retList[#retList+1] = MechUtil.Items.ARCADEMODULE
+    end
+
+    --Paper module rules
+    if curRoomType == RoomType.ROOM_LIBRARY then
+        retList[#retList+1] = MechUtil.Items.PAPERMODULE
     end
 
     --Dice module rules
@@ -1196,6 +1247,11 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType)
     --Locked module rules
     if curRoomType == RoomType.ROOM_CHEST then
         retList[#retList+1] = MechUtil.Items.LOCKEDMODULE
+    end
+    
+    --Decrepit module rules
+    if curRoomType == RoomType.ROOM_DUNGEON or curRoomType == RoomType.ROOM_BLACK_MARKET then
+        retList[#retList+1] = MechUtil.Items.DECREPITMODULE
     end
 
     --Implosion module rules
@@ -1810,6 +1866,7 @@ function MechUtil.Funcs:GetEntranceDirFromDoorSlot(doorSlot)
 
     return Direction.NO_DIRECTION
 end
+
 
 --Callback Funcs--
 function MechUtil.CallBackFuncs:PostRender()

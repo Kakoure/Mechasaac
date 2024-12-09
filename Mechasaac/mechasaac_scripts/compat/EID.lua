@@ -21,6 +21,8 @@ local MechBirthrightDesc = {
     [MechUtil.Items.LOCKEDMODULE] = "Lvl 2: Harpoons chain an additional time",
     [MechUtil.Items.DEFENSEMODULE] = "Lvl 4: 4 orbitals, even more size, contact damage, and health",
     [MechUtil.Items.MIRRORMODULE] = "Lvl 2: Drone copies tears while {{Player"..MechUtil.Players.MECHA.."}} Mechasaac is active",
+    [MechUtil.Items.PAPERMODULE] = "Lvl 2: Active items can also be recycled into random special modules",
+    [MechUtil.Items.DECREPITMODULE] = "Lvl 2: Recharging the mech gives a faded soul charge, which restores half the charge of a soul charge",
 }
 
 
@@ -39,8 +41,8 @@ function EIDCompat:init()
     EID:setModIndicatorName("Mechasaac")
     EID:setModIndicatorIcon("Player" .. MechUtil.Players.MECHA)
 
-    EID:addBirthright(MechUtil.Players.MECHA, "One additional copy of each normal module can be held#One additional special module can be held#Spawns a pedestal rotating between all normal module types")
-    EID:addBirthright(MechUtil.Players.MINISAAC, "One additional copy of each normal module can be held#One additional special module can be held#Spawns a pedestal rotating between all normal module types")
+    EID:addBirthright(MechUtil.Players.MECHA, "One additional copy of each standard module can be held#One additional special module can be held#Spawns a pedestal rotating between all standard module types")
+    EID:addBirthright(MechUtil.Players.MINISAAC, "One additional copy of each standard module can be held#One additional special module can be held#Spawns a pedestal rotating between all standard module types")
     --Collectibles(Modules)
     EID:addCollectible(MechUtil.Items.LASERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: Fire lasers at 1/5th fire rate#Lvl 1: 1/4th fire rate#Lvl 2: 1/3rd fire rate#Lvl 3: 1/2 fire rate")
     EID:addCollectible(MechUtil.Items.DURABILITYMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: +5s mech duration, mech survives +1 additional point of damage#Lvl 2: +10s duration, survives +2 dmg#Lvl 3: +15s duration, survives +3 dmg")
@@ -54,12 +56,14 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")
     EID:addCollectible(MechUtil.Items.DEMONICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_BRIMSTONE.."}} brimstone laser")
     EID:addCollectible(MechUtil.Items.IMPLOSIONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} When Mechasaac self-destructs, it spawns a black hole at its location")
-    EID:addCollectible(MechUtil.Items.DICEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} All future items cycle between the original item and a random normal module")
+    EID:addCollectible(MechUtil.Items.DICEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} All future items cycle between the original item and a random standard module")
     EID:addCollectible(MechUtil.Items.ARCADEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons push enemies in a given direction when the fire key is double-tapped, harpoon stick duration increased")
     EID:addCollectible(MechUtil.Items.ERRORMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mimics the effects of two different special modules, which changes every room")
     EID:addCollectible(MechUtil.Items.OLDDATA, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.MISSILEMODULE.."}} Missiles have a 15% to be corrupted, instantly killing normal enemies and transforming them into {{Card}} cards.#Bosses take 3x missile damage instead")
     EID:addCollectible(MechUtil.Items.LOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons launch 2 additional harpoons at nearby enemies on hit")
     EID:addCollectible(MechUtil.Items.MIRRORMODULE, "{{Player"..MechUtil.Players.MINISAAC.."}} {{Collectible"..MechUtil.Items.DRONEMODULE.."}} Drone remains active when Minisaac ejects, and copies his tears at 1/4 fire rate")
+    EID:addCollectible(MechUtil.Items.PAPERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Recycling active items results in random standard modules instead of batteries")
+    EID:addCollectible(MechUtil.Items.DECREPITMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech discharges at 2x speed and recharges at 3x speed")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
     EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")
@@ -109,7 +113,6 @@ function EIDCompat:init()
 
     local function ModBirthrightModifier(descObj)
         if descObj.Entity then
-            local nearPlayer = MechUtil.Funcs:GetNearestPlayer(descObj.Entity.Position)
             descObj.Description = descObj.Description.."#{{Collectible"..CollectibleType.COLLECTIBLE_BIRTHRIGHT.."}} "..MechBirthrightDesc[descObj.ObjSubType]
         end
         return descObj
@@ -125,12 +128,18 @@ function EIDCompat:init()
     end
     
     local function ModMorphModifier(descObj)
-        descObj.Description = descObj.Description.."#"..EIDCompat:GetModuleMorphString(descObj)
+        if descObj.Entity then
+            local nearPlayer = MechUtil.Funcs:GetNearestPlayer(descObj.Entity.Position)
+            local paperLevel = 0
+            if nearPlayer then
+                paperLevel = nearPlayer:GetCollectibleNum(MechUtil.Items.PAPERMODULE)
+            end
+            descObj.Description = descObj.Description.."#"..EIDCompat:GetModuleMorphString(descObj, paperLevel)
+        end
+        
         return descObj
     end
     EID:addDescriptionModifier("ModuleMorphModifier", ModMorphCondition, ModMorphModifier)
-
-
 
 end
 
@@ -171,10 +180,10 @@ function EIDCompat:GetModuleCapacityString(player, itemID)
     end
 end
 
-function EIDCompat:GetModuleMorphString(descObj)
+function EIDCompat:GetModuleMorphString(descObj, paperModLevel)
     local modList = descObj.Entity:GetData().Mechasaac_ModuleTable
     if not modList then
-        modList = MechUtil.Funcs:GetModuleMorphList(descObj.ObjSubType)
+        modList = MechUtil.Funcs:GetModuleMorphList(descObj.ObjSubType, paperModLevel)
     end
     local contentString = "{{Collectible"..MechUtil.Items.POWERCORE.."}} :"
     local orig = descObj.Entity:GetData().Mechasaac_OriginalForm

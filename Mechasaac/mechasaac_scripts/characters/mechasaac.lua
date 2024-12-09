@@ -44,8 +44,10 @@ local mechaCombatFrames = {} --Frames in active room as mecha
 local CHARGETOCOREMULT = 200 --How much timed core charge one charge pip is worth for mecha
 local CHARGETOCALLMULT = 200 --How much timed core charge one charge pip is worth for mini
 local CHARGEDRAINRATE = 1 --Charge drain per frame as mecha
+local DECREPITCHARGEDRAINMOD = 1 --Decrepit Module addition to drain rate
 local CHARGEDRAINFRAMES = 1 --Number of frames between charge drain ticks
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
+local DECREPITCHARGEGAINMOD = 2 --Decrepit Module addition to gain rate
 local CHARGEGAINFRAMES = 1 --Number of frames between charge gain ticks
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
 local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt as mecha
@@ -100,6 +102,7 @@ local SOULPIP = {
     SOUL = "S",
     BLACK = "B",
     IMMORAL = "I",
+    FADED = "F",
     NONE = "0",
 }
 
@@ -814,6 +817,9 @@ function Character:TriggerMechLanding(player)
     if not player.CanFly and not (gridcoll >= 2 and gridcoll <= 4) then
         player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_GROUND
     end
+
+   
+
     --shockwaves for fat mechs    
     if player:CanCrushRocks() then
         SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
@@ -865,9 +871,20 @@ end
 
 function Character:FinishMechTransform(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    
+    if not mechTransformStarted[playerDataId] then
+        return
+    end
+
     if not mechLandingTriggered[(MechUtil.Funcs:GetPlayerID(player))] then
         Character:TriggerMechLanding(player)
     end
+
+    --Decrepit mod level two gives faded charge
+    if Character:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE) >= 2 then
+        Character:AddFadedCharge(player, 1)
+    end
+
     player:ClearEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
     mechTransformStarted[playerDataId] = false
 end
@@ -1456,44 +1473,56 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                     pickup:GetData().Mechasaac_OriginalForm = nil
                 end
 
-                if pickup:GetData().Mechasaac_OriginalForm then  
+                print(pickup:GetData().Mechasaac_PaperModLevel)
+                if pickup:GetData().Mechasaac_OriginalForm and collectibleType == pickup:GetData().Mechasaac_OriginalForm and pickup:GetData().Mechasaac_PaperModLevel and pickup:GetData().Mechasaac_PaperModLevel ~= Character:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE) then
+                    pickup:GetData().Mechasaac_OriginalForm = nil
+                end
+
+                if pickup:GetData().Mechasaac_OriginalForm then
                     if collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
                         local tempOrig = pickup:GetData().Mechasaac_OriginalForm
                         local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
                         local tempModIndex = pickup:GetData().Mechasaac_ModuleTableIndex + 1
+                        local tempPaperLevel = pickup:GetData().Mechasaac_PaperModLevel
                         if  tempModIndex > #pickup:GetData().Mechasaac_ModuleTable then
                             pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickup:GetData().Mechasaac_OriginalForm, true)
                             pickup:GetData().Mechasaac_OriginalForm = tempOrig
                             pickup:GetData().Mechasaac_ModuleTable = tempModTable
                             pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
+                            pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
                         else
                             pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[tempModIndex], true)
                             pickup:GetData().Mechasaac_OriginalForm = tempOrig
                             pickup:GetData().Mechasaac_ModuleTable = tempModTable
                             pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
+                            pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
                         end
                     else
                         local tempOrig = pickup:GetData().Mechasaac_OriginalForm
                         local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
                         local tempModIndex = 1
+                        local tempPaperLevel = pickup:GetData().Mechasaac_PaperModLevel
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[tempModIndex], true)
                         pickup:GetData().Mechasaac_OriginalForm = tempOrig
                         pickup:GetData().Mechasaac_ModuleTable = tempModTable
                         pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
+                        pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
                     end
                     
                 else
-                    local tempModTable = MechUtil.Funcs:GetModuleMorphList(collectibleType)
+                    local tempModTable = MechUtil.Funcs:GetModuleMorphList(collectibleType, Character:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE))
                     if tempModTable == -1 then
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, true)
                         pickup:GetData().Mechasaac_OriginalForm = collectibleType
                         pickup:GetData().Mechasaac_ModuleTable = {}
                         pickup:GetData().Mechasaac_ModuleTableIndex = 1
+                        pickup:GetData().Mechasaac_PaperModLevel = Character:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
                     else
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[1], true)
                         pickup:GetData().Mechasaac_OriginalForm = collectibleType
                         pickup:GetData().Mechasaac_ModuleTable = tempModTable
                         pickup:GetData().Mechasaac_ModuleTableIndex = 1
+                        pickup:GetData().Mechasaac_PaperModLevel = Character:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
                     end
 
                 end
@@ -1513,9 +1542,6 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
             pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempOrig, true)
         end
     end
-
-
-
 end
 
 function Character:UnmorphModules(player, newLevel)
@@ -1616,6 +1642,9 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             if Character:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
+            if Character:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE) >= 1 then
+                chargeToAdd = chargeToAdd * 2
+            end
             --Speed up overheat
             if mechaCombatFrames[playerDataId] == nil then
                 mechaCombatFrames[playerDataId] = 0
@@ -1703,6 +1732,13 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         lastChargePercentage[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
     end
 
+    local decrepitMod = 0
+    local decrepitGainMod = 0
+    if Character:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE) >= 1 then
+       decrepitMod = DECREPITCHARGEDRAINMOD
+       decrepitGainMod = DECREPITCHARGEGAINMOD
+    end
+
     if player:GetPlayerType() == MechUtil.Players.MECHA then
          --Handle external charge change (battery, room clear, etc.)
          local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
@@ -1710,7 +1746,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
          if math.abs(chargeDiff) > 12 then
             chargeDiff = chargeDiff // CHARGETOCOREMULT
          end
-         local chargeToAdd = (chargeDiff * CHARGETOCOREMULT * CHARGEDRAINRATE / CHARGEDRAINFRAMES) - chargeDiff
+         local chargeToAdd = (chargeDiff * CHARGETOCOREMULT * (CHARGEDRAINRATE + decrepitMod) / CHARGEDRAINFRAMES) - chargeDiff
          player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
 
     end
@@ -1728,7 +1764,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         local overheat = Character:GetMechaOverheat(player, playerDataId)
         local chargePercentage = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
         --Drain charge normally
-        player:AddActiveCharge(math.floor(-(CHARGEDRAINRATE) + (-overheat * OVERHEATCHARGEMOD)), ActiveSlot.SLOT_POCKET, false, false, false)
+        player:AddActiveCharge(math.floor(-(CHARGEDRAINRATE + decrepitMod) + (-overheat * OVERHEATCHARGEMOD)), ActiveSlot.SLOT_POCKET, false, false, false)
         mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] + 1
         if lastCoreOverheat[playerDataId] ~= overheat then
             player:AddCacheFlags(CacheFlag.CACHE_DAMAGE)
@@ -1743,7 +1779,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
         --Gain charge normally removed to add dealing dmg as alternative to stalling
         if (Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT) and (Game():GetFrameCount() % CHARGEGAINFRAMES == 0) then
-            player:AddActiveCharge(CHARGEGAINRATE, ActiveSlot.SLOT_POCKET, false, false, false)
+            player:AddActiveCharge(CHARGEGAINRATE + decrepitMod, ActiveSlot.SLOT_POCKET, false, false, false)
         end        
     elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] and not (player:GetData().Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then
         --Prevent locking up as mecha
@@ -2402,7 +2438,7 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
         picker:AddOutcomeWeight(5, 1)
         picker:AddOutcomeWeight(6, 1)
         picker:AddOutcomeWeight(7, 1)
-        picker:AddOutcomeWeight(8, 1)    
+        picker:AddOutcomeWeight(8, 1)
         local counter = 0
         while counter < 2 and picker:GetNumOutcomes() > 0 do
             counter = counter + 1
@@ -2577,6 +2613,10 @@ function Character:RenderSoulBattery(offset, heartSprite, position, unknown, pla
             if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Black Pip" then
                 sbPipSprites[playerDataId][i]:Play("Black Pip", true)
             end
+        elseif runData.sbContents[i] == SOULPIP.FADED then
+            if sbPipSprites[playerDataId][i]:GetAnimation() ~= "Faded Pip" then
+                sbPipSprites[playerDataId][i]:Play("Faded Pip", true)
+            end
         end
     end
 
@@ -2659,6 +2699,19 @@ function Character:AddSoulCharge(player, amount)
             j = j + 1
         end
     end
+    local left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
+            if runData.sbContents[j] == SOULPIP.FADED then
+                runData.sbContents[j] = SOULPIP.SOUL
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
+        end
+    end
     return added
 end
 
@@ -2680,6 +2733,18 @@ function Character:CanAddSoulCharge(player, amount)
                 swapped = true
             end
             j = j + 1
+        end
+    end
+    local left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
+            if runData.sbContents[j] == SOULPIP.FADED then
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
         end
     end
     return added == amount
@@ -2704,6 +2769,19 @@ function Character:AddBlackCharge(player, amount)
         end
     end
     local left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
+            if runData.sbContents[j] == SOULPIP.FADED then
+                runData.sbContents[j] = SOULPIP.BLACK
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
+        end
+    end
+    left = amount - added
     for i = 1,left do
         local swapped = false
         local j = SBPIPLIMIT
@@ -2744,6 +2822,18 @@ function Character:CanAddBlackCharge(player, amount)
         local swapped = false
         local j = SBPIPLIMIT
         while j >= 1 and not swapped do
+            if runData.sbContents[j] == SOULPIP.FADED then
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
+        end
+    end
+    left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
             if runData.sbContents[j] == SOULPIP.SOUL or runData.sbContents[j] == SOULPIP.IMMORAL then
                 added = added + 1
                 swapped = true
@@ -2773,6 +2863,19 @@ function Character:AddImmoralCharge(player, amount)
         end
     end
     local left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
+            if runData.sbContents[j] == SOULPIP.FADED then
+                runData.sbContents[j] = SOULPIP.IMMORAL
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
+        end
+    end
+    left = amount - added
     for i = 1,left do
         local swapped = false
         local j = SBPIPLIMIT
@@ -2813,11 +2916,71 @@ function Character:CanAddImmoralCharge(player, amount)
         local swapped = false
         local j = SBPIPLIMIT
         while j >= 1 and not swapped do
+            if runData.sbContents[j] == SOULPIP.FADED then
+                added = added + 1
+                swapped = true
+            end
+            j = j - 1
+        end
+    end
+    left = amount - added
+    for i = 1,left do
+        local swapped = false
+        local j = SBPIPLIMIT
+        while j >= 1 and not swapped do
             if runData.sbContents[j] == SOULPIP.SOUL then
                 added = added + 1
                 swapped = true
             end
             j = j - 1
+        end
+    end
+    return added == amount
+end
+
+function Character:AddFadedCharge(player, amount)
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
+
+    if amount == 0 then
+        return 0
+    end
+    
+    Character:InitSoulBattery(player)
+
+    local added = 0
+    for i = 1,amount do
+        local swapped = false
+        local j = 1
+        while j <= SBPIPLIMIT and not swapped do
+            if runData.sbContents[j] == SOULPIP.NONE then
+                runData.sbContents[j] = SOULPIP.FADED
+                added = added + 1
+                swapped = true
+            end
+            j = j + 1
+        end
+    end
+    return added
+end
+
+function Character:CanAddFadedCharge(player, amount)
+    if amount == nil then
+        amount = 1
+    end
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
+    if amount == 0 then
+        return 0
+    end
+    local added = 0
+    for i = 1,amount do
+        local swapped = false
+        local j = 1
+        while j <= SBPIPLIMIT and not swapped do
+            if runData.sbContents[j] == SOULPIP.NONE then
+                added = added + 1
+                swapped = true
+            end
+            j = j + 1
         end
     end
     return added == amount
@@ -3004,12 +3167,27 @@ function Character:SpendSoulBatteryCharge(player, amount)
     local pipUsed = false
     local blackPipUsed = false
     local immoralPipUsed = false
+
+    local hasDecrepit = Character:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE)
+    local decrepitChargeGainMod = 1
+    if hasDecrepit then
+        decrepitChargeGainMod = 2
+    end
+    
     while amountUsed < amount and index > 0 and chargeMaxed == false do
         --Activate pip effect
         if latestCharge == SOULPIP.NONE then
-            
+        elseif latestCharge == SOULPIP.FADED then
+            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod // 4, ActiveSlot.SLOT_POCKET)
+            if added > 0 then
+                pipUsed = true
+                runData.sbContents[index] = SOULPIP.NONE
+                amountUsed = amountUsed + 1
+            else
+                chargeMaxed = true
+            end
         elseif latestCharge == SOULPIP.SOUL then
-            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) // 2, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod // 2, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
@@ -3018,7 +3196,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.IMMORAL then
-            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) // 2, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod // 2, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 immoralPipUsed = true
@@ -3028,7 +3206,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.BLACK then
-            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) // 2, ActiveSlot.SLOT_POCKET) 
+            local added = player:AddActiveCharge(player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * decrepitChargeGainMod // 2, ActiveSlot.SLOT_POCKET) 
             if added > 0 then
                 pipUsed = true
                 blackPipUsed = true
