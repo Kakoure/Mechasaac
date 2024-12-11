@@ -46,7 +46,8 @@
     <familiar id="43"   name="Medical Drone"                description="Doctor on demand" gfx="Medical Drone.png" achievement="Medical Drone" devilprice="1" shopprice="15" quality="3" tags="offensive cansacrifice"/>
     <passive id="44"    name="Lightning Bugs"               description="Buzzzzt" gfx="Lightning Bugs.png" achievement="Lightning Bugs" devilprice="1" shopprice="15" quality="2" tags="offensive summonable fly"/>
     <passive id="45"    name="Paper Module"                 description="Reduce Reuse Recycle" gfx="Paper Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="46"    name="Decrepit Module"              description="Shorter Mech Cycles" gfx="Decrepit Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="46"    name="Overclocked Module"           description="Shorter Mech Cycles" gfx="Overclocked Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="47"    name="Titanium Module"              description="Crisis Mech Defense" gfx="Titanium Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="48"    name="Floppy Disk"                  description="Backup Data" gfx="Floppy Disk.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="48"    name="Vampiric Module"              description="Blood is fuel" gfx="Vampiric Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="49"    name="Floppy Disk"                  description="Backup Data" gfx="Floppy Disk.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
 </items>

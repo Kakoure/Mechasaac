@@ -22,7 +22,8 @@ local MechBirthrightDesc = {
     [MechUtil.Items.DEFENSEMODULE] = "Lvl 4: 4 orbitals, even more size, contact damage, and health",
     [MechUtil.Items.MIRRORMODULE] = "Lvl 2: Drone copies tears while {{Player"..MechUtil.Players.MECHA.."}} Mechasaac is active",
     [MechUtil.Items.PAPERMODULE] = "Lvl 2: Active items can also be recycled into random special modules",
-    [MechUtil.Items.DECREPITMODULE] = "Lvl 2: Recharging the mech gives a faded soul charge, which restores half the charge of a soul charge",
+    [MechUtil.Items.OVERCLOCKEDMODULE] = "Lvl 2: Recharging the mech gives a bloody charge, which restores half the charge of a soul charge",
+    [MechUtil.Items.VAMPIRICMODULE] = "Lvl 2: Recycling damages enemies, and causes them to drop a disappearing half heart if killed",
 }
 
 
@@ -62,8 +63,9 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.OLDDATA, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.MISSILEMODULE.."}} Missiles have a 15% to be corrupted, instantly killing normal enemies and transforming them into {{Card}} cards.#Bosses take 3x missile damage instead")
     EID:addCollectible(MechUtil.Items.LOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons launch 2 additional harpoons at nearby enemies on hit")
     EID:addCollectible(MechUtil.Items.MIRRORMODULE, "{{Player"..MechUtil.Players.MINISAAC.."}} {{Collectible"..MechUtil.Items.DRONEMODULE.."}} Drone remains active when Minisaac ejects, and copies his tears at 1/4 fire rate")
-    EID:addCollectible(MechUtil.Items.PAPERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Recycling active items results in random standard modules instead of batteries")
-    EID:addCollectible(MechUtil.Items.DECREPITMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech discharges at 2x speed and recharges at 3x speed")
+    EID:addCollectible(MechUtil.Items.PAPERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Recycling active items results in random standard modules instead of batteries")
+    EID:addCollectible(MechUtil.Items.OVERCLOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech discharges at 2x speed and recharges at 3x speed")
+    EID:addCollectible(MechUtil.Items.VAMPIRICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Red hearts can be recycled into blood charges which are half as effective as soul charges")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
     EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")
@@ -196,7 +198,11 @@ function EIDCompat:GetModuleMorphString(descObj, paperModLevel)
         contentString = contentString.."{{Battery}}"
     else
         for i=1,#modList do
-            contentString = contentString.."{{Collectible"..modList[i].."}}"
+            if modList[i] == "Battery" then
+                contentString = contentString.."{{Battery}}"
+            else
+                contentString = contentString.."{{Collectible"..modList[i].."}}"
+            end
             if i ~= #modList then
                 contentString = contentString.."->"
             end

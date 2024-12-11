@@ -64,8 +64,9 @@ MechUtil.Items = {
     DEFENSEMODULE = Isaac.GetItemIdByName("Defense Module"),
     MIRRORMODULE = Isaac.GetItemIdByName("Mirror Module"),
     PAPERMODULE = Isaac.GetItemIdByName("Paper Module"),
-    DECREPITMODULE = Isaac.GetItemIdByName("Decrepit Module"),
+    OVERCLOCKEDMODULE = Isaac.GetItemIdByName("Overclocked Module"),
     TITANIUMMODULE = Isaac.GetItemIdByName("Titanium Module"),
+    VAMPIRICMODULE = Isaac.GetItemIdByName("Vampiric Module"),
     FLOPPYDISK = Isaac.GetItemIdByName("Floppy Disk"),
     MEDIAPLAYER = Isaac.GetItemIdByName("Media Player"),
     POWERCOREITEM = Isaac.GetItemIdByName("Power Core"),
@@ -146,7 +147,7 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.DEFENSEMODULE] = true,
     [MechUtil.Items.MIRRORMODULE] = true,
     [MechUtil.Items.PAPERMODULE] = true,
-    [MechUtil.Items.DECREPITMODULE] = true,
+    [MechUtil.Items.OVERCLOCKEDMODULE] = true,
     [MechUtil.Items.TITANIUMMODULE] = true,
     [MechUtil.Items.FLOPPYDISK] = true,
 }
@@ -174,7 +175,7 @@ MechUtil.SpecialMechUpgrades = {
     [MechUtil.Items.LOCKEDMODULE] = true,
     [MechUtil.Items.MIRRORMODULE] = true,
     [MechUtil.Items.PAPERMODULE] = true,
-    [MechUtil.Items.DECREPITMODULE] = true,
+    [MechUtil.Items.OVERCLOCKEDMODULE] = true,
     [MechUtil.Items.TITANIUMMODULE] = true,
     [MechUtil.Items.FLOPPYDISK] = true,
 }
@@ -1216,6 +1217,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
             local randomRareMod =  keysetRare[rng:RandomInt(1, #keysetRare)]
             table.insert(retList, randomRareMod)
          end
+         table.insert(retList, "Battery")
 
          return retList
     end
@@ -1260,9 +1262,9 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
         retList[#retList+1] = MechUtil.Items.LOCKEDMODULE
     end
     
-    --Decrepit module rules
-    if curRoomType == RoomType.ROOM_DUNGEON or curRoomType == RoomType.ROOM_BLACK_MARKET then
-        retList[#retList+1] = MechUtil.Items.DECREPITMODULE
+    --Overclocked module rules
+    if curRoomType == RoomType.ROOM_BOSSRUSH or Game():GetLevel():GetStage() == LevelStage.STAGE4_3 then
+        retList[#retList+1] = MechUtil.Items.OVERCLOCKEDMODULE
     end
 
     --Implosion module rules
