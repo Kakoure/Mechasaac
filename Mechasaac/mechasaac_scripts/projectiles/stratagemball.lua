@@ -244,7 +244,7 @@ function StratagemBall:RenderLaser(effect, offset)
     if not effect:GetData().StratBallLaserSprite or effect:GetData().StratBallEffectTriggered then
         return nil
     end
-    effect:GetData().StratBallLaserSprite:Render(Isaac.WorldToRenderPosition(effect.Position) + Vector(.5, 0) + offset) 
+    effect:GetData().StratBallLaserSprite:Render(Isaac.WorldToRenderPosition(effect.Position) + Vector(.5, 0) + offset)
 end
 
 function StratagemBall:CheckStratagemFamiliars(player, cacheFlag) 

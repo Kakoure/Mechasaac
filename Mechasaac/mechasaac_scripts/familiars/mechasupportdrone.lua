@@ -129,7 +129,7 @@ end
 
 function SupportDrone:HandleLevelChange(drone)
     local data = drone:GetData()
-    local level = Mechasaac:GetModuleLevelValue(drone.Player, MechUtil.Items.DRONEMODULE)
+    local level = MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.DRONEMODULE)
     if not data.Mechasaac_DroneLvl or data.Mechasaac_DroneLvl ~= level then
         data.Mechasaac_DroneLvl = level
 
@@ -160,7 +160,7 @@ function SupportDrone:RenderBody(drone)
     local sprite = drone:GetSprite()
     local data = drone:GetData()
     if sprite:IsFinished() then
-        if drone.Player:GetPlayerType() == MechUtil.Players.MECHA or Mechasaac:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) > 0 then
+        if drone.Player:GetPlayerType() == MechUtil.Players.MECHA or MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) > 0 then
             if data.Mechasaac_DronePOI ~= nil and data.Mechasaac_DroneTarget == nil then
                 sprite:Play("IdleFound", false)
             else
@@ -229,7 +229,7 @@ function SupportDrone:RenderEye(drone, renderOffset)
 
 
     if eye:IsFinished() then
-        if drone.Player:GetPlayerType() == MechUtil.Players.MECHA or Mechasaac:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) > 0 then
+        if drone.Player:GetPlayerType() == MechUtil.Players.MECHA or MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) > 0 then
             if data.Mechasaac_DronePOI ~= nil and data.Mechasaac_DroneTarget == nil then
                 eye:Play("IdleFound", false)
             else
@@ -297,7 +297,7 @@ function SupportDrone:UpdateDronePos(drone)
         local dirEnemyToPlayer = (drone.Player.Position - data.Mechasaac_DroneTarget.Position):Normalized()
         local droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * (data.Mechasaac_DroneTarget.Size + drone.Size) * 2)
         --If mech dying go ontop of target if can self destruct
-        if Mechasaac:GetModuleLevelValue(drone.Player, MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and data.Mechasaac_DroneLvl >= 2 then
+        if MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and data.Mechasaac_DroneLvl >= 2 then
             if Mechasaac:PlayingDeathAnim(drone.Player) or drone.Player:IsDead() or data.Mechasaac_MechExploding then
                 droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * .2)
             end
@@ -337,7 +337,7 @@ end
 function SupportDrone:IdentifyTarget(drone)
     local data = drone:GetData()
 
-    if drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and not data.Mechasaac_MechExploding and Mechasaac:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
+    if drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and not data.Mechasaac_MechExploding and MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
         data.Mechasaac_DroneTarget = nil
         data.Mechasaac_DronePOI = nil
         return
@@ -396,7 +396,7 @@ end
 
 function SupportDrone:DroneModuleCache(player, cacheFlag)
     if cacheFlag == CacheFlag.CACHE_FAMILIARS then
-        player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, math.min(Mechasaac:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) + Mechasaac:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE), 1), RNG())
+        player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, math.min(MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE), 1), RNG())
     end
 
 end
@@ -437,7 +437,7 @@ end
 
 function SupportDrone:FireMissile(drone, player, missile)
     local data = drone:GetData()
-    if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() and data.Mechasaac_DroneLvl >= 2 and Mechasaac:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE) >= 1 then
+    if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() and data.Mechasaac_DroneLvl >= 2 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE) >= 1 then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, drone.Position, Vector.Zero, drone)
         local bomb = missile:ToBomb()
         local missileLvl = -1
@@ -472,7 +472,7 @@ function SupportDrone:FireHarpoon(drone, player)
         return nil
     end
     
-    if Mechasaac:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE) < 1 or data.Mechasaac_DroneLvl < 2 then
+    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE) < 1 or data.Mechasaac_DroneLvl < 2 then
         return nil
     end
 
@@ -503,7 +503,7 @@ end
 
 function SupportDrone:BlowUp(drone, player)
     local data = drone:GetData()
-    if Mechasaac:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE) < 1 or data.Mechasaac_DroneLvl < 2 then
+    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE) < 1 or data.Mechasaac_DroneLvl < 2 then
         return nil
     end
     if data.Mechasaac_DroneLvl <= 3 then
@@ -535,7 +535,7 @@ function SupportDrone:HandleStasisSalvo(drone)
         return nil
     end
 
-    if drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and Mechasaac:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
+    if drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
         return nil
     end
 
@@ -635,7 +635,7 @@ function SupportDrone:HandleTearMirror(drone)
         return nil
     end
    
-    local mirrorCount = Mechasaac:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE)
+    local mirrorCount = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE)
     if (player:GetPlayerType() == MechUtil.Players.MINISAAC and mirrorCount == 1) or mirrorCount >= 2 then
         if (data.Mechasaac_DroneTearFiredFrame == nil) then
             data.Mechasaac_DroneTearFiredFrame = Game():GetFrameCount()

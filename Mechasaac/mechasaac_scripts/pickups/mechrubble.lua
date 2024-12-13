@@ -147,7 +147,7 @@ function Rubble:HandleAnimationEvents(rubble)
             else
                 sprite:Play("MechaDeath", true)
             end
-            if rubble.SpawnerEntity ~= nil and rubble.SpawnerEntity:ToPlayer() ~= nil and Mechasaac:GetModuleLevelValue(rubble.SpawnerEntity:ToPlayer(), MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
+            if rubble.SpawnerEntity ~= nil and rubble.SpawnerEntity:ToPlayer() ~= nil and MechUtil.Funcs:GetModuleLevelValue(rubble.SpawnerEntity:ToPlayer(), MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
                 rubble:AddMagnetized(EntityRef(rubble.SpawnerEntity), 60)
             end
         end

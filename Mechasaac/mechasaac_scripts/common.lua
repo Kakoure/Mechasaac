@@ -9,6 +9,8 @@ local persistentData = {
 
 }
 
+MechUtil.errorModEffects = {}
+
 --Config Info--
 
 MechUtil.SettingsInfo = {
@@ -230,6 +232,7 @@ MechUtil.EffectVarants = {
     CLIMATELIGHTNING = Isaac.GetEntityVariantByName("Climate Change Lightning"),
     BREACHBOMBPLANTED = Isaac.GetEntityVariantByName("Breach Bomb Planted"),
     BREACHEXPLOSION = Isaac.GetEntityVariantByName("Breach Explosion"),
+    MODNOTIF = Isaac.GetEntityVariantByName("Module Notif Effect"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -1157,6 +1160,18 @@ function MechUtil.Funcs:GetSpecialModuleList(player)
     return modList
 end
 
+function MechUtil.Funcs:GetModuleLevelValue(player, moduleType)
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if MechUtil.errorModEffects[playerDataId] == nil then
+        MechUtil.errorModEffects[playerDataId] = {}
+    end
+    local errorModBonus = 0
+    if MechUtil.errorModEffects[playerDataId][moduleType] then
+        errorModBonus = MechUtil.errorModEffects[playerDataId][moduleType]
+    end
+    return player:GetCollectibleNum(moduleType) + errorModBonus
+end
+
 function MechUtil.Funcs:CanModuleMorph(entity)
     local pickup = entity:ToPickup()
     if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
@@ -1249,7 +1264,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
     end
 
     --Titanium module rules
-    if curRoomType == RoomType.ROOM_CHALLENGE then
+    if curRoomType == RoomType.ROOM_CHALLENGE or curRoomType == RoomType.ROOM_MINIBOSS then
         retList[#retList+1] = MechUtil.Items.TITANIUMMODULE
     end
 
@@ -1271,6 +1286,11 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
     --Overclocked module rules
     if curRoomType == RoomType.ROOM_BOSSRUSH or Game():GetLevel():GetStage() == LevelStage.STAGE4_3 then
         retList[#retList+1] = MechUtil.Items.OVERCLOCKEDMODULE
+    end
+
+    --Floppy disk rules
+    if curRoomType == RoomType.ROOM_ISAACS or curRoomType == RoomType.ROOM_BARREN or Game():GetLevel():GetStage() == LevelStage.STAGE8 then
+        retList[#retList+1] = MechUtil.Items.FLOPPYDISK
     end
 
     --Implosion module rules

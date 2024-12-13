@@ -25,6 +25,7 @@ local MechBirthrightDesc = {
     [MechUtil.Items.OVERCLOCKEDMODULE] = "Lvl 2: Recharging the mech gives a bloody charge, which restores half the charge of a soul charge",
     [MechUtil.Items.VAMPIRICMODULE] = "Lvl 2: Recycling damages enemies, and causes them to drop a heart if killed",
     [MechUtil.Items.TITANIUMMODULE] = "Lvl 2: Shields from defense drones last longer#This module gives black charges instead of soul charges",
+    [MechUtil.Items.FLOPPYDISK] = "Lvl 2: +1 Revive",
 }
 
 
@@ -68,6 +69,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.OVERCLOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech discharges at 2x speed and recharges at 3x speed")
     EID:addCollectible(MechUtil.Items.VAMPIRICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Red hearts can be recycled into blood charges which are half as effective as soul charges")
     EID:addCollectible(MechUtil.Items.TITANIUMMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} Defense drones spawn a temporary shield when destroyed#Starting challenges and entering boss rooms recharges the mech and gives two soul charges")
+    EID:addCollectible(MechUtil.Items.FLOPPYDISK, "{{Player"..MechUtil.Players.MECHA.."}} Revives the player on death, recharging the mech and giving 4 soul charges#Replaces itself with another random special module on activation")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
     EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")
@@ -136,7 +138,7 @@ function EIDCompat:init()
             local nearPlayer = MechUtil.Funcs:GetNearestPlayer(descObj.Entity.Position)
             local paperLevel = 0
             if nearPlayer then
-                paperLevel = nearPlayer:GetCollectibleNum(MechUtil.Items.PAPERMODULE)
+                paperLevel = MechUtil.Funcs:GetModuleLevelValue(nearPlayer, MechUtil.Items.PAPERMODULE)
             end
             descObj.Description = descObj.Description.."#"..EIDCompat:GetModuleMorphString(descObj, paperLevel)
         end

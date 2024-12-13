@@ -87,6 +87,7 @@ function Item:TriggerPlayerDeathPostRevive(player)
     if player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE and player:GetEffects():HasNullEffect(MechUtil.NullItems.OUTERCHILDMARKER) then
        player:BloodExplode()
        Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, MechUtil.Items.DEADCHILD, player.Position, Vector.Zero, player)
+       return false
     end
 end
 
