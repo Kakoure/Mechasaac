@@ -13,11 +13,9 @@ end
 
 
 function PreAddHealth.main(player, key, hp)
-    if key == "IMMORAL_HEART" then
-        local retValA, retValB = Mechasaac:PreAddImmoralHearts(player, key, hp)
-        if retValA ~= nil and retValB ~= nil then
-            return retValA, retValB
-        end
+    local retValA, retValB = Mechasaac:PreAddHeartsCHAPI(player, key, hp)
+    if retValA ~= nil and retValB ~= nil then
+        return retValA, retValB
     end
 end
 

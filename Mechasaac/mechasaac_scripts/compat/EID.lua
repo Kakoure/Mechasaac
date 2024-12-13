@@ -23,7 +23,8 @@ local MechBirthrightDesc = {
     [MechUtil.Items.MIRRORMODULE] = "Lvl 2: Drone copies tears while {{Player"..MechUtil.Players.MECHA.."}} Mechasaac is active",
     [MechUtil.Items.PAPERMODULE] = "Lvl 2: Active items can also be recycled into random special modules",
     [MechUtil.Items.OVERCLOCKEDMODULE] = "Lvl 2: Recharging the mech gives a bloody charge, which restores half the charge of a soul charge",
-    [MechUtil.Items.VAMPIRICMODULE] = "Lvl 2: Recycling damages enemies, and causes them to drop a disappearing half heart if killed",
+    [MechUtil.Items.VAMPIRICMODULE] = "Lvl 2: Recycling damages enemies, and causes them to drop a heart if killed",
+    [MechUtil.Items.TITANIUMMODULE] = "Lvl 2: Shields from defense drones last longer#This module gives black charges instead of soul charges",
 }
 
 
@@ -52,7 +53,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.HARPOONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Double-tapping the fire key fires a harpoon dealing damage on impact and while stuck#Lvl 2: Double-tapping again pulls out the harpoon for bonus damage#Lvl 3: Pulling the harpoon out causes {{BleedingOut}} bleed")
     EID:addCollectible(MechUtil.Items.GREEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Killing enemies has a 20% chance to drop a {{Battery}} micro battery that disappaers after a few seconds#Lvl 2: 40% chance#Lvl 3: 60% chance")
     EID:addCollectible(MechUtil.Items.SELFDESTRUCTMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: On death, {{Player"..MechUtil.Players.MECHA.."}} explodes for 50 damage#Lvl 1: 100 damage, radius increased, copies bomb effects#Lvl 2: 150 damage, Attracts nearby enemies before exploding#Lvl 3: 200 damage, radius increased, rubble has a chance to drop a {{Battery}} micro battery")
-    EID:addCollectible(MechUtil.Items.DEFENSEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Calling Mechasaac spawns 1 destructable orbital that blocks projectiles and pushes enemies away#Lvl 2: 2 orbitals, health, size, and contact damage increased#Lvl 3: 3 orbitals, health, size, and contact damage increased further")
+    EID:addCollectible(MechUtil.Items.DEFENSEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Calling Mechasaac spawns 1 destructable orbital that reflects projectiles and pushes enemies away#Lvl 2: 2 orbitals, health, size, and contact damage increased#Lvl 3: 3 orbitals, health, size, and contact damage increased further")
     EID:addCollectible(MechUtil.Items.PAINMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Taking damage as Mechasaac triggers any on-damaged effects")
     EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")
     EID:addCollectible(MechUtil.Items.DEMONICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_BRIMSTONE.."}} brimstone laser")
@@ -66,6 +67,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.PAPERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Recycling active items results in random standard modules instead of batteries")
     EID:addCollectible(MechUtil.Items.OVERCLOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech discharges at 2x speed and recharges at 3x speed")
     EID:addCollectible(MechUtil.Items.VAMPIRICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Red hearts can be recycled into blood charges which are half as effective as soul charges")
+    EID:addCollectible(MechUtil.Items.TITANIUMMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} Defense drones spawn a temporary shield when destroyed#Starting challenges and entering boss rooms recharges the mech and gives two soul charges")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
     EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")

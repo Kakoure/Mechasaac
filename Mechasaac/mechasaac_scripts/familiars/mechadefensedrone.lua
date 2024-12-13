@@ -7,6 +7,22 @@ local DRONE_CENTER_OFFSET = Vector(0, -18)
 local DRONE_CENTER_OFFSET_REFLECTION = Vector(-23, -20)
 local DAMAGE_COOLDOWN = 30
 local DEALDMG_COOLDOWN = 30
+local MAXSPEED = 20
+
+
+local const DEFENSEDRONETYPES = {
+    WEAK = 0,
+    NORMAL = 1,
+    STRONG = 2,
+    DRONE = 10,
+    DRONESTRONG = 11
+}
+
+local const DEFENSEDRONEORBITS = {
+    NONE = -1,
+    DRONE = 7,
+    PLAYER = 6,
+}
 
 --Callback Funcs--
 
@@ -66,20 +82,25 @@ function DefenseDrone:GetDrone(drone)
 end
 
 function DefenseDrone:UpdateDronePos(drone)
+    if Game():IsPaused() then
+        return
+    end
     local data = drone:GetData()
-    if drone.OrbitLayer == -1 then
+    if drone.OrbitLayer == DEFENSEDRONEORBITS.NONE then
         return
     end
     local player = drone.Player
+    local targetVelocity = Vector.Zero
+    local targetPosition = drone.Position
 
-
-    if drone.SubType ~= 0 and drone.SubType ~= 11 then
+    if drone.SubType ~= DEFENSEDRONETYPES.DRONE and drone.SubType ~= DEFENSEDRONETYPES.DRONESTRONG then
 
         
 
         drone.OrbitDistance = Vector(50, 50)
         drone.DepthOffset = -1
-        drone.Velocity = drone:GetOrbitPosition(player.Position + player.Velocity) - drone.Position
+        targetVelocity = drone:GetOrbitPosition(player.Position + player.Velocity) - drone.Position
+        --targetPosition = drone:GetOrbitPosition(player.Position + player.Velocity)
     else
         --orbit drone if type 0 or 11(special type for lvl 4 supp drone)
         if data.Mechasaac_DroneOrbiting == nil or not data.Mechasaac_DroneOrbiting:Exists() then
@@ -92,18 +113,24 @@ function DefenseDrone:UpdateDronePos(drone)
 
         drone.OrbitDistance = Vector(25, 25)
         drone.DepthOffset = -1
-        drone.Velocity = drone:GetOrbitPosition(data.Mechasaac_DroneOrbiting.Position + data.Mechasaac_DroneOrbiting.Velocity) - drone.Position
+        targetVelocity = drone:GetOrbitPosition(data.Mechasaac_DroneOrbiting.Position + data.Mechasaac_DroneOrbiting.Velocity) - drone.Position
+        --targetPosition = drone:GetOrbitPosition(data.Mechasaac_DroneOrbiting.Position + data.Mechasaac_DroneOrbiting.Velocity)
     end
    
+    if targetVelocity:Length() > MAXSPEED then
+        targetVelocity = targetVelocity:Resized(MAXSPEED)
+    end
+    drone.Velocity = targetVelocity
+    --drone.Position = MechUtil.Funcs:Lerpv(targetPosition, drone.Position, .5)
 end
 
 function DefenseDrone:FindNearbyThreats(drone)
     local data = drone:GetData()
     local radius = 30
     --radius based on drone lvl
-    if drone.SubType <= 0 then
+    if drone.SubType <= 0 or drone.SubType == DEFENSEDRONETYPES.DRONE then
         radius = 15
-    elseif drone.SubType == 1 or drone.SubType == 11 then
+    elseif drone.SubType == 1 or drone.SubType == DEFENSEDRONETYPES.DRONESTRONG then
         radius = 30
     elseif drone.SubType >= 2 then
         radius = 45
@@ -170,8 +197,12 @@ function DefenseDrone:HandleLevelChange(drone)
         data.Mechasaac_DroneLvl = level
 
         local droneType = MechUtil.Funcs:Clamp(level, 0, 2)
-        if drone.SubType == 11 then --subtype 11 is special type for lvl 4 support drone, equivalent to lvl 1 but knwos to orbit drone instead
-            droneType = 1
+        if drone.SubType == DEFENSEDRONETYPES.DRONESTRONG then --subtype 11 is special type for lvl 4 support drone, equivalent to lvl 1 but knwos to orbit drone instead
+            droneType = DEFENSEDRONETYPES.NORMAL
+        end
+
+        if drone.SubType == DEFENSEDRONETYPES.DRONE then --subtype 10 is special type for lvl 3- support drone, equivalent to lvl 0 but knwos to orbit drone instead
+            droneType = DEFENSEDRONETYPES.WEAK
         end
 
         local droneAnimPath = MechUtil.AnmPaths.MECHA_DEFENSE_DRONEBASE .. droneType .. ".anm2"
@@ -183,26 +214,31 @@ function DefenseDrone:HandleLevelChange(drone)
         data.Mechasaac_DroneEye:Load(droneEyeAnimPath, true)
         data.Mechasaac_DroneEye:Play("Idle", true)
 
-        if drone.OrbitLayer ~= -1 then
+        if drone.OrbitLayer ~= DEFENSEDRONEORBITS.NONE then
             drone:RecalculateOrbitOffset(drone.OrbitLayer, true)
         end
 
-        if droneType <= 0 then
+        if droneType <= DEFENSEDRONETYPES.WEAK then
             drone.MaxHitPoints = 3
             drone.HitPoints = 3
-            drone:AddToOrbit(7)
-        elseif droneType == 1 then
+            if drone.SubType == DEFENSEDRONETYPES.DRONE then
+                drone:AddToOrbit(DEFENSEDRONEORBITS.DRONE)
+            else
+                drone:AddToOrbit(DEFENSEDRONEORBITS.PLAYER)
+            end
+            drone:AddToOrbit(DEFENSEDRONEORBITS.DRONE)
+        elseif droneType == DEFENSEDRONETYPES.NORMAL then
             drone.MaxHitPoints = 4
             drone.HitPoints = 4
-            if drone.SubType == 11  then
-                drone:AddToOrbit(7)
+            if drone.SubType == DEFENSEDRONETYPES.DRONESTRONG  then
+                drone:AddToOrbit(DEFENSEDRONEORBITS.DRONE)
             else
-                drone:AddToOrbit(6)
+                drone:AddToOrbit(DEFENSEDRONEORBITS.PLAYER)
             end
-        elseif droneType >= 2 then
+        elseif droneType >= DEFENSEDRONETYPES.STRONG then
             drone.MaxHitPoints = 6
             drone.HitPoints = 6
-            drone:AddToOrbit(6)
+            drone:AddToOrbit(DEFENSEDRONEORBITS.PLAYER)
         end
        
         drone:RecalculateOrbitOffset(drone.OrbitLayer, true)
@@ -248,10 +284,19 @@ function DefenseDrone:HitThreats(drone)
     local nearbyEnemies = data.Mechasaac_DefDroneNearbyEnemies
     local nearbyProjectiles = data.Mechasaac_DefDroneNearbyProjectiles
     for _, v in pairs(nearbyProjectiles) do
-        DefenseDrone:PlayDeflectSound(drone)
-        v:Die()
-        drone:TakeDamage(.5, 0, EntityRef(v), DAMAGE_COOLDOWN)
-       
+        local projectile = v:ToProjectile()
+        if projectile and not projectile:HasProjectileFlags(ProjectileFlags.CANT_HIT_PLAYER) then
+            DefenseDrone:PlayDeflectSound(drone)
+            drone:TakeDamage(.5, 0, EntityRef(v), DAMAGE_COOLDOWN)
+
+            projectile:AddProjectileFlags(ProjectileFlags.CANT_HIT_PLAYER | ProjectileFlags.HIT_ENEMIES)
+            if projectile.SpawnerEntity then
+                local dirVect = (projectile.SpawnerEntity.Position - projectile.Position):Normalized()
+                projectile.Velocity = dirVect * projectile.Velocity:Length()
+            else
+                projectile.Velocity = projectile.Velocity * -1
+            end
+        end
     end
 
     for _, v in pairs(nearbyEnemies) do

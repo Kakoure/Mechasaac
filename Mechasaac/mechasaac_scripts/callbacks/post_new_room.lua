@@ -23,6 +23,7 @@ end
 
 
 function PostNewRoom:main()
+    MechUtil.CallBackFuncs:PostNewRoom()
     Mechasaac:PostNewRoom()
     MechaDrone:PostNewRoom()
     StratagemSphere:PostNewRoom()

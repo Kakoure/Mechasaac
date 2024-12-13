@@ -199,6 +199,13 @@ function Character:PostAddCollectible(type, charge, firstTime, slot, varData, pl
     Character:GenerateErrorModuleTable(player, MechUtil.Funcs:GetPlayerID(player), true)
 end
 
+function Character:PostFamiliarKill(entity)
+    local familiar = entity:ToFamiliar()
+    if familiar and familiar.Variant == MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE then
+        Character:DefenseDroneDestroyed(familiar)
+    end
+end
+
 function Character:PostFireBrimstone(Laser)
 
 end
@@ -225,6 +232,7 @@ function Character:PostNewRoom()
     Character:ReturnPowerCoreOnNewRoom()
     Character:ForceSpawnMecha()
     Character:GenerateErrorModuleTables(true)
+    Character:BossRoomCharge()
 end
 
 function Character:PostNPCDeath(npc)
@@ -259,6 +267,7 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:CallReadySoundIndicator(player, playerDataId)
     Character:HandleAnimationEvents(player, playerDataId)
     Character:HandleRevival(player, playerDataId)
+    Character:ChallengeStartCharge(player)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
     Character:UnstableTechTearEffect(player, playerDataId)
@@ -290,17 +299,32 @@ function Character:PreAddCollectible(type, charge, firstTime, slot, varData, pla
     Character:ResetUnstableFlag(player)
 end
 
-function Character:PreAddImmoralHearts(player, key, hp)
+function Character:PreAddHeartsCHAPI(player, key, hp)
     if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
-        if not CustomHealthAPI or not FiendFolio then
+        
+        if key == "IMMORAL_HEART" then
+            if not CustomHealthAPI or not FiendFolio then
+                Character:AddSoulCharge(player, hp)
+                return key, 0
+            else
+                Character:AddImmoralCharge(player, hp)
+                return key, 0
+            end
+        end
+
+        if key == "SOUL_HEART" then
             Character:AddSoulCharge(player, hp)
             return key, 0
-        else
-            Character:AddImmoralCharge(player, hp)
+        end
+
+        if key == "BLACK_HEART" then
+            Character:AddBlackCharge(player, hp)
             return key, 0
         end
+        
     end
 end
+
 
 function Character:PreNPCUpdateSucker(npc)
     local retVal = Character:DisableBulbNearMechTransform(npc)
@@ -331,6 +355,10 @@ function Character:PrePickupCollisionHeart(pickup, collider, low)
 end
 
 function Character:PrePlayerAddHearts(player, amount, addhealthType, optionalArg)
+    --Doesnt seem to work with chapi let the chapi callback handle it instead
+    if CustomHealthAPI then
+        return amount
+    end
     if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
         if addhealthType == AddHealthType.BLACK then
             Character:AddBlackCharge(player, amount)
@@ -704,30 +732,7 @@ function Character:HandleFormSwap(player, playerDataId)
             wasMini[playerDataId] = false
             --Allow to still go over grid during jump despite cache refresh
             --player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
-            --spawn defense drones
-            local droneDroneNeeded = (Character:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 1) --very reasonable and easy to understand variable name yes
-            local defDronesNeeded = Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE)
-            local droneDronesToSpawn = 0
-            if droneDroneNeeded then
-                droneDronesToSpawn = defDronesNeeded
-                defDronesNeeded = defDronesNeeded * 2
-            end
-            local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, defDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
-            for _, value in pairs(newDrones) do
-                if droneDronesToSpawn > 0 then
-                    if Character:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) <= 3 then
-                        value.SubType = 0
-                    else 
-                        value.SubType = 11
-                    end
-                    
-                    droneDronesToSpawn = droneDronesToSpawn - 1
-                elseif Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 4 then
-                    value.SubType = 2
-                else
-                    value.SubType = 1
-                end         
-            end
+            Character:SpawnDefenseDrones(player, playerDataId)
         end
         if ejectedDied[playerDataId] then
             ejectedDied[playerDataId] = false
@@ -742,6 +747,118 @@ function Character:HandleFormSwap(player, playerDataId)
         else
             --player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
         end
+    end
+end
+
+function Character:SpawnDefenseDrones(player, playerDataId)
+    --Remove existing drones
+    local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, -1, false, false)
+    for _, entity in ipairs(familiars) do
+        local familiar = entity:ToFamiliar()
+        if GetPtrHash(familiar.Player) == GetPtrHash(player) then
+            familiar:Remove()
+        end
+    end
+
+
+    --spawn defense drones
+    local droneDroneNeeded = Character:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 1 and Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 1 --very reasonable and easy to understand variable name yes
+    local defDronesNeeded = Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE)
+    if defDronesNeeded == 0 and Character:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 1 then
+        defDronesNeeded = 1
+    end
+    local droneDronesToSpawn = 0
+    if droneDroneNeeded then
+        droneDronesToSpawn = defDronesNeeded
+        defDronesNeeded = defDronesNeeded * 2
+    end
+    local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, defDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
+    for _, value in pairs(newDrones) do
+        if droneDronesToSpawn > 0 then
+            if Character:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) <= 3 then
+                value.SubType = 10
+            else 
+                value.SubType = 11
+            end
+            
+            droneDronesToSpawn = droneDronesToSpawn - 1
+        elseif Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 4 then
+            value.SubType = 2
+        elseif Character:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 1 then
+            value.SubType = 1
+        else
+            value.SubType = 0
+        end
+    end
+end
+
+function Character:DefenseDroneDestroyed(familiar)
+    if familiar.SpawnerEntity == nil or familiar.SpawnerEntity:ToPlayer() == nil then
+        return
+    end
+
+    if familiar.SubType == 10 or familiar.SubType == 11 then
+        return
+    end
+
+    local player = familiar.SpawnerEntity:ToPlayer()
+    local dirVect = (familiar.Position - player.Position):Normalized()
+    if player:GetAimDirection():LengthSquared() >= .2 then
+        dirVect = player:GetAimDirection()
+    end
+
+
+    if Character:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) == 1 then
+        local shield = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DIVINE_INTERVENTION, 0, familiar.Position, dirVect * 10, player):ToEffect()
+        shield.Timeout = 30
+        shield.Rotation = dirVect:GetAngleDegrees()
+        shield:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.DEFENSEDRONEINTERVENTION, true)
+        SFXManager():Play(SoundEffect.SOUND_BISHOP_HIT)
+    end
+    if Character:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 2 then
+        local shield = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DIVINE_INTERVENTION, 0, familiar.Position, dirVect * 10, player):ToEffect()
+        shield.Timeout = 90
+        shield.Rotation = dirVect:GetAngleDegrees()
+        shield:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.DEFENSEDRONEINTERVENTION, true)
+        SFXManager():Play(SoundEffect.SOUND_BISHOP_HIT)
+    end
+end
+
+function Character:TitaniumCharge(player)
+    if Character:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) <= 0 then
+        return
+    end
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)) * 2, ActiveSlot.SLOT_POCKET)
+    lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+    mechaCombatFrames[playerDataId] = 0
+    lastChargePercentage[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
+
+    if Character:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) == 1 then
+        Character:AddSoulCharge(player, 2)
+    end
+    if Character:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 2 then
+        Character:AddBlackCharge(player, 2)
+    end
+    if player:GetPlayerType() == MechUtil.Players.MECHA then
+        Character:SpawnDefenseDrones(player, playerDataId)
+    end
+end
+
+function Character:BossRoomCharge()
+    local curRoom = Game():GetRoom()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        if (player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC) and curRoom:GetType() == RoomType.ROOM_BOSS and curRoom:IsFirstVisit() then
+            Character:TitaniumCharge(player)
+        end
+    end
+end
+
+function Character:ChallengeStartCharge(player)
+    if MechUtil.Funcs:ChallengeStartedThisFrame() then
+        Character:TitaniumCharge(player)
     end
 end
 
@@ -1916,9 +2033,9 @@ function Character:GetMechaOverheat(player, playerDataId)
 
     --Slower ramp at 4 dur mods
     if Character:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) >= 4 then
-        return mechaCombatFrames[playerDataId] // 600
+        return mechaCombatFrames[playerDataId] // 900
     else 
-        return mechaCombatFrames[playerDataId] // 450
+        return mechaCombatFrames[playerDataId] // 600
     end
     return 5
 end
@@ -3260,7 +3377,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
         if latestCharge == SOULPIP.NONE then
         elseif latestCharge == SOULPIP.BLOOD then
             local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 4, ActiveSlot.SLOT_POCKET)
-            if added > 0 then
+            if added > 0 and (player:GetPlayerType() == MechUtil.Players.MECHA or (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET))) then
                 pipUsed = true
                 bloodPipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
@@ -3270,7 +3387,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
             end
         elseif latestCharge == SOULPIP.SOUL then
             local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
-            if added > 0 then
+            if added > 0 and (player:GetPlayerType() == MechUtil.Players.MECHA or (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET))) then
                 pipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
                 amountUsed = amountUsed + 1
@@ -3279,7 +3396,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
             end
         elseif latestCharge == SOULPIP.IMMORAL then
             local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
-            if added > 0 then
+            if added > 0 and (player:GetPlayerType() == MechUtil.Players.MECHA or (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET))) then
                 pipUsed = true
                 immoralPipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
@@ -3288,8 +3405,8 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.BLACK then
-            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET) 
-            if added > 0 then
+            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
+            if added > 0 and (player:GetPlayerType() == MechUtil.Players.MECHA or (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET))) then
                 pipUsed = true
                 blackPipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
@@ -3334,6 +3451,11 @@ function Character:SpendSoulBatteryCharge(player, amount)
     if blackPipUsed then
         player:UseActiveItem(CollectibleType.COLLECTIBLE_NECRONOMICON, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
     end
+
+    if amountUsed >= 1 and chargeMaxed and player:GetPlayerType() == MechUtil.Players.MECHA then
+        Character:SpawnDefenseDrones(player, playerDataId)
+    end
+
     return amountUsed
 end
 

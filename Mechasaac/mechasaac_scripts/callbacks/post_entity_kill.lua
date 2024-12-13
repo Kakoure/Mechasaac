@@ -1,7 +1,8 @@
 local PostEntityKill = {}
 local MechUtil = require("mechasaac_scripts.common")
 local MedicalHarpoon = require("mechasaac_scripts.projectiles.medicalHarpoon")
-local LightningBugs = require("mechasaac_scripts.items.lightningbugs")
+local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
+
 
 function PostEntityKill:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_ENTITY_KILL, PostEntityKill.main)
@@ -14,7 +15,7 @@ function PostEntityKill:main(entity)
 end
 
 function PostEntityKill:mainFamiliar(entity)
-
+    Mechasaac:PostFamiliarKill(entity)
 end
 
 return PostEntityKill

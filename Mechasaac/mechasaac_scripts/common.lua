@@ -404,6 +404,7 @@ MechUtil.ImagePaths = {
     SENTRYTEAR = "gfx/sentry_tears.png",
     EAT_17_ITEM = "gfx/items/collectibles/EAT-17.png",
     EATGIB = "gfx/effects/EatGib.png",
+    DEFENSEDRONEINTERVENTION = "gfx/effects/defensedrone_intervention.png"
 }
 
 --ShaderPaths--
@@ -1247,6 +1248,11 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
         retList[#retList+1] = MechUtil.Items.ARCADEMODULE
     end
 
+    --Titanium module rules
+    if curRoomType == RoomType.ROOM_CHALLENGE then
+        retList[#retList+1] = MechUtil.Items.TITANIUMMODULE
+    end
+
     --Paper module rules
     if curRoomType == RoomType.ROOM_LIBRARY then
         retList[#retList+1] = MechUtil.Items.PAPERMODULE
@@ -1885,6 +1891,12 @@ function MechUtil.Funcs:GetPlayerDPS(player)
     return player.Damage * 30 / player.MaxFireDelay * player:GetMultiShotParams():GetNumTears()
 end
 
+local challengeCouldStart = false
+local challengeStartFrame = 0
+function MechUtil.Funcs:ChallengeStartedThisFrame()
+    return challengeStartFrame == Game():GetFrameCount() or (challengeCouldStart and Game():GetRoom():IsAmbushActive())
+end
+
 --Callback Funcs--
 function MechUtil.CallBackFuncs:PostRender()
     mouseLastFrame = mouseThisFrame
@@ -1893,10 +1905,24 @@ end
 
 function MechUtil.CallBackFuncs:PostUpdate()
     MechUtil.Funcs:ReplaceObjectPickupSound()
+
+    if challengeCouldStart and Game():GetRoom():IsAmbushActive() then
+        challengeStartFrame = Game():GetFrameCount()
+        challengeCouldStart = false
+    end
 end
 
 function MechUtil.CallBackFuncs:PrePickupCollision(pickup, collider, low)
     MechUtil.Funcs:QueueObjectPickupSoundReplacement(pickup, collider, low)
+end
+
+function MechUtil.CallBackFuncs:PostNewRoom()
+    if Game():GetRoom():GetType() == RoomType.ROOM_CHALLENGE then
+        challengeCouldStart = true
+    else
+        challengeCouldStart = false
+    end
+    challengeStartFrame = 0
 end
 
 
