@@ -113,4 +113,7 @@
   <entity anm2path="moduleNotif.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Module Notif Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
+  <entity anm2path="decrepitMech.anm2" id="565" baseHP="15" boss="0" champion="1" collisionDamage="1" collisionMass="5" collisionRadius="13" friction="1" name="Decrepit Mech" numGridCollisionPoints="12" shadowSize="16" stageHP="5" reroll="false" bestiary="false" shutdoors="false">
+    <gibs amount="10" rock="1" rock_small="1" />
+  </entity>
 </entities>

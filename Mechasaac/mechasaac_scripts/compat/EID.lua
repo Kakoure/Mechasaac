@@ -25,6 +25,7 @@ local MechBirthrightDesc = {
     [MechUtil.Items.OVERCLOCKEDMODULE] = "Lvl 2: Recharging the mech gives a bloody charge, which restores half the charge of a soul charge",
     [MechUtil.Items.VAMPIRICMODULE] = "Lvl 2: Recycling damages enemies, and causes them to drop a heart if killed",
     [MechUtil.Items.TITANIUMMODULE] = "Lvl 2: Shields from defense drones last longer#This module gives black charges instead of soul charges",
+    [MechUtil.Items.DECREPITMODULE] = "Lvl 2: Mechasaacs are resurrected as champions",
     [MechUtil.Items.FLOPPYDISK] = "Lvl 2: +1 Revive",
 }
 
@@ -58,7 +59,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.PAINMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Taking damage as Mechasaac triggers any on-damaged effects")
     EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")
     EID:addCollectible(MechUtil.Items.DEMONICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_BRIMSTONE.."}} brimstone laser")
-    EID:addCollectible(MechUtil.Items.IMPLOSIONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} When Mechasaac self-destructs, it spawns a black hole at its location")
+    EID:addCollectible(MechUtil.Items.IMPLOSIONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.SELFDESTRUCTMODULE.."}} When Mechasaac self-destructs, it spawns a black hole at its location")
     EID:addCollectible(MechUtil.Items.DICEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} All future items cycle between the original item and a random standard module")
     EID:addCollectible(MechUtil.Items.ARCADEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons push enemies in a given direction when the fire key is double-tapped, harpoon stick duration increased")
     EID:addCollectible(MechUtil.Items.ERRORMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mimics the effects of two different special modules, which changes every room")
@@ -69,6 +70,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.OVERCLOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech discharges at 2x speed and recharges at 3x speed")
     EID:addCollectible(MechUtil.Items.VAMPIRICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Red hearts can be recycled into blood charges which are half as effective as soul charges")
     EID:addCollectible(MechUtil.Items.TITANIUMMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} Defense drones spawn a temporary shield when destroyed#Starting challenges and entering boss rooms recharges the mech and gives two soul charges")
+    EID:addCollectible(MechUtil.Items.DECREPITMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mechasaac's remains will be reanimated after a short period of time and fight for the player")
     EID:addCollectible(MechUtil.Items.FLOPPYDISK, "{{Player"..MechUtil.Players.MECHA.."}} Revives the player on death, recharging the mech and giving 4 soul charges#Replaces itself with another random special module on activation")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")

@@ -1155,109 +1155,6 @@ function Character:ForceSpawnMecha()
     end
 end
 
-function Character:CheckRubbleDeath(rubble)
-    if rubble.Type ~= MechUtil.EntityTypes.MECHA_RUBBLE then
-        return nil
-    end
-    if rubble.Variant ~= MechUtil.EntityVariants.MECHA_RUBBLE then
-        return nil
-    end
-    if rubble.SpawnerEntity == nil then
-        return nil
-    end
-    local player = rubble.SpawnerEntity:ToPlayer()
-    if player == nil then
-        return nil
-    end
-    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE) >= 3 then
-        --Drop goodies
-        local rng = player:GetCollectibleRNG(MechUtil.Items.SELFDESTRUCTMODULE)
-        local wop = WeightedOutcomePicker()
-        --No drop
-        wop:AddOutcomeWeight(1, 50)
-        --Micro battery
-        wop:AddOutcomeWeight(2, 100)
-        --AAA battery
-        wop:AddOutcomeWeight(3, 1)
-        --Cartridge
-        wop:AddOutcomeWeight(4, 1)
-        --Watch battery
-        wop:AddOutcomeWeight(5, 1)
-        --Dim Bulb
-        wop:AddOutcomeWeight(6, 1)
-        --Vibrant Bulb
-        wop:AddOutcomeWeight(7, 1)
-        --Extension Chord
-        wop:AddOutcomeWeight(8, 1)
-        --Duct Tape
-        wop:AddOutcomeWeight(9, 1)
-        --Hairpin
-        wop:AddOutcomeWeight(10, 1)
-        --Extension pack
-        wop:AddOutcomeWeight(11, 1)
-        --Old capacitor
-        wop:AddOutcomeWeight(12, 1)
-        --Lil Battery
-        wop:AddOutcomeWeight(13, 10)
-
-        local outcome = wop:PickOutcome(rng)
-
-        if outcome == 1 then
-            --No drop bozo
-        elseif outcome == 2 then
-            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_MICRO, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = battery:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 3 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_AAA_BATTERY, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 4 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_CARTRIDGE, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 5 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_WATCH_BATTERY, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 6 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DIM_BULB, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 7 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_VIBRANT_BULB, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 8 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXTENSION_CORD, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 9 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DUCT_TAPE, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 10 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_HAIRPIN, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 11 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXPANSION_PACK, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 12 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_OLD_CAPACITOR, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 13 then
-            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, rubble.Position, rng:RandomVector() * 1.5, player)
-            local pickup = battery:ToPickup()
-            pickup:AppearFast()
-        end
-
-    end
-
-end
-
 function Character:CheckPowerCoreUsage(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
         --Handle Pocket use at partial charge
@@ -2483,15 +2380,11 @@ function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, cou
     if player == nil or player:GetPlayerType() ~= MechUtil.Players.MECHA then
         return nil
     end
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-    --I will let 2+ mechs increase drop rate by killing on the same frame
-    if source.Entity:GetData().Mechasaac_GreedModuleChecked == nil or source.Entity:GetData().Mechasaac_GreedModuleChecked[playerDataId] == nil then
-        if source.Entity:GetData().Mechasaac_GreedModuleChecked == nil then
-            source.Entity:GetData().Mechasaac_GreedModuleChecked = {}
-            source.Entity:GetData().Mechasaac_GreedModuleChecked[playerDataId] = true
-        end
+    local moduleCount = MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.GREEDMODULE)
+
+    if moduleCount >= 1 then
+
         --Do the check
-        local moduleCount = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.GREEDMODULE)
         if moduleCount > 0 then
             local rng = player:GetCollectibleRNG(MechUtil.Items.GREEDMODULE)
             local outcome = rng:RandomFloat()

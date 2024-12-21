@@ -15,6 +15,7 @@ local DimRift = require("mechasaac_scripts.items.dimensionalrift")
 local PolarizedPlanet = require("mechasaac_scripts.items.polarizedPlanet")
 local BreachingBombs = require("mechasaac_scripts.items.breachingBombs")
 local MedicalDrone = require("mechasaac_scripts.familiars.medicalDrone")
+local DecrepitMech = require("mechasaac_scripts.npcs.decrepitMech")
 
 
 function PostNewRoom:init(mod)
@@ -39,6 +40,7 @@ function PostNewRoom:main()
     PolarizedPlanet:PostNewRoom()
     BreachingBombs:PostNewRoom()
     MedicalDrone:PostNewRoom()
+    DecrepitMech:PostNewRoom()
 end
 
 

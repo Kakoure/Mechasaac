@@ -69,6 +69,7 @@ MechUtil.Items = {
     OVERCLOCKEDMODULE = Isaac.GetItemIdByName("Overclocked Module"),
     TITANIUMMODULE = Isaac.GetItemIdByName("Titanium Module"),
     VAMPIRICMODULE = Isaac.GetItemIdByName("Vampiric Module"),
+    DECREPITMODULE = Isaac.GetItemIdByName("Decrepit Module"),
     FLOPPYDISK = Isaac.GetItemIdByName("Floppy Disk"),
     MEDIAPLAYER = Isaac.GetItemIdByName("Media Player"),
     POWERCOREITEM = Isaac.GetItemIdByName("Power Core"),
@@ -192,6 +193,7 @@ MechUtil.Costumes = {
 
 --EntityTypes--
 MechUtil.EntityTypes = {
+    DECREPIT_MECH = Isaac.GetEntityTypeByName("Decrepit Mech"),
     MECHA_RUBBLE = Isaac.GetEntityTypeByName("Mecha Rubble"),
     MECHA_MISSILE = Isaac.GetEntityTypeByName("Mecha Missile"),
     MECHA_HARPOON = Isaac.GetEntityTypeByName("Mecha Harpoon"),
@@ -1172,6 +1174,19 @@ function MechUtil.Funcs:GetModuleLevelValue(player, moduleType)
     return player:GetCollectibleNum(moduleType) + errorModBonus
 end
 
+function MechUtil.Funcs:GetMaxModuleLevelValueAnyone(moduleType)
+    local ret = 0
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        local playerModLevel = MechUtil.Funcs:GetModuleLevelValue(player, moduleType)
+        if playerModLevel > ret then
+            ret = playerModLevel
+        end
+    end
+    return ret
+end
+
 function MechUtil.Funcs:CanModuleMorph(entity)
     local pickup = entity:ToPickup()
     if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
@@ -1286,6 +1301,11 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
     --Overclocked module rules
     if curRoomType == RoomType.ROOM_BOSSRUSH or Game():GetLevel():GetStage() == LevelStage.STAGE4_3 then
         retList[#retList+1] = MechUtil.Items.OVERCLOCKEDMODULE
+    end
+
+    --Decrepit module rules
+    if curRoomType == RoomType.ROOM_SECRET or curRoomType == RoomType.ROOM_SUPERSECRET then
+        retList[#retList+1] = MechUtil.Items.DECREPITMODULE
     end
 
     --Floppy disk rules

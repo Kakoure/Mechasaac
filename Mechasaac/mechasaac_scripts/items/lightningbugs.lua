@@ -121,21 +121,23 @@ function Item:LightningOnKill(entity, collider)
         local closestLen = nil
         for _, value in ipairs(potentialTargets) do
             if not value or not (value:IsVulnerableEnemy() and value:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY ~= EntityFlag.FLAG_FRIENDLY) then
-                break
-            end
-
-            if not hitTargetList[GetPtrHash(value)] then
-                if closestTarget == nil then
-                    closestTarget = value
-                    closestLen = (origin.Position - value.Position):LengthSquared()
-                else
-                    local curLen = (origin.Position - value.Position):LengthSquared()
-                    if curLen < closestLen then
+                
+            else
+                if not hitTargetList[GetPtrHash(value)] then
+                    if closestTarget == nil then
                         closestTarget = value
-                        closestLen = curLen
+                        closestLen = (origin.Position - value.Position):LengthSquared()
+                    else
+                        local curLen = (origin.Position - value.Position):LengthSquared()
+                        if curLen < closestLen then
+                            closestTarget = value
+                            closestLen = curLen
+                        end
                     end
                 end
             end
+
+            
 
             
         end
