@@ -2573,7 +2573,7 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
         return
     end
     MechUtil.errorModEffects[playerDataId] = {}
-    for i = 1,modCount do 
+    for i = 1,modCount do
 
         --Show module transformation effect
         local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MODNOTIF, 1, player.Position + Vector(40, -20 * i), Vector.Zero, player)
@@ -2581,68 +2581,21 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
         
 
         local picker = WeightedOutcomePicker()
-        picker:AddOutcomeWeight(0, 1)
-        picker:AddOutcomeWeight(1, 1)
-        picker:AddOutcomeWeight(2, 1)
-        picker:AddOutcomeWeight(3, 1)
-        picker:AddOutcomeWeight(4, 1)
-        picker:AddOutcomeWeight(5, 1)
-        picker:AddOutcomeWeight(6, 1)
-        picker:AddOutcomeWeight(7, 1)
-        picker:AddOutcomeWeight(8, 1)
-        picker:AddOutcomeWeight(9, 1)
-        picker:AddOutcomeWeight(10, 1)
-        picker:AddOutcomeWeight(11, 1)
-        picker:AddOutcomeWeight(12, 1)
-        picker:AddOutcomeWeight(13, 1)
+
+        for index, value in ipairs(MechUtil.ErrorModOptions) do
+            picker:AddOutcomeWeight(index, 1)
+        end
+        
         local counter = 0
         while counter < 2 and picker:GetNumOutcomes() > 0 do
             counter = counter + 1
             local outcome = picker:PickOutcome(rng)
             local modOption = CollectibleType.COLLECTIBLE_NULL
-            if outcome == 0  then
-                modOption = MechUtil.Items.PAINMODULE
-                picker:RemoveOutcome(0)
-            elseif outcome == 1 then
-                modOption = MechUtil.Items.ANGELICMODULE
-                picker:RemoveOutcome(1)
-            elseif outcome == 2 then
-                modOption = MechUtil.Items.DEMONICMODULE
-                picker:RemoveOutcome(2)
-            elseif outcome == 3 then
-                modOption = MechUtil.Items.IMPLOSIONMODULE
-                picker:RemoveOutcome(3)
-            elseif outcome == 4 then
-                modOption = MechUtil.Items.DICEMODULE
-                picker:RemoveOutcome(4)
-            elseif outcome == 5 then
-                modOption = MechUtil.Items.ARCADEMODULE
-                picker:RemoveOutcome(5)
-            elseif outcome == 6 then
-                modOption = MechUtil.Items.LOCKEDMODULE
-                picker:RemoveOutcome(6)
-            elseif outcome == 7 then
-                modOption = MechUtil.Items.OLDDATA
-                picker:RemoveOutcome(7)
-            elseif outcome == 8 then
-                modOption = MechUtil.Items.MIRRORMODULE
-                picker:RemoveOutcome(8)
-            elseif outcome == 9 then
-                modOption = MechUtil.Items.PAPERMODULE
-                picker:RemoveOutcome(9)
-            elseif outcome == 10 then
-                modOption = MechUtil.Items.VAMPIRICMODULE
-                picker:RemoveOutcome(10)
-            elseif outcome == 11 then
-                modOption = MechUtil.Items.OVERCLOCKEDMODULE
-                picker:RemoveOutcome(11)
-            elseif outcome == 12 then
-                modOption = MechUtil.Items.TITANIUMMODULE
-                picker:RemoveOutcome(12)
-            elseif outcome == 12 then
-                modOption = MechUtil.Items.DECREPITMODULE
-                picker:RemoveOutcome(12)
-            end
+            
+            modOption = MechUtil.ErrorModOptions[outcome]
+            picker:RemoveOutcome(outcome)
+
+            
             if MechUtil.errorModEffects[playerDataId][modOption] == nil then
                 MechUtil.errorModEffects[playerDataId][modOption] = 1
             else

@@ -187,6 +187,23 @@ MechUtil.SpecialMechUpgrades = {
     [MechUtil.Items.FLOPPYDISK] = true,
 }
 
+MechUtil.ErrorModOptions = {
+    MechUtil.Items.PAINMODULE,
+    MechUtil.Items.ANGELICMODULE,
+    MechUtil.Items.DEMONICMODULE,
+    MechUtil.Items.IMPLOSIONMODULE,
+    MechUtil.Items.DICEMODULE,
+    MechUtil.Items.ARCADEMODULE,
+    MechUtil.Items.OLDDATA,
+    MechUtil.Items.LOCKEDMODULE,
+    MechUtil.Items.MIRRORMODULE,
+    MechUtil.Items.PAPERMODULE,
+    MechUtil.Items.OVERCLOCKEDMODULE,
+    MechUtil.Items.TITANIUMMODULE,
+    MechUtil.Items.DECREPITMODULE,
+    MechUtil.Items.VAMPIRICMODULE,
+}
+
 --Costumes--
 MechUtil.Costumes = {
     ATTENAE = Isaac.GetItemIdByName("MechAttenae"),
