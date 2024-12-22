@@ -6,4 +6,5 @@
   <costume id="36" anm2path="warpHat.anm2" type="passive" priority="0" hasSkinAlt="false"/>
   <costume id="37" anm2path="atgMissiles.anm2" type="passive" priority="0" hasSkinAlt="false"/>
   <costume id="42" anm2path="breachingBombs.anm2" type="passive" priority="0" hasSkinAlt="false"/>
+   <costume id="44" anm2path="lightningBugs.anm2" type="passive" priority="0" hasSkinAlt="false"/>
 </costumes>

@@ -142,7 +142,8 @@ function Rubble:HandleAnimationEvents(rubble)
         if sprite:IsFinished("Revive") then    
             local decrepitMech = Isaac.Spawn(MechUtil.EntityTypes.DECREPIT_MECH, 0, 0, rubble.Position, Vector.Zero, rubble):ToNPC()
             decrepitMech:AddEntityFlags(EntityFlag.FLAG_CHARM | EntityFlag.FLAG_FRIENDLY | EntityFlag.FLAG_PERSISTENT | EntityFlag.FLAG_NO_SPIKE_DAMAGE)
-
+            --decrepitMech:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
+            SFXManager():Play(SoundEffect.SOUND_SUMMONSOUND)
             if MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.DECREPITMODULE) >= 2 then
                 decrepitMech:MakeChampion(Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.DECREPITMODULE):GetSeed(), -1, true)
                 decrepitMech.HitPoints = decrepitMech.MaxHitPoints

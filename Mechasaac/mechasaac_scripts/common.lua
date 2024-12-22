@@ -82,7 +82,7 @@ MechUtil.Items = {
     CHARACTERSHEET = Isaac.GetItemIdByName("Character Sheet"),
     WORKSUIT = Isaac.GetItemIdByName("Work Suit"),
     WARPCAP = Isaac.GetItemIdByName("WARP Cap"),
-    ATGMISSILES = Isaac.GetItemIdByName("ATG Missile Launcher"),
+    ATGMISSILES = Isaac.GetItemIdByName("Missile Attachment"),
     PHOTONBOMBS = Isaac.GetItemIdByName("Photon Bombs"),
     OUTERCHILD = Isaac.GetItemIdByName("Outer Child"),
     CLIMATECHANGE = Isaac.GetItemIdByName("Climate Change"),
@@ -101,7 +101,7 @@ MechUtil.Achievements = {
     MEDIAPLAYER = Isaac.GetAchievementIdByName("Media Player"),
     BREACHINGBOMBS = Isaac.GetAchievementIdByName("Breaching Bombs"),
     CHARACTERSHEET = Isaac.GetAchievementIdByName("Character Sheet"),
-    ATGMISSILES = Isaac.GetAchievementIdByName("ATG Missile Launcher"),
+    ATGMISSILES = Isaac.GetAchievementIdByName("Missile Attachment"),
     WARPCAP = Isaac.GetAchievementIdByName("WARP Cap"),
     LIGHTNINGBUGS = Isaac.GetAchievementIdByName("Lightning Bugs"),
     WORKSUIT = Isaac.GetAchievementIdByName("Work Suit"),
@@ -152,6 +152,8 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.PAPERMODULE] = true,
     [MechUtil.Items.OVERCLOCKEDMODULE] = true,
     [MechUtil.Items.TITANIUMMODULE] = true,
+    [MechUtil.Items.DECREPITMODULE] = true,
+    [MechUtil.Items.VAMPIRICMODULE] = true,
     [MechUtil.Items.FLOPPYDISK] = true,
 }
 
@@ -180,6 +182,8 @@ MechUtil.SpecialMechUpgrades = {
     [MechUtil.Items.PAPERMODULE] = true,
     [MechUtil.Items.OVERCLOCKEDMODULE] = true,
     [MechUtil.Items.TITANIUMMODULE] = true,
+    [MechUtil.Items.DECREPITMODULE] = true,
+    [MechUtil.Items.VAMPIRICMODULE] = true,
     [MechUtil.Items.FLOPPYDISK] = true,
 }
 

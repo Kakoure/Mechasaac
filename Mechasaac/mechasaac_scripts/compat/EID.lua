@@ -8,7 +8,7 @@ local MechBirthrightDesc = {
     [MechUtil.Items.MISSILEMODULE] = "Lvl 4: 25% chance, 10x damage",
     [MechUtil.Items.DRONEMODULE] = "Lvl 4: All previous effects enhanced",
     [MechUtil.Items.HARPOONMODULE] = "Lvl 4: Harpoon causes {{Weakness}} weakness",
-    [MechUtil.Items.GREEDMODULE] = "Lvl 4: +20% chance for lil batteries",
+    [MechUtil.Items.GREEDMODULE] = "Lvl 4: +10% chance for lil batteries",
     [MechUtil.Items.SELFDESTRUCTMODULE] = "Lvl 4: Also triggers a {{Collectible"..CollectibleType.COLLECTIBLE_MAMA_MEGA.."}} Mama Mega explosion for the room",
     [MechUtil.Items.PAINMODULE] = "Lvl 2: Charge drain when damaged is reduced",
     [MechUtil.Items.ANGELICMODULE] = "Lvl 2: Every 5th laser",
@@ -53,8 +53,8 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.MISSILEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: 15% chance on hit to spawn missile with 3x damage#Lvl 2: 17.5% chance, 5x damage#Lvl 3: 20% chance, 7x damage")
     EID:addCollectible(MechUtil.Items.DRONEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Spawns a drone mimicking {{Collectible"..MechUtil.Items.LASERMODULE.."}}{{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} effects with reduced power#Lvl 2: Drone reveals adjacent secret rooms and tinted/crawlspace rocks, mimics {{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.SELFDESTRUCTMODULE.."}}#Lvl 3: Drone occasionally fires lasers intercepting projectiles")
     EID:addCollectible(MechUtil.Items.HARPOONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Double-tapping the fire key fires a harpoon dealing damage on impact and while stuck#Lvl 2: Double-tapping again pulls out the harpoon for bonus damage#Lvl 3: Pulling the harpoon out causes {{BleedingOut}} bleed")
-    EID:addCollectible(MechUtil.Items.GREEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Killing enemies has a 20% chance to drop a {{Battery}} micro battery that disappaers after a few seconds#Lvl 2: 40% chance#Lvl 3: 60% chance")
-    EID:addCollectible(MechUtil.Items.SELFDESTRUCTMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: On death, {{Player"..MechUtil.Players.MECHA.."}} explodes for 50 damage#Lvl 1: 100 damage, radius increased, copies bomb effects#Lvl 2: 150 damage, Attracts nearby enemies before exploding#Lvl 3: 200 damage, radius increased, rubble has a chance to drop a {{Battery}} micro battery")
+    EID:addCollectible(MechUtil.Items.GREEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Killing enemies has a 10% chance to drop a {{Battery}} micro battery that disappaers after a few seconds#Lvl 2: 20% chance#Lvl 3: 30% chance")
+    EID:addCollectible(MechUtil.Items.SELFDESTRUCTMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: On death, {{Player"..MechUtil.Players.MECHA.."}} explodes for 50 damage#Lvl 1: 100 damage, radius increased, copies bomb effects and no longer harms players#Lvl 2: 150 damage, Attracts nearby enemies before exploding#Lvl 3: 200 damage, radius increased, rubble has a chance to drop a {{Battery}} micro battery")
     EID:addCollectible(MechUtil.Items.DEFENSEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Calling Mechasaac spawns 1 destructable orbital that reflects projectiles and pushes enemies away#Lvl 2: 2 orbitals, health, size, and contact damage increased#Lvl 3: 3 orbitals, health, size, and contact damage increased further")
     EID:addCollectible(MechUtil.Items.PAINMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Taking damage as Mechasaac triggers any on-damaged effects")
     EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")

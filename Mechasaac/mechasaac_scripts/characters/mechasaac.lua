@@ -161,7 +161,6 @@ end
 
 function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
     Character:CheckSpawnMissileOnDmg(entity, amount, damageFlags, source, countdownframes)
-    Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
     Character:AddChargeVamp(entity, amount, damageFlags, source, countdownframes)
     Character:RegisterMiniDmg(entity, amount, damageFlags, source, countdownframes)
 end
@@ -238,6 +237,7 @@ function Character:PostNewRoom()
 end
 
 function Character:PostNPCDeath(npc)
+    Character:CheckGreedModuleDrop(npc)
     --Character:CheckRubbleDeath(npc)
 end
 
@@ -1110,13 +1110,13 @@ function Character:TriggerSelfDestruct(player, expPosition, damageSource)
     if selfDestructLevel <= 0 then
         Game():BombExplosionEffects(expPosition, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     elseif selfDestructLevel == 1 then
-        Game():BombExplosionEffects(expPosition, 100, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+        Game():BombExplosionEffects(expPosition, 100, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     elseif selfDestructLevel == 2 then
-        Game():BombExplosionEffects(expPosition, 150, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+        Game():BombExplosionEffects(expPosition, 150, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     elseif selfDestructLevel == 3 then
-        Game():BombExplosionEffects(expPosition, 200, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+        Game():BombExplosionEffects(expPosition, 200, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     elseif selfDestructLevel >= 4 then
-        Game():BombExplosionEffects(expPosition, 200, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+        Game():BombExplosionEffects(expPosition, 200, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
         Game():GetRoom():MamaMegaExplosion(expPosition)
     end
     Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
@@ -1983,7 +1983,7 @@ end
 
 function Character:DoBeep(player, playerDataId)
     if MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.WARNINGBEEP) then
-        SFXManager():Play(MechUtil.SFX.WARNBEEP, 3, 0, false, 1)
+        SFXManager():Play(MechUtil.SFX.WARNBEEP, 5, 0, false, 1)
     end
     if MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.WARNINGFLASH) then
         player:SetColor(Color(1, .6, .05, 1), 15, 1, true, false)
@@ -2364,70 +2364,66 @@ function Character:GetMissileChance(player)
     return finalChance
 end
 
-function Character:CheckGreedModuleDrop(entity, amount, damageFlags, source, countdownframes)
-    if not entity:HasMortalDamage() and entity.HitPoints > amount then
-        --No kill no drop
+function Character:CheckGreedModuleDrop(npc)
+    if npc:IsEnemy() == false then
         return nil
     end
-    if entity:IsEnemy() == false then
-        return nil
-    end
-    if entity.Type == EntityType.ENTITY_FIREPLACE then
+    if npc.Type == EntityType.ENTITY_FIREPLACE then
         return nil
     end
     --check if killed by mecha
-    local player = MechUtil.Funcs:GetPlayerFromSource(source)
-    if player == nil or player:GetPlayerType() ~= MechUtil.Players.MECHA then
-        return nil
-    end
+    -- local player = MechUtil.Funcs:GetPlayerFromSource(source)
+    -- if player == nil or player:GetPlayerType() ~= MechUtil.Players.MECHA then
+    --     return nil
+    -- end
     local moduleCount = MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.GREEDMODULE)
 
     if moduleCount >= 1 then
 
         --Do the check
         if moduleCount > 0 then
-            local rng = player:GetCollectibleRNG(MechUtil.Items.GREEDMODULE)
+            local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.GREEDMODULE)
             local outcome = rng:RandomFloat()
             local outcomeMultiplier = 1
             local willSpawnBattery = false
             local willSpawnBigBattery = false
            
-            if entity.SpawnerEntity ~= nil then
-                outcomeMultiplier = outcomeMultiplier / 2
-            end
-            if entity:ToNPC() ~= nil and entity:ToNPC():IsBoss() then
+            if npc.SpawnerEntity ~= nil then
                 outcomeMultiplier = outcomeMultiplier * 2
+            end
+            if npc:ToNPC() ~= nil and npc:ToNPC():IsBoss() then
+                outcomeMultiplier = outcomeMultiplier / 2
             end
 
             outcome = outcome * outcomeMultiplier
 
             if moduleCount <= 1 then
-                if outcome <= .2 then
+                if outcome <= .1 then
                     willSpawnBattery = true
                 end
             elseif moduleCount == 2 then
-                if outcome <= .4 then
+                if outcome <= .2 then
                     willSpawnBattery = true
                 end
             elseif moduleCount == 3 then 
-                if outcome <= .6 then
+                if outcome <= .3 then
                     willSpawnBattery = true
                 end
             elseif moduleCount >= 4 then
-                if outcome <= .2 then
+                if outcome <= .1 then
                     willSpawnBigBattery = true
-                elseif outcome <= .8 then
+                elseif outcome <= .4 then
                     willSpawnBattery = true
                 end
             end
 
             if willSpawnBigBattery then
-                local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, entity.Position, rng:RandomVector() * 1.5, player)
+                local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, npc.Position, rng:RandomVector() * 1.5, nil)
                 local pickup = battery:ToPickup()
                 pickup:AppearFast()
                 pickup.Timeout = 90
             elseif willSpawnBattery then
-                local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_MICRO, entity.Position, rng:RandomVector() * 1.5, player)
+                local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_MICRO, npc.Position, rng:RandomVector() * 1.5, nil)
                 local pickup = battery:ToPickup()
                 pickup:AppearFast()
                 pickup.Timeout = 90
@@ -2598,6 +2594,7 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
         picker:AddOutcomeWeight(10, 1)
         picker:AddOutcomeWeight(11, 1)
         picker:AddOutcomeWeight(12, 1)
+        picker:AddOutcomeWeight(13, 1)
         local counter = 0
         while counter < 2 and picker:GetNumOutcomes() > 0 do
             counter = counter + 1
@@ -2641,6 +2638,9 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
                 picker:RemoveOutcome(11)
             elseif outcome == 12 then
                 modOption = MechUtil.Items.TITANIUMMODULE
+                picker:RemoveOutcome(12)
+            elseif outcome == 12 then
+                modOption = MechUtil.Items.DECREPITMODULE
                 picker:RemoveOutcome(12)
             end
             if MechUtil.errorModEffects[playerDataId][modOption] == nil then

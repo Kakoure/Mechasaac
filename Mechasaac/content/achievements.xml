@@ -6,7 +6,7 @@
 	<achievement name="Media Player" text='Mechasaac Satan' gfx="achievement_mecha_mediaplayer.png" />					    <!--Satan />-->
 	<achievement name="Breaching Bombs" text='Mechasaac Boss Rush' gfx="achievement_mecha_breachingbombs.png"	/>		    <!--Boss Rush />-->
 	<achievement name="Character Sheet" text='Mechasaac Blue Baby' gfx="achievement_mecha_charactersheet.png" />			<!--Blue Baby />-->
-	<achievement name="ATG Missile Launcher" text='Mechasaac Lamb' gfx="achievement_mecha_atgmissile.png" />				<!--Lamb />-->
+	<achievement name="Missile Attachment" text='Mechasaac Lamb' gfx="achievement_mecha_atgmissile.png" />					<!--Lamb />-->
 	<achievement name="Lightning Bugs" text='Mechasaac Ultra Greed' gfx="achievement_lightning_bugs.png" />			        <!--Ultra Greed />-->
 	<achievement name="Work Suit" text='Mechasaac Ultra Greedier' gfx="achievement_mecha_worksuit.png" />			        <!--Ultra Greedier />-->
 	<achievement name="WARP Cap" text='Mechasaac Hush' gfx="achievement_mecha_warpcap.png" />				                <!--Hush />-->
