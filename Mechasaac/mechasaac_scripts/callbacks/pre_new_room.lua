@@ -1,6 +1,7 @@
 local PreNewRoom = {}
 local MechUtil = require("mechasaac_scripts.common")
 local PolarizedPlanet = require("mechasaac_scripts.items.polarizedPlanet")
+local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 
 
 function PreNewRoom:init(mod)
@@ -10,6 +11,7 @@ end
 
 function PreNewRoom:main(room, descriptor)
    PolarizedPlanet:PreNewRoom(room, descriptor)
+   Mechasaac:PreNewRoom(room, descriptor)
 end
 
 

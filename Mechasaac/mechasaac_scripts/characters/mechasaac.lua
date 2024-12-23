@@ -232,7 +232,6 @@ function Character:PostNewRoom()
     Character:ResetActiveHarpoons()
     Character:ReturnPowerCoreOnNewRoom()
     Character:ForceSpawnMecha()
-    Character:GenerateErrorModuleTables(true)
     Character:BossRoomCharge()
 end
 
@@ -327,6 +326,9 @@ function Character:PreAddHeartsCHAPI(player, key, hp)
     end
 end
 
+function Character:PreNewRoom(room, descriptor)
+    Character:GenerateErrorModuleTables(true)
+end
 
 function Character:PreNPCUpdateSucker(npc)
     local retVal = Character:DisableBulbNearMechTransform(npc)
@@ -2546,12 +2548,12 @@ end
 function Character:GenerateErrorModuleTables(force)
 
     --Fix notif not working first room of level
-    if(Game():GetLevel():GetStartingRoomIndex() == Game():GetLevel():GetCurrentRoomIndex() and Game():GetRoom():IsFirstVisit() and Game():GetRoom():GetFrameCount() < 3) then
-        Isaac.CreateTimer(function() 
-            Character:GenerateErrorModuleTables(force)
-         end, 5, 1, false)
-        return
-    end
+    -- if(Game():GetLevel():GetStartingRoomIndex() == Game():GetLevel():GetCurrentRoomIndex() and Game():GetRoom():IsFirstVisit() and Game():GetRoom():GetFrameCount() < 3) then
+    --     Isaac.CreateTimer(function() 
+    --         Character:GenerateErrorModuleTables(force)
+    --      end, 5, 1, false)
+    --     return
+    -- end
 
     local playerList = MechUtil.Funcs:GetPlayerList()
     for i = 0, #playerList do
@@ -2576,9 +2578,7 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
     for i = 1,modCount do
 
         --Show module transformation effect
-        local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MODNOTIF, 1, player.Position + Vector(40, -20 * i), Vector.Zero, player)
-        notif.Parent = player
-        
+        local notifGfx = {}
 
         local picker = WeightedOutcomePicker()
 
@@ -2601,9 +2601,19 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
             else
                 MechUtil.errorModEffects[playerDataId][modOption] = MechUtil.errorModEffects[playerDataId][modOption] + 1
             end
-            notif:GetSprite():ReplaceSpritesheet(counter - 1, Isaac.GetItemConfig():GetCollectible(modOption).GfxFileName, true)
+            notifGfx[counter] = Isaac.GetItemConfig():GetCollectible(modOption).GfxFileName
         end
+
+        Isaac.CreateTimer(function()
+            local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MODNOTIF, 1, player.Position + Vector(40, -20 * i), Vector.Zero, player)
+            notif.Parent = player
+            for j = 1, 2, 1 do
+                notif:GetSprite():ReplaceSpritesheet(j-1, notifGfx[j], true)
+            end
+        end, 1, 1, true)
+        
     end
+
     player:AddCacheFlags(CacheFlag.CACHE_FAMILIARS)
     player:EvaluateItems()
 end
