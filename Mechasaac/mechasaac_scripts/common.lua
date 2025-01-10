@@ -46,7 +46,6 @@ MechUtil.Items = {
     POWERCORE3 = Isaac.GetItemIdByName("Power Core Mk III"),
     POWERCORE4 = Isaac.GetItemIdByName("Power Core Mk IV"),
     POWERCORE5 = Isaac.GetItemIdByName("Power Core Mk V"),
-    ROBOBABY3TEST = Isaac.GetItemIdByName("Robo-Baby 3.0?"),
     DURABILITYMODULE = Isaac.GetItemIdByName("Durability Module"),
     LASERMODULE = Isaac.GetItemIdByName("Laser Module"),
     MISSILEMODULE = Isaac.GetItemIdByName("Missile Module"),
@@ -60,7 +59,7 @@ MechUtil.Items = {
     IMPLOSIONMODULE = Isaac.GetItemIdByName("Implosion Module"),
     DICEMODULE = Isaac.GetItemIdByName("Dice Module"),
     ARCADEMODULE = Isaac.GetItemIdByName("Arcade Module"),
-    ERRORMODULE = Isaac.GetItemIdByName("3rRor_M0dule"),
+    ERRORMODULE = Isaac.GetItemIdByName("ErRor_M0dule"),
     OLDDATA = Isaac.GetItemIdByName("OLD_DATA"),
     LOCKEDMODULE = Isaac.GetItemIdByName("Locked Module"),
     DEFENSEMODULE = Isaac.GetItemIdByName("Defense Module"),
@@ -287,7 +286,6 @@ MechUtil.CardObjects = {
 
 --FamiliarVariants--
 MechUtil.FamiliarVariants = {
-    ROBOBABY3TEST = Isaac.GetEntityVariantByName("Robo-Baby 3.0?"),
     MECHA_DRONE = Isaac.GetEntityVariantByName("Mecha Support Drone"),
     MECHA_DEFENSE_DRONE = Isaac.GetEntityVariantByName("Mecha Defense Drone"),
     MECHA_RUBBLE = Isaac.GetEntityVariantByName("Mecha Rubble"),
@@ -1949,7 +1947,12 @@ end
 
 function MechUtil.Funcs:GetPlayerDPS(player)
     --Returns estimated dps ignoring non stat-related damage sources
-    return player.Damage * 30 / player.MaxFireDelay * player:GetMultiShotParams():GetNumTears()
+    local dps = player.Damage * 30 / player.MaxFireDelay * player:GetMultiShotParams():GetNumTears()
+    --Exception for brimstome cause dont like gimping mech stuff when brimstone is obtained
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_BRIMSTONE) then
+        dps = dps * 5
+    end
+    return dps
 end
 
 local challengeCouldStart = false

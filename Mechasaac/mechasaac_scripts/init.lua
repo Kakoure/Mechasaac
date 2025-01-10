@@ -42,6 +42,7 @@ function MechCore:init()
         "post_entity_remove",
         "post_familiar_collision",
         "post_familiar_render",
+        "post_fire_bomb",
         "post_fire_brimstone",
         "post_fire_tear",
         "post_fire_tech_laser",

@@ -1,6 +1,5 @@
 local FamiliarInit = {}
 local MechUtil = require("mechasaac_scripts.common")
-local Robobaby3test = require("mechasaac_scripts.items.robobaby3test")
 local MechaDrone = require("mechasaac_scripts.familiars.mechasupportdrone")
 local MechaDefenseDrone = require("mechasaac_scripts.familiars.mechadefensedrone")
 local MediaPlayer = require("mechasaac_scripts.items.mediaplayer")
@@ -13,7 +12,6 @@ local MedicalDrone = require("mechasaac_scripts.familiars.medicalDrone")
 
 function FamiliarInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_INIT, FamiliarInit.main)
-    mod:AddCallback(ModCallbacks.MC_FAMILIAR_INIT, FamiliarInit.mainRobobaby3, MechUtil.FamiliarVariants.ROBOBABY3TEST)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_INIT, FamiliarInit.mainMediaPlayer, MechUtil.FamiliarVariants.MEDIA_PLAYER)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_INIT, FamiliarInit.mainMechaDrone, MechUtil.FamiliarVariants.MECHA_DRONE)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_INIT, FamiliarInit.mainMechaDefenseDrone, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE)
@@ -28,10 +26,6 @@ end
 
 function FamiliarInit:main(baby)
 
-end
-
-function FamiliarInit:mainRobobaby3(baby)
-    Robobaby3test:FamiliarInitRobobaby3(baby)
 end
 
 function FamiliarInit:mainMediaPlayer(familiar)

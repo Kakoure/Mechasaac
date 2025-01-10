@@ -2,9 +2,6 @@
   <entity anm2path="objects/mechasaac_rubble.anm2" baseHP="5" boss="0" champion="0" collisionDamage="0" collisionMass="10" collisionRadius="16" friction=".5" id="5" variant="505" name="Mecha Rubble" numGridCollisionPoints="12" shadowSize="24" stageHP="0" reroll="false" bestiary="false" shutdoors="false">
     <gibs amount="10" rock="1" rock_small="1" />
   </entity>
-  <entity anm2path="robobaby3.anm2" tags="cansacrifice" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="20" collisionRadius="13" friction="1" id="3" name="Robo-Baby 3.0?" numGridCollisionPoints="12" shadowSize="14" stageHP="0">
-      <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
-  </entity>
   <entity anm2path="mechaMissile.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="6" collisionRadius="10" friction="1" id="4" name="Mecha Missile" numGridCollisionPoints="12" shadowSize="17" stageHP="0" />
   <entity name="Mecha Harpoon Chain" anm2path="mechaHarpoonRope.anm2" id="865" variant="10" subtype="565" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="15" friction="1" numGridCollisionPoints="1" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0"/>

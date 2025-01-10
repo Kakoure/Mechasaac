@@ -7,8 +7,8 @@ function PostFireTear:init(mod)
 end
 
 
-function PostFireTear:main(Tear)
-    Mechasaac:PostFireTear(Tear)
+function PostFireTear:main(tear)
+    Mechasaac:PostFireTear(tear)
 end
 
 

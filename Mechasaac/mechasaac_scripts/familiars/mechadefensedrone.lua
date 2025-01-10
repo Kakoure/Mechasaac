@@ -40,6 +40,7 @@ function DefenseDrone:FamiliarUpdateDrone(drone)
     DefenseDrone:UpdateDronePos(drone)
     DefenseDrone:FindNearbyThreats(drone)
     DefenseDrone:HitThreats(drone)
+    DefenseDrone:WarningBeep(drone)
     DefenseDrone:UpdateDroneAnim(drone)
 end
 
@@ -263,13 +264,22 @@ function DefenseDrone:RenderEye(drone, renderOffset)
     local eye = data.Mechasaac_DroneEye
     local finalPos = (drone.Position + DRONE_CENTER_OFFSET)
 
-    eye:Update()
-    --Render correctly for water reflection
-    if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
-        finalPos = drone.Position + Vector(DRONE_CENTER_OFFSET.X, -DRONE_CENTER_OFFSET.Y)
-        eye:Render(Isaac.WorldToRenderPosition(finalPos) + renderOffset)
-    else
-        eye:Render(Isaac.WorldToScreen(finalPos))
+    if eye then
+        eye:Update()
+        --Render correctly for water reflection
+        if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
+            finalPos = drone.Position + Vector(DRONE_CENTER_OFFSET.X, -DRONE_CENTER_OFFSET.Y)
+            eye:Render(Isaac.WorldToRenderPosition(finalPos) + renderOffset)
+        else
+            eye:Render(Isaac.WorldToScreen(finalPos))
+        end
+    end
+   
+end
+
+function DefenseDrone:WarningBeep(drone)
+    if drone.HitPoints <= 1 and Game():GetFrameCount() % 15 == 0 then
+        drone:SetColor(Color(1, .6, .05, 1), 15, 1, true, false)
     end
 end
 
@@ -316,7 +326,10 @@ function DefenseDrone:HitThreats(drone)
         end
         local dirFromPlayer = v.Position - drone.Player.Position
         v:AddKnockback(EntityRef(drone), dirFromPlayer:Normalized() * 10, 1, false)
-        drone:TakeDamage(1, 0, EntityRef(v), DAMAGE_COOLDOWN)
+        if v.CollisionDamage > 0 then
+            drone:TakeDamage(1, 0, EntityRef(v), DAMAGE_COOLDOWN)
+        end
+        
 
         if data.Mechasaac_DefDroneHitEnemies == nil then
             data.Mechasaac_DefDroneHitEnemies = {}
@@ -335,6 +348,7 @@ function DefenseDrone:HitThreats(drone)
     if drone:HasMortalDamage() then
         drone:RecalculateOrbitOffset(drone.OrbitLayer, false)
         drone:RemoveFromOrbit()
+        local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.TEAR_POOF_A, 22, drone.Position, Vector.Zero, drone)
     end
 end
 
@@ -373,9 +387,12 @@ function DefenseDrone:IgnoreCertainDamageTypes(entity, amount, damageFlags, sour
 
 end
 
-function DefenseDrone:BlowUp(familiar, player) 
-    Game():BombExplosionEffects(familiar.Position, 10, TearFlags.TEAR_NORMAL, nil, familiar, .2, true, false, DamageFlag.DAMAGE_EXPLOSION)
-    familiar:Die()
+function DefenseDrone:BlowUp(drone, player)
+    drone:RecalculateOrbitOffset(drone.OrbitLayer, false)
+    drone:RemoveFromOrbit()
+    local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.TEAR_POOF_A, 22, drone.Position, Vector.Zero, drone)
+    Game():BombExplosionEffects(drone.Position, 10, TearFlags.TEAR_NORMAL, nil, drone, .2, true, false, DamageFlag.DAMAGE_EXPLOSION)
+    drone:Die()
 end
 
 return DefenseDrone

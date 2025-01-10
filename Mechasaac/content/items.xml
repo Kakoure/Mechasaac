@@ -1,7 +1,6 @@
 <items gfxroot = "gfx/items/" deathanm2="gfx/death_items.anm2" version="1">
     <active id="0"      name="Mecha Remote"                 description="Call in the big guns" maxcharges = "1200" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
     <active id="1"      name="Power Core Mk 0"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
-    <familiar id="2"    name="Robo-Baby 3.0?"               description="Hey Robo-Baby, how do I ping everyone?" gfx="robobabyv3.png" hidden="true"/>
     <passive id="3"     name="Durability Module"            description="Beefier core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="4"     name="Laser Module"                 description="Bonus lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="5"     name="Missile Module"               description="Heavy artillery" gfx="Missile Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
@@ -20,7 +19,7 @@
     <passive id="18"    name="Implosion Module"             description="Black hole explosion" gfx="Implosion Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="19"    name="Arcade Module"                description="RC harpoons" gfx="Arcade Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="20"    name="Dice Module"                  description="Upgrade options" gfx="Dice Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="21"    name="3rRor_M0dule"                 description="ACCESS_VIOLATION: 0XFFFFFFFFFFFFFFFF" gfx="Error Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="21"    name="ErRor_M0dule"                 description="call 0x$0.20" gfx="Error Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="22"    name="OLD_DATA"                     description="Lost Knowledge" gfx="OLD_DATA.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="23"    name="Locked Module"                description="Chain harpoons" gfx="Locked Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <familiar id="24"   name="Defense Module"               description="Protective drones" gfx="Defense Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>

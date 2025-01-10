@@ -207,12 +207,26 @@ function Character:PostFamiliarKill(entity)
     end
 end
 
+function Character:PostFireBomb(bomb)
+    if bomb.SpawnerEntity and bomb.SpawnerEntity:ToPlayer() then
+        local player = bomb.SpawnerEntity:ToPlayer()
+        Character:MinisaacSmallBombs(player, bomb)
+
+        --Fix dr fetus range for mini
+        if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE then
+            bomb.Velocity = bomb.Velocity * 2
+        end
+
+    end
+    
+end
+
 function Character:PostFireBrimstone(Laser)
 
 end
 
-function Character:PostFireTear(Tear)
-
+function Character:PostFireTear(tear)
+   
 end
 
 function Character:PostFireTechLaser(Laser)
@@ -277,8 +291,17 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:ResetUsageFlags(player, playerDataId)
 end
 
-function Character:PostTearUpdate(Tear)
-    Character:ResizeMinisaacTears(Tear)
+function Character:PostPlayerUseBomb(player, bomb)
+    Character:MinisaacSmallBombs(player, bomb)
+end
+
+function Character:PostTearInitEraser(tear)
+    Character:FixMinisaacEraser(tear)
+end
+
+function Character:PostTearUpdate(tear)
+    Character:ResizeMinisaacTears(tear)
+   
 end
 
 function Character:PostUpdate()
@@ -696,8 +719,15 @@ function Character:EjectionStats(player, cacheFlag)
 
 end
 
+function Character:MinisaacSmallBombs(player, bomb)
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE then
+        bomb:SetScale(.75)
+        bomb:SetLoadCostumes(true)
+    end
+end
+
 function Character:HandleLocalGhost(player, playerDataId) 
-    if player:GetPlayerType() == MechUtil.Players.MINISAAC and player:IsCoopGhost() then
+    if (player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE) and player:IsCoopGhost() then
         player:ChangePlayerType(MechUtil.Players.MECHA)
     end
 
@@ -821,17 +851,18 @@ function Character:DefenseDroneDestroyed(familiar)
 
     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) == 1 then
         local shield = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DIVINE_INTERVENTION, 0, familiar.Position, dirVect * 10, player):ToEffect()
-        shield.Timeout = 30
+        shield.Timeout = 60
         shield.Rotation = dirVect:GetAngleDegrees()
         shield:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.DEFENSEDRONEINTERVENTION, true)
         SFXManager():Play(SoundEffect.SOUND_BISHOP_HIT)
     end
     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 2 then
         local shield = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DIVINE_INTERVENTION, 0, familiar.Position, dirVect * 10, player):ToEffect()
-        shield.Timeout = 90
+        shield.Timeout = 120
         shield.Rotation = dirVect:GetAngleDegrees()
         shield:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.DEFENSEDRONEINTERVENTION, true)
         SFXManager():Play(SoundEffect.SOUND_BISHOP_HIT)
+        shield:AddMagnetized(EntityRef(player), 120)
     end
 end
 
@@ -1190,8 +1221,8 @@ end
 
 
 
-function Character:ResizeMinisaacTears(Tear)
-    local player = Tear.SpawnerEntity
+function Character:ResizeMinisaacTears(tear)
+    local player = tear.SpawnerEntity
 
     if (player == nil or player.Type ~= EntityType.ENTITY_PLAYER) then
         return
@@ -1204,10 +1235,23 @@ function Character:ResizeMinisaacTears(Tear)
     end
 
     
-    if (player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE) and Tear.FrameCount == 0 then
-        Tear.Scale = Tear.Scale * EJECTED_STAT_CHANGES.tearSizeChange
+    if (player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE) and tear.FrameCount == 0 then
+        tear.Scale = tear.Scale * EJECTED_STAT_CHANGES.tearSizeChange
     end
     
+end
+
+function Character:FixMinisaacEraser(tear)
+    if tear.SpawnerEntity and tear.SpawnerEntity:ToPlayer() and tear.Variant == TearVariant.ERASER then
+        --Fix eraser range for mini
+        local player = tear.SpawnerEntity:ToPlayer()
+        if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE then
+            Isaac.CreateTimer(function()
+                tear.Height = tear.Height * 4
+            end, 1, 1, false)
+        end
+    end
+
 end
 
 function Character:UnstableTechTearEffect(player, playerDataId)
@@ -1224,10 +1268,10 @@ function Character:UnstableTechTearEffect(player, playerDataId)
     end
     if player:GetPlayerType() == MechUtil.Players.MECHA and Game():GetFrameCount() - player:GetData().Mechasaac_PowerCoreTriggeredFrame > 10 then
         if (mechaUnstableFired[playerDataId] == nil) then
-            mechaUnstableFired[playerDataId] = wep:GetNumFired()
+            mechaUnstableFired[playerDataId] = 0
         end
         if (mechaUnstableFiredFrame[playerDataId] == nil) then
-            mechaUnstableFiredFrame[playerDataId] = Game():GetFrameCount()
+            mechaUnstableFiredFrame[playerDataId] = 0
         end
         local timeSinceFired = Game():GetFrameCount() - mechaUnstableFiredFrame[playerDataId]
         local laserTotalCooldown = (UNSTABLELASERCOOLDOWN - (LASERMODREDUCTION * MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.LASERMODULE))) * (player.MaxFireDelay + 1) - 1
@@ -1258,17 +1302,18 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             local leftEye = true
             local laserFlags = player.TearFlags
 
-            if randInt == 1 then
-                laserFlags = laserFlags | TearFlags.TEAR_SQUARE
-            elseif randInt == 2 then 
-                laserFlags = laserFlags | TearFlags.TEAR_WIGGLE
-            elseif randInt == 3 then
-                laserFlags = laserFlags | TearFlags.TEAR_BOUNCE_WALLSONLY
-            elseif randInt == 4 then
-                laserFlags = laserFlags | TearFlags.TEAR_SPIRAL
-            elseif randInt == 5 then
-                laserFlags = laserFlags | TearFlags.TEAR_TURN_HORIZONTAL
-            end
+            -- #Not using random laser effects for now
+            -- if randInt == 1 then
+            --     laserFlags = laserFlags | TearFlags.TEAR_SQUARE
+            -- elseif randInt == 2 then 
+            --     laserFlags = laserFlags | TearFlags.TEAR_WIGGLE
+            -- elseif randInt == 3 then
+            --     laserFlags = laserFlags | TearFlags.TEAR_BOUNCE_WALLSONLY
+            -- elseif randInt == 4 then
+            --     laserFlags = laserFlags | TearFlags.TEAR_SPIRAL
+            -- elseif randInt == 5 then
+            --     laserFlags = laserFlags | TearFlags.TEAR_TURN_HORIZONTAL
+            -- end
 
             if randEye == 1 then
                 --laserOrigin = LaserOffset.LASER_TECH2_OFFSET
@@ -3335,43 +3380,60 @@ function Character:SpendSoulBatteryCharge(player, amount)
     
     while amountUsed < amount and index > 0 and chargeMaxed == false do
         --Activate pip effect
+
         if latestCharge == SOULPIP.NONE then
         elseif latestCharge == SOULPIP.BLOOD then
             local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 4, ActiveSlot.SLOT_POCKET)
-            if added > 0 and (player:GetPlayerType() == MechUtil.Players.MECHA or (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET))) then
+            if added > 0 then
                 pipUsed = true
                 bloodPipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
                 amountUsed = amountUsed + 1
+                --Don't Do battery overchange with mini
+                 if (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)) then
+                    chargeMaxed = true
+                end
             else
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.SOUL then
             local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
-            if added > 0 and (player:GetPlayerType() == MechUtil.Players.MECHA or (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET))) then
+            if added > 0 then
                 pipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
                 amountUsed = amountUsed + 1
+                --Don't Do battery overchange with mini
+                if (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)) then
+                chargeMaxed = true
+                end
             else
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.IMMORAL then
             local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
-            if added > 0 and (player:GetPlayerType() == MechUtil.Players.MECHA or (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET))) then
+            if added > 0 then
                 pipUsed = true
                 immoralPipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
                 amountUsed = amountUsed + 1
+                --Don't Do battery overchange with mini
+                if (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)) then
+                    chargeMaxed = true
+                end
             else
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.BLACK then
             local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
-            if added > 0 and (player:GetPlayerType() == MechUtil.Players.MECHA or (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET))) then
+            if added > 0 then
                 pipUsed = true
                 blackPipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
                 amountUsed = amountUsed + 1
+                --Don't Do battery overchange with mini
+                if (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)) then
+                    chargeMaxed = true
+                end
             else
                 chargeMaxed = true
             end
@@ -3404,9 +3466,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
             SFXManager():Play(MechUtil.SFX.USEPIP)
         end
         player:AddCacheFlags(CacheFlag.CACHE_SPEED)
-        if player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) then
-            player:SetMinDamageCooldown(25)
-        end
+        player:SetMinDamageCooldown(25)
     end
 
     if blackPipUsed then

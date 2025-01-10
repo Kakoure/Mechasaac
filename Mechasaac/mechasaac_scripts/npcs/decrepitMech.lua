@@ -62,6 +62,13 @@ end
 function DecrepitMech:PostNPCDeathDecrepitMech(npc)
     Rubble:CheckRubbleDrops(npc)
     Rubble:RubbleDeathFX(npc)
+    local explosionDmg = 25
+    local expolosionRadius = .75
+    if npc:IsChampion() then
+        explosionDmg = 50
+        expolosionRadius = 1
+    end
+    Game():BombExplosionEffects(npc.Position, explosionDmg, TearFlags.TEAR_NORMAL, nil, npc, expolosionRadius, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
 end
 
 --NPC Funcs--
