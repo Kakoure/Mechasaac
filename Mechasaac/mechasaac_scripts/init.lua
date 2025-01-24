@@ -101,13 +101,14 @@ function MechCore:init()
         "mechasaac_scripts.misc.imgui",
     }
 
-    local ScriptsToLoad = {     
+    local ScriptsToLoad = {
         "mechasaac_scripts.compat.EID",
         "mechasaac_scripts.compat.TheFuture",
         "mechasaac_scripts.compat.UniqueProgressBarIcons",
         "mechasaac_scripts.compat.FF",
         "mechasaac_scripts.compat.Sheriff",
         "mechasaac_scripts.compat.Epiphany",
+        "mechasaac_scripts.compat.CustomCoopGhosts",
     }
 
     --load required scripts--

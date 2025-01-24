@@ -5,8 +5,6 @@ local Character = {}
 --####Local Variables###--
 --Config stuff--
 
---Custom coop ghost--
-local localGhostSpritesheetChanged = {}
 --Mech Revival Stuff
 local mechaDied = {}
 local ejectedDied = {}
@@ -596,7 +594,6 @@ function Character:InitLocals(player)
     mechaCombatFrames[playerDataId] = 0
     lastChargePercentage[playerDataId] = nil
     doubleTapTimer[playerDataId] = 0
-    localGhostSpritesheetChanged[playerDataId] = false
     player:GetData().Mechasaac_ActiveHarpoons = 0
 end
 
@@ -732,13 +729,7 @@ function Character:HandleLocalGhost(player, playerDataId)
     end
 
     if player:GetPlayerType() == MechUtil.Players.MECHA then
-        if not localGhostSpritesheetChanged[playerDataId] then
-            player:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.MECHALOCALGHOST) 
-            player:GetSprite():LoadGraphics()
-            player:AddCacheFlags(CacheFlag.CACHE_SIZE)
-            player:EvaluateItems()
-            localGhostSpritesheetChanged[playerDataId] = true
-        end
+
     end
 end
 
@@ -784,7 +775,6 @@ function Character:HandleFormSwap(player, playerDataId)
             mechaUnstableFired[playerDataId] = nil
             mechaCombatFrames[playerDataId] = 0
             player.SplatColor = Color(1, 1, 1, 1)
-            localGhostSpritesheetChanged[playerDataId] = false
         else
             --player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
         end
@@ -1190,6 +1180,9 @@ end
 
 function Character:CheckPowerCoreUsage(player, playerDataId)
     if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        if player:IsCoopGhost() then
+            return
+        end
         --Handle Pocket use at partial charge
         if  Character:CanUsePowerPartial(player, playerDataId, ActiveSlot.SLOT_POCKET) then
             player:UseActiveItem(MechUtil.Items.POWERCORE, ActiveSlot.SLOT_POCKET)

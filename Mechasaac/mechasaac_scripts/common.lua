@@ -413,6 +413,7 @@ MechUtil.ImagePaths = {
     STATICLASER = "gfx/effects/mechaStaticLaser.png",
     STATICLASERLARGE = "gfx/effects/mechaStaticBigLaser.png",
     MECHALOCALGHOST = "gfx/extra/mechaCoopGhost.png",
+    MECHALOCALGHOSTMINI = "gfx/extra/mechaCoopGhost_Mini.png",
     MECHRUBBLEGIBS = "gfx/effects/mechRubbleGibs.png",
     STRATAGEMSPHERE = "gfx/items/collectibles/Stratagem Sphere.png",
     STRATAGEMSPHERERED = "gfx/items/collectibles/Stratagem Sphere Red.png",
