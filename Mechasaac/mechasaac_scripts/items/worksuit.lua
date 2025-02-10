@@ -9,27 +9,54 @@ local BELLRADIUS = 15
 
 local spawnedDoor = false
 
+local doorPos
+local aggro
+local warningOneTriggered
+
 --Callback Funcs--
 function Item:PostAddCollectibleWorkSuit(type, charge, firstTime, slot, varData, player)
+    Item:ResetFlags()
     Item:SpawnDoorClosed(type, charge, firstTime, slot, varData, player)
 end
 
 function Item:PostNewRoom()
+    Item:ResetFlags()
     spawnedDoor = false
-    Item:SpawnDoorNormal() 
+    Item:SpawnDoorNormal()
 end
 
 function Item:PostEffectUpdateBellDinger(effect)
     Item:HandleBellDing(effect)
 end
 
+function Item:PostUpdate()
+    if aggro == nil then
+        aggro = 0
+    end
+
+    if aggro > 0 then 
+        aggro = aggro - .25
+    end
+
+    if aggro < 20 then
+        warningOneTriggered = false
+    end
+    print(aggro)
+end
+
 
 --Item Funcs--
+function Item:ResetFlags()
+    warningOneTriggered = false
+    aggro = 0
+end
+
 function Item:SpawnDoorClosed(type, charge, firstTime, slot, varData, player)
     if Game():GetLevel():GetStartingRoomIndex() == Game():GetLevel():GetCurrentRoomIndex() and not spawnedDoor then
         local spawnPos = Game():GetRoom():FindFreeTilePosition(Game():GetRoom():GetGridPosition(DOORGRIDPOS), 400)
         
         local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
+        doorPos = door.Position
         local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
 
         door:GetSprite():Play("Spawn", true)
@@ -44,6 +71,7 @@ function Item:SpawnDoorNormal()
             --Sell trinkets
             local spawnPos = Game():GetRoom():FindFreeTilePosition(Game():GetRoom():GetGridPosition(DOORGRIDPOS), 400)
             local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
+            doorPos = door.Position
             door.DepthOffset = -1000
 
             local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
@@ -164,6 +192,13 @@ function Item:HandleBellDing(effect)
 
                 player:DropTrinket(effect.Position - BELLOFFSET, false)
                 player:DropPocketItem(0, effect.Position - BELLOFFSET)
+                aggro = aggro + 10
+                if aggro > 30 and not warningOneTriggered then
+                    Item:WarningOne()
+                end
+                if aggro > 50 then
+                    Item:SpawnRetaliation()
+                end
             end
         end
 
@@ -179,6 +214,25 @@ function Item:HandleBellDing(effect)
             sprite:Play("Idle", true)
         end
     end
+end
+
+function Item:WarningOne()
+    if not warningOneTriggered then
+        SFXManager():Play(SoundEffect.SOUND_MONSTER_ROAR_1, 1.5, 0, false, .8)
+        Game():ShakeScreen(25)
+    end
+    
+    warningOneTriggered = true
+end
+
+function Item:SpawnRetaliation()
+    if doorPos then
+        local stomp = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.MOM_FOOT_STOMP, 0, doorPos, Vector.Zero, nil):ToEffect()
+        if stomp then
+            stomp:GetSprite():SetFrame(20)
+        end
+    end
+    aggro = - 40
 end
 
 return Item
