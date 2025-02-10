@@ -113,9 +113,9 @@ function MechImGui:OnSaveSlotLoad(saveSlot, isSlotSelected, rawSlot)
 	if ImGui.ElementExists("Mechasaac_saveSlotNotice") then
 		ImGui.RemoveElement("Mechasaac_saveSlotNotice")
 		MechImGui:CreateImguiWindows()
-        MechImGui:UpdateUnlockBoxValues()
 		return
 	end
+    MechImGui:UpdateUnlockBoxValues()
 end
 
 return MechImGui

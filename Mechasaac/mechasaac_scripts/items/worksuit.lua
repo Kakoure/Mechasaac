@@ -41,7 +41,6 @@ function Item:PostUpdate()
     if aggro < 20 then
         warningOneTriggered = false
     end
-    print(aggro)
 end
 
 
