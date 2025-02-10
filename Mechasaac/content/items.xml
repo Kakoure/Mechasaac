@@ -36,7 +36,7 @@
     <passive id="35"    name="Work Suit"                    description="Scavenge and sell" gfx="Work Suit.png" achievement="Work Suit" devilprice="1" shopprice="15" quality="1"  tags="offensive summonable lazarussharedglobal"/>
     <passive id="36"    name="WARP Cap"                     description="Triple-tap leap through space" gfx="WARP Cap.png" achievement="WARP Cap" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
     <passive id="37"    name="Missile Attachment"           description="Wearable missile launcher" gfx="ATG Missile Launcher.png" achievement="Missile Attachment" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
-    <passive id="38"    name="Photon Bombs"                 description="Lightspeed bombs" gfx="Photon Bombs.png" achievement="Photon Bombs" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
+    <passive id="38"    name="Explosive Cell"               description="Friend bombs" gfx="Explosive Cell.png" achievement="Explosive Cell" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
     <passive id="39"    name="Outer Child"                  description="Just like me!" cache="speed" gfx="Outer Child.png" achievement="Outer Child" devilprice="2" shopprice="30" quality="4" tags="offensive"/>
     <null id="39"       name="Outer Child Marker" cache="speed" persistent="true"/>
     <passive id="40"    name="Climate Change"               description="Extreme weather conditions" gfx="Climate Change.png" achievement="Climate Change" devilprice="2" shopprice="30" quality="3" tags="offensive lazarusshared"/>

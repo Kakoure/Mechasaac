@@ -60,11 +60,16 @@ function MechImGui:CreateImguiWindows()
 	ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
 
     ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.SeparatorText, "Mechasaac Mark Unlocks")
-    ImGui.AddCheckbox("Mechasaac_UnlocksTab", "Mechasaac_UnlockAll", "Unlock All Mechasaac Completion Mark Unlocks",
-        function (bool)
-            CompletionUnlocks:ToggleAllMarksForMecha(bool, true, true)
+    ImGui.AddButton("Mechasaac_UnlocksTab", "Mechasaac_UnlockAll", "Unlock All",
+        function ()
+            CompletionUnlocks:ToggleAllMarksForMecha(true, true, true)
             MechImGui:UpdateUnlockBoxValues()
         end)
+    ImGui.AddButton("Mechasaac_UnlocksTab", "Mechasaac_LockAll", "Lock All",
+    function (bool)
+        CompletionUnlocks:ToggleAllMarksForMecha(false, true, true)
+        MechImGui:UpdateUnlockBoxValues()
+    end)
     ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
     ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Text, "\n")
 	ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
@@ -88,7 +93,6 @@ function MechImGui:UpdateUnlockBoxValues()
         ImGui.UpdateData("Mechasaac_EnableUnlocks", ImGuiData.Value, unlocksEnabled)
     end
 
-    ImGui.UpdateData("Mechasaac_UnlockAll", ImGuiData.Value, CompletionUnlocks:AreAllMechaMarksUnlocked())
     for index, value in pairs(CompletionUnlocks.mechaMarks) do
         if value then
             ImGui.UpdateData("Mechasaac_Unlock_" .. MechUtil.AchievementNames[value], ImGuiData.Value, CompletionUnlocks:IsMechaMarkUnlocked(value))

@@ -6,7 +6,7 @@
         <Item Name="Work Suit" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
         <Item Name="ATG Missile Launcher" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
         <Item Name="Climate Change" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
-        <Item Name="Photon Bombs" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
+        <Item Name="Explosive Cell" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
         <Item Name="Breaching Bombs" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
         <Item Name="Medical Drone" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
         <Item Name="Lightning Bugs" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
@@ -18,7 +18,7 @@
     	<Item Name="Power Core" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
         <Item Name="ATG Missile Launcher" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
         <Item Name="Character Sheet" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
-        <Item Name="Photon Bombs" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
+        <Item Name="Explosive Cell" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
         <Item Name="Medical Drone" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
     </Pool>
     <Pool Name="greedSecret">
@@ -43,7 +43,7 @@
         <Item Name="Outer Child" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
     </Pool>
     <Pool Name="bombBum">
-        <Item Name="Photon Bombs" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
+        <Item Name="Explosive Cell" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
         <Item Name="Breaching Bombs" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
     </Pool>
 </ItemPools>

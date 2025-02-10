@@ -1,0 +1,15 @@
+<bombcostumes anm2root="gfx/items/pick ups/bombs/">
+    <bomb variant="565"> <!-- Explosive Cell -->
+        <rule body="explosivecell/bomb.anm2" />
+        <rule includeFlags="125" suffix2="_gold" />
+
+        
+        <rule includeFlags="2" body2="explosivecell/homing.anm2" />
+        <rule includeFlags="22" back="explosivecell/flame.anm2" />
+        <rule includeFlags="35" body="explosivecell/glitter.anm2" overlay="glitter_sparkle.anm2" />
+
+        <rule includeFlags="4" body="explosivecell/poison.anm2" />
+        <rule includeFlags="29" body="explosivecell/poop.anm2" />
+        <rule includeFlags="37" body="explosivecell/sticky.anm2" />
+    </bomb>
+</bombcostumes>

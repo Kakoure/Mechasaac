@@ -1,6 +1,6 @@
 local PreBombRender = {}
 local MechUtil = require("mechasaac_scripts.common")
-local PhotonBombs = require("mechasaac_scripts.items.photonBombs")
+local ExplosiveCell = require("mechasaac_scripts.items.explosiveCell")
 
 
 function PreBombRender:init(mod)
@@ -9,7 +9,7 @@ end
 
 
 function PreBombRender:main(bomb, renderOffset)
-    local retVal = PhotonBombs:PreBombRender(bomb, renderOffset)
+    local retVal = ExplosiveCell:PreBombRender(bomb, renderOffset)
     if retVal ~= nil then
         return retVal
     end

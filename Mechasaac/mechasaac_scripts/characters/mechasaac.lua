@@ -253,7 +253,17 @@ function Character:PostNPCDeath(npc)
 end
 
 function Character:PostPEffectUpdate(player, playerDataId)
-    
+    Character:HandleFormSwap(player, playerDataId)
+    Character:DropExcessModules(player)
+    Character:SetPowerCoreLevel(player, playerDataId)
+    Character:HandleMechaCoreActiveDrain(player, playerDataId)
+    Character:LowCoreSoundWarning(player, playerDataId)
+    Character:CallReadySoundIndicator(player, playerDataId)
+    Character:HandleAnimationEvents(player, playerDataId)
+    Character:HandleRevival(player, playerDataId)
+    Character:ChallengeStartCharge(player)
+    Character:UnstableTechTearEffect(player, playerDataId)
+    Character:AutoCallMech(player)
 end
 
 function Character:PostPickupInit(pickup)
@@ -272,19 +282,8 @@ end
 function Character:PostPlayerUpdate(player, playerDataId)
     --Character:HandleLocalGhost(player, playerDataId)
     Character:TriggerPowerCore(player, playerDataId) 
-    Character:HandleFormSwap(player, playerDataId)
-    Character:DropExcessModules(player)
-    Character:SetPowerCoreLevel(player, playerDataId)
-    Character:HandleMechaCoreActiveDrain(player, playerDataId)
-    Character:LowCoreSoundWarning(player, playerDataId)
-    Character:CallReadySoundIndicator(player, playerDataId)
-    Character:HandleAnimationEvents(player, playerDataId)
-    Character:HandleRevival(player, playerDataId)
-    Character:ChallengeStartCharge(player)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
-    Character:UnstableTechTearEffect(player, playerDataId)
-    Character:AutoCallMech(player)
     Character:HandlePowerCorePressHold(player, playerDataId)
     Character:ResetUsageFlags(player, playerDataId)
 end
@@ -1209,7 +1208,6 @@ function Character:ResetUsageFlags(player, playerDataId)
     usedPill[playerDataId] = false
     usedItem[playerDataId] = false
     checkMissileThisFrame[playerDataId] = false
-
 end
 
 

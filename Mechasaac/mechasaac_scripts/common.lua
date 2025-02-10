@@ -82,7 +82,7 @@ MechUtil.Items = {
     WORKSUIT = Isaac.GetItemIdByName("Work Suit"),
     WARPCAP = Isaac.GetItemIdByName("WARP Cap"),
     ATGMISSILES = Isaac.GetItemIdByName("Missile Attachment"),
-    PHOTONBOMBS = Isaac.GetItemIdByName("Photon Bombs"),
+    EXPLOSIVECELL = Isaac.GetItemIdByName("Explosive Cell"),
     OUTERCHILD = Isaac.GetItemIdByName("Outer Child"),
     CLIMATECHANGE = Isaac.GetItemIdByName("Climate Change"),
     DEADCHILD = Isaac.GetItemIdByName("Dead Child"),
@@ -96,7 +96,7 @@ MechUtil.NullItems = {
 }
 
 MechUtil.Achievements = {
-    PHOTONBOMBS = Isaac.GetAchievementIdByName("Photon Bombs"),
+    EXPLOSIVECELL = Isaac.GetAchievementIdByName("Explosive Cell"),
     MEDIAPLAYER = Isaac.GetAchievementIdByName("Media Player"),
     BREACHINGBOMBS = Isaac.GetAchievementIdByName("Breaching Bombs"),
     CHARACTERSHEET = Isaac.GetAchievementIdByName("Character Sheet"),
@@ -112,7 +112,7 @@ MechUtil.Achievements = {
 }
 
 MechUtil.AchievementNames = {
-    [MechUtil.Achievements.PHOTONBOMBS] ="Photon Bombs",
+    [MechUtil.Achievements.EXPLOSIVECELL] ="Explosive Cell",
     [MechUtil.Achievements.MEDIAPLAYER] = "Media Player",
     [MechUtil.Achievements.BREACHINGBOMBS] = "Breaching Bombs",
     [MechUtil.Achievements.CHARACTERSHEET] = "Character Sheet",
@@ -264,6 +264,7 @@ MechUtil.EntitySubTypes = {
 MechUtil.BombVariants = {
     MECHA_MISSILE = Isaac.GetEntityVariantByName("Mecha Missile"),
     EAT_MISSILE = Isaac.GetEntityVariantByName("EAT Missile"),
+    EXPLOSIVECELL = Isaac.GetEntityVariantByName("Explosive Cell Bomb"),
 }
 
 MechUtil.PickupVariants = {

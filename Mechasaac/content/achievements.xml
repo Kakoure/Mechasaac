@@ -2,7 +2,7 @@
 
 
 	<!-- Mechasaac unlocks -->
-	<achievement name="Photon Bombs" text='Mechasaac Isaac' gfx="achievement_mecha_photonbombs.png" />						<!--Isaac />-->
+	<achievement name="Explosive Cell" text='Mechasaac Isaac' gfx="achievement_mecha_explosivecell.png" />					<!--Isaac />-->
 	<achievement name="Media Player" text='Mechasaac Satan' gfx="achievement_mecha_mediaplayer.png" />					    <!--Satan />-->
 	<achievement name="Breaching Bombs" text='Mechasaac Boss Rush' gfx="achievement_mecha_breachingbombs.png"	/>		    <!--Boss Rush />-->
 	<achievement name="Character Sheet" text='Mechasaac Blue Baby' gfx="achievement_mecha_charactersheet.png" />			<!--Blue Baby />-->

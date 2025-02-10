@@ -4,7 +4,7 @@ local CompletionUnlocks = {}
 
 CompletionUnlocks.mechaMarks = {
     [CompletionType.MOMS_HEART] = nil,
-    [CompletionType.ISAAC] = MechUtil.Achievements.PHOTONBOMBS,
+    [CompletionType.ISAAC] = MechUtil.Achievements.EXPLOSIVECELL,
     [CompletionType.SATAN] = MechUtil.Achievements.MEDIAPLAYER,
     [CompletionType.BOSS_RUSH] = MechUtil.Achievements.BREACHINGBOMBS,
     [CompletionType.BLUE_BABY] = MechUtil.Achievements.CHARACTERSHEET,
