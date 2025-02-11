@@ -551,7 +551,7 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     end
 
     --Fire the harpoon
-    if  (harpoonLvl >= 1 or arcadeLvl >= 1 or lockedLvl >= 1) and player:GetData().Mechasaac_ActiveHarpoons < 1 then
+    if  (harpoonLvl >= 1 or arcadeLvl >= 1 or lockedLvl >= 1 or MechUtil.Funcs:HasBirthcake(player)) and player:GetData().Mechasaac_ActiveHarpoons < 1 then
         if harpoonFired then
             local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, player.Position, MechUtil.Funcs:GetShootingDirection(player) * 30 * player.ShotSpeed + player:GetTearMovementInheritance(MechUtil.Funcs:GetShootingDirection(player)), player)
             harpoon:GetData().MechasaacHarpoonLvl = harpoonLvl
@@ -794,7 +794,7 @@ function Character:SpawnDefenseDrones(player, playerDataId)
     --spawn defense drones
     local droneDroneNeeded = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 1 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 1 --very reasonable and easy to understand variable name yes
     local defDronesNeeded = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE)
-    if defDronesNeeded == 0 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 1 then
+    if defDronesNeeded == 0 and (MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 1 or MechUtil.Funcs:HasBirthcake(player)) then
         defDronesNeeded = 1
     end
     local droneDronesToSpawn = 0
@@ -2345,7 +2345,7 @@ function Character:MissileSpawnCheck(player, entity)
     checkMissileThisFrame[MechUtil.Funcs:GetPlayerID(player)] = true
    
     --Spawn the missile
-    if (numModules > 0 or oldDataCount > 0) and player:GetCollectibleRNG(MechUtil.Items.MISSILEMODULE):RandomFloat() <= Character:GetMissileChance(player) then
+    if (numModules > 0 or oldDataCount > 0 or MechUtil.Funcs:HasBirthcake(player)) and player:GetCollectibleRNG(MechUtil.Items.MISSILEMODULE):RandomFloat() <= Character:GetMissileChance(player) then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, player.Position, Vector.Zero, player)
        
         local missileType = MechUtil.Funcs:Clamp(numModules - 1, -1, 3)
@@ -2416,10 +2416,10 @@ function Character:CheckGreedModuleDrop(npc)
     -- end
     local moduleCount = MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.GREEDMODULE)
 
-    if moduleCount >= 1 then
+    if moduleCount >= 1 or (MechUtil.Funcs:AnyMechHasBirthcake()) then
 
         --Do the check
-        if moduleCount > 0 then
+        if moduleCount >= 0 then
             local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.GREEDMODULE)
             local outcome = rng:RandomFloat()
             local outcomeMultiplier = 1
@@ -2434,8 +2434,11 @@ function Character:CheckGreedModuleDrop(npc)
             end
 
             outcome = outcome * outcomeMultiplier
-
-            if moduleCount <= 1 then
+            if moduleCount <= 0 then
+                if outcome <= .05 then
+                    willSpawnBattery = true
+                end
+            elseif moduleCount <= 1 then
                 if outcome <= .1 then
                     willSpawnBattery = true
                 end

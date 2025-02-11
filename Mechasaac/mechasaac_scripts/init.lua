@@ -109,6 +109,7 @@ function MechCore:init()
         "mechasaac_scripts.compat.Sheriff",
         "mechasaac_scripts.compat.Epiphany",
         "mechasaac_scripts.compat.CustomCoopGhosts",
+        "mechasaac_scripts.compat.BirthcakeRebaked",
     }
 
     --load required scripts--

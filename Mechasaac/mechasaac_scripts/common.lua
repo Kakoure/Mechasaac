@@ -403,6 +403,7 @@ MechUtil.AnmPaths = {
     MEDICAL_DRONE_EYE = "gfx/healingDroneEye.anm2",
     MEDICAL_HARPOONROPE = "gfx/medicalHarpoonRope.anm2",
     MEDICAL_HARPOONROPE_HEAL = "gfx/medicalHarpoonRopeHealing.anm2",
+    DRONE_RETICLE = "gfx/familiars/mechaDrone/mechaSupportDroneReticle.anm2"
 }
 
 --PngPaths--
@@ -1961,6 +1962,29 @@ local challengeCouldStart = false
 local challengeStartFrame = 0
 function MechUtil.Funcs:ChallengeStartedThisFrame()
     return challengeStartFrame == Game():GetFrameCount() or (challengeCouldStart and Game():GetRoom():IsAmbushActive())
+end
+
+function MechUtil.Funcs:HasBirthcake(player)
+    if not BirthcakeRebaked then
+        return false
+    end
+
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return false
+    end
+
+    return player:HasTrinket(BirthcakeRebaked.Birthcake.ID)
+end
+
+function MechUtil.Funcs:AnyMechHasBirthcake(player)
+    if not BirthcakeRebaked then
+        return false
+    end
+
+    if PlayerManager.AnyPlayerTypeHasTrinket(MechUtil.Players.MECHA, BirthcakeRebaked.Birthcake.ID) then
+        return true
+    end
+    return PlayerManager.AnyPlayerTypeHasTrinket(MechUtil.Players.MINISAAC, BirthcakeRebaked.Birthcake.ID)
 end
 
 --Callback Funcs--

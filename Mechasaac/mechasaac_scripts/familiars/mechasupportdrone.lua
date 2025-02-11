@@ -8,6 +8,10 @@ local VELOCITY_TILT_MULTIPLIER = 1
 local DRONE_CENTER_OFFSET = Vector(0, -21)
 local DRONE_CENTER_BFF_OFFSET = Vector(0, -5)
 local DRONE_LOOK_OFFSET = Vector(6, 6)
+local DRONE_RETICLE_ENEMY_OFFSET = Vector(0, -14)
+
+local DRONE_ENEMY_COLOR = Color(.95, 1, .4)
+local DRONE_POI_COLOR = Color(.75, .95, .75)
 
 local DRONE_MAX_CHASE_SPEED = 20
 local DRONE_STASISRAY_CD = 60
@@ -43,6 +47,7 @@ function SupportDrone:FamiliarRenderDrone(drone, renderOffset)
     SupportDrone:RenderEye(drone, renderOffset)
     SupportDrone:ApplyMovementLean(drone)
     SupportDrone:RenderLaserImpact(drone)
+   
 end
 
 function SupportDrone:EvaluateCache(player, cacheFlag)
@@ -102,6 +107,12 @@ function SupportDrone:PostNewRoom()
         SupportDrone:ResetRoomFlags(familiar)
     end
    
+end
+
+function SupportDrone:PostRender()
+    for index, value in ipairs(Isaac.FindByType(EntityType.ENTITY_FAMILIAR,MechUtil.FamiliarVariants.MECHA_DRONE)) do
+        SupportDrone:RenderReticle(value)
+    end
 end
 
 
@@ -246,13 +257,89 @@ function SupportDrone:RenderEye(drone, renderOffset)
         if data.Mechasaac_DroneBFF and data.Mechasaac_DroneBFF == true then
             reflectionOffset = reflectionOffset + Vector(DRONE_CENTER_BFF_OFFSET.X, -DRONE_CENTER_BFF_OFFSET.Y)
         end
-        finalPos = drone.Position + reflectionOffset  + Vector(lookOffset.X, -lookOffset.Y) 
+        finalPos = drone.Position + reflectionOffset  + Vector(lookOffset.X, -lookOffset.Y)
         eye:Render(Isaac.WorldToRenderPosition(finalPos) + renderOffset)
     else
         eye:Render(Isaac.WorldToScreen(finalPos))
     end
 
    
+end
+
+function SupportDrone:RenderReticle(drone)
+    local data = drone:GetData()
+    local reticle = data.Mechasaac_DroneReticle
+    if reticle == nil then
+        data.Mechasaac_DroneReticle = Sprite()
+        data.Mechasaac_DroneReticle:Load(MechUtil.AnmPaths.DRONE_RETICLE, true)
+        data.Mechasaac_DroneReticle:Play("Hidden", true)
+        reticle = data.Mechasaac_DroneReticle
+        reticle.Color = DRONE_ENEMY_COLOR
+    end
+    
+
+    if reticle:GetAnimation() == "LostTarget" and reticle:IsFinished("LostTarget") then
+        reticle:Play("Hidden", false)
+    end
+
+    if reticle:GetAnimation() == "NewTarget" and  reticle:IsFinished("NewTarget") then
+        reticle:Play("Idle", false)
+    end
+    if data.Mechasaac_DronePOI == nil and data.Mechasaac_DroneTarget == nil or reticle:GetAnimation() == "LostTarget" then
+        if reticle:GetAnimation() == "Idle" or reticle:GetAnimation() == "NewTarget" then
+            reticle:Play("LostTarget", true)
+            data.Mechasaac_DroneReticleLastTarget = nil
+        end
+        if data.Mechasaac_DroneReticleLastPos then
+            reticle:Render(Isaac.WorldToScreen(data.Mechasaac_DroneReticleLastPos))
+        end
+    else
+        local target
+        local targetPos
+        local targetOffset = Vector.Zero
+        if data.Mechasaac_DronePOI then
+            target = data.Mechasaac_DronePOI
+            if target.SpriteOffset then
+                targetOffset = target.SpriteOffset
+            end
+            targetPos = data.Mechasaac_DronePOI.Position + targetOffset
+            if not data.Mechasaac_DroneReticleIsPOI then
+                reticle.Color = DRONE_POI_COLOR
+            end
+            data.Mechasaac_DroneReticleIsPOI = true
+        elseif data.Mechasaac_DroneTarget then
+            target = data.Mechasaac_DroneTarget
+            if target.SpriteOffset then
+                targetOffset = target.SpriteOffset
+            end
+            targetPos = data.Mechasaac_DroneTarget.Position + targetOffset + DRONE_RETICLE_ENEMY_OFFSET
+            if data.Mechasaac_DroneReticleIsPOI then
+                reticle.Color = DRONE_ENEMY_COLOR
+            end
+            data.Mechasaac_DroneReticleIsPOI = false
+        end
+
+        if (data.Mechasaac_DroneReticleLastTarget ~= nil and reticle:GetAnimation() == "Idle") and GetPtrHash(target) ~= GetPtrHash(data.Mechasaac_DroneReticleLastTarget) then
+            reticle:Play("LostTarget", true)
+            reticle:Render(Isaac.WorldToScreen(targetPos))
+            SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_RIGHT, .5, 0, false, 1.5)
+        else
+            if targetPos then
+                if reticle:GetAnimation() == "Hidden" then
+                    reticle:Play("NewTarget", true)
+                    SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_LEFT, .5, 0, false, 1.5)
+                end
+               
+                reticle:Render(Isaac.WorldToScreen(targetPos))
+    
+            end
+            data.Mechasaac_DroneReticleLastPos = targetPos
+            data.Mechasaac_DroneReticleLastTarget = target
+        end
+        
+
+    end
+    reticle:Update()
 end
 
 function SupportDrone:RenderLaserImpact(drone)
@@ -396,7 +483,11 @@ end
 
 function SupportDrone:DroneModuleCache(player, cacheFlag)
     if cacheFlag == CacheFlag.CACHE_FAMILIARS then
-        player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, math.min(MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE), 1), RNG())
+        local birthcakeMod = 0
+        if MechUtil.Funcs:HasBirthcake(player) then
+            birthcakeMod = 1
+        end
+        player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, math.min(MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE) + birthcakeMod, 1), RNG())
     end
 
 end
@@ -420,7 +511,10 @@ function SupportDrone:FireLaser(drone, player, laser)
         if data.Mechasaac_DroneBFF then
             damageMultiplier = damageMultiplier * 2
         end
-        if data.Mechasaac_DroneLvl > 0 then
+        if data.Mechasaac_DroneLvl <= 0 then
+            damageMultiplier = damageMultiplier * .5
+        end
+        if data.Mechasaac_DroneLvl >= 0 then
             local droneLaser = player:FireTechLaser(drone.Position, LaserOffset.LASER_SHOOP_OFFSET, dirToTarget, true, true, drone, damageMultiplier)
             droneLaser.TearFlags = laser.TearFlags
             
@@ -640,7 +734,7 @@ function SupportDrone:HandleTearMirror(drone)
         if (data.Mechasaac_DroneTearFiredFrame == nil) then
             data.Mechasaac_DroneTearFiredFrame = Game():GetFrameCount()
         end
-        local timeSinceFired = Game():GetFrameCount() - data.Mechasaac_DroneTearFiredFrame 
+        local timeSinceFired = Game():GetFrameCount() - data.Mechasaac_DroneTearFiredFrame
         local tearTotalCooldown = (TEARMIRRORCOOLDOWN) * (player.MaxFireDelay + 1) - 1
         if timeSinceFired > tearTotalCooldown then
             data.Mechasaac_DroneTearFiredFrame = Game():GetFrameCount()
