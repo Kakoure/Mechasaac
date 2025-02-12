@@ -10,6 +10,8 @@ local DRONE_CENTER_BFF_OFFSET = Vector(0, -5)
 local DRONE_LOOK_OFFSET = Vector(6, 6)
 local DRONE_RETICLE_ENEMY_OFFSET = Vector(0, -14)
 
+local ANGLE_OFFSET_PER_DRONE = 15
+
 local DRONE_ENEMY_COLOR = Color(.95, 1, .4)
 local DRONE_POI_COLOR = Color(.75, .95, .75)
 
@@ -54,13 +56,13 @@ function SupportDrone:EvaluateCache(player, cacheFlag)
     SupportDrone:DroneModuleCache(player, cacheFlag)
 end
 
-function SupportDrone:PostMechLaser(player, laser)
+function SupportDrone:PostMechLaser(player, laser, multiShotParams)
     local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, false, false)
     for _, entity in ipairs(familiars) do
         local familiar = entity:ToFamiliar()
         if familiar.Variant == MechUtil.FamiliarVariants.MECHA_DRONE and GetPtrHash(familiar.Player) == GetPtrHash(player) then
             --Run callback for each drone
-            SupportDrone:FireLaser(familiar, player, laser)
+            SupportDrone:FireLaser(familiar, player, laser, multiShotParams)
         end
     end
 
@@ -382,7 +384,15 @@ function SupportDrone:UpdateDronePos(drone)
             drone.IsFollower = false
         end
         local dirEnemyToPlayer = (drone.Player.Position - data.Mechasaac_DroneTarget.Position):Normalized()
+        if data.Mechasaac_DroneIndex and data.Mechasaac_DroneIndex >= 1 then
+            local mult = 1
+            if data.Mechasaac_DroneIndex % 2 == 1 then
+                mult = -1
+            end
+            dirEnemyToPlayer = dirEnemyToPlayer:Rotated(ANGLE_OFFSET_PER_DRONE * ((data.Mechasaac_DroneIndex + 1) // 2) * mult)
+        end
         local droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * (data.Mechasaac_DroneTarget.Size + drone.Size) * 2)
+
         --If mech dying go ontop of target if can self destruct
         if MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and data.Mechasaac_DroneLvl >= 2 then
             if Mechasaac:PlayingDeathAnim(drone.Player) or drone.Player:IsDead() or data.Mechasaac_MechExploding then
@@ -487,7 +497,26 @@ function SupportDrone:DroneModuleCache(player, cacheFlag)
         if MechUtil.Funcs:HasBirthcake(player) then
             birthcakeMod = 1
         end
-        player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, math.min(MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE) + birthcakeMod, 1), RNG())
+
+        local baseDroneAmount = math.min(MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE) + birthcakeMod, 1)
+        if baseDroneAmount >= 1 then
+            baseDroneAmount = baseDroneAmount + player:GetEffects():GetCollectibleEffectNum(MechUtil.Items.DRONEMODULE)
+        end
+
+        local drones = player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, baseDroneAmount, RNG())
+
+
+        local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, false, false)
+        
+        local droneCount = 0
+        for _, entity in ipairs(familiars) do
+            local familiar = entity:ToFamiliar()
+            if familiar.Variant == MechUtil.FamiliarVariants.MECHA_DRONE and GetPtrHash(familiar.Player) == GetPtrHash(player) then
+                --So drones of the same player don't overlap
+                familiar:GetData().Mechasaac_DroneIndex = droneCount
+                droneCount = droneCount + 1
+            end
+        end
     end
 
 end
@@ -499,7 +528,7 @@ function SupportDrone:ResetRoomFlags(drone)
     data.Mechasaac_MechExploding = false
 end
 
-function SupportDrone:FireLaser(drone, player, laser)
+function SupportDrone:FireLaser(drone, player, laser, multiShotParams)
     local data = drone:GetData()
     local dirToTarget
     if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() then
@@ -515,8 +544,18 @@ function SupportDrone:FireLaser(drone, player, laser)
             damageMultiplier = damageMultiplier * .5
         end
         if data.Mechasaac_DroneLvl >= 0 then
-            local droneLaser = player:FireTechLaser(drone.Position, LaserOffset.LASER_SHOOP_OFFSET, dirToTarget, true, true, drone, damageMultiplier)
-            droneLaser.TearFlags = laser.TearFlags
+            local lasersToFire = multiShotParams:GetNumTears()
+            for i = 1,lasersToFire do
+                local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_LASER, dirToTarget, player.ShotSpeed, multiShotParams)
+                local directionVect = multishotPosVel.Velocity
+
+                local droneLaser = player:FireTechLaser(drone.Position + multishotPosVel.Position, LaserOffset.LASER_SHOOP_OFFSET, directionVect, true, true, drone, damageMultiplier)
+                droneLaser.TearFlags = laser.TearFlags
+                droneLaser:GetSprite().Color = player.LaserColor
+                droneLaser:SetDisableFollowParent(true)
+                droneLaser:SetOneHit(true)
+            end
+            
             
 
             data.Mechasaac_DroneEye:Play("Fire", true)

@@ -6,6 +6,8 @@ local RUBBLEDMGCOOLDOWN = 5
 local DEFAULTFRICTION = .5
 local FALLFRICTION = 1
 
+local DISABLEBLOCKINGDURATION = 15
+
 --Callback Funcs--
 function Rubble:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
     local retVal = Rubble:DmgImmunityDuringExplodeAnim(entity, amount, damageFlags, source, countdownframes)
@@ -72,8 +74,14 @@ function Rubble:CheckForDmg(rubble)
 
         if v.GridCollisionClass == EntityGridCollisionClass.GRIDCOLL_BULLET then
             if v:ToTear() ~= nil or v:ToProjectile() ~= nil then
-                rubble.Velocity = rubble.Velocity + v.Velocity
-                v:Die()
+                local rubbleHitFrame = rubble:GetData().Mechasaac_RubbleExplodeFrame
+                if v:ToTear() ~= nil and rubbleHitFrame and Game():GetFrameCount() - rubbleHitFrame < DISABLEBLOCKINGDURATION then
+                    --Dont block tears from sad bombs with the synergy
+                else
+                    rubble.Velocity = rubble.Velocity + v.Velocity
+                    v:Die()
+                end
+                
             end
         end
     end
@@ -181,7 +189,7 @@ function Rubble:BlowUp(rubble)
     else
         Game():BombExplosionEffects(rubble.Position, 50, TearFlags.TEAR_NORMAL, nil, rubble, .8, true, true, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     end
-
+    rubble:GetData().Mechasaac_RubbleExplodeFrame = Game():GetFrameCount()
 end
 
 function Rubble:CheckRubbleDeath(rubble)

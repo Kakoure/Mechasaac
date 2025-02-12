@@ -1172,6 +1172,7 @@ function Character:ForceSpawnMecha()
             mechLandingTriggered[playerDataId] = true
         end
         if mechTransformStarted[playerDataId] then
+            player:ChangePlayerType(MechUtil.Players.MECHA)
             Character:FinishMechTransform(player)
         end
     end
@@ -1319,7 +1320,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             mechaUnstableStaticLaser[playerDataId] = {}
             if angelMod and demonMod then
                 for i = 1,lasersToFire do
-                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams)
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
@@ -1364,7 +1365,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 end
             elseif angelMod then
                 for i = 1,lasersToFire do
-                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams)
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
                     laser.CollisionDamage = player.Damage
@@ -1373,7 +1374,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 end
             elseif demonMod then
                 for i = 1,lasersToFire do
-                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams)
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
@@ -1387,7 +1388,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 
             else
                 for i = 1,lasersToFire do
-                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, wep:GetWeaponType(), fireVect, player.ShotSpeed, multiShotParams)
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_LASER, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     --laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
                     --Using this function allows laser to hit grid objects
@@ -1402,13 +1403,13 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     laser:GetSprite().Color = player.LaserColor
                     laser:SetDisableFollowParent(true)
                     laser:SetOneHit(true)
-                end     
+                end
             end
             
            
 
             mechaUnstableFired[playerDataId] = wep:GetNumFired()
-            Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_LASER, player, laser)
+            Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_LASER, player, laser, multiShotParams)
         end
 
     end
@@ -1421,6 +1422,10 @@ function Character:CancelItemOnTransiton(collectibleType, rng, player, useFlags,
     end
 
     if Character:PlayingTransitionAnim(player) then
+        local charge = player:GetActiveCharge(slot)
+        Isaac.CreateTimer(function ()
+            player:SetActiveCharge(charge, slot)
+        end, 1, 1, true)
         return true
     end
 

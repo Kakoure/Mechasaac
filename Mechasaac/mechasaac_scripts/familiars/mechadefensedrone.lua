@@ -326,10 +326,6 @@ function DefenseDrone:HitThreats(drone)
         end
         local dirFromPlayer = v.Position - drone.Player.Position
         v:AddKnockback(EntityRef(drone), dirFromPlayer:Normalized() * 10, 1, false)
-        if v.CollisionDamage > 0 then
-            drone:TakeDamage(1, 0, EntityRef(v), DAMAGE_COOLDOWN)
-        end
-        
 
         if data.Mechasaac_DefDroneHitEnemies == nil then
             data.Mechasaac_DefDroneHitEnemies = {}
@@ -340,6 +336,10 @@ function DefenseDrone:HitThreats(drone)
             v:TakeDamage(dmg, 0, EntityRef(drone), 30)
             data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] = Game():GetFrameCount()
         else
+
+        if v.CollisionDamage > 0 then
+            drone:TakeDamage(1, 0, EntityRef(v), DAMAGE_COOLDOWN)
+        end
 
         end     
     end
