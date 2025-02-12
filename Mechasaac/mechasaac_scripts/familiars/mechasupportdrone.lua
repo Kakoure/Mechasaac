@@ -499,8 +499,13 @@ function SupportDrone:DroneModuleCache(player, cacheFlag)
         end
 
         local baseDroneAmount = math.min(MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE) + birthcakeMod, 1)
+        local setDroneIndices = false
         if baseDroneAmount >= 1 then
             baseDroneAmount = baseDroneAmount + player:GetEffects():GetCollectibleEffectNum(MechUtil.Items.DRONEMODULE)
+            if player:GetEffects():GetCollectibleEffectNum(MechUtil.Items.DRONEMODULE) > 0 then
+                --So we don't have to find by type every time
+                setDroneIndices = true
+            end
         end
 
         local drones = player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, baseDroneAmount, RNG())
@@ -508,15 +513,19 @@ function SupportDrone:DroneModuleCache(player, cacheFlag)
 
         local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, false, false)
         
-        local droneCount = 0
-        for _, entity in ipairs(familiars) do
-            local familiar = entity:ToFamiliar()
-            if familiar.Variant == MechUtil.FamiliarVariants.MECHA_DRONE and GetPtrHash(familiar.Player) == GetPtrHash(player) then
-                --So drones of the same player don't overlap
-                familiar:GetData().Mechasaac_DroneIndex = droneCount
-                droneCount = droneCount + 1
+        
+        if setDroneIndices then
+            local droneCount = 0
+            for _, entity in ipairs(familiars) do
+                local familiar = entity:ToFamiliar()
+                if familiar.Variant == MechUtil.FamiliarVariants.MECHA_DRONE and GetPtrHash(familiar.Player) == GetPtrHash(player) then
+                    --So drones of the same player don't overlap
+                    familiar:GetData().Mechasaac_DroneIndex = droneCount
+                    droneCount = droneCount + 1
+                end
             end
         end
+       
     end
 
 end
