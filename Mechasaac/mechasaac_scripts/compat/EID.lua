@@ -41,12 +41,14 @@ function EIDCompat:init()
 	
 	EID:addIcon("Player" .. MechUtil.Players.MECHA, "Icon", 0, 8, 8, -1, 2, mechasaacIcon)
 	EID:addIcon("Player" .. MechUtil.Players.MINISAAC, "Icon", 0, 8, 8, -1, 2, minisaacIcon)
+    EID:addIcon("Player" .. MechUtil.Players.MINISAAC_PURE, "Icon", 0, 8, 8, -1, 2, minisaacIcon)
 
     EID:setModIndicatorName("Mechasaac")
     EID:setModIndicatorIcon("Player" .. MechUtil.Players.MECHA)
 
     EID:addBirthright(MechUtil.Players.MECHA, "One additional copy of each standard module can be held#One additional special module can be held#Spawns a pedestal rotating between all standard module types")
     EID:addBirthright(MechUtil.Players.MINISAAC, "One additional copy of each standard module can be held#One additional special module can be held#Spawns a pedestal rotating between all standard module types")
+    EID:addBirthright(MechUtil.Players.MINISAAC_PURE, "Removes the damage, tear size, and range penalties innate to Minisaac")
     --Collectibles(Modules)
     EID:addCollectible(MechUtil.Items.LASERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: Fire lasers at 1/5th fire rate#Lvl 1: 1/4th fire rate#Lvl 2: 1/3rd fire rate#Lvl 3: 1/2 fire rate")
     EID:addCollectible(MechUtil.Items.DURABILITYMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Mech survives +1 additional point of damage#Lvl 2: Survives +2 dmg#Lvl 3: Survives +3 dmg")
