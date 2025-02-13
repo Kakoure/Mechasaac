@@ -1,116 +1,116 @@
 <entities anm2root="gfx/" version="5">
-  <entity anm2path="objects/mechasaac_rubble.anm2" baseHP="5" boss="0" champion="0" collisionDamage="0" collisionMass="10" collisionRadius="16" friction=".5" id="5" variant="505" name="Mecha Rubble" numGridCollisionPoints="12" shadowSize="24" stageHP="0" reroll="false" bestiary="false" shutdoors="false">
+  <entity anm2path="mechasaac_objects/mechasaac_rubble.anm2" baseHP="5" boss="0" champion="0" collisionDamage="0" collisionMass="10" collisionRadius="16" friction=".5" id="5" variant="505" name="Mecha Rubble" numGridCollisionPoints="12" shadowSize="24" stageHP="0" reroll="false" bestiary="false" shutdoors="false">
     <gibs amount="10" rock="1" rock_small="1" />
   </entity>
-  <entity anm2path="mechaMissile.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="6" collisionRadius="10" friction="1" id="4" name="Mecha Missile" numGridCollisionPoints="12" shadowSize="17" stageHP="0" />
-  <entity name="Mecha Harpoon Chain" anm2path="mechaHarpoonRope.anm2" id="865" variant="10" subtype="565" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="15" friction="1" numGridCollisionPoints="1" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_items/pick ups/bombs/mechaMissile.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="6" collisionRadius="10" friction="1" id="4" name="Mecha Missile" numGridCollisionPoints="12" shadowSize="17" stageHP="0" />
+  <entity name="Mecha Harpoon Chain" anm2path="mechasaac_projectiles/mechaHarpoonRope.anm2" id="865" variant="10" subtype="565" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="15" friction="1" numGridCollisionPoints="1" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0"/>
   </entity>
-  <entity name="Mecha Harpoon" anm2path="mechaHarpoon.anm2" id="1000" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="13" friction="1" numGridCollisionPoints="1" shadowSize="11" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity name="Mecha Harpoon" anm2path="mechasaac_projectiles/mechaHarpoon.anm2" id="1000" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="13" friction="1" numGridCollisionPoints="1" shadowSize="11" stageHP="0" tags="noreroll" shutdoors="false">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0"/>
   </entity>
-  <entity name="Stratagem Ball" anm2path="stratagem ball.anm2" id="1000" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="13" friction="1" numGridCollisionPoints="1" shadowSize="11" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity name="Stratagem Ball" anm2path="mechasaac_effects/StratagemBall/stratagem ball.anm2" id="1000" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="13" friction="1" numGridCollisionPoints="1" shadowSize="11" stageHP="0" tags="noreroll" shutdoors="false">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0"/>
   </entity>
-    <entity name="Stratagem Missile" anm2path="stratagemRocket.anm2" id="1000" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="13" friction="0" numGridCollisionPoints="1" shadowSize="11" stageHP="0" tags="noreroll" shutdoors="false">
+    <entity name="Stratagem Missile" anm2path="mechasaac_effects/stratagemRocket.anm2" id="1000" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="13" friction="0" numGridCollisionPoints="1" shadowSize="11" stageHP="0" tags="noreroll" shutdoors="false">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0"/>
   </entity>
-  <entity anm2path="mechaSupportDrone.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="20" collisionRadius="13" friction="1" id="3" name="Mecha Support Drone" numGridCollisionPoints="12" shadowSize="14" stageHP="0">
+  <entity anm2path="mechasaac_familiars/mechaDrone/mechaSupportDrone.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="20" collisionRadius="13" friction="1" id="3" name="Mecha Support Drone" numGridCollisionPoints="12" shadowSize="14" stageHP="0">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="familiars/mechaDefenseDrone/mechaDefenseDrone0.anm2" baseHP="3" boss="0" champion="0" collisionDamage="0" collisionMass="20" collisionRadius="10" friction="1" id="3" name="Mecha Defense Drone" numGridCollisionPoints="12" shadowSize="14" stageHP="0" customtags="familiarignorebffs">
+  <entity anm2path="mechasaac_familiars/mechaDefenseDrone/mechaDefenseDrone0.anm2" baseHP="3" boss="0" champion="0" collisionDamage="0" collisionMass="20" collisionRadius="10" friction="1" id="3" name="Mecha Defense Drone" numGridCollisionPoints="12" shadowSize="14" stageHP="0" customtags="familiarignorebffs">
       <gibs amount="3" rock_small="1" chain="1" />
   </entity>
-  <entity anm2path="items/pick ups/bombs/mechaMissileGlitchedTrailParticle.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mecha Missile Glitched Trail Particle" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_items/pick ups/bombs/mechaMissileGlitchedTrailParticle.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mecha Missile Glitched Trail Particle" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="items/pick ups/bombs/mechaMissileGlitchedExp.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="Mecha Missile Glitched Explosion" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_items/pick ups/bombs/mechaMissileGlitchedExp.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="Mecha Missile Glitched Explosion" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-    <entity anm2path="dvdLogoFam.anm2" baseHP="0" boss="0" champion="0" collisionDamage="4" collisionRadius="16" friction="1" id="3" name="DVD Logo Familiar" numGridCollisionPoints="12" shadowSize="16" stageHP="0">
+    <entity anm2path="mechasaac_familiars/dvdLogoFam.anm2" baseHP="0" boss="0" champion="0" collisionDamage="4" collisionRadius="16" friction="1" id="3" name="DVD Logo Familiar" numGridCollisionPoints="12" shadowSize="16" stageHP="0">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="stratagemSentry.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionRadius="16" friction="0" id="3" name="Stratagem Sentry" numGridCollisionPoints="12" shadowSize="30" stageHP="0">
+  <entity anm2path="mechasaac_familiars/stratagemSentry.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionRadius="16" friction="0" id="3" name="Stratagem Sentry" numGridCollisionPoints="12" shadowSize="30" stageHP="0">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-    <entity anm2path="sentry tear.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass=".5" collisionRadius="8" friction="1" id="2" name="Sentry Tear" numGridCollisionPoints="8" shadowSize="8" stageHP="0">
+    <entity anm2path="mechasaac_projectiles/sentry tear.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass=".5" collisionRadius="8" friction="1" id="2" name="Sentry Tear" numGridCollisionPoints="8" shadowSize="8" stageHP="0">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-    <entity anm2path="stratagemLid.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Stratagem Lid" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+    <entity anm2path="mechasaac_effects/stratagemLid.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Stratagem Lid" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="stratagemResupply.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="Stratagem Resupply" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_effects/stratagemResupply.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="Stratagem Resupply" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="stratagemResupply_chest.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="5" variant="506" name="Stratagem Resupply Chest" reroll="false" collisionMass="10" collisionRadius="16" numGridCollisionPoints="12" shadowSize="0" stageHP="0" shutdoors="false">
+  <entity anm2path="mechasaac_effects/stratagemResupply_chest.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="5" variant="506" name="Stratagem Resupply Chest" reroll="false" collisionMass="10" collisionRadius="16" numGridCollisionPoints="12" shadowSize="0" stageHP="0" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="eatSupply.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="EAT Supply" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_effects/eatSupply.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="EAT Supply" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="eatSupply_chest.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="5" variant="507" name="EAT Supply Chest" reroll="false" collisionMass="10" collisionRadius="16" numGridCollisionPoints="12" shadowSize="0" stageHP="0" shutdoors="false">
+  <entity anm2path="mechasaac_effects/eatSupply_chest.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="5" variant="507" name="EAT Supply Chest" reroll="false" collisionMass="10" collisionRadius="16" numGridCollisionPoints="12" shadowSize="0" stageHP="0" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="EAT-17.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="12" friction="1" id="5" name="EAT-17" numGridCollisionPoints="24" shadowSize="16" stageHP="0" variant="300" subtype="505">
+  <entity anm2path="mechasaac_items/pick ups/EAT-17.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="12" friction="1" id="5" name="EAT-17" numGridCollisionPoints="24" shadowSize="16" stageHP="0" variant="300" subtype="505">
 	  <preload-snd id="252" /> <!-- SHELLGAME -->
   </entity>
-    <entity anm2path="recruitSupply.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="Recruit Supply" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+    <entity anm2path="mechasaac_effects/recruitSupply.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="1000" name="Recruit Supply" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="items/pick ups/bombs/eatMissile.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="6" collisionRadius="10" friction="1" id="4" name="EAT Missile" numGridCollisionPoints="12" shadowSize="17" stageHP="0" />
-  <entity anm2path="familiars/customMinisaac/minisaacBase.anm2" baseHP="6" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="13" friction="1" id="3" name="Minisaac (MechasaacCustom)" numGridCollisionPoints="12" shadowSize="10" stageHP="0" customtags="familiarcantakedamage familiarblockprojectiles"/>
-  <entity anm2path="familiars/customMinisaac/minisaac_deadbird.anm2" baseHP="0" boss="0" champion="0" collisionDamage="1" collisionInterval="14" collisionMass="3" collisionRadius="6" friction="1" id="3" name="Minisaac (MechasaacCustom) - Dead Bird" numGridCollisionPoints="12" shadowSize="5" stageHP="0">
+  <entity anm2path="mechasaac_items/pick ups/bombs/eatMissile.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="6" collisionRadius="10" friction="1" id="4" name="EAT Missile" numGridCollisionPoints="12" shadowSize="17" stageHP="0" />
+  <entity anm2path="mechasaac_familiars/customMinisaac/minisaacBase.anm2" baseHP="6" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="13" friction="1" id="3" name="Minisaac (MechasaacCustom)" numGridCollisionPoints="12" shadowSize="10" stageHP="0" customtags="familiarcantakedamage familiarblockprojectiles"/>
+  <entity anm2path="mechasaac_familiars/customMinisaac/minisaac_deadbird.anm2" baseHP="0" boss="0" champion="0" collisionDamage="1" collisionInterval="14" collisionMass="3" collisionRadius="6" friction="1" id="3" name="Minisaac (MechasaacCustom) - Dead Bird" numGridCollisionPoints="12" shadowSize="5" stageHP="0">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="familiars/customMinisaac/minisaac_incubus.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionInterval="14" collisionMass="3" collisionRadius="6" friction="1" id="3" name="Minisaac (MechasaacCustom) - Incubus" numGridCollisionPoints="12" shadowSize="5" stageHP="0">
+  <entity anm2path="mechasaac_familiars/customMinisaac/minisaac_incubus.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionInterval="14" collisionMass="3" collisionRadius="6" friction="1" id="3" name="Minisaac (MechasaacCustom) - Incubus" numGridCollisionPoints="12" shadowSize="5" stageHP="0">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="voidPip.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Void Pip" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_effects/voidPip.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Void Pip" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="miniSwing.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mini Swing" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_familiars/customMinisaac/miniSwing.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mini Swing" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="miniForgottenChain.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mini Forgotten Chain" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_familiars/customMinisaac/miniForgottenChain.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mini Forgotten Chain" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="miniForgottenDisappear.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mini Forgotten Disappear" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_familiars/customMinisaac/miniForgottenDisappear.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mini Forgotten Disappear" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="lethalDoor.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Lethal Door" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_objects/lethalDoor.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Lethal Door" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="bellDinger.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Bell Dinger" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_objects/bellDinger.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Bell Dinger" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="DimRift.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Dim Rift Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_effects/DimRift.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Dim Rift Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="DimensionalRift.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Dimensional Rift Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_effects/DimensionalRift.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Dimensional Rift Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="snowDrop.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Snow Drop Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_effects/snowDrop.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Snow Drop Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="climateLightning.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Climate Change Lightning" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_effects/climateLightning.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Climate Change Lightning" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="breachBombPlanted.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Breach Bomb Planted" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_effects/breachBombPlanted.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Breach Bomb Planted" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="breachExplosion.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Breach Explosion" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_effects/breachExplosion.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Breach Explosion" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="healingDrone.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="20" collisionRadius="13" friction="1" id="3" name="Medical Drone" numGridCollisionPoints="12" shadowSize="14" stageHP="0">
+  <entity anm2path="mechasaac_familiars/healingDrone.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="20" collisionRadius="13" friction="1" id="3" name="Medical Drone" numGridCollisionPoints="12" shadowSize="14" stageHP="0">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity name="Medical Harpoon" anm2path="medicalHarpoon.anm2" id="1000" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="13" friction="1" numGridCollisionPoints="1" shadowSize="11" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity name="Medical Harpoon" anm2path="mechasaac_projectiles/medicalHarpoon.anm2" id="1000" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="0" collisionRadius="13" friction="1" numGridCollisionPoints="1" shadowSize="11" stageHP="0" tags="noreroll" shutdoors="false">
       <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0"/>
   </entity>
-  <entity anm2path="moduleNotif.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Module Notif Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+  <entity anm2path="mechasaac_ui/moduleNotif.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Module Notif Effect" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
-  <entity anm2path="decrepitMech.anm2" id="565" baseHP="15" boss="0" champion="1" collisionDamage="1" collisionMass="5" collisionRadius="13" friction="1" name="Decrepit Mech" numGridCollisionPoints="12" shadowSize="16" stageHP="5" reroll="false" bestiary="false" shutdoors="false">
+  <entity anm2path="mechasaac_npcs/decrepitMech.anm2" id="565" baseHP="15" boss="0" champion="1" collisionDamage="1" collisionMass="5" collisionRadius="13" friction="1" name="Decrepit Mech" numGridCollisionPoints="12" shadowSize="16" stageHP="5" reroll="false" bestiary="false" shutdoors="false">
     <gibs amount="10" rock="1" rock_small="1" />
   </entity>
   <entity name="Explosive Cell Bomb"

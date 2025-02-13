@@ -3691,7 +3691,7 @@ function Character:RenderPowerCoreChargeCircle(player)
         if not powerCoreChargeSprite[playerDataId] then
             powerCoreChargeSprite[playerDataId] = Sprite()
         end
-        powerCoreChargeSprite[playerDataId]:Load("gfx/chargebar_PowerCore.anm2", true)
+        powerCoreChargeSprite[playerDataId]:Load("gfx/mechasaac_ui/chargebar_PowerCore.anm2", true)
         powerCoreChargeSpriteLoaded[playerDataId] = true
     end
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)

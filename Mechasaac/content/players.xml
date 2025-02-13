@@ -1,4 +1,4 @@
-<players nameimageroot="gfx/ui/boss/" portraitroot="gfx/ui/stage/" root="gfx/characters/costumes/">
+<players nameimageroot="gfx/mechasaac_ui/boss/" portraitroot="gfx/mechasaac_ui/stage/" root="gfx/characters/costumes/">
 	<player heartcontainers="2" redhearts="2" bombs="1" birthright="Module Capacity Up + Bonus Mod" name="Mechasaac"
 	nameimage="playername_mechasaac.png" portrait="playerportrait_mechasaac.png" skin="character_mechasaac.png" skinColor="5" costumeSuffix="mechasaac" modcostume="0"
 	/>

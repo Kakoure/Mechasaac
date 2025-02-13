@@ -7,8 +7,22 @@
 	<color name="core_blue" r="255" g="356" b="510"/>
 	<color name="tear_blue" or="64" og="89" ob="128"/>
 
+	<color name="flame_red" r="500" g="220" b="220"/>
+	<color name="core_red" r="255" g="60" b="60"/>
+	<color name="tear_red" r="180" g="60" b="80" or="30"/>
+	
+	<color name="flame_dark_red" r="512" g="0" b="0"/>
+	<color name="core_dark_red" r="190" g="10" b="10"/>
+	<color name="tear_dark_red" r="130" g="10" b="10" or="30"/>
+
+	<color name="flame_black" r="20" g="20" b="20"/>
+	<color name="core_black" r="710" g="710" b="710" or="-512" og="-512" ob="-512"/>
+	<color name="tear_black" r="710" g="710" b="710" or="-512" og="-512" ob="-512"/>
+
     <!--Power Core-->
     <wisp id="27" hp="2" damage="3" layer="1" tearFlags="34" tearVariant="10" flameColor="flame_yellow" coreColor="core_yellow"/>
+	<!--Stratagem Sphere-->
+    <wisp id="28" hp="3" damage="5" layer="1" tearFlags="34" flameColor="flame_black" coreColor="core_yellow" tearFlags="1" shotSpeed="2"/>
 	<!--Character Sheet (for mini beth)-->
  	<wisp id="34" canShoot="false" hp="2" layer="1" damage="2" flameColor="flame_blue" coreColor="core_blue" tearColor="tear_blue" />
 </wisps>

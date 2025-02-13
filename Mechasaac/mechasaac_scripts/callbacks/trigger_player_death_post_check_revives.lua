@@ -9,15 +9,15 @@ end
 
 
 function TriggerPlayerDeathPostRevive:main(player)
-   local retVal = OuterChild:TriggerPlayerDeathPostRevive(player)
-   if retVal ~= nil then
-        return retVal
-   end
+     local retVal = Mechasaac:TriggerPlayerDeathPostRevive(player)
+     if retVal ~= nil then
+          return retVal
+     end
 
-   retVal = Mechasaac:TriggerPlayerDeathPostRevive(player)
-   if retVal ~= nil then
-        return retVal
-   end
+     retVal = OuterChild:TriggerPlayerDeathPostRevive(player)
+     if retVal ~= nil then
+          return retVal
+     end
 end
 
 

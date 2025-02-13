@@ -13,6 +13,7 @@ end
 
 function UniqueMinisaacsCompat:AddMinisaacData()
     UniqueMinisaacs.CharacterData[MechUtil.Players.MECHA] = {
+        Name = "Mechasaac",
         Filename = "mechasaac",
         AppendSkinColor = true,
     }

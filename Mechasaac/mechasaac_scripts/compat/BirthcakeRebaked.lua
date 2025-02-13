@@ -2,7 +2,7 @@ local BirthcakeCompat = {}
 local MechUtil = require("mechasaac_scripts.common")
 local mod = Mechasaac
 
-local BIRTHCAKE_SPRITE_INFO_MECHA = {SpritePath = "gfx/items/trinkets/mechasaac_birthcake.png"}
+local BIRTHCAKE_SPRITE_INFO_MECHA = {SpritePath = "gfx/mechasaac_items/trinkets/mechasaac_birthcake.png"}
 local BIRTHCAKE_DESC_MECHA = "Missing Module Package"
 local BIRTHCAKE_ACC_DESC_MECHA = "Lvl 0 effect for unowned standard modules"
 local BIRTHCAKE_EID_MECHA = {

@@ -1,4 +1,4 @@
-<bombcostumes anm2root="gfx/items/pick ups/bombs/">
+<bombcostumes anm2root="gfx/mechasaac_items/pick ups/bombs/">
     <bomb variant="565"> <!-- Explosive Cell -->
         <rule body="explosivecell/bomb.anm2" />
         <rule includeFlags="125" suffix2="_gold" />

@@ -337,6 +337,16 @@ end
 
 
 function MedicalDrone:ResetActiveHarpoons(drone)
+    if  drone:GetData().Mechasaac_ActiveHarpoons > 0 then
+        --Make sure to clear active medical harpoon buffs
+        local playerList = MechUtil.Funcs:GetPlayerList()
+
+        for i = 0, #playerList do
+            local playerCheck = playerList[i]
+            playerCheck:AddCacheFlags(CacheFlag.CACHE_DAMAGE)
+            playerCheck:EvaluateItems()
+        end
+    end
     drone:GetData().Mechasaac_ActiveHarpoons = 0
 end
 

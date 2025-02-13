@@ -27,14 +27,14 @@ local COMMANDINPUTS = {
 }
 
 local COMMANDICONS = {
-    REINFORCE = "gfx/effects/StratagemMenu/ReinforceIcon.anm2",
-    RESUPPLY = "gfx/effects/StratagemMenu/ResupplyIcon.anm2",
-    ORBITAL = "gfx/effects/StratagemMenu/OrbitalIcon.anm2",
-    SENTRY = "gfx/effects/StratagemMenu/SentryIcon.anm2",
-    EAT = "gfx/effects/StratagemMenu/EATIcon.anm2",
+    REINFORCE = "gfx/mechasaac_effects/StratagemMenu/ReinforceIcon.anm2",
+    RESUPPLY = "gfx/mechasaac_effects/StratagemMenu/ResupplyIcon.anm2",
+    ORBITAL = "gfx/mechasaac_effects/StratagemMenu/OrbitalIcon.anm2",
+    SENTRY = "gfx/mechasaac_effects/StratagemMenu/SentryIcon.anm2",
+    EAT = "gfx/mechasaac_effects/StratagemMenu/EATIcon.anm2",
 }
 
-local ARROWAMN = "gfx/effects/StratagemMenu/Arrow.anm2"
+local ARROWAMN = "gfx/mechasaac_effects/StratagemMenu/Arrow.anm2"
 
 --Callback Funcs--
 
@@ -68,6 +68,16 @@ function Item:PostPlayerUpdate(player, playerDataId)
     Item:ReturnSphereOnOtherUsage(player)
     Item:ReturnSphereOnLoseCharge(player)
     Item:CheckThrowSphere(player)
+end
+
+function Item:PostTearInit(tear)
+    local spawner = tear.SpawnerEntity
+    if spawner and spawner.Type == EntityType.ENTITY_FAMILIAR and spawner.Variant == FamiliarVariant.WISP and spawner.SubType == MechUtil.Items.STRATAGEMSPHERE then
+        tear:ChangeVariant(MechUtil.TearVariants.SENTRY_TEAR)
+        tear:GetSprite():Play("RegularTear6")
+        SFXManager():Play(SoundEffect.SOUND_GFUEL_GUNSHOT_SMALL)
+        tear:Update()
+    end
 end
 
 function Item:UseItemStratagem(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
@@ -186,8 +196,8 @@ end
 function Item:IsHoldingSphere(player)
     local heldItemLayer = player:GetHeldSprite():GetLayer(1)
     if heldItemLayer ~= nil and 
-    (heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERE 
-    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERERED 
+    (heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERE
+    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERERED
     or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREBLUE
     or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREGREEN
     or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREYELLOW) then

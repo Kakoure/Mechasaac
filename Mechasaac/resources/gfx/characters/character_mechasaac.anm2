@@ -1,9 +1,9 @@
 <AnimatedActor>
-	<Info CreatedBy="robot" CreatedOn="2/29/2024 2:26:49 PM" Version="195" Fps="30"/>
+	<Info CreatedBy="robot" CreatedOn="2/12/2025 4:07:50 PM" Version="196" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="costumes\character_mechasaac.png" Id="0"/>
-			<Spritesheet Path="costumes\minisaacGhost.png" Id="1"/>
+			<Spritesheet Path="costumes\mechasaac_minisaacGhost.png" Id="1"/>
 		</Spritesheets>
 		<Layers>
 			<Layer Name="glow" Id="0" SpritesheetId="0"/>

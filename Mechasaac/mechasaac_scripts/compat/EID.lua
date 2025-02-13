@@ -36,8 +36,8 @@ function EIDCompat:init()
     end
     --Icons n stuff
     local mechasaacIcon, minisaacIcon = Sprite(), Sprite()
-	mechasaacIcon:Load("gfx/compat/eid_mechasaac_icon.anm2", true)
-	minisaacIcon:Load("gfx/compat/eid_minisaac_icon.anm2", true)
+	mechasaacIcon:Load("gfx/mechasaac_compat/eid_mechasaac_icon.anm2", true)
+	minisaacIcon:Load("gfx/mechasaac_compat/eid_minisaac_icon.anm2", true)
 	
 	EID:addIcon("Player" .. MechUtil.Players.MECHA, "Icon", 0, 8, 8, -1, 2, mechasaacIcon)
 	EID:addIcon("Player" .. MechUtil.Players.MINISAAC, "Icon", 0, 8, 8, -1, 2, minisaacIcon)
@@ -91,7 +91,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.LIGHTNINGBUGS, "Spawns 3 blue flies#Blue flies release chain lighting when hitting enemies#Comsuming charge from active items, excluding pocket items, spawns blue flies")
     --Pickups
     local eatIcon = Sprite()
-	eatIcon:Load("gfx/EAT-17.anm2", true)
+	eatIcon:Load("gfx/mechasaac_items/pick ups/EAT-17.anm2", true)
 	EID:addIcon("Card"..MechUtil.CardSubTypes.EAT_17, "EID", 0, 8, 8, 0, 2, eatIcon)
     EID:addCard(MechUtil.CardSubTypes.EAT_17, "Holds out the EAT, causing the next shot to be a high-speed missile")
 

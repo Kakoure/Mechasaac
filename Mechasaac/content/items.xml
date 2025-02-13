@@ -1,4 +1,4 @@
-<items gfxroot = "gfx/items/" deathanm2="gfx/death_items.anm2" version="1">
+<items gfxroot = "gfx/mechasaac_items/" deathanm2="gfx/mechasaac_death_items.anm2" version="1">
     <active id="0"      name="Mecha Remote"                 description="Call in the big guns" maxcharges = "1200" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
     <active id="1"      name="Power Core Mk 0"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
     <passive id="3"     name="Durability Module"            description="Beefier core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
