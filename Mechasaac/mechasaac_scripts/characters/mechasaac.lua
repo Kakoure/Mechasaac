@@ -1316,6 +1316,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             local multiShotParams = player:GetMultiShotParams()
             local lasersToFire = multiShotParams:GetNumTears()
             local fireVect = MechUtil.Funcs:GetShootingDirection(player)
+        
             --local laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, true)
             mechaUnstableStaticLaser[playerDataId] = {}
             if angelMod and demonMod then
@@ -1387,8 +1388,9 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 end   
                 
             else
+                local movementInheritVect = player:GetTearMovementInheritance(player:GetAimDirection())
                 for i = 1,lasersToFire do
-                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_LASER, fireVect, player.ShotSpeed, multiShotParams)
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_LASER, fireVect + (movementInheritVect / 20), player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     --laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
                     --Using this function allows laser to hit grid objects

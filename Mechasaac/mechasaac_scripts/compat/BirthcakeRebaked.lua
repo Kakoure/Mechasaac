@@ -21,7 +21,7 @@ function BirthcakeCompat:init() --Runs during the ModCallbacks.MC_POST_MODS_LOAD
     BirthcakeRebaked.API:AddBirthcakePickupText(MechUtil.Players.MINISAAC, BIRTHCAKE_DESC_MECHA)
 
     BirthcakeRebaked.API:AddEIDDescription(MechUtil.Players.MECHA, BIRTHCAKE_EID_MECHA)
-    BirthcakeRebaked.EID.SHARED_DESCRIPTIONS[MechUtil.Players.MINISAAC] = MechUtil.Players.MECHA
+    BirthcakeRebaked.API:ShareEIDDescription(MechUtil.Players.MINISAAC, MechUtil.Players.MECHA)
 
     BirthcakeRebaked.API:AddAccurateBlurbcake(MechUtil.Players.MECHA, BIRTHCAKE_ACC_DESC_MECHA)
     BirthcakeRebaked.API:AddAccurateBlurbcake(MechUtil.Players.MINISAAC, BIRTHCAKE_ACC_DESC_MECHA)
