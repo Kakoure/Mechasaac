@@ -219,16 +219,16 @@ function Character:PostFireBomb(bomb)
     
 end
 
-function Character:PostFireBrimstone(Laser)
-
+function Character:PostFireBrimstone(laser)
+    Character:ResizeMinisaacLasers(laser)
 end
 
 function Character:PostFireTear(tear)
    
 end
 
-function Character:PostFireTechLaser(Laser)
-
+function Character:PostFireTechLaser(laser)
+    Character:ResizeMinisaacLasers(laser)
 end
 
 function Character:PostGameStarted(isContinued)
@@ -238,6 +238,10 @@ end
 
 function Character:PostLaserCollision(laser, collider)
     Character:CheckSpawnMissileFromLaser(laser, collider)
+end
+
+function Character:PostLaserUpdate(laser)
+    
 end
 
 function Character:PostNewRoom()
@@ -1233,6 +1237,26 @@ function Character:ResizeMinisaacTears(tear)
     
 end
 
+function Character:ResizeMinisaacLasers(laser)
+    local player = laser.SpawnerEntity
+
+    if (player == nil or player.Type ~= EntityType.ENTITY_PLAYER) then
+        return
+    end
+
+    player = player:ToPlayer()
+    
+    if  not player or (player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE and player:HasCollectible(CollectibleType.COLLECTIBLE_BIRTHRIGHT)) then
+        return
+    end
+
+    
+    if (player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE) and laser.FrameCount == 0 then
+        laser:SetScale(laser:GetScale() * EJECTED_STAT_CHANGES.tearSizeChange)
+    end
+    
+end
+
 function Character:FixMinisaacEraser(tear)
     if tear.SpawnerEntity and tear.SpawnerEntity:ToPlayer() and tear.Variant == TearVariant.ERASER then
         --Fix eraser range for mini
@@ -1266,7 +1290,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             mechaUnstableFiredFrame[playerDataId] = 0
         end
         local timeSinceFired = Game():GetFrameCount() - mechaUnstableFiredFrame[playerDataId]
-        local laserTotalCooldown = (UNSTABLELASERCOOLDOWN - (LASERMODREDUCTION * MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.LASERMODULE))) * (player.MaxFireDelay + 1) - 1
+        local laserTotalCooldown = (UNSTABLELASERCOOLDOWN - (LASERMODREDUCTION * MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.LASERMODULE))) * (MechUtil.Funcs:GetAdjustedFireDelay(player) + 1) - 1
         --Every 5 shots as mech fires a laser with random effects, reduced by one for each laser upgrade module
         if timeSinceFired > laserTotalCooldown then
             mechaUnstableFiredFrame[playerDataId] = Game():GetFrameCount()

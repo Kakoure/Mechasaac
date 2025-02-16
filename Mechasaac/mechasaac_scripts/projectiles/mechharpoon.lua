@@ -509,10 +509,10 @@ function Harpoon:YankOut(effect)
                
                 if data.MechasaacHarpoonLvl >= 1 then
                     target:AddVelocity(dirToSpawner * 25)
-                    target:TakeDamage(player.Damage * 1.5 * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3 ,  0, EntityRef(effect), 10)    
+                    target:TakeDamage(player.Damage * 1.5 * MechUtil.Funcs:GetTearsPerSecond(MechUtil.Funcs:GetAdjustedFireDelay(player)) / 3 ,  0, EntityRef(effect), 10)    
                 else
                     target:AddVelocity(dirToSpawner * 15)
-                    target:TakeDamage(player.Damage * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)    
+                    target:TakeDamage(player.Damage * MechUtil.Funcs:GetTearsPerSecond(MechUtil.Funcs:GetAdjustedFireDelay(player)) / 3,  0, EntityRef(effect), 10)    
                 end
     
     

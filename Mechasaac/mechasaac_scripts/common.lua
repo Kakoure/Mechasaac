@@ -1948,12 +1948,20 @@ function MechUtil.Funcs:GetEntranceDirFromDoorSlot(doorSlot)
     return Direction.NO_DIRECTION
 end
 
+function MechUtil.Funcs:GetAdjustedFireDelay(player)
+    local retVal = player.MaxFireDelay
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_BRIMSTONE) then
+        retVal = retVal // 3
+    end
+    return retVal
+end
+
 function MechUtil.Funcs:GetPlayerDPS(player)
     --Returns estimated dps ignoring non stat-related damage sources
-    local dps = player.Damage * 30 / player.MaxFireDelay * player:GetMultiShotParams():GetNumTears()
+    local dps = player.Damage * 30 / MechUtil.Funcs:GetAdjustedFireDelay(player) * player:GetMultiShotParams():GetNumTears()
     --Exception for brimstome cause dont like gimping mech stuff when brimstone is obtained
     if player:HasCollectible(CollectibleType.COLLECTIBLE_BRIMSTONE) then
-        dps = dps * 5
+        dps = dps * 3
     end
     return dps
 end

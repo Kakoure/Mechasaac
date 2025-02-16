@@ -11,6 +11,9 @@ end
 function PostLaserCollision:main(laser, collider)
     Mechasaac:PostLaserCollision(laser, collider)
     ATG:PostLaserCollision(laser, collider)
+    if collider.Type == MechUtil.EntityTypes.MECHA_RUBBLE and collider.Variant == MechUtil.EntityVariants.MECHA_RUBBLE then
+        print("hit rubble")
+    end
 end
 
 return PostLaserCollision

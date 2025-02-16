@@ -47,7 +47,7 @@ function Item:PostFireBomb(bomb)
     if bomb.SpawnerEntity then
         player = bomb.SpawnerEntity:ToPlayer()
     end
-    if player then
+    if player and player:HasCollectible(MechUtil.Items.EXPLOSIVECELL) then
         local chance = BASE_CHANCE + CHANCE_PER_LUCK * player.Luck
         local outcome = player:GetCollectibleRNG(MechUtil.Items.EXPLOSIVECELL):RandomFloat()
         if outcome <= chance then
