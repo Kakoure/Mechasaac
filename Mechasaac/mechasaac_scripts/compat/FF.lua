@@ -10,6 +10,7 @@ function FFCompat:init()
     FFCompat:AddModuleTransforms()
     FFCompat:AddFuzzyRefs()
     FFCompat:AddStackableItems()
+    FFCompat:AddGenericObjectCharges()
 end
 
 
@@ -101,6 +102,10 @@ function FFCompat:AddStackableItems()
         MechUtil.Items.MEDIAPLAYER,
     })
 
+end
+
+function FFCompat:AddGenericObjectCharges()
+    FiendFolio.PocketObjectMimicCharges[MechUtil.CardObjects.EAT_17] = 3
 end
 
 
