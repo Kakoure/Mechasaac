@@ -209,6 +209,7 @@ function Character:PostFireBomb(bomb)
     if bomb.SpawnerEntity and bomb.SpawnerEntity:ToPlayer() then
         local player = bomb.SpawnerEntity:ToPlayer()
         Character:MinisaacSmallBombs(player, bomb)
+        Character:ResizeMinisaacBombs(bomb)
 
         --Fix dr fetus range for mini
         if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE then
@@ -1253,6 +1254,27 @@ function Character:ResizeMinisaacLasers(laser)
     
     if (player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE) and laser.FrameCount == 0 then
         laser:SetScale(laser:GetScale() * EJECTED_STAT_CHANGES.tearSizeChange)
+    end
+    
+end
+
+
+function Character:ResizeMinisaacBombs(bomb)
+    local player = bomb.SpawnerEntity
+
+    if (player == nil or player.Type ~= EntityType.ENTITY_PLAYER) then
+        return
+    end
+
+    player = player:ToPlayer()
+    
+    if  not player or (player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE and player:HasCollectible(CollectibleType.COLLECTIBLE_BIRTHRIGHT)) then
+        return
+    end
+
+    
+    if (player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE) and bomb.FrameCount == 0 then
+        bomb.RadiusMultiplier = bomb.RadiusMultiplier * (EJECTED_STAT_CHANGES.tearSizeChange * 1.5)
     end
     
 end

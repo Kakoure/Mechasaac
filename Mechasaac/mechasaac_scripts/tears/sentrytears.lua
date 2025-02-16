@@ -17,6 +17,7 @@ function SentryTears:SetupFirstFrameParams(tear)
     if tear.FrameCount ~= 0 then
         return
     end
+    tear.KnockbackMultiplier = tear.KnockbackMultiplier / 2
     tear:ResetSpriteScale()
 end
 

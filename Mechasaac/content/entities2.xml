@@ -68,6 +68,9 @@
   <entity anm2path="mechasaac_effects/voidPip.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Void Pip" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
+  <entity anm2path="mechasaac_effects/casings.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Bullet Casing (Mechasaac)" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+    <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
+  </entity>
   <entity anm2path="mechasaac_familiars/customMinisaac/miniSwing.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mini Swing" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>

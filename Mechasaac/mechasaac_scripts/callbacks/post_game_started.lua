@@ -10,7 +10,8 @@ end
 
 
 function PostGameStarted:main(isContinued)
-   Mechasaac:PostGameStarted(isContinued)
+    MechUtil.CallBackFuncs:PostGameStarted(isContinued)
+    Mechasaac:PostGameStarted(isContinued)
    CharacterSheet:PostGameStarted(isContinued)
    PolarizedPlanet:PostGameStarted(isContinued)
 end

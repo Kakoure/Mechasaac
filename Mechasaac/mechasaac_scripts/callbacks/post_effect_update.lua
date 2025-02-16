@@ -18,6 +18,7 @@ local Lightning = require("mechasaac_scripts.effects.lightning")
 local MedicalHarpoon = require("mechasaac_scripts.projectiles.medicalHarpoon")
 local BreachBombPlaced = require("mechasaac_scripts.effects.breachBombPlaced")
 local ModNotif = require("mechasaac_scripts.effects.moduleNotif")
+local BulletCasing = require("mechasaac_scripts.effects.bulletCasing")
 
 function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.main)
@@ -39,6 +40,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainMedicalHarpoon, MechUtil.EntityVariants.MEDICAL_HARPOON)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainBreachBombPlaced, MechUtil.EffectVarants.BREACHBOMBPLANTED)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainModNotif, MechUtil.EffectVarants.MODNOTIF)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainBulletCasing, MechUtil.EffectVarants.BULLETCASING)
 end
 
 
@@ -116,6 +118,10 @@ end
 
 function PostEffectUpdate:mainModNotif(effect)
     ModNotif:PostEffectUpdateModNotif(effect)
+end
+
+function PostEffectUpdate:mainBulletCasing(effect)
+    BulletCasing:PostEffectUpdateBulletCasing(effect)
 end
 
 return PostEffectUpdate

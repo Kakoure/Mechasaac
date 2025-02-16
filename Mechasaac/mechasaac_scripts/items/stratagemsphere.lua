@@ -77,6 +77,17 @@ function Item:PostTearInit(tear)
         tear:GetSprite():Play("RegularTear6")
         SFXManager():Play(SoundEffect.SOUND_GFUEL_GUNSHOT_SMALL)
         tear:Update()
+
+        --Bullet casing
+        -- number inside RandomInt is the max speed
+        local velocity = MechUtil.GibRNG:RandomVector() * (MechUtil.GibRNG:RandomInt(2) + 2)
+        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BULLETCASING, 0,
+            tear.Position, velocity, familiar):ToEffect()
+        gib:GetSprite().Rotation = MechUtil.GibRNG:RandomInt(360) + 1
+        gib.PositionOffset = Vector(0, -23)
+        gib.FallingSpeed = MechUtil.GibRNG:RandomFloat() * -2 - 5
+        gib.FallingAcceleration = 1.2
+        gib.SpriteScale = Vector(.5, .5)
     end
 end
 

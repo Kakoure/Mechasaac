@@ -387,6 +387,11 @@ function CustomMini:SetUpSpawnParams(familiar)
     end
     
 
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.HELLDIVER then
+        data.CustomMini_Damage = .5
+        data.CustomMini_MaxFireDelay = 3
+    end
+
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then
         familiar.MaxHitPoints = familiar.MaxHitPoints + 2
         familiar.HitPoints = familiar.MaxHitPoints
@@ -983,6 +988,18 @@ function CustomMini:ShootTear(familiar, dir)
         tear.FallingSpeed = tear.FallingSpeed - .6
         tear:GetSprite():Play("RegularTear6")
         tear:GetData().CustomMini_FiredThis = true
+
+        --Bullet casing
+        -- number inside RandomInt is the max speed
+        local velocity = MechUtil.GibRNG:RandomVector() * (MechUtil.GibRNG:RandomInt(2) + 2)
+        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BULLETCASING, 0,
+            tear.Position, velocity, familiar):ToEffect()
+        gib:GetSprite().Rotation = MechUtil.GibRNG:RandomInt(360) + 1
+        gib.PositionOffset = Vector(0, -23)
+        gib.FallingSpeed = MechUtil.GibRNG:RandomFloat() * -2 - 5
+        gib.FallingAcceleration = 1.2
+        gib.SpriteScale = Vector(.5, .5)
+
     elseif (familiar.SubType == MechUtil.CustomMinisaacSubTypes.JUDAS and data.CustomMini_UsingBelial) or (familiar.SubType == MechUtil.CustomMinisaacSubTypes.EVE and data.CustomMini_WhoreActive) or familiar.SubType == MechUtil.CustomMinisaacSubTypes.ESAU then
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLOOD, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then

@@ -32,6 +32,7 @@ end
 function Rubble:PostPickupUpdateRubble(rubble)
     Rubble:AdjustSize(rubble)
     Rubble:CheckForDmg(rubble)
+    Rubble:CheckForLaserDmg(rubble)
     Rubble:FallInGravity(rubble)
     Rubble:HandleAnimationEvents(rubble)
     Rubble:CheckRubbleDeath(rubble)
@@ -52,6 +53,78 @@ function Rubble:FallInGravity(rubble)
     else
         rubble.Friction = DEFAULTFRICTION
     end
+end
+
+function Rubble:CheckForLaserDmg(rubble)
+
+    local data = rubble:GetData()
+    local rubbleHitFrame = rubble:GetData().Mechasaac_RubbleExplodeFrame
+
+    if rubbleHitFrame and Game():GetFrameCount() - rubbleHitFrame < DISABLEBLOCKINGDURATION then
+        return
+    end
+
+    if rubble:GetSprite():IsPlaying("MechaDeath") or (data.Mechasaac_RubbleLastDmg ~= nil and Game():GetFrameCount() - data.Mechasaac_RubbleLastDmg < RUBBLEDMGCOOLDOWN) then
+        return
+    end
+
+    for index, value in ipairs(Isaac.FindByType(EntityType.ENTITY_LASER)) do
+        local laser = value:ToLaser()
+        if laser and laser.CollisionDamage > 0 and (data.Mechasaac_RubbleLaserBlackList == nil or data.Mechasaac_RubbleLaserBlackList[GetPtrHash(laser)] == nil) then
+            --Only check once per laser
+            -- if not data.Mechasaac_RubbleLaserBlackList then
+            --     data.Mechasaac_RubbleLaserBlackList = {}
+            -- end
+            -- data.Mechasaac_RubbleLaserBlackList[GetPtrHash(laser)] = true
+
+            local laserPoints = laser:GetSamples()
+            local totalSize = ((rubble.Size / 2) + laser.Size)
+            if #laserPoints > 1 then
+                if #laserPoints < 10 then
+                    for i = 0,#laserPoints - 2 do
+                        local pointA = laserPoints:Get(i)
+                        local pointB = laserPoints:Get(i + 1)
+        
+                        local collides = MechUtil.Funcs:LineSegmentCircleIntersetctionCheck(pointA, pointB, rubble.Position, totalSize)
+                        if collides then
+                            rubble.HitPoints = rubble.HitPoints - 1
+                            rubble:SetColor(Color(1, 0, 0, 1, 255, 0, 0), 1, 1, false, false)
+                            data.Mechasaac_RubbleLastDmg = Game():GetFrameCount()
+    
+                            local player;
+                            if laser.SpawnerEntity ~= nil then
+                                player = laser.SpawnerEntity:ToPlayer()
+                            end
+                            if player ~= nil then
+                                Mechasaac:MiniDidDmg(player)
+                            end
+                        end
+                    end
+                else
+                    --Only check start and end points
+                    local pointA = laserPoints:Get(0)
+                    local pointB = laserPoints:Get(#laserPoints - 1)
+    
+                    local collides = MechUtil.Funcs:LineSegmentCircleIntersetctionCheck(pointA, pointB, rubble.Position, totalSize)
+                    if collides then
+                        rubble.HitPoints = rubble.HitPoints - 1
+                        rubble:SetColor(Color(1, 0, 0, 1, 255, 0, 0), 1, 1, false, false)
+                        data.Mechasaac_RubbleLastDmg = Game():GetFrameCount()
+
+                        local player;
+                        if laser.SpawnerEntity ~= nil then
+                            player = laser.SpawnerEntity:ToPlayer()
+                        end
+                        if player ~= nil then
+                            Mechasaac:MiniDidDmg(player)
+                        end
+                    end
+                end
+                
+            end
+        end
+    end
+
 end
 
 function Rubble:CheckForDmg(rubble)
@@ -78,8 +151,23 @@ function Rubble:CheckForDmg(rubble)
                 if v:ToTear() ~= nil and rubbleHitFrame and Game():GetFrameCount() - rubbleHitFrame < DISABLEBLOCKINGDURATION then
                     --Dont block tears from sad bombs with the synergy
                 else
-                    rubble.Velocity = rubble.Velocity + v.Velocity
-                    v:Die()
+                    if (data.Mechasaac_RubbleKbBlackList and data.Mechasaac_RubbleKbBlackList[GetPtrHash(v)]) then
+                        
+                    else
+                        rubble.Velocity = rubble.Velocity + v.Velocity
+                    end
+                    
+                    --Only kill non piercing tears
+                    local tear = v:ToTear()
+                    if tear and tear:HasTearFlags(TearFlags.TEAR_PIERCING) then
+                        if not data.Mechasaac_RubbleKbBlackList then
+                            data.Mechasaac_RubbleKbBlackList = {}
+                        end
+                        data.Mechasaac_RubbleKbBlackList[GetPtrHash(v)] = true
+                    else
+                        v:Die()
+                    end
+                   
                 end
                 
             end

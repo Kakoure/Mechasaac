@@ -30,6 +30,8 @@ MechUtil.SettingsOrdered = {
     MechUtil.SettingsInfo.ENABLEUNLOCKS,
 }
 
+--RNG-- (Init post game started)
+MechUtil.GibRNG = RNG()
 
 --Players--
 MechUtil.Players = {
@@ -255,6 +257,7 @@ MechUtil.EffectVarants = {
     BREACHBOMBPLANTED = Isaac.GetEntityVariantByName("Breach Bomb Planted"),
     BREACHEXPLOSION = Isaac.GetEntityVariantByName("Breach Explosion"),
     MODNOTIF = Isaac.GetEntityVariantByName("Module Notif Effect"),
+    BULLETCASING = Isaac.GetEntityVariantByName("Bullet Casing (Mechasaac)")
 }
 
 MechUtil.EntitySubTypes = {
@@ -1491,9 +1494,10 @@ end
 function MechUtil.Funcs:GetAngleDifference(fromAngle, toAngle)
     
     local naiveDiff = toAngle - fromAngle
+   
     --account from wrap around
     if math.abs(naiveDiff) > 180 then
-        local actualDiff = (360 - math.abs(naiveDiff)) * -1
+        local actualDiff = (360 - math.abs(naiveDiff)) * -1 * MechUtil.Funcs:Sign(naiveDiff)
         return actualDiff
     else
         return naiveDiff
@@ -1510,6 +1514,30 @@ function MechUtil.Funcs:Sign(x)
       return 0
     end
  end
+
+function MechUtil.Funcs:LineSegmentCircleIntersetctionCheck(pointA, pointB, circleCenter, circleRadius)
+    local xIntersect = (math.abs(pointA.X - circleCenter.X) < circleRadius) or (math.abs(pointB.X - circleCenter.X) < circleRadius) or ((pointA.X - circleCenter.X) * (pointB.X - circleCenter.X) < 0)
+    local yIntersect = (math.abs(pointA.Y - circleCenter.Y) < circleRadius) or (math.abs(pointB.Y - circleCenter.Y) < circleRadius) or ((pointA.Y - circleCenter.Y) * (pointB.Y - circleCenter.Y) < 0)
+
+    if xIntersect or yIntersect then
+        --Algo Ref: https://stackoverflow.com/questions/1073336/circle-line-segment-collision-detection-algorithm
+        local d = pointB - pointA
+        local f = pointA - circleCenter
+        local a = d:Dot(d)
+        local b = 2*f:Dot(d)
+        local c = f:Dot(f) - circleRadius*circleRadius
+        local discriminant = b*b-4*a*c
+        if discriminant >= 0 then
+            discriminant = math.sqrt( discriminant );
+            local t1 = (-b - discriminant)/(2*a)
+            local t2 = (-b + discriminant)/(2*a)
+            if (t1 >= 0 and t1 <= 1) or (t2 >= 0 and t1 <= 1) or (t1 < 0 and t2 > 1) then
+                return true
+            end
+        end
+    end
+    return false
+end
 
 function MechUtil.Funcs:GetGridCoords(gridIndex)
     local coords = {}
@@ -2021,6 +2049,12 @@ function MechUtil.CallBackFuncs:PostNewRoom()
         challengeCouldStart = false
     end
     challengeStartFrame = 0
+end
+
+
+function MechUtil.CallBackFuncs:PostGameStarted(isContinued)
+   MechUtil.GibRNG = RNG()
+   MechUtil.GibRNG:SetSeed(Game():GetSeeds():GetStartSeed(), MechUtil.RECOMMENDED_SHIFT_IDX)
 end
 
 
