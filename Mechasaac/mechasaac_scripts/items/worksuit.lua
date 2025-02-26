@@ -1,14 +1,17 @@
 local MechUtil = require("mechasaac_scripts.common")
 local Item = {}
 
-local DOORGRIDPOS = 93
+local DOORGRIDPOS = 122
 local DOORGRABRADIUS = 80
 
-local BELLOFFSET = Vector(40, -5)
+local DOORPLACEMENTOFFSET = Vector(0, -40)
+
+local BELLOFFSET = Vector(40, -35)
 local BELLRADIUS = 15
 
 local spawnedDoor = false
 
+local doorEffect
 local doorPos
 local aggro
 local warningOneTriggered
@@ -27,6 +30,10 @@ end
 
 function Item:PostEffectUpdateBellDinger(effect)
     Item:HandleBellDing(effect)
+end
+
+function Item:PostEffectUpdateLethalDoor(effect)
+    Item:CheckAttack(effect)
 end
 
 function Item:PostUpdate()
@@ -52,14 +59,17 @@ end
 
 function Item:SpawnDoorClosed(type, charge, firstTime, slot, varData, player)
     if Game():GetLevel():GetStartingRoomIndex() == Game():GetLevel():GetCurrentRoomIndex() and not spawnedDoor then
-        local spawnPos = Game():GetRoom():FindFreeTilePosition(Game():GetRoom():GetGridPosition(DOORGRIDPOS), 400)
+        local spawnPos = Game():GetRoom():GetGridPosition(DOORGRIDPOS)
         
         local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
+        door:GetSprite().Rotation = 180
         doorPos = door.Position
+        doorEffect = door
         local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
 
         door:GetSprite():Play("Spawn", true)
-        door.DepthOffset = -1000
+        door.SortingLayer = SortingLayer.SORTING_DOOR
+        bell.SortingLayer = SortingLayer.SORTING_BACKGROUND
     end
 end
 
@@ -68,13 +78,16 @@ function Item:SpawnDoorNormal()
 
         if  Game():GetLevel():GetStartingRoomIndex() == Game():GetLevel():GetCurrentRoomIndex() and not spawnedDoor then
             --Sell trinkets
-            local spawnPos = Game():GetRoom():FindFreeTilePosition(Game():GetRoom():GetGridPosition(DOORGRIDPOS), 400)
+            local spawnPos = Game():GetRoom():GetGridPosition(DOORGRIDPOS)
             local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
+            door:GetSprite().Rotation = 180
             doorPos = door.Position
-            door.DepthOffset = -1000
+            doorEffect = door
+            door.SortingLayer = SortingLayer.SORTING_DOOR
+            
 
             local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
-
+            bell.SortingLayer = SortingLayer.SORTING_BACKGROUND
             local trinketsToSell = Isaac.FindByType(EntityType.ENTITY_PICKUP, -1, -1, false, false)
             local soldAny = false
             local rng = Isaac.GetPlayer():GetCollectibleRNG(MechUtil.Items.WORKSUIT)
@@ -189,8 +202,8 @@ function Item:HandleBellDing(effect)
                 sprite:Play("Ding", true)
                 SFXManager():Play(MechUtil.SFX.BELLDING, 1, 1)
 
-                player:DropTrinket(effect.Position - BELLOFFSET, false)
-                player:DropPocketItem(0, effect.Position - BELLOFFSET)
+                player:DropTrinket(effect.Position - BELLOFFSET + DOORPLACEMENTOFFSET, false)
+                player:DropPocketItem(0, effect.Position - BELLOFFSET + DOORPLACEMENTOFFSET)
                 aggro = aggro + 10
                 if aggro > 30 and not warningOneTriggered then
                     Item:WarningOne()
@@ -225,13 +238,48 @@ function Item:WarningOne()
 end
 
 function Item:SpawnRetaliation()
-    if doorPos then
-        local stomp = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.MOM_FOOT_STOMP, 0, doorPos, Vector.Zero, nil):ToEffect()
-        if stomp then
-            stomp:GetSprite():SetFrame(20)
-        end
+    if doorEffect and doorEffect:Exists() then
+        SFXManager():Play(MechUtil.SFX.LETHALROAR, 1.5)
+        doorEffect:GetSprite():Play("Attack", true)
     end
     aggro = - 40
 end
+
+function Item:CheckAttack(effect)
+    local s = effect:GetSprite()
+    if s:IsEventTriggered("Attack") then
+        local checkedEntities = {}
+        for i = 1, 2 do
+            local capsule = effect:GetNullCapsule("Hitbox" .. i)
+            --Hit Enemies
+            local potentialHits = Isaac.FindInCapsule(capsule, EntityPartition.ENEMY)
+            for _, entity in ipairs(potentialHits) do
+                if not checkedEntities[GetPtrHash(entity)] then
+                    entity:TakeDamage(50, 0, EntityRef(effect), 0)
+                    local dirVect = (entity.Position - effect.Position):Normalized()
+                    entity.Velocity = entity.Velocity + (dirVect * 10)
+                    checkedEntities[GetPtrHash(entity)] = true
+                elseif not checkedEntities[GetPtrHash(entity)] then
+                    checkedEntities[GetPtrHash(entity)] = true
+                end
+            end
+
+            --Hit Players
+            local potentialHits = Isaac.FindInCapsule(capsule, EntityPartition.PLAYER)
+            for _, entity in ipairs(potentialHits) do
+                if not checkedEntities[GetPtrHash(entity)] then
+                    entity:TakeDamage(2, 0, EntityRef(effect), 30)
+                    local dirVect = (entity.Position - effect.Position):Normalized()
+                    entity.Velocity = entity.Velocity + (dirVect * 10)
+                    checkedEntities[GetPtrHash(entity)] = true
+                elseif not checkedEntities[GetPtrHash(entity)] then
+                    checkedEntities[GetPtrHash(entity)] = true
+                end
+            end
+        end
+        
+    end
+end
+
 
 return Item

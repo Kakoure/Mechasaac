@@ -47,4 +47,8 @@
         <sample weight="1" path="Lightning_Strike3.wav" />
         <sample weight="1" path="Lightning_Strike4.wav" />
     </sound>
+    <sound name="lethal_roar">
+        <sample weight="1" path="lethalRoar.wav" />
+    </sound>
+
 </sounds>

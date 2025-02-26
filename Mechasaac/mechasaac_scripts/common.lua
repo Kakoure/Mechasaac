@@ -356,6 +356,7 @@ MechUtil.SFX = {
     WINDFREEZE = Isaac.GetSoundIdByName("mech_snow_freeze"),
     RAINLOOP = Isaac.GetSoundIdByName("mech_rain_loop"),
     LIGHTNING = Isaac.GetSoundIdByName("mech_lightning_strike"),
+    LETHALROAR = Isaac.GetSoundIdByName("lethal_roar"),
 }
 
 --anm2Paths--

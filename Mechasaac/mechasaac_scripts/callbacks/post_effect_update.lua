@@ -34,6 +34,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainVoidPip, MechUtil.EffectVarants.VOID_PIP)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainMiniSwing, MechUtil.EffectVarants.MINI_SWING)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainBellDinger, MechUtil.EffectVarants.BELL_DINGER)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainLethalDoor, MechUtil.EffectVarants.LETHAL_DOOR)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainDimRift, MechUtil.EffectVarants.DIM_RIFT)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainSnowDrop, MechUtil.EffectVarants.SNOWDROP)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainLightning, MechUtil.EffectVarants.CLIMATELIGHTNING)
@@ -94,6 +95,10 @@ end
 
 function PostEffectUpdate:mainBellDinger(effect)
     WorkSuit:PostEffectUpdateBellDinger(effect)
+end
+
+function PostEffectUpdate:mainLethalDoor(effect)
+    WorkSuit:PostEffectUpdateLethalDoor(effect)
 end
 
 function PostEffectUpdate:mainDimRift(effect)
