@@ -50,5 +50,20 @@
     <sound name="lethal_roar">
         <sample weight="1" path="lethalRoar.wav" />
     </sound>
+    <sound name="lethal_reward">
+        <sample weight="1" path="lethalReward.wav" />
+    </sound>
+    <sound name="lethal_mic">
+        <sample weight="100" path="lethalMic1.wav" />
+        <sample weight="100" path="lethalMic10.wav" />
+        <sample weight="100" path="lethalMic11.wav" />
+        <sample weight="100" path="lethalMic2.wav" />
+        <!-- <sample weight="1" path="lethalMic3.wav" /> -->
+        <sample weight="100" path="lethalMic4.wav" />
+        <!-- <sample weight="1" path="lethalMic6.wav" />
+        <sample weight="1" path="lethalMic7.wav" />
+        <sample weight="1" path="lethalMic8.wav" /> -->
+        <sample weight="100" path="lethalMic9.wav" />
+    </sound>
 
 </sounds>

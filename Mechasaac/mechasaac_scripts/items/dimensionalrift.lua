@@ -55,7 +55,7 @@ function Item:CheckTripleTap(player, playerDataId)
         return
     end
 
-    if warpStarted or not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive() then
+    if warpStarted or MechUtil.Funcs:CurrentlyInCombat() then
         return
     end
     --Check if valid triple tap

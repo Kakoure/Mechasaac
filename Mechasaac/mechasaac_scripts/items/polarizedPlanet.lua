@@ -376,7 +376,7 @@ function Item:SnowSlowEffect()
 end
 
 function Item:DistFromSnowSlowFrame(loop)
-    if Game():GetRoom():IsClear() and not Game():GetRoom():IsAmbushActive() then
+    if not MechUtil.Funcs:CurrentlyInCombat() then
         return 300
     end
     loop = loop or false

@@ -357,6 +357,8 @@ MechUtil.SFX = {
     RAINLOOP = Isaac.GetSoundIdByName("mech_rain_loop"),
     LIGHTNING = Isaac.GetSoundIdByName("mech_lightning_strike"),
     LETHALROAR = Isaac.GetSoundIdByName("lethal_roar"),
+    LETHALREWARD = Isaac.GetSoundIdByName("lethal_reward"),
+    LETHALMIC = Isaac.GetSoundIdByName("lethal_mic"),
 }
 
 --anm2Paths--
@@ -2022,6 +2024,10 @@ function MechUtil.Funcs:AnyMechHasBirthcake(player)
         return true
     end
     return PlayerManager.AnyPlayerTypeHasTrinket(MechUtil.Players.MINISAAC, BirthcakeRebaked.Birthcake.ID)
+end
+
+function MechUtil.Funcs:CurrentlyInCombat()
+    return (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive())
 end
 
 --Callback Funcs--

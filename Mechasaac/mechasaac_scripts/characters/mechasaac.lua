@@ -1995,7 +1995,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
    end
 
-    if player:GetPlayerType() == MechUtil.Players.MECHA and (Game():GetFrameCount() % CHARGEDRAINFRAMES == 0) and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
+    if player:GetPlayerType() == MechUtil.Players.MECHA and (Game():GetFrameCount() % CHARGEDRAINFRAMES == 0) and (MechUtil.Funcs:CurrentlyInCombat()) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
         local overheat = Character:GetMechaOverheat(player, playerDataId)
         local chargePercentage = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
         --Drain charge normally
@@ -2011,7 +2011,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 and not mechTransformStarted[playerDataId] and not (player:GetData().Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then
             Character:StartMechDeath(player)
         end
-    elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
+    elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (MechUtil.Funcs:CurrentlyInCombat()) then
         --Gain charge normally removed to add dealing dmg as alternative to stalling
         if (Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT) and (Game():GetFrameCount() % CHARGEGAINFRAMES == 0) then
             player:AddActiveCharge(CHARGEGAINRATE + overclockedMod, ActiveSlot.SLOT_POCKET, false, false, false)
@@ -2045,7 +2045,7 @@ end
 
 --Beeps as health depletes
 function Character:LowCoreSoundWarning(player, playerDataId)
-    if player:GetPlayerType() ~= MechUtil.Players.MECHA or (Game():GetRoom():IsClear() and not Game():GetRoom():IsAmbushActive()) or mechaDied[playerDataId] then
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA or (not MechUtil.Funcs:CurrentlyInCombat()) or mechaDied[playerDataId] then
         return nil
     end
     local curFrame = Game():GetFrameCount()
@@ -2083,7 +2083,7 @@ function Character:DoBeep(player, playerDataId)
 end
 
 function Character:CallReadySoundIndicator(player, playerDataId)
-    if player:GetPlayerType() ~= MechUtil.Players.MINISAAC or (Game():GetRoom():IsClear() and not Game():GetRoom():IsAmbushActive()) then
+    if player:GetPlayerType() ~= MechUtil.Players.MINISAAC or (not MechUtil.Funcs:CurrentlyInCombat()) then
         return nil
     end
     if lastCallMechReady[playerDataId] == nil then

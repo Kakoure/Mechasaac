@@ -198,7 +198,7 @@ function MedicalDrone:IdentifyTarget(drone)
         data.Mechasaac_DroneAttacked = false
     end
 
-    if (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
+    if (MechUtil.Funcs:CurrentlyInCombat()) then
         data.Mechasaac_DroneCombatFrames = data.Mechasaac_DroneCombatFrames + 1
     end
 

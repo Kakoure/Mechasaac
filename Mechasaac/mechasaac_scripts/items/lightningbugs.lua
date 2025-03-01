@@ -50,7 +50,7 @@ function Item:ChargeToFlyConversion(player, slot)
     end
     --Timed charge items are one fly per full bar only in active rooms
     if itemConfig.ChargeType == 1 then
-        if (not Game():GetRoom():IsClear() or Game():GetRoom():IsAmbushActive()) then
+        if MechUtil.Funcs:CurrentlyInCombat() then
             retVal = math.floor(1 * player:GetTotalActiveCharge(slot) / itemConfig.MaxCharges)
         end
     end
