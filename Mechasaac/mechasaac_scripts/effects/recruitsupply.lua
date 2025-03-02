@@ -3,7 +3,8 @@ local RecruitSupply = {}
 
 local const IMPACTDAMAGE = 20
 local const IMPACTRADIUS = 40
-local const NUM_RECRUITS = 3
+local const NUM_RECRUITS = 1
+local const MAX_RECRUITS = 4
 
 --Callback Funcs--
 function RecruitSupply:PostEffectInitRecruitSupply(effect)
@@ -20,13 +21,25 @@ function RecruitSupply:PostEffectUpdateRecruitSupply(effect)
 end
 --Effect Funcs--
 function RecruitSupply:SpawnRecruitOnEnd(effect)
+
+    local currentRecruitCount = 0
+    local existingRecruits = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.HELLDIVER)
+    for index, value in ipairs(existingRecruits) do
+        if GetPtrHash(value.SpawnerEntity) == GetPtrHash(effect.SpawnerEntity) then
+            currentRecruitCount = currentRecruitCount + 1
+        end
+    end
+
     if effect:GetSprite():IsFinished("Falling") then
        for i=1,NUM_RECRUITS do
-        local angleOffset = (360 / NUM_RECRUITS) * i
-        local offset = Vector.One:Rotated(angleOffset)
-
-        local recruit = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.HELLDIVER, effect.Position + offset, Vector.Zero, effect.SpawnerEntity)
-        recruit:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
+        if currentRecruitCount < MAX_RECRUITS then
+            local angleOffset = (360 / NUM_RECRUITS) * i
+            local offset = Vector.One:Rotated(angleOffset)
+    
+            local recruit = Isaac.Spawn(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.HELLDIVER, effect.Position + offset, Vector.Zero, effect.SpawnerEntity)
+            recruit:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
+            currentRecruitCount = currentRecruitCount + 1
+        end
        end
        effect:GetSprite():Play("Idle")
     end

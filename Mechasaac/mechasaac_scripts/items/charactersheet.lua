@@ -53,6 +53,20 @@ function Item:PostGameStarted(isContinued)
     end
 end
 
+function Item:PostFamiliarKill(entity)
+    local familiar = entity:ToFamiliar()
+    if familiar and familiar.Variant == MechUtil.FamiliarVariants.CUSTOM_MINISAAC and familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() then
+        for _, value in ipairs(validMinisaacs) do
+            if value == familiar.SubType then
+                local player = familiar.SpawnerEntity:ToPlayer()
+                Isaac.CreateTimer(function ()
+                    Item:SpawnMinisaacs(player)
+                end, 150, 1, false)
+            end
+        end
+    end
+end
+
 --Item Funcs--
 
 function Item:SpawnMinisaacs(player)

@@ -388,8 +388,10 @@ function CustomMini:SetUpSpawnParams(familiar)
     
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.HELLDIVER then
-        data.CustomMini_Damage = .5
-        data.CustomMini_MaxFireDelay = 3
+        familiar.MaxHitPoints = familiar.MaxHitPoints + 1
+        familiar.HitPoints = familiar.MaxHitPoints
+        data.CustomMini_Damage = 1.2
+        data.CustomMini_MaxFireDelay = 4
     end
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.MAGGIE then

@@ -7,6 +7,11 @@
 	<color name="core_blue" r="255" g="356" b="510"/>
 	<color name="tear_blue" or="64" og="89" ob="128"/>
 
+	<color name="flame_dark_blue" r="80" g="90" b="280"/>
+	<color name="core_dark_blue" r="80" g="90" b="280"/>
+	<color name="tear_dark_blue" r="90" g="90" b="255" or="10" og="30" ob="35"/>
+	
+
 	<color name="flame_red" r="500" g="220" b="220"/>
 	<color name="core_red" r="255" g="60" b="60"/>
 	<color name="tear_red" r="180" g="60" b="80" or="30"/>
@@ -22,7 +27,9 @@
     <!--Power Core-->
     <wisp id="27" hp="2" damage="3" layer="1" tearFlags="34" tearVariant="10" flameColor="flame_yellow" coreColor="core_yellow"/>
 	<!--Stratagem Sphere-->
-    <wisp id="28" hp="3" damage="5" layer="1" tearFlags="34" flameColor="flame_black" coreColor="core_yellow" tearFlags="1" shotSpeed="2"/>
+    <wisp id="28" hp="3" damage="5" layer="1" flameColor="flame_black" coreColor="core_yellow" tearFlags="1" shotSpeed="2"/>
 	<!--Character Sheet (for mini beth)-->
  	<wisp id="34" canShoot="false" hp="2" layer="1" damage="2" flameColor="flame_blue" coreColor="core_blue" tearColor="tear_blue" />
+	<!--Dead Child-->
+ 	<wisp id="41" hp="10" layer="1" damage="5" tearFlags="51" flameColor="flame_dark_blue" coreColor="core_dark_blue" tearColor="tear_dark_blue" coreGfx="baby.png"/>
 </wisps>

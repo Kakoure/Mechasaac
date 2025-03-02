@@ -479,9 +479,22 @@ function Item:TriggerBreachExplosion()
 
             --Game():BombExplosionEffects(expPos, 100, TearFlags.TEAR_NORMAL, Color.Default, playerWhoTriggered, 3, true, false)
 
-            Game():BombDamage(expPos, 100, 150, true, playerWhoTriggered, playerWhoTriggered:GetBombFlags())
-            Game():BombTearflagEffects(expPos, 150, playerWhoTriggered:GetBombFlags(), playerWhoTriggered, 1)
-            Game():SpawnBombCrater(expPos, 1.5)
+            --Game():BombDamage(expPos, 100, 150, true, playerWhoTriggered, playerWhoTriggered:GetBombFlags())
+            --Game():BombExplosionEffects(expPos, 100, playerWhoTriggered:GetBombFlags(), Color.Default, playerWhoTriggered, 1.5, true, false)
+            -- Game():BombTearflagEffects(expPos, 150, playerWhoTriggered:GetBombFlags(), playerWhoTriggered, 1)
+            -- Game():SpawnBombCrater(expPos, 1.5)
+            local bomb = Isaac.Spawn(EntityType.ENTITY_BOMB, BombVariant.BOMB_NORMAL, BombSubType.BOMB_NORMAL, expPos, Vector.Zero, playerWhoTriggered):ToBomb()
+            bomb:SetExplosionCountdown(1)
+            bomb.ExplosionDamage = 100
+            bomb.RadiusMultiplier = 1.5
+            bomb.Flags = playerWhoTriggered:GetBombFlags()
+            if playerWhoTriggered:HasCollectible(MechUtil.Items.EXPLOSIVECELL) then
+                bomb:GetData().Mechasaac_ExplosiveCell = true
+            end
+
+            bomb:Update()
+
+
             Game():ShakeScreen(20)
             SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
             local expEffect = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHEXPLOSION, 0, expPos, Vector.Zero, playerWhoTriggered)
@@ -511,6 +524,17 @@ function Item:TriggerBreachExplosion()
                 tear.FallingAcceleration = 1
                 tear.CollisionDamage = 5
                 tear:AddTearFlags(TearFlags.TEAR_ROCK)
+                
+            end
+
+            if playerWhoTriggered:HasCollectible(CollectibleType.COLLECTIBLE_SCATTER_BOMBS) then
+                for i = expDir - 20, expDir + 20, 20 do
+                    local bomb = Isaac.Spawn(EntityType.ENTITY_BOMB, BombVariant.BOMB_SMALL, 0, expPos, (Vector(1,0):Rotated(i + (-10 + rng:RandomFloat() * 20)) * 20), playerWhoTriggered):ToBomb()
+                    if bomb == nil then
+                        return
+                    end
+                    bomb:SetExplosionCountdown(15)
+                end
             end
 
 

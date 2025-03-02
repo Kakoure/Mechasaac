@@ -180,6 +180,7 @@ function Item:SpawnRetaliation()
     if doorEffect and doorEffect:Exists() then
         SFXManager():Play(MechUtil.SFX.LETHALROAR, 1.5)
         doorEffect:GetSprite():Play("Attack", true)
+        Game():ShakeScreen(40)
     end
     aggro = - 40
 end
