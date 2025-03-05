@@ -210,6 +210,7 @@ function Resupply:OpenChest(pickup)
 
     local drops = pickup:GetData().StratSupplyDrops
 
+    --Spawn drops
     for index, value in ipairs(drops) do
         
         local vel = pickup:GetDropRNG():RandomVector():Rotated((index / #drops * 360) + (-90 + math.random(90))):Resized(math.random(3,6))
@@ -224,6 +225,16 @@ function Resupply:OpenChest(pickup)
         end
         local pickup = Isaac.Spawn(IType, IVar, ISub, SpawnPos, vel, Isaac.GetPlayer(0))
 
+    end
+
+    --Heal existing helldivers
+    local existingRecruits = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.CUSTOM_MINISAAC, MechUtil.CustomMinisaacSubTypes.HELLDIVER)
+    for index, minisaac in ipairs(existingRecruits) do
+        local indicator = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 0, Vector(minisaac.Position.X, minisaac.Position.Y - 30), Vector.Zero, nil)
+        indicator.SpriteScale = Vector(.5, .5)
+        minisaac.HitPoints = minisaac.MaxHitPoints
+        minisaac:SetColor(Color(1, .2, .2), 15, 1, true, false)
+        SFXManager():Play(SoundEffect.SOUND_VAMP_GULP, .8, 5, false , 1.2)
     end
 
     pickup:GetSprite():Play("Open", true)

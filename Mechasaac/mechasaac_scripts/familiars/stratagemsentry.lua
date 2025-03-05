@@ -8,10 +8,10 @@ local BURSTCOUNT = 60
 local BURSTINTERVAL = 1
 local BURSTCD = 30
 local ROTATESPEED = 10
-local AMMOCOUNT = 300
+local AMMOCOUNT = 500
 
-local BASEDAMAGE = 1
-local DAMAGESCALING = .1
+local BASEDAMAGE = 2
+local DAMAGESCALING = .2
 
 
 --Callback Funcs--
