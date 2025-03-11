@@ -483,6 +483,9 @@ function Character:InitRNG()
 end
 
 function Character:SetItemFlag(collectibleType, rng, player, useFlags, slot)
+    if slot < 0 then
+        return
+    end
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     usedItem[playerDataId] = true
 end
@@ -1466,6 +1469,10 @@ end
 
 function Character:CancelItemOnTransiton(collectibleType, rng, player, useFlags, slot)
     if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
+        return
+    end
+
+    if slot < 0 then
         return
     end
 
