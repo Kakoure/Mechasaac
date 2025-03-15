@@ -194,9 +194,7 @@ function Item:PlaceBreachCharge(player)
             minDist = (door.Position - Isaac.GetPlayer().Position):Length()
         end
     end
-
     if closestDoor and (closestDoor:GetSprite():GetLayer("Frame") or closestDoor:GetVariant() == DoorVariant.DOOR_HIDDEN or closestDoor.State == DoorState.STATE_CLOSED) then
-        
         if closestDoor:IsOpen() then
             
             if closestDoor:GetSprite():GetLayer("Frame") then
@@ -225,7 +223,6 @@ function Item:PlaceBreachCharge(player)
         plantedBomb:GetSprite().Rotation = closestDoor:GetSprite().Rotation
         
 
-
         lastBombPlacedFrame = Game():GetFrameCount()
 
         local placedBreachData = {}
@@ -243,12 +240,12 @@ function Item:PlaceBreachCharge(player)
             plantedBomb:GetSprite():Play("Place", true)
         end
 
+
         if not player:HasGoldenBomb() then
             player:AddBombs(-1)
         end
 
         breachSavedRoom.SlotData[Item:GetSlotString(closestDoor.Slot)] = placedBreachData
-        
         return false
     end
 

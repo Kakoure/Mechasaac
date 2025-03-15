@@ -92,7 +92,7 @@
                     (0.45 + 0.15 * sin(cosAngle * seedA + tCur * speed)) +
                     (0.3 + 0.2 * cos(-cosAngle * seedB + tCur * speed)),
                     0.0, 1.0) *
-                    clamp((RenderDataOut.x - length(sourceToCoord)) / RenderDataOut.x, 0.5, 1.0);
+                    clamp((RenderDataOut.x - length(sourceToCoord)) / RenderDataOut.x, 0, 1.0);
             }
 
             
@@ -133,11 +133,11 @@
                     // Attenuate brightness towards the bottom, simulating light-loss due to depth.
                     // Give the whole thing a blue-green tinge as well.
                     float brightness = 1.0 + (coord.y / RenderDataOut.y);
-                    rayColor.x *= 0.1 + (brightness * 0.8);
-                    rayColor.y *= 0.1 + (brightness * 0.6);
-                    rayColor.z *= 0.1 + (brightness * 0.5);
+                    rayColor.x *= 0.5 + (brightness * 1);
+                    rayColor.y *= 0.2 + (brightness * 0.6);
+                    rayColor.z *= 0.2 + (brightness * 0.5);
 
-                    Color += (rayColor * .2 * IntensityOut);
+                    Color += (rayColor * .5 * IntensityOut);
                 }
                 gl_FragColor = Color;
             }
@@ -337,8 +337,8 @@
                 if(EnabledOut==1 && IntensityOut > .0001){
                     Color = Color0 * texture2D(Texture0, SineWave(TexCoord0));
                     float gray = 0.21 * Color.r + 0.71 * Color.g + 0.07 * Color.b;
-                    Color = vec4(Color.rgb * (1.0 - IntensityOut * .2) + (gray * IntensityOut * .05) + (gray * IntensityLOut * .3), Color.a);
-                    Color.b += (gray * IntensityOut * .2);
+                    Color = vec4(Color.rgb * (1.0 - IntensityOut * .4) + (gray * IntensityOut * .1) + (gray * IntensityLOut * .6), Color.a);
+                    Color.b += (gray * IntensityOut * .8);
 
 
 

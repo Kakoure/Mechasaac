@@ -69,9 +69,14 @@ function EntityTakeDmg:mainFamiliar(entity, amount, damageFlags, source, countdo
     if retVal ~= nil then
         return retVal
     end
+
+    retVal = ExplosiveCell:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
-function EntityTakeDmg:mainPlayerEarly(entity, amount, damageFlags, source, countdownframes)
+function EntityTakeDmg:mainPlayerEarly(entity, amount, damageFlags, source, countdownframes)    
     local retVal = PowerCore:EntityTakeDmgPlayerEarly(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal

@@ -1873,14 +1873,14 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             if amount >= 2 then
                 volume = 1.5
                 pitch = .5
-                dmgCooldown = 90
+                dmgCooldown = 60
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X + 5, player.Position.Y - 75), Vector.Zero, player)
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X - 5, player.Position.Y - 75), Vector.Zero, player)
             else
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
             --calculate charge drain
-            local chargeToAdd = amount * -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) - overheat)))
+            local chargeToAdd = amount * -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) - (overheat / 2))))
             if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
@@ -1892,19 +1892,32 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 mechaCombatFrames[playerDataId] = 0
             end
             mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] + COMBATFRAMESONDMG
+ 
+            --Charge debt to handle pain/habit interaciton
+            local chargeDebt = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) + chargeToAdd
+            --Do the charge drain, set last core charge as this is internal charge change
+            player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
+            lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+
             --Pain module effect
             if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) > 0 then
                 player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
                 SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
                 player:ResetDamageCooldown()
+                --In case of habit
+                Character:HandleExternalChargeChanges(player, playerDataId)
+
+                --Handle debt
+                if chargeDebt < 0 then
+                    player:AddActiveCharge(chargeDebt, ActiveSlot.SLOT_POCKET, true, false, true)
+                    lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+                end
             end
-            --Do the charge drain, set last core charge as this is internal charge change
-            player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
-            lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+
             player:SetMinDamageCooldown(dmgCooldown)
 
             --Activate Stored Immoral charges
-            if damageFlags & DamageFlag.DAMAGE_NO_PENALTIES ~=  DamageFlag.DAMAGE_NO_PENALTIES then
+            if damageFlags & DamageFlag.DAMAGE_NO_PENALTIES ~= DamageFlag.DAMAGE_NO_PENALTIES then
                 Character:TriggerStoredImmoralCharage(player)
             end
 
@@ -1941,6 +1954,37 @@ function Character:SharpPlugPocketImmunity(entity, amount, damageFlags, source, 
         end
 
     end
+end
+
+function Character:HandleExternalChargeChanges(player, playerDataId)
+    local overclockedMod = 0
+    local overclockedGainMod = 0
+    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 1 then
+       overclockedMod = OVERCLOCKEDCHARGEDRAINMOD
+       overclockedGainMod = OVERCLOCKEDCHARGEGAINMOD
+    end
+    
+    if player:GetPlayerType() == MechUtil.Players.MECHA then
+        --Handle external charge change (battery, room clear, etc.)
+        local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
+        --Handle potential percentage changes
+        if math.abs(chargeDiff) > 12 then
+           chargeDiff = chargeDiff // CHARGETOCOREMULT
+        end
+        local chargeToAdd = (chargeDiff * CHARGETOCOREMULT * (CHARGEDRAINRATE + overclockedMod) / CHARGEDRAINFRAMES) - chargeDiff
+        player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
+   end
+   if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+       --Handle external charge change (battery, room clear, etc.)
+       local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
+       if math.abs(chargeDiff) > 12 then
+           chargeDiff = chargeDiff // CHARGETOCOREMULT
+       end
+       local chargeToAdd = (chargeDiff * CHARGETOCALLMULT) - chargeDiff
+       player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
+  end
+
+  lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
 end
 
 --Drains the Core Over time in uncleared rooms
@@ -1981,26 +2025,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
        overclockedGainMod = OVERCLOCKEDCHARGEGAINMOD
     end
 
-    if player:GetPlayerType() == MechUtil.Players.MECHA then
-         --Handle external charge change (battery, room clear, etc.)
-         local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
-         --Handle potential percentage changes
-         if math.abs(chargeDiff) > 12 then
-            chargeDiff = chargeDiff // CHARGETOCOREMULT
-         end
-         local chargeToAdd = (chargeDiff * CHARGETOCOREMULT * (CHARGEDRAINRATE + overclockedMod) / CHARGEDRAINFRAMES) - chargeDiff
-         player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
-
-    end
-    if player:GetPlayerType() == MechUtil.Players.MINISAAC then
-        --Handle external charge change (battery, room clear, etc.)
-        local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
-        if math.abs(chargeDiff) > 12 then
-            chargeDiff = chargeDiff // CHARGETOCOREMULT
-        end
-        local chargeToAdd = (chargeDiff * CHARGETOCALLMULT) - chargeDiff
-        player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
-   end
+    Character:HandleExternalChargeChanges(player, playerDataId)
 
     if player:GetPlayerType() == MechUtil.Players.MECHA and (Game():GetFrameCount() % CHARGEDRAINFRAMES == 0) and (MechUtil.Funcs:CurrentlyInCombat()) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
         local overheat = Character:GetMechaOverheat(player, playerDataId)
@@ -2114,9 +2139,9 @@ function Character:GetMechaOverheat(player, playerDataId)
 
     --Slower ramp at 4 dur mods
     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) >= 4 then
-        return mechaCombatFrames[playerDataId] // 900
-    else 
         return mechaCombatFrames[playerDataId] // 600
+    else 
+        return mechaCombatFrames[playerDataId] // 300
     end
     return 5
 end

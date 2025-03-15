@@ -124,6 +124,22 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
         return nil
     end
 
+    --Minisaacs heal from explosions
+    local familiar = entity:ToFamiliar()
+    if familiar and familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() then
+        local player = familiar.SpawnerEntity:ToPlayer()
+        if player:HasCollectible(MechUtil.Items.EXPLOSIVECELL) and damageFlags & DamageFlag.DAMAGE_EXPLOSION ~= 0 then
+            if CustomMini:HealableBaby(familiar.SubType) then
+                local indicator = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 0, Vector(familiar.Position.X, familiar.Position.Y - 30), Vector.Zero, nil)
+                indicator.SpriteScale = Vector(.5, .5)
+                familiar.HitPoints = math.min(familiar.MaxHitPoints, familiar.HitPoints + 1)
+                familiar:SetColor(Color(1, .2, .2), 15, 1, true, false)
+                SFXManager():Play(SoundEffect.SOUND_VAMP_GULP, .8, 5, false , 1.2)
+            end
+            return false
+        end
+    end
+
     local data = minisaac:GetData()
     local s = minisaac:GetSprite()
     if data.CustonmMini_LastDamaged == nil then

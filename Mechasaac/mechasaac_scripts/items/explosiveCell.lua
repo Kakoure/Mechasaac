@@ -4,6 +4,7 @@ local Item = {}
 local MINISAAC_LIMIT = 5
 local BASE_CHANCE = .15
 local CHANCE_PER_LUCK = .05
+local EXPLOSION_HEAL_AMOUNT = 3
 
 local VARIANTS_TO_OVERRIDE = {
     [BombVariant.BOMB_NORMAL] = true,
@@ -25,9 +26,25 @@ function Item:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes
     end
 end
 
+function Item:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, countdownframes)
+    --Minisaacs heal from explosions
+    local familiar = entity:ToFamiliar()
+    if familiar and familiar.Variant == FamiliarVariant.MINISAAC and familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() then
+        local player = familiar.SpawnerEntity:ToPlayer()
+        if player:HasCollectible(MechUtil.Items.EXPLOSIVECELL) and damageFlags & DamageFlag.DAMAGE_EXPLOSION  ~= 0 then
+            local indicator = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 0, Vector(familiar.Position.X, familiar.Position.Y - 30), Vector.Zero, nil)
+            indicator.SpriteScale = Vector(.5, .5)
+            familiar.HitPoints = math.min(familiar.MaxHitPoints, familiar.HitPoints + EXPLOSION_HEAL_AMOUNT)
+            familiar:SetColor(Color(1, .2, .2), 15, 1, true, false)
+            SFXManager():Play(SoundEffect.SOUND_VAMP_GULP, .8, 5, false , 1.2)
+            return false
+        end
+    end
+end
+
 
 function Item:PostBombInit(bomb)
-   
+
 end
 
 
@@ -48,10 +65,10 @@ function Item:PostBombUpdate(bomb)
                 end
             end
 
-            --Heal all minisaacs
-            for index, value in ipairs(minisaacs) do
-                value.HitPoints = math.min(value.MaxHitPoints, value.HitPoints + 3)
-            end
+            -- --Heal all minisaacs
+            -- for index, value in ipairs(minisaacs) do
+            --     value.HitPoints = math.min(value.MaxHitPoints, value.HitPoints + 3)
+            -- end
         end
     end
 end
