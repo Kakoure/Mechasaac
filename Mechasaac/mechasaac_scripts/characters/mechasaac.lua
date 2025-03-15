@@ -1520,8 +1520,9 @@ function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags
     end
 
     if useFlags & UseFlag.USE_CARBATTERY == UseFlag.USE_CARBATTERY then return end
-        if not playerUsingItem:GetData().Mechasaac_UsingPowerCore then
-            playerUsingItem:GetData().Mechasaac_UsingPowerCore = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
+        if playerUsingItem:GetItemState() ~= MechUtil.Items.POWERCORE then
+            --playerUsingItem:GetData().Mechasaac_UsingPowerCore = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
+            playerUsingItem:SetItemState(MechUtil.Items.POWERCORE)
             playerUsingItem:GetData().Mechasaac_PowerCoreActiveSlot = activeSlot -- store what slot the active item was used from (primary, secondary, or pocket?)
             playerUsingItem:AnimateCollectible(MechUtil.Items.POWERCORE, "LiftItem", "PlayerPickup")
             corePressedFrame[playerDataId] = Game():GetFrameCount()
@@ -1537,8 +1538,8 @@ function Character:TriggerPowerCore(player, playerDataId)
     --Also from aeronaut
     local tapDir = MechUtil.Funcs:TappedShoot(player.ControllerIndex)
 
-    if player:GetData().Mechasaac_UsingPowerCore and tapDir then
-        player:GetData().Mechasaac_UsingPowerCore = false
+    if player:GetItemState() == MechUtil.Items.POWERCORE and tapDir then
+        player:SetItemState(CollectibleType.COLLECTIBLE_NULL)
 
 
         Character:PowerCoreEffect(player, playerDataId, tapDir)

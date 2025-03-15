@@ -163,6 +163,7 @@ function Item:OnUseStratagem(collectibleID, rngObj, playerUsingItem, useFlags, a
     if useFlags & UseFlag.USE_CARBATTERY == UseFlag.USE_CARBATTERY then return end
     if not Item:UsingAnySphere(playerUsingItem) then
         playerUsingItem:GetData().Mechasaac_UsingStratagemBase = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
+        playerUsingItem:SetItemState(MechUtil.Items.STRATAGEMSPHERE)
         playerUsingItem:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "LiftItem", "PlayerPickup")
         playerUsingItem:GetData().Mechasaac_StratSphereActiveSlot = activeSlot
     else
@@ -188,6 +189,7 @@ end
 function Item:ReturnSphere(player)
     player:GetData().Mechasaac_UsingStratagemBase = false
     if Item:IsHoldingSphere(player) then
+        player:SetItemState(CollectibleType.COLLECTIBLE_NULL)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "HideItem", "PlayerPickup")
     end
 end
@@ -199,20 +201,32 @@ function Item:ReturnActiveSphere(player)
     player:GetData().Mechasaac_UsingStratagemSentry = false
     player:GetData().Mechasaac_UsingStratagemEAT = false
     if Item:IsHoldingSphere(player) then
+        player:SetItemState(CollectibleType.COLLECTIBLE_NULL)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "HideItem", "PlayerPickup")
     end
 end
 
 --Returns if player is visibly holding sphere
 function Item:IsHoldingSphere(player)
-    local heldItemLayer = player:GetHeldSprite():GetLayer(1)
-    if heldItemLayer ~= nil and 
-    (heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERE
-    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERERED
-    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREBLUE
-    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREGREEN
-    or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREYELLOW) then
-        return true
+    -- local heldItemLayer = player:GetHeldSprite():GetLayer(1)
+    -- if heldItemLayer ~= nil and 
+    -- (heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERE
+    -- or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHERERED
+    -- or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREBLUE
+    -- or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREGREEN
+    -- or heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.STRATAGEMSPHEREYELLOW) then
+    --     return true
+    -- end
+    -- return false
+
+    --Rewritten with getitemState
+    local heldItem = player:GetItemState()
+    if heldItem == MechUtil.Items.STRATAGEMSPHERE
+    or heldItem == MechUtil.Items.STRATAGEMSPHEREBLUE
+    or heldItem == MechUtil.Items.STRATAGEMSPHEREGREEN
+    or heldItem == MechUtil.Items.STRATAGEMSPHERERED
+    or heldItem == MechUtil.Items.STRATAGEMSPHEREYELLOW then
+    return true
     end
     return false
 end
@@ -445,26 +459,31 @@ function Item:InputCompleted(player, playerDataId, command)
 
     if command == "ORBITAL" then
         player:GetData().Mechasaac_UsingStratagemOrbital = true
+        player:SetItemState(MechUtil.Items.STRATAGEMSPHERERED)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERERED, "LiftItem", "PlayerPickup")
     end
 
     if command == "REINFORCE" then
         player:GetData().Mechasaac_UsingStratagemReinforce = true
+        player:SetItemState(MechUtil.Items.STRATAGEMSPHEREBLUE)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
     if command == "RESUPPLY" then
         player:GetData().Mechasaac_UsingStratagemResupply = true
+        player:SetItemState(MechUtil.Items.STRATAGEMSPHEREBLUE)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
     if command == "SENTRY" then
         player:GetData().Mechasaac_UsingStratagemSentry = true
+        player:SetItemState(MechUtil.Items.STRATAGEMSPHEREBLUE)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
     if command == "EAT" then
         player:GetData().Mechasaac_UsingStratagemEAT = true
+        player:SetItemState(MechUtil.Items.STRATAGEMSPHEREBLUE)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
