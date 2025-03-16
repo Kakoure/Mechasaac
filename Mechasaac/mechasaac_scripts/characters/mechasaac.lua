@@ -1521,7 +1521,7 @@ function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags
 
     if useFlags & UseFlag.USE_CARBATTERY == UseFlag.USE_CARBATTERY then return end
         if playerUsingItem:GetItemState() ~= MechUtil.Items.POWERCORE then
-            --playerUsingItem:GetData().Mechasaac_UsingPowerCore = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
+            playerUsingItem:GetData().Mechasaac_UsingPowerCore = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
             playerUsingItem:SetItemState(MechUtil.Items.POWERCORE)
             playerUsingItem:GetData().Mechasaac_PowerCoreActiveSlot = activeSlot -- store what slot the active item was used from (primary, secondary, or pocket?)
             playerUsingItem:AnimateCollectible(MechUtil.Items.POWERCORE, "LiftItem", "PlayerPickup")
@@ -3816,6 +3816,7 @@ function Character:ReturnCore(player)
     if not player:IsDead() and Character:IsHoldingCore(player) then
         player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
     end
+    player:SetItemState(CollectibleType.COLLECTIBLE_NULL)
     player:GetData().Mechasaac_UsingPowerCore = false
     player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
 end
