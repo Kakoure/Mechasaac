@@ -987,6 +987,10 @@ function CustomMini:ShootTear(familiar, dir)
     local data = familiar:GetData()
     data.CustomMini_LastFiredFrame = Game():GetFrameCount()
     data.CustomMini_LastFiredDir = dir
+    local babyBender = false
+    if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasTrinket(TrinketType.TRINKET_BABY_BENDER) then
+        babyBender = true
+    end
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.HELLDIVER then
         SFXManager():Play(SoundEffect.SOUND_GFUEL_GUNSHOT_SMALL)
         local tear = Isaac.Spawn(MechUtil.EntityTypes.SENTRY_TEAR, MechUtil.TearVariants.SENTRY_TEAR, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
@@ -1000,7 +1004,12 @@ function CustomMini:ShootTear(familiar, dir)
         else
             tear.CollisionDamage = tearDamage
         end
-        tear:AddTearFlags(TearFlags.TEAR_PIERCING)
+        local tearFlags = TearFlags.TEAR_PIERCING
+        if babyBender then
+            tearFlags = tearFlags | TearFlags.TEAR_HOMING
+            tear.Color = Color(0.4, 0.15, 0.38, 1, 0.27843, 0, 0.4549)
+        end
+        tear:AddTearFlags(tearFlags)
         tear.Scale = 0.5
         tear.Height = -6
         tear.FallingSpeed = tear.FallingSpeed - .6
@@ -1034,6 +1043,13 @@ function CustomMini:ShootTear(familiar, dir)
         tear.Height = -6
         tear.FallingSpeed = tear.FallingSpeed - .4
         tear:GetData().CustomMini_FiredThis = true
+
+        local tearFlags = TearFlags.TEAR_NORMAL
+        if babyBender then
+            tearFlags = tearFlags | TearFlags.TEAR_HOMING
+            tear.Color = Color(0.4, 0.15, 0.38, 1, 0.27843, 0, 0.4549)
+        end
+        tear:AddTearFlags(tearFlags)
     elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.AZAZEL then
         local laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, familiar.Position, dir:GetAngleDegrees(), 15, Vector(0, -16), familiar)
         laser.CollisionDamage = data.CustomMini_Damage
@@ -1042,7 +1058,10 @@ function CustomMini:ShootTear(familiar, dir)
         laser.Visible = false
         SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
         SFXManager():Play(SoundEffect.SOUND_BLOOD_LASER_SMALL, .8, 5, false , 1.2)
-
+        if babyBender then
+            laser:AddTearFlags(TearFlags.TEAR_HOMING)
+            laser.Color = Color(0.4, 0.15, 0.38, .8, 0.27843, 0, 0.4549)
+        end
         data.CustomMini_FiredLaser = laser
     elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST or familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
@@ -1061,7 +1080,12 @@ function CustomMini:ShootTear(familiar, dir)
         tear.FallingSpeed = tear.FallingSpeed - .4
         tear:GetData().CustomMini_FiredThis = true
         tear.Color = Color(.8, .8, .8, .5)
-        tear:AddTearFlags(TearFlags.TEAR_SPECTRAL)
+        local tearFlags = TearFlags.TEAR_SPECTRAL
+        if babyBender then
+            tearFlags = tearFlags | TearFlags.TEAR_HOMING
+            tear.Color = Color(0.4, 0.15, 0.38, .8, 0.27843, 0, 0.4549)
+        end
+        tear:AddTearFlags(tearFlags)
 
     elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.EDEN then
         local tearFlags = TearFlags.TEAR_NORMAL
@@ -1071,6 +1095,7 @@ function CustomMini:ShootTear(familiar, dir)
             tearFlags = data.CustomMini_EffectFlags
             tearVar = TearVariant.METALLIC
         end
+
 
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, tearVar, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
@@ -1083,6 +1108,10 @@ function CustomMini:ShootTear(familiar, dir)
         else
             tear.CollisionDamage = tearDamage
         end
+        if babyBender then
+            tearFlags = tearFlags | TearFlags.TEAR_HOMING
+            tear.Color = Color(0.4, 0.15, 0.38, 1, 0.27843, 0, 0.4549)
+        end
         tear:AddTearFlags(tearFlags)
         tear.Scale = 0.5
         tear.Height = -6
@@ -1093,7 +1122,10 @@ function CustomMini:ShootTear(familiar, dir)
 
 
     elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.GREED then
-
+        local tearFlags = TearFlags.TEAR_NORMAL
+        if babyBender then
+            tearFlags = tearFlags | TearFlags.TEAR_HOMING
+        end
         for i = 1, 3, 1 do
             local dirMod = dir:Rotated(-10 + (5*i))
 
@@ -1112,7 +1144,10 @@ function CustomMini:ShootTear(familiar, dir)
             tear.Height = -6
             tear.FallingSpeed = tear.FallingSpeed - .4
             tear:GetData().CustomMini_FiredThis = true
-    
+            if babyBender then
+                tear:AddTearFlags(tearFlags)
+                tear.Color = Color(0.4, 0.15, 0.38, 1, 0.27843, 0, 0.4549)
+            end
         end
     elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
         local tearDamage = data.CustomMini_Damage + (data.CustomMini_Damage * .1 * Game():GetLevel():GetAbsoluteStage())
@@ -1139,6 +1174,12 @@ function CustomMini:ShootTear(familiar, dir)
         tear.Height = -6
         tear.FallingSpeed = tear.FallingSpeed - .4
         tear:GetData().CustomMini_FiredThis = true
+        local tearFlags = TearFlags.TEAR_NORMAL
+        if babyBender then
+            tearFlags = tearFlags | TearFlags.TEAR_HOMING
+            tear.Color = Color(0.4, 0.15, 0.38, 1, 0.27843, 0, 0.4549)
+        end
+        tear:AddTearFlags(tearFlags)
     end
 
 
@@ -1152,6 +1193,10 @@ function CustomMini:ShootWisp(familiar, dir)
         if value.SpawnerEntity and value.SpawnerEntity:ToFamiliar() and GetPtrHash(value.SpawnerEntity:ToFamiliar()) == GetPtrHash(familiar) then
             local wisp = value:ToFamiliar()
             if wisp then
+                local babyBender = false
+                if wisp.SpawnerEntity and wisp.SpawnerEntity:ToPlayer() and wisp.SpawnerEntity:ToPlayer():HasTrinket(TrinketType.TRINKET_BABY_BENDER) then
+                    babyBender = true
+                end
                 local tear =  wisp:FireProjectile(dir)
                 tear.Velocity = (dir * 15) + (familiar.Velocity * .25)
                 tear.Scale = 0.5
@@ -1160,6 +1205,12 @@ function CustomMini:ShootWisp(familiar, dir)
                 tear:GetData().CustomMini_FiredThis = true
                 wisp:GetData().MiniWisp_LastFiredFrame = Game():GetFrameCount()
                 wisp:PlayShootAnim(Direction.RIGHT)
+                local tearFlags = TearFlags.TEAR_NORMAL
+                if babyBender then
+                    tearFlags = tearFlags | TearFlags.TEAR_HOMING
+                    tear.Color = Color(0.4, 0.15, 0.38, 1, 0.27843, 0, 0.4549)
+                end
+                tear:AddTearFlags(tearFlags)
             end
         end
     end

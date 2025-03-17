@@ -23,6 +23,8 @@ local DRONE_LV4_STASISRAY_COUNT_BONUS = 3
 
 local TEARMIRRORCOOLDOWN = 4
 
+local droneUnstableStaticLaser = {}
+
 --RNG obj--
 local seeds = Game():GetSeeds()
 local startSeed = seeds:GetStartSeed()
@@ -49,20 +51,23 @@ function SupportDrone:FamiliarRenderDrone(drone, renderOffset)
     SupportDrone:RenderEye(drone, renderOffset)
     SupportDrone:ApplyMovementLean(drone)
     SupportDrone:RenderLaserImpact(drone)
-   
 end
 
 function SupportDrone:EvaluateCache(player, cacheFlag)
     SupportDrone:DroneModuleCache(player, cacheFlag)
 end
 
-function SupportDrone:PostMechLaser(player, laser, multiShotParams)
+function SupportDrone:PostLaserUpdate(laser)
+    SupportDrone:LaserStickToTarget(laser)
+end
+
+function SupportDrone:PostMechLaser(player, laser, multiShotParams, customTag)
     local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, false, false)
     for _, entity in ipairs(familiars) do
         local familiar = entity:ToFamiliar()
         if familiar.Variant == MechUtil.FamiliarVariants.MECHA_DRONE and GetPtrHash(familiar.Player) == GetPtrHash(player) then
             --Run callback for each drone
-            SupportDrone:FireLaser(familiar, player, laser, multiShotParams)
+            SupportDrone:FireLaser(familiar, player, laser, multiShotParams, customTag)
         end
     end
 
@@ -537,10 +542,26 @@ function SupportDrone:ResetRoomFlags(drone)
     data.Mechasaac_MechExploding = false
 end
 
-function SupportDrone:FireLaser(drone, player, laser, multiShotParams)
+function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag)
     local data = drone:GetData()
     local dirToTarget
     if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() then
+        local droneLaserTearFlags = laser.TearFlags
+        local droneOffset = DRONE_CENTER_OFFSET
+        local laserPos = drone.Position
+        local laserColor = player.LaserColor
+        if data.Mechasaac_DroneBFF then
+            droneOffset = DRONE_CENTER_BFF_OFFSET
+        end
+        if data.Mechasaac_DroneEye_LastLook then
+            droneOffset = droneOffset + data.Mechasaac_DroneEye_LastLook
+        end
+        if player:HasTrinket(TrinketType.TRINKET_BABY_BENDER) then
+            droneLaserTearFlags = droneLaserTearFlags | TearFlags.TEAR_HOMING
+            if laserColor.R == Color.Default.R and laserColor.G == Color.Default.G and laserColor.B == Color.Default.B then
+                laserColor = Color(0.4, 0.15, 0.38, laserColor.A, 0.27843, 0, 0.4549)
+            end
+        end
         dirToTarget = (data.Mechasaac_DroneTarget.Position - drone.Position)
         local damageMultiplier = .5
         if data.Mechasaac_DroneLvl >= 4 then
@@ -554,17 +575,109 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams)
         end
         if data.Mechasaac_DroneLvl >= 0 then
             local lasersToFire = multiShotParams:GetNumTears()
+            droneUnstableStaticLaser[GetPtrHash(drone)] = {}
             for i = 1,lasersToFire do
-                local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_LASER, dirToTarget, player.ShotSpeed, multiShotParams)
-                local directionVect = multishotPosVel.Velocity
+                if customTag == MechUtil.MechLaserCustomTags.ANGELIC then
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
+                    local directionVect = multishotPosVel.Velocity
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, droneOffset, drone)
+                    droneLaser.CollisionDamage = player.Damage * damageMultiplier
+                    droneLaser.TearFlags = droneLaserTearFlags
+                    droneLaser.SpawnerEntity = player
 
-                local droneLaser = player:FireTechLaser(drone.Position + multishotPosVel.Position, LaserOffset.LASER_SHOOP_OFFSET, directionVect, true, true, drone, damageMultiplier)
-                droneLaser.TearFlags = laser.TearFlags
-                droneLaser:GetSprite().Color = player.LaserColor
-                droneLaser:SetDisableFollowParent(true)
-                droneLaser:SetOneHit(true)
+                    local savedMultishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, Vector(1, 0), player.ShotSpeed, multiShotParams)
+                    local savedDirectionVect = savedMultishotPosVel.Velocity
+                    droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
+                    droneLaser.Parent = drone
+                elseif customTag == MechUtil.MechLaserCustomTags.DEMONIC then
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
+                    local directionVect = multishotPosVel.Velocity
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, droneOffset, drone)
+                    droneLaser.CollisionDamage = player.Damage * damageMultiplier
+                    droneLaser.TearFlags = droneLaserTearFlags
+                    droneLaser.SpawnerEntity = player
+
+                    local savedMultishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, Vector(1, 0), player.ShotSpeed, multiShotParams)
+                    local savedDirectionVect = savedMultishotPosVel.Velocity
+                    droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
+                    droneLaser.Parent = drone
+                elseif customTag == MechUtil.MechLaserCustomTags.DEMONICBIG then
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
+                    local directionVect = multishotPosVel.Velocity
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, droneOffset, drone)
+                    droneLaser.CollisionDamage = player.Damage * damageMultiplier * 2
+                    droneLaser.TearFlags = droneLaserTearFlags
+                    droneLaser.SpawnerEntity = player
+
+                    local savedMultishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, Vector(1, 0), player.ShotSpeed, multiShotParams)
+                    local savedDirectionVect = savedMultishotPosVel.Velocity
+                    droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
+                    droneLaser.Parent = drone
+                elseif customTag == MechUtil.MechLaserCustomTags.DOGMA then
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
+                    local directionVect = multishotPosVel.Velocity
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 40, droneOffset, drone)
+                    droneLaser.CollisionDamage = player.Damage * damageMultiplier
+                    droneLaser.TearFlags = droneLaserTearFlags
+                    droneLaser.SpawnerEntity = player
+                    droneUnstableStaticLaser[GetPtrHash(drone)][i] = droneLaser
+
+                    local savedMultishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, Vector(1, 0), player.ShotSpeed, multiShotParams)
+                    local savedDirectionVect = savedMultishotPosVel.Velocity
+                    droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
+                    droneLaser.Parent = drone
+                elseif customTag == MechUtil.MechLaserCustomTags.DOGMABIG then
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
+                    local directionVect = multishotPosVel.Velocity
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 40, droneOffset, drone)
+                    droneLaser.CollisionDamage = player.Damage * damageMultiplier * 2
+                    droneLaser.TearFlags = droneLaserTearFlags
+                    droneLaser.SpawnerEntity = player
+                    droneUnstableStaticLaser[GetPtrHash(drone)][i] = droneLaser
+
+                    local savedMultishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, Vector(1, 0), player.ShotSpeed, multiShotParams)
+                    local savedDirectionVect = savedMultishotPosVel.Velocity
+                    droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
+                    droneLaser.Parent = drone
+                else
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_LASER, dirToTarget, player.ShotSpeed, multiShotParams)
+                    local directionVect = multishotPosVel.Velocity
+                    local droneLaser = player:FireTechLaser(laserPos + multishotPosVel.Position, LaserOffset.LASER_MOMS_EYE_OFFSET, directionVect, true, true, drone, damageMultiplier)
+                    droneLaser.TearFlags = droneLaserTearFlags
+                    droneLaser:GetSprite().Color = laserColor
+                    droneLaser:SetDisableFollowParent(true)
+                    droneLaser:SetOneHit(true)
+                    droneLaser.Position = laserPos
+                end
             end
             
+            if customTag == MechUtil.MechLaserCustomTags.DOGMA then
+                Isaac.CreateTimer(function()
+                    SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
+                    SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
+                    SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, .3)
+                    for i = 1, #droneUnstableStaticLaser[GetPtrHash(drone)] do
+                        droneUnstableStaticLaser[GetPtrHash(drone)][i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASER)
+                        local color = Color(1, 1, 1, 1)
+                        color:SetColorize(10, 10, 10, 1)
+                        droneUnstableStaticLaser[GetPtrHash(drone)][i]:GetSprite().Color = color
+                        droneUnstableStaticLaser[GetPtrHash(drone)][i]:GetSprite():LoadGraphics()
+                    end
+                end, 1, 1, false)
+            elseif customTag == MechUtil.MechLaserCustomTags.DOGMABIG  then
+                Isaac.CreateTimer(function()
+                    SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
+                    SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
+                    SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, .5, 20, false, .8)
+                    for i = 1, #droneUnstableStaticLaser[GetPtrHash(drone)] do
+                        droneUnstableStaticLaser[GetPtrHash(drone)][i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASERLARGE)
+                        local color = Color(1, 1, 1, 1)
+                        color:SetColorize(10, 10, 10, 1)
+                        droneUnstableStaticLaser[GetPtrHash(drone)][i]:GetSprite().Color = color
+                        droneUnstableStaticLaser[GetPtrHash(drone)][i]:GetSprite():LoadGraphics()
+                    end
+                end, 1, 1, false)
+            end
             
 
             data.Mechasaac_DroneEye:Play("Fire", true)
@@ -573,8 +686,28 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams)
 
             drone:AddKnockback(EntityRef(drone), dirToTarget:Normalized() * -SupportDrone:GetRecoilMagnitude(drone), 2, false)
         end
+    end 
+end
+
+function SupportDrone:LaserStickToTarget(laser)
+    if laser.Parent and laser.Parent:ToFamiliar() then
+        
+        local drone = laser.Parent:ToFamiliar()
+        if drone.Variant ~= MechUtil.FamiliarVariants.MECHA_DRONE then
+            return
+        end
+
+        if not laser:GetData().Mechasaac_SavedDroneLaserDir or not drone:GetData().Mechasaac_DroneTarget then
+            return
+        end
+
+
+        local dirToTarget = (drone:GetData().Mechasaac_DroneTarget.Position - drone.Position)
+
+        if laser:GetDisableFollowParent() == false then
+            laser:RotateToAngle(laser:GetData().Mechasaac_SavedDroneLaserDir + dirToTarget:GetAngleDegrees())
+        end
     end
-    
 end
 
 function SupportDrone:FireMissile(drone, player, missile)

@@ -49,6 +49,7 @@ local OVERCLOCKEDCHARGEGAINMOD = 2 --Overclocked Module addition to gain rate
 local CHARGEGAINFRAMES = 1 --Number of frames between charge gain ticks
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
 local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt as mecha
+local CHARGEONKILLMINI = 60 --Amount of charge to reward per kill as mini
 local COMBATFRAMESONDMG = 90 --How much taking dmg accelerates overheat gague
 local OVERHEATCHARGEMOD = 1 --Impact of overheat on charge drain per level, per frame
 local overChargePercent = {} --Percentage Call mech was overcharged on usage
@@ -145,10 +146,6 @@ function Character:PostPlayerHUDRenderHearts(offset, heartSprite, position, unkn
         end
     end
 
-
-
-
-
     --Callback Funcs here
     Character:RenderNormalBattery(offset, heartSprite, position, unknown, player, pIndex)
     Character:RenderSoulBattery(offset, heartSprite, position, unknown, player, pIndex)
@@ -196,6 +193,11 @@ function Character:PostAddCollectible(type, charge, firstTime, slot, varData, pl
     if type == MechUtil.Items.ERRORMODULE then
         Character:GenerateErrorModuleTable(player, MechUtil.Funcs:GetPlayerID(player), true)
     end
+
+    if type == MechUtil.Items.TITANIUMMODULE and not firstTime then
+        Character:TitaniumCharge(player)
+    end
+
 end
 
 function Character:PostFamiliarKill(entity)
@@ -254,6 +256,7 @@ end
 
 function Character:PostNPCDeath(npc)
     Character:CheckGreedModuleDrop(npc)
+    Character:ChargeCallOnKill(npc)
     --Character:CheckRubbleDeath(npc)
 end
 
@@ -1365,57 +1368,59 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             local multiShotParams = player:GetMultiShotParams()
             local lasersToFire = multiShotParams:GetNumTears()
             local fireVect = MechUtil.Funcs:GetShootingDirection(player)
+            local laserCustomTag = ""
         
             --local laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, true)
             mechaUnstableStaticLaser[playerDataId] = {}
             if angelMod and demonMod then
+                laserCustomTag = MechUtil.MechLaserCustomTags.DOGMA
                 for i = 1,lasersToFire do
-                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage * 2
-                        mechaUnstableStaticLaser[i] = laser
+                        mechaUnstableStaticLaser[playerDataId][i] = laser
                     else
                         laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage
-                        mechaUnstableStaticLaser[i] = laser
+                        mechaUnstableStaticLaser[playerDataId][i] = laser
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
                 end
                 if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
-                    Isaac.CreateTimer(function() 
-                        for i = 1, #mechaUnstableStaticLaser do
-                            SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
-                            SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
-                            SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, .5, 20, false, .8)
-                            mechaUnstableStaticLaser[i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASERLARGE) 
+                    laserCustomTag = MechUtil.MechLaserCustomTags.DOGMABIG
+                    Isaac.CreateTimer(function()
+                        SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
+                        SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
+                        SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, .5, 20, false, .8)
+                        for i = 1, #mechaUnstableStaticLaser[playerDataId] do
+                            mechaUnstableStaticLaser[playerDataId][i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASERLARGE)
                             local color = Color(1, 1, 1, 1)
                             color:SetColorize(10, 10, 10, 1)
-                            mechaUnstableStaticLaser[i]:GetSprite().Color = color
-                            mechaUnstableStaticLaser[i]:GetSprite():LoadGraphics()
+                            mechaUnstableStaticLaser[playerDataId][i]:GetSprite().Color = color
+                            mechaUnstableStaticLaser[playerDataId][i]:GetSprite():LoadGraphics()
                         end
-                       
                     end, 1, 1, false)
                 else
-                    Isaac.CreateTimer(function() 
-                        for i = 1, #mechaUnstableStaticLaser do
-                            SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
-                            SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
-                            SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, .3)
-                            mechaUnstableStaticLaser[i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASER) 
+                    Isaac.CreateTimer(function()
+                        SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER_LARGER)
+                        SFXManager():Stop(SoundEffect.SOUND_BLOOD_LASER)
+                        SFXManager():Play(SoundEffect.SOUND_DOGMA_BRIMSTONE_SHOOT, .3)
+                        for i = 1, #mechaUnstableStaticLaser[playerDataId] do
+                            mechaUnstableStaticLaser[playerDataId][i]:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.STATICLASER)
                             local color = Color(1, 1, 1, 1)
                             color:SetColorize(10, 10, 10, 1)
-                            mechaUnstableStaticLaser[i]:GetSprite().Color = color
-                            mechaUnstableStaticLaser[i]:GetSprite():LoadGraphics()
+                            mechaUnstableStaticLaser[playerDataId][i]:GetSprite().Color = color
+                            mechaUnstableStaticLaser[playerDataId][i]:GetSprite():LoadGraphics()
                         end
-                       
                     end, 1, 1, false)
                 end
             elseif angelMod then
+                laserCustomTag = MechUtil.MechLaserCustomTags.ANGELIC
                 for i = 1,lasersToFire do
-                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i- 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
                     laser.CollisionDamage = player.Damage
@@ -1423,10 +1428,12 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     laser.SpawnerEntity = player
                 end
             elseif demonMod then
+                laserCustomTag = MechUtil.MechLaserCustomTags.DEMONIC
                 for i = 1,lasersToFire do
-                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
+                        laserCustomTag = MechUtil.MechLaserCustomTags.DEMONICBIG
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage * 2
                     else
@@ -1434,12 +1441,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
-                end   
-                
+                end
             else
                 local movementInheritVect = player:GetTearMovementInheritance(player:GetAimDirection())
                 for i = 1,lasersToFire do
-                    local multishotPosVel = player:GetMultiShotPositionVelocity(i, WeaponType.WEAPON_LASER, fireVect + (movementInheritVect / 20), player.ShotSpeed, multiShotParams)
+                    local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_LASER, fireVect + (movementInheritVect / 20), player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     --laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
                     --Using this function allows laser to hit grid objects
@@ -1460,7 +1466,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
            
 
             mechaUnstableFired[playerDataId] = wep:GetNumFired()
-            Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_LASER, player, laser, multiShotParams)
+            Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_LASER, player, laser, multiShotParams, laserCustomTag)
         end
 
     end
@@ -1881,13 +1887,13 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
             --calculate charge drain
-            local chargeToAdd = amount * -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) - (overheat / 2))))
+            local chargeToAdd = amount * -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE))))
             if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) >= 2 then
                 chargeToAdd = chargeToAdd // 2
             end
-            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 1 then
-                chargeToAdd = chargeToAdd * 2
-            end
+            -- if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 1 then
+            --     chargeToAdd = chargeToAdd * 2
+            -- end
             --Speed up overheat
             if mechaCombatFrames[playerDataId] == nil then
                 mechaCombatFrames[playerDataId] = 0
@@ -1979,7 +1985,7 @@ function Character:HandleExternalChargeChanges(player, playerDataId)
        --Handle external charge change (battery, room clear, etc.)
        local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
        if math.abs(chargeDiff) > 12 then
-           chargeDiff = chargeDiff // CHARGETOCOREMULT
+           chargeDiff = chargeDiff // CHARGETOCALLMULT
        end
        local chargeToAdd = (chargeDiff * CHARGETOCALLMULT) - chargeDiff
        player:AddActiveCharge(math.floor(chargeToAdd), ActiveSlot.SLOT_POCKET, true, false, true)
@@ -2486,6 +2492,25 @@ function Character:GetMissileChance(player)
 
     local finalChance = baseChance * decayMult
     return finalChance
+end
+
+function Character:ChargeCallOnKill(npc)
+    if npc:IsEnemy() == false then
+        return nil
+    end
+    if npc.Type == EntityType.ENTITY_FIREPLACE then
+        return nil
+    end
+
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+            player:AddActiveCharge(CHARGEONKILLMINI, ActiveSlot.SLOT_POCKET, false, false, false)
+            local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+            lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+        end
+    end
 end
 
 function Character:CheckGreedModuleDrop(npc)
@@ -3780,7 +3805,7 @@ function Character:RenderPowerCoreChargeCircle(player)
     local offset = Vector(-20, 17.5)
     local scaleOffset = Vector(0, -13)
     local flightOffset = Vector(0, -6) * (player.CanFly and 1 or 0)
-    if player:GetHeldSprite():GetLayer(1) ~= nil then    
+    if player:GetHeldSprite():GetLayer(1) ~= nil then
         if Game():GetRoom():IsMirrorWorld() then
             pos = MechUtil.Funcs:ScreenReflectX(Isaac.WorldToScreen(player.Position + player:GetHeldSprite():GetLayer(1):GetPos() + flightOffset + (scaleOffset * player.SpriteScale))) + offset
         else
@@ -3788,7 +3813,7 @@ function Character:RenderPowerCoreChargeCircle(player)
         end
     end
    
-    if corePressedFrame[playerDataId] == nil then
+    if corePressedFrame[playerDataId] == nil or not Character:IsHoldingCore(player) then
         MechUtil.Funcs:ChargeBarRender(0, false, pos, powerCoreChargeSprite[playerDataId])
     else
         local chargeProgress = coreHoldPercentage[playerDataId]
@@ -3813,7 +3838,7 @@ function Character:NoPocketOnTransition(entity, inputHook, buttonAction)
 end
 
 function Character:ReturnCore(player)
-    if not player:IsDead() and Character:IsHoldingCore(player) then
+    if not player:IsDead() and Character:IsCoreVisible(player) then
         player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
     end
     player:SetItemState(CollectibleType.COLLECTIBLE_NULL)
@@ -3822,11 +3847,16 @@ function Character:ReturnCore(player)
 end
 
 --Returns if player is visibly holding sphere
-function Character:IsHoldingCore(player)
+function Character:IsCoreVisible(player)
     local heldItemLayer = player:GetHeldSprite():GetLayer(1)
     if heldItemLayer ~= nil and heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.POWERCORE then
         return true
     end
+end
+
+--Returns if player item state is core
+function Character:IsHoldingCore(player)
+    return player:GetItemState() == MechUtil.Items.POWERCORE
 end
 
 

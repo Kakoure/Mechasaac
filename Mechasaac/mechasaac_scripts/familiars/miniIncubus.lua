@@ -118,6 +118,11 @@ function MiniIncubus:HandleOwnerShoot(familiar)
         return
     end
     if (Game():GetFrameCount() - ownerData.CustomMini_LastFiredFrame == 0) then
+        local babyBender = false
+        if familiar.SpawnerEntity.SpawnerEntity and familiar.SpawnerEntity.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity.SpawnerEntity:ToPlayer():HasTrinket(TrinketType.TRINKET_BABY_BENDER) then
+            babyBender = true
+        end
+        
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (ownerData.CustomMini_LastFiredDir * 15) + (familiar.Velocity * .25), familiar):ToTear()
         if tear == nil then
             return
@@ -133,6 +138,12 @@ function MiniIncubus:HandleOwnerShoot(familiar)
         tear.Height = -6
         tear.FallingSpeed = tear.FallingSpeed - .4
         tear:GetData().CustomMini_FiredThis = true
+        local tearFlags = TearFlags.TEAR_NORMAL
+        if babyBender then
+            tearFlags = tearFlags | TearFlags.TEAR_HOMING
+            tear.Color = Color(0.4, 0.15, 0.38, 1, 0.27843, 0, 0.4549)
+        end
+        tear:AddTearFlags(tearFlags)
     end
 end
 

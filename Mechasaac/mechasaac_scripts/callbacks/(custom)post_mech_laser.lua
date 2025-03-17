@@ -7,8 +7,8 @@ function PostMechLaser:init(mod)
 end
 
 
-function PostMechLaser:main(player, laser, multiShotParams)
-    MechaDrone:PostMechLaser(player, laser, multiShotParams)
+function PostMechLaser:main(player, laser, multiShotParams, customTag)
+    MechaDrone:PostMechLaser(player, laser, multiShotParams, customTag)
 end
 
 

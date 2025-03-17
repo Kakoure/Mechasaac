@@ -339,6 +339,14 @@ MechUtil.CustomMinisaacSubTypes = {
 MechUtil.CustomMiniEdenHairPrefix = "gfx/mechasaac_familiars/customMinisaac/EdenHair/minisaacEdenHair_"
 MechUtil.CustomMiniEdenHairCount = 40
 
+MechUtil.MechLaserCustomTags = {
+    ANGELIC = "angelic",
+    DEMONIC = "demonic",
+    DEMONICBIG = "demonic2",
+    DOGMA = "dogma",
+    DOGMABIG = "dogma2",
+}
+
 --SFX--
 MechUtil.SFX = {
     DISCORDPING = Isaac.GetSoundIdByName("discord_ping"),
@@ -1998,9 +2006,9 @@ function MechUtil.Funcs:GetPlayerDPS(player)
 end
 
 local challengeCouldStart = false
-local challengeStartFrame = 0
+local challengeJustStarted = false
 function MechUtil.Funcs:ChallengeStartedThisFrame()
-    return challengeStartFrame == Game():GetFrameCount() or (challengeCouldStart and Game():GetRoom():IsAmbushActive())
+    return challengeJustStarted
 end
 
 function MechUtil.Funcs:HasBirthcake(player)
@@ -2039,9 +2047,13 @@ end
 function MechUtil.CallBackFuncs:PostUpdate()
     MechUtil.Funcs:ReplaceObjectPickupSound()
 
+    if challengeJustStarted then
+        challengeJustStarted = false
+    end
+
     if challengeCouldStart and Game():GetRoom():IsAmbushActive() then
-        challengeStartFrame = Game():GetFrameCount()
         challengeCouldStart = false
+        challengeJustStarted = true
     end
 end
 
@@ -2055,7 +2067,7 @@ function MechUtil.CallBackFuncs:PostNewRoom()
     else
         challengeCouldStart = false
     end
-    challengeStartFrame = 0
+    challengeJustStarted = false
 end
 
 
