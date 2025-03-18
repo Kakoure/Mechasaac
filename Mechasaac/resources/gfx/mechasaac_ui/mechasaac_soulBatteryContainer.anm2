@@ -1,5 +1,5 @@
 <AnimatedActor>
-	<Info CreatedBy="Unknown" CreatedOn="3/17/2025 11:23:55 PM" Version="33" Fps="30"/>
+	<Info CreatedBy="Unknown" CreatedOn="3/18/2025 2:07:49 AM" Version="34" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="mechasaac_soulBatteryUI.png" Id="0"/>
