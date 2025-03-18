@@ -1,53 +1,54 @@
 <items gfxroot = "gfx/mechasaac_items/" deathanm2="gfx/mechasaac_death_items.anm2" version="1">
-    <active id="0"      name="Mecha Remote"                 description="Call in the big guns" maxcharges = "1200" chargetype="normal" initcharge="0" gfx="call_mech.png" hidden="true" tags="quest"/>
+    <active id="0"      name="Mecha Remote"                 description="Call in the big guns" maxcharges = "1200" chargetype="normal" initcharge="0" gfx="Call Mech.png" hidden="true" tags="quest"/>
     <active id="1"      name="Power Core Mk 0"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
-    <passive id="3"     name="Durability Module"            description="Beefier core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="4"     name="Laser Module"                 description="Bonus lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="5"     name="Missile Module"               description="Heavy artillery" gfx="Missile Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="6"     name="Harpoon Module"               description="Sharp addon" gfx="Harpoon Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="7"     name="Greed Module"                 description="Greedier mecha" gfx="Greed Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <familiar id="8"    name="Drone Module"                 description="Mecha friend" gfx="Drone Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <passive id="9"     name="Self-Destruct Module"         description="Explosive exit" gfx="Self-Destruct Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
-    <active id="10"     name="Power Core Mk I"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="11"     name="Power Core Mk II"             description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="Power Core Mk 2.png" hidden="true" tags="quest"/>
-    <active id="12"     name="Power Core Mk III"            description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="Power Core Mk 3.png" hidden="true" tags="quest"/>
-    <active id="13"     name="Power Core Mk IV"             description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="Power Core Mk 4.png" hidden="true" tags="quest"/>
-    <active id="14"     name="Power Core Mk V"              description="Charge = health" maxcharges = "1600" chargetype="normal" initcharge="1600" gfx="Power Core Mk 5.png" hidden="true" tags="quest"/>
-    <passive id="15"    name="Pain Module"                  description="Synthetic suffering" gfx="Pain Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="16"    name="Angelic Module"               description="Holy lasers" gfx="Angelic Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="17"    name="Demonic Module"               description="Unholy lasers" gfx="Demonic Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="18"    name="Implosion Module"             description="Black hole explosion" gfx="Implosion Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="19"    name="Arcade Module"                description="RC harpoons" gfx="Arcade Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="20"    name="Dice Module"                  description="Upgrade options" gfx="Dice Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="21"    name="ErRor_M0dule"                 description="call 0x$0.20" gfx="Error Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="22"    name="OLD_DATA"                     description="Lost Knowledge" gfx="OLD_DATA.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="23"    name="Locked Module"                description="Chain harpoons" gfx="Locked Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <familiar id="24"   name="Defense Module"               description="Protective drones" gfx="Defense Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <active id="2"      name="Power Core Mk I"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="3"      name="Power Core Mk II"             description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="Power Core Mk 2.png" hidden="true" tags="quest"/>
+    <active id="4"      name="Power Core Mk III"            description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="Power Core Mk 3.png" hidden="true" tags="quest"/>
+    <active id="5"      name="Power Core Mk IV"             description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="Power Core Mk 4.png" hidden="true" tags="quest"/>
+    <active id="6"      name="Power Core Mk V"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1600" gfx="Power Core Mk 5.png" hidden="true" tags="quest"/>
+    <passive id="7"     name="Durability Module"            description="Beefier core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="8"     name="Laser Module"                 description="Bonus lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <familiar id="9"    name="Defense Module"               description="Protective drones" gfx="Defense Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="10"    name="Missile Module"               description="Heavy artillery" gfx="Missile Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="11"    name="Harpoon Module"               description="Sharp addon" gfx="Harpoon Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="12"    name="Greed Module"                 description="Greedier mecha" gfx="Greed Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <familiar id="13"   name="Drone Module"                 description="Mecha friend" gfx="Drone Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="14"    name="Self-Destruct Module"         description="Explosive exit" gfx="Self-Destruct Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
+    <passive id="15"    name="Blank Module"                 description="Mech Upgrade Component" gfx="Blank Module.png" devilprice="1" shopprice="15" quality="1" hidden="true"/>
+    <passive id="16"    name="Pain Module"                  description="Synthetic suffering" gfx="Pain Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="17"    name="Angelic Module"               description="Holy lasers" gfx="Angelic Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="18"    name="Demonic Module"               description="Unholy lasers" gfx="Demonic Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="19"    name="Implosion Module"             description="Black hole explosion" gfx="Implosion Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="20"    name="Arcade Module"                description="RC harpoons" gfx="Arcade Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="21"    name="Dice Module"                  description="Upgrade options" gfx="Dice Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="22"    name="ErRor_M0dule"                 description="call 0x$0.20" gfx="Error Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="23"    name="OLD_DATA"                     description="Lost Knowledge" gfx="OLD_DATA.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="24"    name="Locked Module"                description="Chain harpoons" gfx="Locked Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <familiar id="25"   name="Mirror Module"                description="Tear mirroring drone" gfx="Mirror Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <familiar id="26"   name="Media Player"                 description="Maybe it'll hit the corner?" gfx="Media Player.png" achievement="Media Player" devilprice="1" shopprice="15" quality="2" tags="monstermanual offensive cansacrifice"/>
-    <active id="27"     name="Power Core"                   description="Charged protection" achievement="Power Core" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" devilprice="1" shopprice="15" quality="3" tags="wisp"/>
-    <active id="28"     name="Stratagem Sphere"             description="Orbital support" achievement="Stratagem Sphere" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere.png" devilprice="1" shopprice="15" quality="3" />
-    <active id="29"     name="Stratagem Sphere (Red)"       description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Red.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <active id="30"     name="Stratagem Sphere (Blue)"      description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Blue.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <active id="31"     name="Stratagem Sphere (Yellow)"    description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Yellow.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <active id="32"     name="Stratagem Sphere (Green)"     description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Green.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <active id="33"     name="EATItem"                      description="Missile time" maxcharges = "6" chargetype="normal" initcharge="6" gfx="EAT-17.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="34"    name="Character Sheet"              description="Who am I?" achievement="Character Sheet" gfx="Character Sheet.png" devilprice="1" shopprice="15" quality="2" tags="offensive"/>
-    <passive id="35"    name="Work Suit"                    description="Scavenge and sell" gfx="Work Suit.png" achievement="Work Suit" devilprice="1" shopprice="15" quality="1"  tags="offensive summonable lazarussharedglobal"/>
-    <passive id="36"    name="WARP Cap"                     description="Triple-tap leap through space" gfx="WARP Cap.png" achievement="WARP Cap" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
-    <passive id="37"    name="Missile Attachment"           description="Wearable missile launcher" gfx="ATG Missile Launcher.png" achievement="Missile Attachment" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
-    <passive id="38"    name="Explosive Cell"               description="Friend bombs" gfx="Explosive Cell.png" achievement="Explosive Cell" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
-    <passive id="39"    name="Outer Child"                  description="Just like me!" cache="speed" gfx="Outer Child.png" achievement="Outer Child" devilprice="2" shopprice="30" quality="4" tags="offensive"/>
-    <null id="39"       name="Outer Child Marker" cache="speed" persistent="true"/>
-    <passive id="40"    name="Climate Change"               description="Extreme weather conditions" gfx="Climate Change.png" achievement="Climate Change" devilprice="2" shopprice="30" quality="3" tags="offensive lazarusshared"/>
-    <active id="41"     name="Dead Child"                   description="It needs a heart" maxcharges = "0" chargetype="special" initcharge="0" gfx="Dead Child.png" devilprice="1" shopprice="15" quality="0" tags="offensive" hidden="true"/>
-    <passive id="42"    name="Breaching Bombs"              description="Explosive Entrance +5 bombs" gfx="Breaching Bombs.png" achievement="Breaching Bombs" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
-    <familiar id="43"   name="Medical Drone"                description="Doctor on demand" gfx="Medical Drone.png" achievement="Medical Drone" devilprice="1" shopprice="15" quality="3" tags="offensive cansacrifice"/>
-    <passive id="44"    name="Lightning Bugs"               description="Buzzzzt" gfx="Lightning Bugs.png" achievement="Lightning Bugs" devilprice="1" shopprice="15" quality="2" tags="offensive summonable fly"/>
-    <passive id="45"    name="Paper Module"                 description="Reduce Reuse Recycle" gfx="Paper Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="46"    name="Overclocked Module"           description="Shorter Mech Cycles" gfx="Overclocked Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="47"    name="Titanium Module"              description="Crisis Mech Defense" gfx="Titanium Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="48"    name="Vampiric Module"              description="Blood is fuel" gfx="Vampiric Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="49"    name="Decrepit Module"              description="Raise the fallen" gfx="Decrepit Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="50"    name="Floppy Disk"                  description="Backup Data" gfx="Floppy Disk.png" devilprice="1" shopprice="15" quality="3" hidden="true" customtags="revive"/>
+    <passive id="26"    name="Paper Module"                 description="Reduce Reuse Recycle" gfx="Paper Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="27"    name="Overclocked Module"           description="Shorter Mech Cycles" gfx="Overclocked Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="28"    name="Titanium Module"              description="Crisis Mech Defense" gfx="Titanium Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="29"    name="Vampiric Module"              description="Blood is fuel" gfx="Vampiric Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="30"    name="Decrepit Module"              description="Raise the fallen" gfx="Decrepit Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="31"    name="Floppy Disk"                  description="Backup Data" gfx="Floppy Disk.png" devilprice="1" shopprice="15" quality="3" hidden="true" customtags="revive"/>
+    <familiar id="32"   name="Media Player"                 description="Maybe it'll hit the corner?" gfx="Media Player.png" achievement="Media Player" devilprice="1" shopprice="15" quality="2" tags="offensive cansacrifice"/>
+    <active id="33"     name="Power Core"                   description="Charged protection" achievement="Power Core" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" devilprice="1" shopprice="15" quality="3" tags="wisp"/>
+    <active id="34"     name="Stratagem Sphere"             description="Orbital support" achievement="Stratagem Sphere" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere.png" devilprice="1" shopprice="15" quality="3" />
+    <active id="35"     name="Stratagem Sphere (Red)"       description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Red.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <active id="36"     name="Stratagem Sphere (Blue)"      description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Blue.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <active id="37"     name="Stratagem Sphere (Yellow)"    description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Yellow.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <active id="38"     name="Stratagem Sphere (Green)"     description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Green.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <active id="39"     name="EATItem"                      description="Missile time" maxcharges = "6" chargetype="normal" initcharge="6" gfx="EAT-17.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="40"    name="Character Sheet"              description="Who am I?" achievement="Character Sheet" gfx="Character Sheet.png" devilprice="1" shopprice="15" quality="2" tags="offensive"/>
+    <passive id="41"    name="Work Suit"                    description="Scavenge and sell" gfx="Work Suit.png" achievement="Work Suit" devilprice="1" shopprice="15" quality="1"  tags="offensive summonable lazarussharedglobal"/>
+    <passive id="42"    name="WARP Cap"                     description="Triple-tap leap through space" gfx="WARP Cap.png" achievement="WARP Cap" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
+    <passive id="43"    name="Missile Attachment"           description="Wearable missile launcher" gfx="ATG Missile Launcher.png" achievement="Missile Attachment" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
+    <passive id="44"    name="Explosive Cell"               description="Friend bombs" gfx="Explosive Cell.png" achievement="Explosive Cell" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
+    <passive id="45"    name="Climate Change"               description="Extreme weather conditions" gfx="Climate Change.png" achievement="Climate Change" devilprice="2" shopprice="30" quality="3" tags="offensive summonable lazarusshared"/>
+    <passive id="46"    name="Outer Child"                  description="Just like me!" cache="speed" gfx="Outer Child.png" achievement="Outer Child" devilprice="2" shopprice="30" quality="4" tags="offensive"/>
+    <null id="46"       name="Outer Child Marker" cache="speed" persistent="true"/>
+    <active id="47"     name="Dead Child"                   description="It needs a heart" maxcharges = "0" chargetype="special" initcharge="0" gfx="Dead Child.png" devilprice="1" shopprice="15" quality="0" tags="offensive" hidden="true"/>
+    <passive id="48"    name="Breaching Bombs"              description="Explosive Entrance +5 bombs" gfx="Breaching Bombs.png" achievement="Breaching Bombs" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
+    <familiar id="49"   name="Medical Drone"                description="Doctor on demand" gfx="Medical Drone.png" achievement="Medical Drone" devilprice="1" shopprice="15" quality="3" tags="offensive summonable cansacrifice"/>
+    <passive id="50"    name="Lightning Bugs"               description="Buzzzzt" gfx="Lightning Bugs.png" achievement="Lightning Bugs" devilprice="1" shopprice="15" quality="2" tags="offensive summonable fly"/>
 </items>

@@ -189,7 +189,7 @@ end
 function Item:ReturnSphere(player)
     player:GetData().Mechasaac_UsingStratagemBase = false
     if Item:IsHoldingSphere(player) then
-        player:SetItemState(CollectibleType.COLLECTIBLE_NULL)
+        player:ResetItemState()
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "HideItem", "PlayerPickup")
     end
 end
@@ -201,7 +201,7 @@ function Item:ReturnActiveSphere(player)
     player:GetData().Mechasaac_UsingStratagemSentry = false
     player:GetData().Mechasaac_UsingStratagemEAT = false
     if Item:IsHoldingSphere(player) then
-        player:SetItemState(CollectibleType.COLLECTIBLE_NULL)
+        player:ResetItemState()
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "HideItem", "PlayerPickup")
     end
 end

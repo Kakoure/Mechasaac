@@ -74,6 +74,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.TITANIUMMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} Defense drones spawn a temporary shield when destroyed#Beginning challenges and boss fights restores the mech and gives two soul charges")
     EID:addCollectible(MechUtil.Items.DECREPITMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mechasaac's remains will be reanimated after a short period of time and fight for the player")
     EID:addCollectible(MechUtil.Items.FLOPPYDISK, "{{Player"..MechUtil.Players.MECHA.."}} Revives the player on death, recharging the mech and giving 4 soul charges#Replaces itself with another random special module on activation")
+    EID:addCollectible(MechUtil.Items.BLANKMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Collecting "..MechUtil.BLANKMODULECAP.." blank modules provides the mech a random uncapped standard module")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
     EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")
@@ -170,7 +171,7 @@ function EIDCompat:GetModuleCapacityString(player, itemID)
                     contentString = contentString.."{{EmptyCoinHeart}}"
                 end
             end
-        else 
+        else
             numHeld = player:GetCollectibleNum(itemID)
             for i=1,capacity do
                 if i <= numHeld then

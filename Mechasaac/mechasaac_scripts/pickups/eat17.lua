@@ -50,7 +50,9 @@ function EAT17:ReturnEAT(player)
     end
     player:GetData().Mechasaac_UsingEAT = false
     if EAT17:IsHoldingEAT(player) then
-        player:SetItemState(CollectibleType.COLLECTIBLE_NULL)
+        if player:GetItemState() == MechUtil.Items.EAT_17_ITEM then
+            player:ResetItemState()
+        end
         player:AnimateCollectible(MechUtil.Items.EAT_17_ITEM, "HideItem", "PlayerPickup")
     end
 end
@@ -129,7 +131,9 @@ function EAT17:CheckFireMissile(player)
         local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.STRATAGEM_LID, 0, player.Position, player:GetCardRNG(MechUtil.CardSubTypes.EAT_17):RandomVector() * 3, player):ToEffect()
         gib:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.EATGIB, true)
         EAT17:ShotEAT(player)
-        player:SetItemState(CollectibleType.COLLECTIBLE_NULL)
+        if player:GetItemState() == MechUtil.Items.EAT_17_ITEM then
+            player:ResetItemState()
+        end
     end
     
 

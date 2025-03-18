@@ -71,6 +71,7 @@ MechUtil.Items = {
     TITANIUMMODULE = Isaac.GetItemIdByName("Titanium Module"),
     VAMPIRICMODULE = Isaac.GetItemIdByName("Vampiric Module"),
     DECREPITMODULE = Isaac.GetItemIdByName("Decrepit Module"),
+    BLANKMODULE = Isaac.GetItemIdByName("Blank Module"),
     FLOPPYDISK = Isaac.GetItemIdByName("Floppy Disk"),
     MEDIAPLAYER = Isaac.GetItemIdByName("Media Player"),
     POWERCOREITEM = Isaac.GetItemIdByName("Power Core"),
@@ -156,6 +157,7 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.DECREPITMODULE] = true,
     [MechUtil.Items.VAMPIRICMODULE] = true,
     [MechUtil.Items.FLOPPYDISK] = true,
+    [MechUtil.Items.BLANKMODULE] = true,
 }
 
 MechUtil.CommonMechUpgrades = {
@@ -187,6 +189,8 @@ MechUtil.SpecialMechUpgrades = {
     [MechUtil.Items.VAMPIRICMODULE] = true,
     [MechUtil.Items.FLOPPYDISK] = true,
 }
+
+MechUtil.BLANKMODULECAP = 3
 
 MechUtil.ErrorModOptions = {
     MechUtil.Items.PAINMODULE,
@@ -541,6 +545,7 @@ MechUtil.WhiteList.GREEDMODULE = {
     [CollectibleType.COLLECTIBLE_FANNY_PACK] = true,
     [CollectibleType.COLLECTIBLE_KEEPERS_SACK] = true,
     [CollectibleType.COLLECTIBLE_KEEPERS_KIN] = true,
+    [CollectibleType.COLLECTIBLE_MEMBER_CARD] = true,
 
     [MechUtil.Items.WORKSUIT] = true,
 }
@@ -1161,6 +1166,11 @@ function MechUtil.Funcs:GetModuleCapacity(player, collectibleType)
     end
 
     local capacity = 0
+
+    if collectibleType == MechUtil.Items.BLANKMODULE then
+        return MechUtil.BLANKMODULECAP
+    end
+
     if(MechUtil.SpecialMechUpgrades[collectibleType] == true) then
         capacity = 1
         if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
@@ -1228,7 +1238,7 @@ function MechUtil.Funcs:CanModuleMorph(entity)
     if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
         local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
         local collectibleType = pickup.SubType
-        if not config:HasTags(ItemConfig.TAG_QUEST) and not (MechUtil.Funcs:IsModule(collectibleType) and not pickup:GetData().Mechasaac_OriginalForm) then
+        if not config:HasTags(ItemConfig.TAG_QUEST) and not (MechUtil.Items.BLANKMODULE == pickup.SubType and not pickup:GetData().Mechasaac_OriginalForm) then
             return true
         end
     end
@@ -1243,6 +1253,13 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
     local curRoom = Game():GetRoom()
     local normalModAdded = false
     local potentialBattery = false
+
+    --Module Recycling
+    if MechUtil.SpecialMechUpgrades[collectibleType] or MechUtil.CommonMechUpgrades[collectibleType] then
+        retList[#retList+1] = MechUtil.Items.BLANKMODULE
+        return retList
+    end
+
     --Battery Rules
     if MechUtil.WhiteList.BATTERY[collectibleType] then
         potentialBattery = true
@@ -1464,6 +1481,9 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
             end
         end
     end
+
+    --Blank Module Rules
+    retList[#retList+1] = MechUtil.Items.BLANKMODULE
 
     return retList
 end

@@ -2,9 +2,9 @@
   <costume anm2path="mechasaac_cockpit.anm2" type="none" priority="99"/>
   <costume anm2path="mechasaac_minisaac_boneHead.anm2" type="none" priority="10" overwriteColor="true" skinColor="5" forceHeadColor="true" forceBodyColor="true"/>
   <costume id="0" anm2path="mechasaac_attenae.anm2" type="none" priority="99" hasSkinAlt="true"/>
-  <costume id="35" anm2path="mechasaac_workSuit.anm2" type="passive" priority="0" hasSkinAlt="false"/>
-  <costume id="36" anm2path="mechasaac_warpHat.anm2" type="passive" priority="0" hasSkinAlt="false"/>
-  <costume id="37" anm2path="mechasaac_atgMissiles.anm2" type="passive" priority="0" hasSkinAlt="false"/>
-  <costume id="42" anm2path="mechasaac_breachingBombs.anm2" type="passive" priority="0" hasSkinAlt="false"/>
-   <costume id="44" anm2path="mechasaac_lightningBugs.anm2" type="passive" priority="0" hasSkinAlt="false"/>
+  <costume id="41" anm2path="mechasaac_workSuit.anm2" type="passive" priority="0" hasSkinAlt="false"/>
+  <costume id="42" anm2path="mechasaac_warpHat.anm2" type="passive" priority="0" hasSkinAlt="false"/>
+  <costume id="43" anm2path="mechasaac_atgMissiles.anm2" type="passive" priority="0" hasSkinAlt="false"/>
+  <costume id="48" anm2path="mechasaac_breachingBombs.anm2" type="passive" priority="0" hasSkinAlt="false"/>
+   <costume id="50" anm2path="mechasaac_lightningBugs.anm2" type="passive" priority="0" hasSkinAlt="false"/>
 </costumes>
