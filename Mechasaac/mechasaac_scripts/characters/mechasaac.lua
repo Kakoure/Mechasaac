@@ -41,17 +41,17 @@ local lastCoreOverheat = {}
 local mechaCombatFrames = {} --Frames in active room as mecha
 local CHARGETOCOREMULT = 100 --How much timed core charge one charge pip is worth for mecha
 local CHARGETOCALLMULT = 100 --How much timed core charge one charge pip is worth for mini
-local CHARGEDRAINRATE = 1 --Charge drain per frame as mecha
-local OVERCLOCKEDCHARGEDRAINMOD = 1 --Overclocked Module addition to drain rate
+local CHARGEDRAINRATE = 0 --Charge drain per frame as mecha
+local OVERCLOCKEDCHARGEDRAINMOD = 0 --Overclocked Module addition to drain rate
 local CHARGEDRAINFRAMES = 1 --Number of frames between charge drain ticks
 local CHARGEGAINRATE = 1 --Charge gain per frame as mini
-local OVERCLOCKEDCHARGEGAINMOD = 2 --Overclocked Module addition to gain rate
+local OVERCLOCKEDCHARGEGAINMOD = 3 --Overclocked Module addition to gain rate
 local CHARGEGAINFRAMES = 1 --Number of frames between charge gain ticks
 local CHARGEDMGGAINRATEMINI = .5 --multiplier for Charge gain per damage dealt as mini
 local CHARGEDMGGAINRATEMECHA = 1 --multiplier for Charge gain per damage dealt as mecha
 local CHARGEONKILLMINI = 60 --Amount of charge to reward per kill as mini
-local COMBATFRAMESONDMG = 90 --How much taking dmg accelerates overheat gague
-local OVERHEATCHARGEMOD = 1 --Impact of overheat on charge drain per level, per frame
+local COMBATFRAMESONDMG = 0 --How much taking dmg accelerates overheat gague
+local OVERHEATCHARGEMOD = 0 --Impact of overheat on charge drain per level, per frame
 local overChargePercent = {} --Percentage Call mech was overcharged on usage
 local transformCharge = {} --Charge value at time of transformation
 local MINICHARGETIMEOUT = 30 --Frames wihtout dealing dmg before mini stops gaining charge to prevent stalling too hard
@@ -120,6 +120,17 @@ local EJECTED_STAT_CHANGES = {
     fireDelayChange = 1,
 }
 
+local OVERCLOCKED_STAT_CHANGES = {
+    speedChange = .05,
+    damageChange = .5, --Lvl 1 only gets this
+    fireDelayChange = -.25, --Lvl 1 only gets this
+    luckChange = .5,
+    rangeChange = 20,
+    shotSpeedChange = .05,
+    devilChance = .025,
+    planetariumChance = .025,
+}
+
 --RNG obj--
 local seeds = Game():GetSeeds()
 local startSeed = seeds:GetStartSeed()
@@ -156,8 +167,8 @@ end
 
 function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
     Character:CheckSpawnMissileOnDmg(entity, amount, damageFlags, source, countdownframes)
-    Character:AddChargeVamp(entity, amount, damageFlags, source, countdownframes)
-    Character:RegisterMiniDmg(entity, amount, damageFlags, source, countdownframes)
+    --Character:AddChargeVamp(entity, amount, damageFlags, source, countdownframes)
+    --Character:RegisterMiniDmg(entity, amount, damageFlags, source, countdownframes)
 end
 
 function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
@@ -180,6 +191,7 @@ end
 
 function Character:EvaluateCache(player, cacheFlag)
     Character:SetSpritesheet(player, cacheFlag)
+    Character:OverclockedStats(player, cacheFlag)
 end
 
 function Character:EvaluateCacheLate(player, cacheFlag)
@@ -257,7 +269,7 @@ end
 
 function Character:PostNPCDeath(npc)
     Character:CheckGreedModuleDrop(npc)
-    Character:ChargeCallOnKill(npc)
+    --Character:ChargeCallOnKill(npc)
     --Character:CheckRubbleDeath(npc)
 end
 
@@ -265,9 +277,11 @@ function Character:PostPEffectUpdate(player, playerDataId)
     Character:HandleFormSwap(player, playerDataId)
     Character:DropExcessModules(player)
     Character:SetPowerCoreLevel(player, playerDataId)
-    Character:HandleMechaCoreActiveDrain(player, playerDataId)
-    Character:LowCoreSoundWarning(player, playerDataId)
-    Character:CallReadySoundIndicator(player, playerDataId)
+    Character:UpdateChargeTracker(player, playerDataId)
+    --Character:HandleExternalChargeChanges(player, playerDataId)
+    --Character:HandleMechaCoreActiveDrain(player, playerDataId)
+    --Character:LowCoreSoundWarning(player, playerDataId)
+    --Character:CallReadySoundIndicator(player, playerDataId)
     Character:HandleAnimationEvents(player, playerDataId)
     Character:HandleRevival(player, playerDataId)
     Character:ChallengeStartCharge(player)
@@ -355,6 +369,13 @@ function Character:PreAddHeartsCHAPI(player, key, hp)
     end
 end
 
+function Character:PreDevilApplyItems(chance)
+    local retVal = Character:OverclockedDevilChance(chance)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
 function Character:PreNewRoom(room, descriptor)
     Character:GenerateErrorModuleTables(true)
 end
@@ -382,6 +403,13 @@ end
 
 function Character:PrePickupCollisionHeart(pickup, collider, low)
     local retVal = Character:HandleHeartPickup(pickup, collider, low)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function Character:PrePlanetariumApplyItems(chance)
+    local retVal = Character:OverclockedPlanetChance(chance)
     if retVal ~= nil then
         return retVal
     end
@@ -662,7 +690,7 @@ function Character:SetPowerCoreLevel(player, playerDataId)
     end
     local numModules = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE)
     local changed = false
-    if numModules <= 0 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE1 then 
+    if numModules <= 0 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE1 then
         player:SetPocketActiveItem(MechUtil.Items.POWERCORE1, ActiveSlot.SLOT_POCKET, true)
         changed = true
     elseif numModules == 1 and player:GetActiveItem(ActiveSlot.SLOT_POCKET) ~= MechUtil.Items.POWERCORE2 then
@@ -679,17 +707,16 @@ function Character:SetPowerCoreLevel(player, playerDataId)
         changed = true
     end
     if changed then
-        if overChargePercent[playerDataId] == nil then
-            overChargePercent[playerDataId] = 0
+        if not lastCoreCharge[playerDataId] then
+            lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
         end
-        if overChargePercent[playerDataId] ~= 0 then
-            player:AddActiveCharge((overChargePercent[playerDataId] * player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)) // 1, ActiveSlot.SLOT_POCKET, false, true, true)
-            overChargePercent[playerDataId] = 0
-        end
+        local chargeDiff = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) - lastCoreCharge[playerDataId]
+        player:AddActiveCharge(-chargeDiff, ActiveSlot.SLOT_POCKET)
         lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
         lastChargePercentage[playerDataId] = 1
         transformCharge[playerDataId] = lastCoreCharge[playerDataId]
         player:AddCacheFlags(CacheFlag.CACHE_SPEED)
+        Character:OverClockedCheckStats(player)
         player:EvaluateItems()
     end
    
@@ -725,6 +752,67 @@ function Character:EjectionStats(player, cacheFlag)
         end
     end
 
+end
+
+function Character:OverclockedStats(player, cacheFlag)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA then
+        return
+    end
+    local modLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE)
+    local numCharges = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+    if modLevel >= 1 then
+        if(cacheFlag & CacheFlag.CACHE_DAMAGE == CacheFlag.CACHE_DAMAGE) then
+            player.Damage = player.Damage + (OVERCLOCKED_STAT_CHANGES.damageChange * numCharges)
+        end
+
+        if(cacheFlag & CacheFlag.CACHE_FIREDELAY == CacheFlag.CACHE_FIREDELAY) then
+            player.MaxFireDelay = player.MaxFireDelay + (OVERCLOCKED_STAT_CHANGES.fireDelayChange * numCharges)
+        end
+    end
+
+    if modLevel >= 2 then
+        if(cacheFlag & CacheFlag.CACHE_SPEED == CacheFlag.CACHE_SPEED) then
+            player.MoveSpeed = player.MoveSpeed + (OVERCLOCKED_STAT_CHANGES.speedChange * numCharges)
+        end
+
+        if(cacheFlag & CacheFlag.CACHE_RANGE == CacheFlag.CACHE_RANGE) then
+            player.TearRange = player.TearRange + (OVERCLOCKED_STAT_CHANGES.rangeChange * numCharges)
+        end
+
+        if(cacheFlag & CacheFlag.CACHE_SHOTSPEED == CacheFlag.CACHE_SHOTSPEED) then
+            player.ShotSpeed = player.ShotSpeed + (OVERCLOCKED_STAT_CHANGES.shotSpeedChange * numCharges)
+        end
+
+        if(cacheFlag & CacheFlag.CACHE_LUCK == CacheFlag.CACHE_LUCK) then
+            player.Luck = player.Luck + (OVERCLOCKED_STAT_CHANGES.luckChange * numCharges)
+        end
+    end
+
+end
+
+function Character:OverclockedDevilChance(chance)
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        if (player:GetPlayerType() == MechUtil.Players.MECHA) and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 2 then
+            local numCharges = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+            chance = chance + (OVERCLOCKED_STAT_CHANGES.devilChance * numCharges)
+           
+        end
+    end
+    return chance
+end
+
+function Character:OverclockedPlanetChance(chance)
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    for i = 0, #playerList do
+        local player = playerList[i]
+        if (player:GetPlayerType() == MechUtil.Players.MECHA) and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 2 then
+            local numCharges = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+            chance = chance + (OVERCLOCKED_STAT_CHANGES.planetariumChance * numCharges)
+        end
+    end
+    return chance
 end
 
 function Character:MinisaacSmallBombs(player, bomb)
@@ -790,6 +878,7 @@ function Character:HandleFormSwap(player, playerDataId)
             --player:GetEffects():RemoveNullEffect(NullItemID.ID_LAZARUS_SOUL_REVIVE)
         end
     end
+    Character:OverClockedCheckStats(player)
 end
 
 function Character:SpawnDefenseDrones(player, playerDataId)
@@ -876,7 +965,7 @@ function Character:TitaniumCharge(player)
     lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
     mechaCombatFrames[playerDataId] = 0
     lastChargePercentage[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
-
+    Character:OverClockedCheckStats(player)
     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) == 1 then
         Character:AddSoulCharge(player, 2)
     end
@@ -1035,11 +1124,6 @@ function Character:FinishMechTransform(player)
 
     if not mechLandingTriggered[(MechUtil.Funcs:GetPlayerID(player))] then
         Character:TriggerMechLanding(player)
-    end
-
-    --Overclocked mod level two gives blood charge
-    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 2 then
-        Character:AddBloodCharge(player, 1)
     end
 
     player:ClearEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
@@ -1499,7 +1583,6 @@ end
 function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
     --Pocket as Minisaac
     if playerUsingItem:GetPlayerType() == MechUtil.Players.MINISAAC and playerUsingItem.ControlsEnabled then
-        
         playerUsingItem:AddEntityFlags(EntityFlag.FLAG_NO_DAMAGE_BLINK)
         playerUsingItem:SetMinDamageCooldown(90)
         --playerUsingItem.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
@@ -1511,7 +1594,6 @@ function Character:UseCallMech(collectibleID, rngObj, playerUsingItem, useFlags,
         mechTransformStarted[playerDataId] = true
         mechLandingTriggered[playerDataId] = false
         playerUsingItem:PlayExtraAnimation("CallMech")
-        playerUsingItem:DischargeActiveItem(ActiveSlot.SLOT_POCKET)
         Isaac.RunCallback(MechUtil.Callbacks.POST_CALL_MECH, playerUsingItem)
         return {Discharge = false, Remove = false, ShowAnim = false} -- Dont discharge to hopefully prevent shenanegains with items that have effects based on active charge amount (cough cough excelsior with hundreds of fireworks)
     end
@@ -1816,6 +1898,7 @@ function Character:FloppyDiskRevive(player)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)) * 2, ActiveSlot.SLOT_POCKET)
     lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+    Character:OverClockedCheckStats(player)
     mechaCombatFrames[playerDataId] = 0
     lastChargePercentage[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
 
@@ -1894,19 +1977,17 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
             --calculate charge drain
-            local chargeToAdd = amount * -player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) / (math.max(1, 1 + (1 + MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE))))
-            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) >= 2 then
-                chargeToAdd = chargeToAdd // 2
+            local durabilityMod = 3
+            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) >= 4 then
+                durabilityMod = 2
             end
-            -- if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 1 then
-            --     chargeToAdd = chargeToAdd * 2
-            -- end
-            --Speed up overheat
-            if mechaCombatFrames[playerDataId] == nil then
-                mechaCombatFrames[playerDataId] = 0
+            local chargeToAdd = -amount * durabilityMod
+
+            if Character:CanSpendSoulBatteryCharge(player) then
+                Character:SpendSoulBatteryChargeAuto(player, amount)
+                chargeToAdd = 0
             end
-            mechaCombatFrames[playerDataId] = mechaCombatFrames[playerDataId] + COMBATFRAMESONDMG
- 
+
             --Charge debt to handle pain/habit interaciton
             local chargeDebt = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) + chargeToAdd
             --Do the charge drain, set last core charge as this is internal charge change
@@ -1914,13 +1995,14 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
 
             --Pain module effect
-            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) > 0 then
+
+            for i = 1, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE), 1 do
                 player:UseActiveItem(CollectibleType.COLLECTIBLE_DULL_RAZOR, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
                 SFXManager():Stop(SoundEffect.SOUND_ISAAC_HURT_GRUNT)
                 player:ResetDamageCooldown()
-                --In case of habit
-                Character:HandleExternalChargeChanges(player, playerDataId)
+            end
 
+            if  MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAINMODULE) > 0 then
                 --Handle debt
                 if chargeDebt < 0 then
                     player:AddActiveCharge(chargeDebt, ActiveSlot.SLOT_POCKET, true, false, true)
@@ -1941,6 +2023,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                     Character:ReturnCore(player)
                 end
                 player:PlayExtraAnimation("Hit")
+                Character:OverClockedCheckStats(player)
             else
                 Character:StartMechDeath(player)
             end
@@ -1968,6 +2051,29 @@ function Character:SharpPlugPocketImmunity(entity, amount, damageFlags, source, 
         end
 
     end
+end
+
+function Character:OverClockedCheckStats(player)
+    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 1 then
+        player:AddCacheFlags(CacheFlag.CACHE_DAMAGE | CacheFlag.CACHE_FIREDELAY)
+        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 2 then
+            player:AddCacheFlags(CacheFlag.CACHE_SHOTSPEED | CacheFlag.CACHE_RANGE | CacheFlag.CACHE_SPEED | CacheFlag.CACHE_LUCK)
+        end
+        player:EvaluateItems()
+        Game():GetRoom():GetDevilRoomChance()
+        Game():GetLevel():GetPlanetariumChance()
+    end
+end
+
+function Character:UpdateChargeTracker(player, playerDataId)
+    local newCharge = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+    if not lastCoreCharge[playerDataId] then
+        lastCoreCharge[playerDataId] = newCharge
+    end
+    if lastCoreCharge[playerDataId] ~= newCharge then
+        Character:OverClockedCheckStats(player)
+    end
+    lastCoreCharge[playerDataId] = newCharge
 end
 
 function Character:HandleExternalChargeChanges(player, playerDataId)
@@ -2039,7 +2145,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
        overclockedGainMod = OVERCLOCKEDCHARGEGAINMOD
     end
 
-    Character:HandleExternalChargeChanges(player, playerDataId)
+    --Character:HandleExternalChargeChanges(player, playerDataId)
 
     if player:GetPlayerType() == MechUtil.Players.MECHA and (Game():GetFrameCount() % CHARGEDRAINFRAMES == 0) and (MechUtil.Funcs:CurrentlyInCombat()) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 then
         local overheat = Character:GetMechaOverheat(player, playerDataId)
@@ -2060,7 +2166,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (MechUtil.Funcs:CurrentlyInCombat()) then
         --Gain charge normally removed to add dealing dmg as alternative to stalling
         if (Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT) and (Game():GetFrameCount() % CHARGEGAINFRAMES == 0) then
-            player:AddActiveCharge(CHARGEGAINRATE + overclockedMod, ActiveSlot.SLOT_POCKET, false, false, false)
+            player:AddActiveCharge(CHARGEGAINRATE + overclockedGainMod, ActiveSlot.SLOT_POCKET, false, false, false)
         end        
     elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] and not (player:GetData().Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then
         --Prevent locking up as mecha
@@ -2550,25 +2656,25 @@ function Character:CheckGreedModuleDrop(npc)
 
             outcome = outcome * outcomeMultiplier
             if moduleCount <= 0 then
-                if outcome <= .05 then
+                if outcome <= .025 then
                     willSpawnBattery = true
                 end
             elseif moduleCount <= 1 then
-                if outcome <= .1 then
+                if outcome <= .05 then
                     willSpawnBattery = true
                 end
             elseif moduleCount == 2 then
-                if outcome <= .2 then
+                if outcome <= .1 then
                     willSpawnBattery = true
                 end
             elseif moduleCount == 3 then 
-                if outcome <= .3 then
+                if outcome <= .15 then
                     willSpawnBattery = true
                 end
             elseif moduleCount >= 4 then
-                if outcome <= .1 then
+                if outcome <= .05 then
                     willSpawnBigBattery = true
-                elseif outcome <= .4 then
+                elseif outcome <= .2 then
                     willSpawnBattery = true
                 end
             end
@@ -2809,6 +2915,14 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
     player:EvaluateItems()
 end
 
+function Character:GetAnimNameFromDurabilityStatus(status)
+    if status == -1 then
+        return "Remote"
+    end
+    status = math.min(5,math.max(0, status))
+    return "Level"..status
+end
+
 function Character:RenderNormalBattery(offset, heartSprite, position, unknown, player, pIndex)
     if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
         return nil
@@ -2818,34 +2932,26 @@ function Character:RenderNormalBattery(offset, heartSprite, position, unknown, p
     if nbContainerSprite[playerDataId] == nil then
         nbContainerSprite[playerDataId] = Sprite()
         nbContainerSprite[playerDataId]:Load(MechUtil.AnmPaths.SOULBATTERYCONTAINER, true)
-        nbContainerSprite[playerDataId]:Play("ContainerOn", true)
+        nbContainerSprite[playerDataId]:Play("Level1", true)
         nbChargeSprite[playerDataId] = Sprite()
         nbChargeSprite[playerDataId]:Load(MechUtil.AnmPaths.SOULBATTERYCONTAINERCHARGE, true)
-        nbChargeSprite[playerDataId]:Play("Charge", true)
-        nbOverChargeSprite[playerDataId] = Sprite()
-        nbOverChargeSprite[playerDataId]:Load(MechUtil.AnmPaths.SOULBATTERYCONTAINERCHARGE, true)
-        nbOverChargeSprite[playerDataId]:Play("OverCharge", true)
-        nbOverChargeSprite.Color = Color(1, 1, 0, 1):SetColorize(1, 1, 1, 1)
+        nbChargeSprite[playerDataId]:Play("Level1", true)
     end
     --Set correct animations
-    if nbContainerSprite[playerDataId]:GetAnimation() == "ContainerOn" and player:GetPlayerType() == MechUtil.Players.MINISAAC then
-        nbContainerSprite[playerDataId]:Play("ContainerOff", true)
-        nbChargeSprite[playerDataId]:Play("ReCharge", true)
-        nbOverChargeSprite[playerDataId]:Play("ReOverCharge", true)
-    elseif nbContainerSprite[playerDataId]:GetAnimation() == "ContainerOff" and player:GetPlayerType() == MechUtil.Players.MECHA then
-        nbContainerSprite[playerDataId]:Play("ContainerOn", true)
-        nbChargeSprite[playerDataId]:Play("Charge", true)
-        nbOverChargeSprite[playerDataId]:Play("OverCharge", true)
+    local durabilityLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) + 1
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        durabilityLevel = -1
     end
+    local animName = Character:GetAnimNameFromDurabilityStatus(durabilityLevel)
+    nbContainerSprite[playerDataId]:Play(animName, true)
+    nbChargeSprite[playerDataId]:Play(animName, true)
    --Set Color
     if tabPressed and nbContainerSprite[playerDataId].Color.A - NORMALCOLOR.A < .05 then
         nbContainerSprite[playerDataId].Color = TRANSPARENTCOLOR
         nbChargeSprite[playerDataId].Color = TRANSPARENTCOLOR
-        nbOverChargeSprite[playerDataId].Color = TRANSPARENTCOLOR
     elseif not tabPressed and nbContainerSprite[playerDataId].Color.A - TRANSPARENTCOLOR.A < .05 then
         nbContainerSprite[playerDataId].Color = NORMALCOLOR
         nbChargeSprite[playerDataId].Color = NORMALCOLOR
-        nbOverChargeSprite[playerDataId].Color = NORMALCOLOR
     end 
     --Render sprites
     local containerOffset = Vector.Zero
@@ -2855,18 +2961,10 @@ function Character:RenderNormalBattery(offset, heartSprite, position, unknown, p
         containerOffset = position + nbContainerPXOffset
     end
     nbContainerSprite[playerDataId]:Render(containerOffset)
-    nbContainerSprite[playerDataId]:Update()
-    --Crop charge bars according to charge percentage
-    local chargePercent = player:GetActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
-    local chargeMult = 1 - chargePercent
-    local cropVal = MechUtil.Funcs:Clamp(chargeMult * (nbCropMinVal - nbCropMaxVal) + nbCropMaxVal, nbCropMaxVal, nbCropMinVal)
-    nbChargeSprite[playerDataId]:Render(containerOffset, Vector(0, 0), Vector(cropVal, 0))
-    nbChargeSprite[playerDataId]:Update()
-    local overChargePercent = player:GetBatteryCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
-    chargeMult = 1 - overChargePercent
-    cropVal = MechUtil.Funcs:Clamp(chargeMult * (nbCropMinVal - nbCropMaxVal) + nbCropMaxVal, nbCropMaxVal, nbCropMinVal)
-    nbOverChargeSprite[playerDataId]:Render(containerOffset, Vector(0, 0), Vector(cropVal, 0))
-    nbOverChargeSprite[playerDataId]:Update()
+    --Display charge bars according to charge amount
+    local chargeAmount = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+    nbChargeSprite[playerDataId]:SetFrame(chargeAmount)
+    nbChargeSprite[playerDataId]:Render(containerOffset)
 end
 
 function Character:InitSoulBattery(player)
@@ -3523,13 +3621,12 @@ function Character:SpendSoulBatteryCharge(player, amount)
     if hasOverclocked then
         overclockedChargeGainMod = 2
     end
-    
     while amountUsed < amount and index > 0 and chargeMaxed == false do
         --Activate pip effect
 
         if latestCharge == SOULPIP.NONE then
         elseif latestCharge == SOULPIP.BLOOD then
-            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 4, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(3, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 bloodPipUsed = true
@@ -3543,7 +3640,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.SOUL then
-            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(3, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
@@ -3556,7 +3653,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.IMMORAL then
-            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(3, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 immoralPipUsed = true
@@ -3570,7 +3667,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.BLACK then
-            local added = player:AddActiveCharge((player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * overclockedChargeGainMod) // 2, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(3, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 blackPipUsed = true
@@ -3597,7 +3694,6 @@ function Character:SpendSoulBatteryCharge(player, amount)
             --Black FX
             player:SetColor(Color(.1, .1, .1, 1), 30, -1, true, true)
             SFXManager():Play(MechUtil.SFX.USEPIP, 1, 0, false, .8)
-           
         elseif immoralPipUsed then
             --Immoral FX
             player:SetColor(Color(.5, .3, .5, 1), 30, -1, true, true)
@@ -3605,13 +3701,12 @@ function Character:SpendSoulBatteryCharge(player, amount)
         elseif bloodPipUsed then
             --Blood FX
             player:SetColor(Color(.5, .1, .1, 1), 30, -1, true, true)
-            SFXManager():Play(MechUtil.SFX.USEPIP)
+            SFXManager():Play(MechUtil.SFX.USEPIP, 1)
         else
             --Soul FX
             player:SetColor(Color(.5, .5, 1, 1), 30, -1, true, true)
-            SFXManager():Play(MechUtil.SFX.USEPIP)
+            SFXManager():Play(MechUtil.SFX.USEPIP, 1)
         end
-        player:AddCacheFlags(CacheFlag.CACHE_SPEED)
         player:SetMinDamageCooldown(25)
     end
 
@@ -3621,6 +3716,76 @@ function Character:SpendSoulBatteryCharge(player, amount)
 
     if amountUsed >= 1 and chargeMaxed and player:GetPlayerType() == MechUtil.Players.MECHA then
         Character:SpawnDefenseDrones(player, playerDataId)
+    end
+
+    Character:OverClockedCheckStats(player)
+
+    return amountUsed
+end
+
+--When charges are used to directly prevent damage
+function Character:SpendSoulBatteryChargeAuto(player, amount)
+    if amount == nil then
+        amount = 1
+    end
+    --Get latest charge
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+        runData.sbContents = {}
+        runData.sbContents = {}
+    end
+    local latestCharge = SOULPIP.NONE
+    local counter = #runData.sbContents
+    local index = counter
+    while latestCharge == SOULPIP.NONE and counter > 0 do
+        latestCharge = runData.sbContents[counter]
+        index = counter
+        counter = counter - 1
+    end
+    local amountUsed = 0
+    local chargeMaxed = false
+    local pipUsed = false
+    local blackPipUsed = false
+    local immoralPipUsed = false
+    local bloodPipUsed = false
+
+    local hasOverclocked = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) > 0
+    local overclockedChargeGainMod = 1
+    if hasOverclocked then
+        overclockedChargeGainMod = 2
+    end
+    while amountUsed < amount and index > 0 do
+        --Activate pip effect
+
+        if latestCharge == SOULPIP.NONE then
+        elseif latestCharge == SOULPIP.BLOOD then
+            pipUsed = true
+            bloodPipUsed = true
+            runData.sbContents[index] = SOULPIP.NONE
+            amountUsed = amountUsed + 1
+        elseif latestCharge == SOULPIP.SOUL then
+            pipUsed = true
+            runData.sbContents[index] = SOULPIP.NONE
+            amountUsed = amountUsed + 1
+        elseif latestCharge == SOULPIP.IMMORAL then
+            pipUsed = true
+            immoralPipUsed = true
+            runData.sbContents[index] = SOULPIP.NONE
+            amountUsed = amountUsed + 1
+        elseif latestCharge == SOULPIP.BLACK then
+            pipUsed = true
+            blackPipUsed = true
+            runData.sbContents[index] = SOULPIP.NONE
+            amountUsed = amountUsed + 1
+        end
+        index = index - 1
+        latestCharge = runData.sbContents[index]
+    end
+    --Effects that shouldn't trigger twice if multiple pips used at once
+    if blackPipUsed then
+        player:UseActiveItem(CollectibleType.COLLECTIBLE_NECRONOMICON, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
     end
 
     return amountUsed

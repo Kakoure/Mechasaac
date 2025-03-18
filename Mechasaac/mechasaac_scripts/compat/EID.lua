@@ -3,14 +3,14 @@ local MechUtil = require("mechasaac_scripts.common")
 local mod = Mechasaac
 
 local MechBirthrightDesc = {
-    [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: +50% duration, survives +4 dmg",
+    [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: Lose 1 less charge per hit",
     [MechUtil.Items.LASERMODULE] = "Lvl 4: 1/1 fire rate",
     [MechUtil.Items.MISSILEMODULE] = "Lvl 4: 25% chance, 10x damage",
     [MechUtil.Items.DRONEMODULE] = "Lvl 4: All previous effects enhanced",
     [MechUtil.Items.HARPOONMODULE] = "Lvl 4: Harpoon causes {{Weakness}} weakness",
-    [MechUtil.Items.GREEDMODULE] = "Lvl 4: +10% chance for lil batteries",
+    [MechUtil.Items.GREEDMODULE] = "Lvl 4: +5% chance for {{Battery}} lil batteries",
     [MechUtil.Items.SELFDESTRUCTMODULE] = "Lvl 4: Also triggers a {{Collectible"..CollectibleType.COLLECTIBLE_MAMA_MEGA.."}} Mama Mega explosion for the room",
-    [MechUtil.Items.PAINMODULE] = "Lvl 2: Charge drain when damaged is reduced",
+    [MechUtil.Items.PAINMODULE] = "Lvl 2: Triggers an additional time",
     [MechUtil.Items.ANGELICMODULE] = "Lvl 2: Every 5th laser",
     [MechUtil.Items.DEMONICMODULE] = "Lvl 2: Brimstone laser is larger and does more damage",
     [MechUtil.Items.IMPLOSIONMODULE] = "Lvl 2: Black hole lasts longer",
@@ -22,7 +22,7 @@ local MechBirthrightDesc = {
     [MechUtil.Items.DEFENSEMODULE] = "Lvl 4: 4 orbitals, even more size, contact damage, and health",
     [MechUtil.Items.MIRRORMODULE] = "Lvl 2: Drone copies tears while {{Player"..MechUtil.Players.MECHA.."}} Mechasaac is active",
     [MechUtil.Items.PAPERMODULE] = "Lvl 2: Active items can also be recycled into random special modules",
-    [MechUtil.Items.OVERCLOCKEDMODULE] = "Lvl 2: Recharging the mech gives a bloody charge, which restores half the charge of a soul charge",
+    [MechUtil.Items.OVERCLOCKEDMODULE] = "Lvl 2: Mech gains additional all stats up based on how much charge it has",
     [MechUtil.Items.VAMPIRICMODULE] = "Lvl 2: Recycling damages enemies, and causes them to drop a heart if killed",
     [MechUtil.Items.TITANIUMMODULE] = "Lvl 2: Shields from defense drones last 2x longer and attract bullets/enemies#Challenges/bosses give two black charges",
     [MechUtil.Items.DECREPITMODULE] = "Lvl 2: Mechasaacs are resurrected as champions",
@@ -55,7 +55,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.MISSILEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: 15% chance on hit to spawn missile with 3x damage#Lvl 2: 17.5% chance, 5x damage#Lvl 3: 20% chance, 7x damage")
     EID:addCollectible(MechUtil.Items.DRONEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Spawns a drone mimicking {{Collectible"..MechUtil.Items.LASERMODULE.."}}{{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} effects with reduced power#Lvl 2: Drone reveals adjacent secret rooms and tinted/crawlspace rocks, mimics {{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.SELFDESTRUCTMODULE.."}}#Lvl 3: Drone occasionally fires lasers intercepting projectiles")
     EID:addCollectible(MechUtil.Items.HARPOONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Double-tapping the fire key fires a harpoon dealing damage on impact and while stuck#Lvl 2: Double-tapping again pulls out the harpoon for bonus damage#Lvl 3: Pulling the harpoon out causes {{BleedingOut}} bleed")
-    EID:addCollectible(MechUtil.Items.GREEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Killing enemies has a 10% chance to drop a {{Battery}} micro battery that disappaers after a few seconds#Lvl 2: 20% chance#Lvl 3: 30% chance")
+    EID:addCollectible(MechUtil.Items.GREEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Killing enemies has a 5% chance to drop a {{Battery}} micro battery that disappaers after a few seconds#Lvl 2: 10% chance#Lvl 3: 15% chance")
     EID:addCollectible(MechUtil.Items.SELFDESTRUCTMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: On death, {{Player"..MechUtil.Players.MECHA.."}} explodes for 50 damage#Lvl 1: 100 damage, radius increased, copies bomb effects and no longer harms players#Lvl 2: 150 damage, Attracts nearby enemies before exploding#Lvl 3: 200 damage, radius increased, rubble has a chance to drop a {{Battery}} micro battery")
     EID:addCollectible(MechUtil.Items.DEFENSEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Calling Mechasaac spawns 1 destructable orbital that reflects projectiles and pushes enemies away#Lvl 2: 2 orbitals, health, size, and contact damage increased#Lvl 3: 3 orbitals, health, size, and contact damage increased further")
     EID:addCollectible(MechUtil.Items.PAINMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Taking damage as Mechasaac triggers any on-damaged effects")
@@ -69,8 +69,8 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.LOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons launch 2 additional harpoons at nearby enemies on hit")
     EID:addCollectible(MechUtil.Items.MIRRORMODULE, "{{Player"..MechUtil.Players.MINISAAC.."}} {{Collectible"..MechUtil.Items.DRONEMODULE.."}} Drone remains active when Minisaac ejects, and copies his tears at 1/4 fire rate")
     EID:addCollectible(MechUtil.Items.PAPERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Recycling active items results in random standard modules instead of batteries")
-    EID:addCollectible(MechUtil.Items.OVERCLOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech discharges at 2x speed and recharges at 3x speed")
-    EID:addCollectible(MechUtil.Items.VAMPIRICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Red hearts can be recycled into blood charges which are half as effective as soul charges")
+    EID:addCollectible(MechUtil.Items.OVERCLOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech gains additional damage and tears based on how much charge it has")
+    EID:addCollectible(MechUtil.Items.VAMPIRICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Red hearts can be recycled into blood charges which function like soul charges")
     EID:addCollectible(MechUtil.Items.TITANIUMMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} Defense drones spawn a temporary shield when destroyed#Beginning challenges and boss fights restores the mech and gives two soul charges")
     EID:addCollectible(MechUtil.Items.DECREPITMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mechasaac's remains will be reanimated after a short period of time and fight for the player")
     EID:addCollectible(MechUtil.Items.FLOPPYDISK, "{{Player"..MechUtil.Players.MECHA.."}} Revives the player on death, recharging the mech and giving 4 soul charges#Replaces itself with another random special module on activation")

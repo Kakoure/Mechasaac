@@ -1,11 +1,11 @@
 <items gfxroot = "gfx/mechasaac_items/" deathanm2="gfx/mechasaac_death_items.anm2" version="1">
-    <active id="0"      name="Mecha Remote"                 description="Call in the big guns" maxcharges = "1200" chargetype="normal" initcharge="0" gfx="Call Mech.png" hidden="true" tags="quest"/>
-    <active id="1"      name="Power Core Mk 0"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="2"      name="Power Core Mk I"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="power_core.png" hidden="true" tags="quest"/>
-    <active id="3"      name="Power Core Mk II"             description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="Power Core Mk 2.png" hidden="true" tags="quest"/>
-    <active id="4"      name="Power Core Mk III"            description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="Power Core Mk 3.png" hidden="true" tags="quest"/>
-    <active id="5"      name="Power Core Mk IV"             description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1200" gfx="Power Core Mk 4.png" hidden="true" tags="quest"/>
-    <active id="6"      name="Power Core Mk V"              description="Charge = health" maxcharges = "1200" chargetype="normal" initcharge="1600" gfx="Power Core Mk 5.png" hidden="true" tags="quest"/>
+    <active id="0"      name="Mecha Remote"                 description="Call in the big guns" maxcharges = "6" chargetype="normal" initcharge="0" gfx="Call Mech.png" hidden="true" tags="quest"/>
+    <active id="1"      name="Power Core Mk 0"              description="Charge = health" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="2"      name="Power Core Mk I"              description="Charge = health" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" hidden="true" tags="quest"/>
+    <active id="3"      name="Power Core Mk II"             description="Charge = health" maxcharges = "9" chargetype="normal" initcharge="6" gfx="Power Core Mk 2.png" hidden="true" tags="quest"/>
+    <active id="4"      name="Power Core Mk III"            description="Charge = health" maxcharges = "12" chargetype="normal" initcharge="6" gfx="Power Core Mk 3.png" hidden="true" tags="quest"/>
+    <active id="5"      name="Power Core Mk IV"             description="Charge = health" maxcharges = "15" chargetype="normal" initcharge="6" gfx="Power Core Mk 4.png" hidden="true" tags="quest"/>
+    <active id="6"      name="Power Core Mk V"              description="Charge = health" maxcharges = "10" chargetype="normal" initcharge="6" gfx="Power Core Mk 5.png" hidden="true" tags="quest"/>
     <passive id="7"     name="Durability Module"            description="Beefier core" gfx="Durability Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <passive id="8"     name="Laser Module"                 description="Bonus lasers" gfx="Laser Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
     <familiar id="9"    name="Defense Module"               description="Protective drones" gfx="Defense Module.png" devilprice="1" shopprice="15" quality="2" hidden="true"/>
@@ -26,7 +26,7 @@
     <passive id="24"    name="Locked Module"                description="Chain harpoons" gfx="Locked Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <familiar id="25"   name="Mirror Module"                description="Tear mirroring drone" gfx="Mirror Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="26"    name="Paper Module"                 description="Reduce Reuse Recycle" gfx="Paper Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
-    <passive id="27"    name="Overclocked Module"           description="Shorter Mech Cycles" gfx="Overclocked Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
+    <passive id="27"    name="Overclocked Module"           description="Mech Charge Overload" gfx="Overclocked Module.png" devilprice="1" shopprice="15" quality="3" hidden="true" cache="all"/>
     <passive id="28"    name="Titanium Module"              description="Crisis Mech Defense" gfx="Titanium Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="29"    name="Vampiric Module"              description="Blood is fuel" gfx="Vampiric Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="30"    name="Decrepit Module"              description="Raise the fallen" gfx="Decrepit Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
