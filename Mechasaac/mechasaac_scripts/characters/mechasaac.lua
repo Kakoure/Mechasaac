@@ -58,9 +58,11 @@ local MINICHARGETIMEOUT = 30 --Frames wihtout dealing dmg before mini stops gain
 local miniLastDmgFrame = {} --Last frame mini dealt dmg
 local mechLastBeepFrame = {} --Last frame beeped
 local lastCallMechReady = {} --Was call mech usable last frame
+local lastCoreReady = {} --Was core maxed last frame
 local lastChargePercentage = {} --Amount of charge in core last frame
 local corePressedFrame = {}
 local coreFirstPressed = {}
+local coreConsecutiveSpent = {}
 local coreHoldPercentage = {}
 local RELEASETIMER = 10 --How short a press is to put core away
 local CHARGETIME = 20 --How long to hold to charge item
@@ -79,7 +81,8 @@ local nbContainerPXOffset = Vector(11, 20)
 local nbCropMinVal = 34 --Value of crop when charge at min (only crop along x axis)
 local nbCropMaxVal = 5 --Value of crop when charge at max (only crop along x axis)
 --SoulBattery Stuff
-local SOULPIPCHARGEAMOUNT = 1
+local SOULPIPCHARGEAMOUNTMINI = 1
+local SOULPIPCHARGEAMOUNTMECHA = 2
 local SBPIPLIMIT = 10
 local sbContainerSprite = {}
 local sbPipSprites = {}
@@ -278,6 +281,7 @@ function Character:PostPEffectUpdate(player, playerDataId)
     Character:HandleFormSwap(player, playerDataId)
     Character:DropExcessModules(player)
     Character:SetPowerCoreLevel(player, playerDataId)
+    Character:PowerCoreSoundIndicator(player, playerDataId)
     Character:UpdateChargeTracker(player, playerDataId)
     --Character:HandleExternalChargeChanges(player, playerDataId)
     --Character:HandleMechaCoreActiveDrain(player, playerDataId)
@@ -296,7 +300,7 @@ end
 
 function Character:PostPlayerInit(player)
     Character:InitLocals(player)
-    Character:GiveStartingSoulBatteryCharge(player)
+    Character:GiveStartingCharge(player)
 end
 
 function Character:PostPlayerRevive(player)
@@ -615,7 +619,7 @@ function Character:ResetActiveHarpoons()
     
 end
 
-function Character:GiveStartingSoulBatteryCharge(player)
+function Character:GiveStartingCharge(player)
     if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
         if not Character:IsSoulBatteryInit(player) then --Only add for new mechs, not continued runs
             Character:AddSoulCharge(player, 2)
@@ -1978,7 +1982,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 3, Vector(player.Position.X, player.Position.Y - 75), Vector.Zero, player)
             end
             --calculate charge drain
-            local durabilityMod = 3
+            local durabilityMod = 4
             if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE) >= 4 then
                 durabilityMod = 2
             end
@@ -2247,6 +2251,26 @@ function Character:CallReadySoundIndicator(player, playerDataId)
         SFXManager():Play(SoundEffect.SOUND_ITEMRECHARGE)
     end
     lastCallMechReady[playerDataId] = isReady
+end
+
+function Character:PowerCoreSoundIndicator(player, playerDataId)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA then
+        return nil
+    end
+    if lastCoreCharge[playerDataId] == nil then
+        lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+    end
+    if lastCoreReady[playerDataId] == nil then
+        lastCoreReady[playerDataId] = false
+    end
+    local isReady = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET)
+    local recharged = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > lastCoreCharge[playerDataId]
+    if isReady and not lastCoreReady[playerDataId] then
+        SFXManager():Play(SoundEffect.SOUND_ITEMRECHARGE)
+    elseif recharged then
+        SFXManager():Play(SoundEffect.SOUND_BEEP)
+    end
+    lastCoreReady[playerDataId] = isReady
 end
 
 --Determines level of overheat (Higher level = faster charge drain)
@@ -3617,17 +3641,16 @@ function Character:SpendSoulBatteryCharge(player, amount)
     local immoralPipUsed = false
     local bloodPipUsed = false
 
-    local hasOverclocked = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) > 0
-    local overclockedChargeGainMod = 1
-    if hasOverclocked then
-        overclockedChargeGainMod = 2
+    local chargeToAdd = SOULPIPCHARGEAMOUNTMECHA
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        chargeToAdd = SOULPIPCHARGEAMOUNTMINI
     end
     while amountUsed < amount and index > 0 and chargeMaxed == false do
         --Activate pip effect
 
         if latestCharge == SOULPIP.NONE then
         elseif latestCharge == SOULPIP.BLOOD then
-            local added = player:AddActiveCharge(SOULPIPCHARGEAMOUNT, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 bloodPipUsed = true
@@ -3641,7 +3664,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.SOUL then
-            local added = player:AddActiveCharge(SOULPIPCHARGEAMOUNT, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 runData.sbContents[index] = SOULPIP.NONE
@@ -3654,7 +3677,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.IMMORAL then
-            local added = player:AddActiveCharge(SOULPIPCHARGEAMOUNT, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 immoralPipUsed = true
@@ -3668,7 +3691,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
                 chargeMaxed = true
             end
         elseif latestCharge == SOULPIP.BLACK then
-            local added = player:AddActiveCharge(SOULPIPCHARGEAMOUNT, ActiveSlot.SLOT_POCKET)
+            local added = player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET)
             if added > 0 then
                 pipUsed = true
                 blackPipUsed = true
@@ -3708,7 +3731,7 @@ function Character:SpendSoulBatteryCharge(player, amount)
             player:SetColor(Color(.5, .5, 1, 1), 30, -1, true, true)
             SFXManager():Play(MechUtil.SFX.USEPIP, 1)
         end
-        player:SetMinDamageCooldown(60)
+        player:SetMinDamageCooldown(30)
     end
 
     if blackPipUsed then
@@ -3975,9 +3998,13 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
             corePressedFrame[playerDataId] = Game():GetFrameCount()
         end
         local heldDuration = Game():GetFrameCount() - corePressedFrame[playerDataId]
-        coreHoldPercentage[playerDataId] = (heldDuration / CHARGETIME) * 100
+        if not coreConsecutiveSpent[playerDataId] then
+            coreConsecutiveSpent[playerDataId] = 0
+        end
+        local maxChargeTime = CHARGETIME - math.min(12,(coreConsecutiveSpent[playerDataId] * 3))
+        coreHoldPercentage[playerDataId] = (heldDuration / maxChargeTime) * 100
         local coreMaxChargeMult = 1 * (player:HasCollectible(CollectibleType.COLLECTIBLE_BATTERY) and 2 or 1)
-        if heldDuration > CHARGETIME and Character:CanSpendSoulBatteryCharge(player) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) < player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * coreMaxChargeMult then
+        if heldDuration > maxChargeTime and Character:CanSpendSoulBatteryCharge(player) and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) < player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET) * coreMaxChargeMult then
             local wasMaxed = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
             Character:SpendSoulBatteryCharge(player, 1)
             local isMaxed = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
@@ -3985,9 +4012,15 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
             coreHoldPercentage[playerDataId] = 0
             coreFirstPressed[playerDataId] = false
             if not Character:CanSpendSoulBatteryCharge(player) or (not wasMaxed and isMaxed) then
+                coreConsecutiveSpent[playerDataId] = 0
                 Character:ReturnCore(player)
+            else
+                if not coreConsecutiveSpent[playerDataId] then
+                    coreConsecutiveSpent[playerDataId] = 0
+                end
+                coreConsecutiveSpent[playerDataId] = coreConsecutiveSpent[playerDataId] + 1
             end
-        elseif heldDuration > CHARGETIME and not Character:CanSpendSoulBatteryCharge(player) then
+        elseif heldDuration > maxChargeTime and not Character:CanSpendSoulBatteryCharge(player) then
             sbContainerSprite[playerDataId]:Play("NoChargeShake", true)
             SFXManager():Play(SoundEffect.SOUND_GOOATTACH0, .8, 5, false, 1.2)
             corePressedFrame[playerDataId] = Game():GetFrameCount()

@@ -44,6 +44,7 @@ function SupportDrone:FamiliarUpdateDrone(drone)
     SupportDrone:HandleTearMirror(drone)
     SupportDrone:HandleStasisSalvo(drone)
     SupportDrone:WarningBeep(drone)
+    SupportDrone:UpdateReticleColor(drone)
 end
 
 function SupportDrone:FamiliarRenderDrone(drone, renderOffset)
@@ -273,6 +274,26 @@ function SupportDrone:RenderEye(drone, renderOffset)
    
 end
 
+function SupportDrone:UpdateReticleColor(drone)
+    local data = drone:GetData()
+    local reticle = data.Mechasaac_DroneReticle
+    if reticle and data.Mechasaac_DroneTarget then
+
+        if data.Mechasaac_DronePOI or data.Mechasaac_DroneTarget then
+            if drone.SpawnerEntity and drone.SpawnerEntity:ToPlayer() then
+                local player = drone.SpawnerEntity:ToPlayer()
+                if player:HasCollectible(CollectibleType.COLLECTIBLE_PLAYDOUGH_COOKIE) then
+                    local hueVal = (Game():GetFrameCount() % 60) / 60
+                    reticle.Color = MechUtil.Funcs:HSV(hueVal, 1, 1)
+                else
+                    reticle.Color = player:GetLaserColor()
+                end
+            end
+        end
+    end
+
+end
+
 function SupportDrone:RenderReticle(drone)
     local data = drone:GetData()
     local reticle = data.Mechasaac_DroneReticle
@@ -283,7 +304,6 @@ function SupportDrone:RenderReticle(drone)
         reticle = data.Mechasaac_DroneReticle
         reticle.Color = DRONE_ENEMY_COLOR
     end
-    
 
     if reticle:GetAnimation() == "LostTarget" and reticle:IsFinished("LostTarget") then
         reticle:Play("Hidden", false)
@@ -310,33 +330,24 @@ function SupportDrone:RenderReticle(drone)
                 targetOffset = target.SpriteOffset
             end
             targetPos = data.Mechasaac_DronePOI.Position + targetOffset
-            if not data.Mechasaac_DroneReticleIsPOI then
-                reticle.Color = DRONE_POI_COLOR
-            end
-            data.Mechasaac_DroneReticleIsPOI = true
         elseif data.Mechasaac_DroneTarget then
             target = data.Mechasaac_DroneTarget
             if target.SpriteOffset then
                 targetOffset = target.SpriteOffset
             end
             targetPos = data.Mechasaac_DroneTarget.Position + targetOffset + DRONE_RETICLE_ENEMY_OFFSET
-            if data.Mechasaac_DroneReticleIsPOI then
-                reticle.Color = DRONE_ENEMY_COLOR
-            end
-            data.Mechasaac_DroneReticleIsPOI = false
         end
 
         if (data.Mechasaac_DroneReticleLastTarget ~= nil and reticle:GetAnimation() == "Idle") and GetPtrHash(target) ~= GetPtrHash(data.Mechasaac_DroneReticleLastTarget) then
             reticle:Play("LostTarget", true)
             reticle:Render(Isaac.WorldToScreen(targetPos))
-            SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_RIGHT, .5, 0, false, 1.5)
+            SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_RIGHT, .3, 0, false, 1.5)
         else
             if targetPos then
                 if reticle:GetAnimation() == "Hidden" then
                     reticle:Play("NewTarget", true)
-                    SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_LEFT, .5, 0, false, 1.5)
+                    SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_LEFT, .3, 0, false, 1.5)
                 end
-               
                 reticle:Render(Isaac.WorldToScreen(targetPos))
     
             end

@@ -3,7 +3,7 @@ local MechUtil = require("mechasaac_scripts.common")
 local mod = Mechasaac
 
 local MechBirthrightDesc = {
-    [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: Lose 1 less charge per hit",
+    [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: Lose 2 less charges when hit",
     [MechUtil.Items.LASERMODULE] = "Lvl 4: 1/1 fire rate",
     [MechUtil.Items.MISSILEMODULE] = "Lvl 4: 25% chance, 10x damage",
     [MechUtil.Items.DRONEMODULE] = "Lvl 4: All previous effects enhanced",
@@ -74,7 +74,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.TITANIUMMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} Defense drones spawn a temporary shield when destroyed#Beginning challenges and boss fights restores the mech and gives two soul charges")
     EID:addCollectible(MechUtil.Items.DECREPITMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mechasaac's remains will be reanimated after a short period of time and fight for the player")
     EID:addCollectible(MechUtil.Items.FLOPPYDISK, "{{Player"..MechUtil.Players.MECHA.."}} Revives the player on death, recharging the mech and giving 4 soul charges#Replaces itself with another random special module on activation")
-    EID:addCollectible(MechUtil.Items.BLANKMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Collecting "..MechUtil.BLANKMODULECAP.." blank modules provides the mech a random uncapped standard module")
+    EID:addCollectible(MechUtil.Items.BLANKMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Collecting "..MechUtil.BLANKMODULECAP.." blank modules provides the mech a random unmaxed standard module")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
     EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")
