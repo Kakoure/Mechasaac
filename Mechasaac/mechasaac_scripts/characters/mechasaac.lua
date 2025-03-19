@@ -2265,7 +2265,7 @@ function Character:PowerCoreSoundIndicator(player, playerDataId)
     end
     local isReady = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET)
     local recharged = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > lastCoreCharge[playerDataId]
-    if isReady and not lastCoreReady[playerDataId] then
+    if recharged and isReady and not lastCoreReady[playerDataId] then
         SFXManager():Play(SoundEffect.SOUND_ITEMRECHARGE)
     elseif recharged then
         SFXManager():Play(SoundEffect.SOUND_BEEP)
