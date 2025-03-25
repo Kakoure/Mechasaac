@@ -1411,7 +1411,6 @@ function Character:UnstableTechTearEffect(player, playerDataId)
         end
         local timeSinceFired = Game():GetFrameCount() - mechaUnstableFiredFrame[playerDataId]
         local laserTotalCooldown = (UNSTABLELASERCOOLDOWN - (LASERMODREDUCTION * MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.LASERMODULE))) * (MechUtil.Funcs:GetAdjustedFireDelay(player) + 1) - 1
-        print(laserTotalCooldown)
         --Every 5 shots as mech fires a laser with random effects, reduced by one for each laser upgrade module
         if timeSinceFired > laserTotalCooldown then
             mechaUnstableFiredFrame[playerDataId] = Game():GetFrameCount()
@@ -1709,7 +1708,6 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
     local affectedPickups = Isaac.FindInRadius(effectOrigin, 40, EntityPartition.PICKUP)
     for _, entity in ipairs(affectedPickups) do
         local pickup = entity:ToPickup()
-        print( pickup:GetData().Mechasaac_OriginalForm)
         if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
             local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
             local collectibleType = pickup.SubType
