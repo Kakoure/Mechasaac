@@ -494,7 +494,7 @@ function Harpoon:YankOut(effect)
                     target:AddBleeding(EntityRef(effect), 120)
                 end
              end
-        elseif data.MechasaacHarpoonLvl >= 2 and not Harpoon:HasChildren(effect) then
+        elseif (data.MechasaacHarpoonLvl >= 2 or (player and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE) >= 2)) and not Harpoon:HasChildren(effect) then
             --yanks out
             SFXManager():Play(SoundEffect.SOUND_KNIFE_PULL)
             data.MechasaacHarpoonState = "returning"

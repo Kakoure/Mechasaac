@@ -309,7 +309,7 @@ end
 
 function Character:PostPlayerUpdate(player, playerDataId)
     --Character:HandleLocalGhost(player, playerDataId)
-    Character:TriggerPowerCore(player, playerDataId) 
+    Character:TriggerPowerCore(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
     Character:HandlePowerCorePressHold(player, playerDataId)
@@ -1411,6 +1411,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
         end
         local timeSinceFired = Game():GetFrameCount() - mechaUnstableFiredFrame[playerDataId]
         local laserTotalCooldown = (UNSTABLELASERCOOLDOWN - (LASERMODREDUCTION * MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.LASERMODULE))) * (MechUtil.Funcs:GetAdjustedFireDelay(player) + 1) - 1
+        print(laserTotalCooldown)
         --Every 5 shots as mech fires a laser with random effects, reduced by one for each laser upgrade module
         if timeSinceFired > laserTotalCooldown then
             mechaUnstableFiredFrame[playerDataId] = Game():GetFrameCount()
@@ -1635,6 +1636,9 @@ end
 function Character:TriggerPowerCore(player, playerDataId)
     --Also from aeronaut
     local tapDir = MechUtil.Funcs:TappedShoot(player.ControllerIndex)
+    if Game():GetRoom():IsMirrorWorld() then
+        tapDir = MechUtil.Funcs:ReflectDirX(tapDir)
+    end
 
     if Character:IsHoldingCore(player) and tapDir then
         
@@ -1705,8 +1709,8 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
     local affectedPickups = Isaac.FindInRadius(effectOrigin, 40, EntityPartition.PICKUP)
     for _, entity in ipairs(affectedPickups) do
         local pickup = entity:ToPickup()
+        print( pickup:GetData().Mechasaac_OriginalForm)
         if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
-
             local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
             local collectibleType = pickup.SubType
             if MechUtil.Funcs:CanModuleMorph(entity) then
@@ -1737,6 +1741,21 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                                 pickup:GetData().Mechasaac_ModuleTable = tempModTable
                                 pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
                                 pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
+                                --Handle edge case with sack head (There still exists and edge-edge case with morphing multiple active items with a single action but cant figure it out and i think its rare enough to not matter much unless ppl report it)
+                                Isaac.CreateTimer(function ()
+                                    if not(pickup:Exists()) then
+                                        local nearbyPickups = Isaac.FindByType(EntityType.ENTITY_PICKUP)
+                                        for _, value in pairs(nearbyPickups) do
+                                            if value:Exists() and not value:GetData().Mechasaac_OriginalForm and (value.FrameCount < 2 or value.InitSeed == pickup.InitSeed) then
+                                                pickup:GetData().Mechasaac_OriginalForm = tempOrig
+                                                pickup:GetData().Mechasaac_ModuleTable = tempModTable
+                                                pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
+                                                pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
+                                                return
+                                            end
+                                        end
+                                    end
+                                end, 1, 1, false)
                             else
                                 pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[tempModIndex], true)
                                 pickup:GetData().Mechasaac_OriginalForm = tempOrig
@@ -1750,7 +1769,11 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                         local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
                         local tempModIndex = 1
                         local tempPaperLevel = pickup:GetData().Mechasaac_PaperModLevel
-                        pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[tempModIndex], true)
+                        local selectedType = pickup:GetData().Mechasaac_OriginalForm
+                        if tempModIndex <= #tempModTable then
+                            selectedType = tempModTable[tempModIndex]
+                        end
+                        pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, selectedType, true)
                         pickup:GetData().Mechasaac_OriginalForm = tempOrig
                         pickup:GetData().Mechasaac_ModuleTable = tempModTable
                         pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
@@ -1765,6 +1788,21 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                         pickup:GetData().Mechasaac_ModuleTable = {}
                         pickup:GetData().Mechasaac_ModuleTableIndex = 1
                         pickup:GetData().Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
+                        --Handle edge case with sack head (There still exists and edge-edge case with morphing multiple active items with a single action but cant figure it out and i think its rare enough to not matter much unless ppl report it)
+                        Isaac.CreateTimer(function ()
+                            if not(pickup:Exists()) then
+                                local nearbyPickups = Isaac.FindByType(EntityType.ENTITY_PICKUP)
+                                for _, value in pairs(nearbyPickups) do
+                                    if value:Exists() and not value:GetData().Mechasaac_OriginalForm and (value.FrameCount < 2 or value.InitSeed == pickup.InitSeed) then
+                                        value:GetData().Mechasaac_OriginalForm = collectibleType
+                                        value:GetData().Mechasaac_ModuleTable = {}
+                                        value:GetData().Mechasaac_ModuleTableIndex = 1
+                                        value:GetData().Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
+                                        return
+                                    end
+                                end
+                            end
+                        end, 1, 1, false)
                     else
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[1], true)
                         pickup:GetData().Mechasaac_OriginalForm = collectibleType
@@ -1782,7 +1820,7 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                 end
             end
 
-        elseif pickup and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL and pickup:GetData().Mechasaac_OriginalForm then
+        elseif pickup and not (pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType == CollectibleType.COLLECTIBLE_NULL) and pickup:GetData().Mechasaac_OriginalForm then
             --Revert morphed battery to item
             local tempOrig = pickup:GetData().Mechasaac_OriginalForm
             local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)

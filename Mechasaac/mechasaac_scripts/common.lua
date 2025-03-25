@@ -852,6 +852,15 @@ function MechUtil.Funcs:TappedMove(controllerIndex)
     return nil
 end
 
+function MechUtil.Funcs:ReflectDirX(direction)
+    if direction == Direction.LEFT then
+        direction = Direction.RIGHT
+    elseif direction == Direction.RIGHT then
+        direction = Direction.LEFT
+    end
+    return direction
+end
+
 function MechUtil.Funcs:toBits(num, forcedBits)
     forcedBits = forcedBits or 0
     -- returns a table of bits, least significant first.
@@ -1238,7 +1247,7 @@ function MechUtil.Funcs:CanModuleMorph(entity)
     if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
         local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
         local collectibleType = pickup.SubType
-        if not config:HasTags(ItemConfig.TAG_QUEST) and not (MechUtil.Items.BLANKMODULE == pickup.SubType and not pickup:GetData().Mechasaac_OriginalForm) then
+        if not config:HasTags(ItemConfig.TAG_QUEST) and not (MechUtil.Items.BLANKMODULE == collectibleType and not pickup:GetData().Mechasaac_OriginalForm) then
             return true
         end
     end
@@ -1492,7 +1501,7 @@ function MechUtil.Funcs:ChargeBarRender(Meter,IsCharging,pos,Sprite) --Function 
     if not Game():GetHUD():IsVisible() then return end
     if Meter == nil then Meter = 0 end
     local charge_percentage = Meter
-    local render_pos = pos    
+    local render_pos = pos
       if IsCharging == true then
           if charge_percentage < 99 then
               Sprite:SetFrame("Charging", math.floor(charge_percentage))
@@ -2009,8 +2018,17 @@ end
 
 function MechUtil.Funcs:GetAdjustedFireDelay(player)
     local retVal = player.MaxFireDelay
-    if player:HasCollectible(CollectibleType.COLLECTIBLE_BRIMSTONE) then
-        retVal = retVal // 3
+    local weapon = player:GetWeapon(1);
+    if weapon then
+        --Brimstone mod
+        if weapon:GetWeaponType() == WeaponType.WEAPON_BRIMSTONE then
+            retVal = retVal // 3
+        end
+        --Neptunus mod
+        if weapon:GetWeaponType() == WeaponType.WEAPON_TEARS and weapon:GetModifiers() & WeaponModifier.NEPTUNUS ~= 0 then
+            local chargeVal = weapon:GetCharge()
+            retVal = math.floor(retVal * (100/(100 + chargeVal * 10)))
+        end
     end
     return retVal
 end

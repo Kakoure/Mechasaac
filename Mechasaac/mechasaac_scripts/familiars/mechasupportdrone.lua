@@ -318,7 +318,13 @@ function SupportDrone:RenderReticle(drone)
             data.Mechasaac_DroneReticleLastTarget = nil
         end
         if data.Mechasaac_DroneReticleLastPos then
-            reticle:Render(Isaac.WorldToScreen(data.Mechasaac_DroneReticleLastPos))
+            local pos = data.Mechasaac_DroneReticleLastPos
+            if Game():GetRoom():IsMirrorWorld() then
+                pos = MechUtil.Funcs:ScreenReflectX(Isaac.WorldToScreen(pos))
+            else
+                pos = Isaac.WorldToScreen(pos)
+            end
+            reticle:Render(pos)
         end
     else
         local target
@@ -340,7 +346,13 @@ function SupportDrone:RenderReticle(drone)
 
         if (data.Mechasaac_DroneReticleLastTarget ~= nil and reticle:GetAnimation() == "Idle") and GetPtrHash(target) ~= GetPtrHash(data.Mechasaac_DroneReticleLastTarget) then
             reticle:Play("LostTarget", true)
-            reticle:Render(Isaac.WorldToScreen(targetPos))
+            local pos = targetPos
+            if Game():GetRoom():IsMirrorWorld() then
+                pos = MechUtil.Funcs:ScreenReflectX(Isaac.WorldToScreen(pos))
+            else
+                pos = Isaac.WorldToScreen(pos)
+            end
+            reticle:Render(pos)
             SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_RIGHT, .3, 0, false, 1.5)
         else
             if targetPos then
@@ -348,7 +360,13 @@ function SupportDrone:RenderReticle(drone)
                     reticle:Play("NewTarget", true)
                     SFXManager():Play(SoundEffect.SOUND_CHARACTER_SELECT_LEFT, .3, 0, false, 1.5)
                 end
-                reticle:Render(Isaac.WorldToScreen(targetPos))
+                local pos = targetPos
+                if Game():GetRoom():IsMirrorWorld() then
+                    pos = MechUtil.Funcs:ScreenReflectX(Isaac.WorldToScreen(pos))
+                else
+                    pos = Isaac.WorldToScreen(pos)
+                end
+                reticle:Render(pos)
     
             end
             data.Mechasaac_DroneReticleLastPos = targetPos
@@ -461,12 +479,12 @@ function SupportDrone:IdentifyTarget(drone)
         data.Mechasaac_DronePOI = nil
     end
 
-    if(data.Mechasaac_DroneTarget == nil or not data.Mechasaac_DroneTarget:Exists() or Input.IsActionPressed(ButtonAction.ACTION_DROP, drone.Player.ControllerIndex)) then
+    if(data.Mechasaac_DroneTarget == nil or (not data.Mechasaac_DroneTarget:Exists() or data.Mechasaac_DroneTarget:IsDead() or data.Mechasaac_DroneTarget:HasEntityFlags(EntityFlag.FLAG_ICE_FROZEN)) or Input.IsActionPressed(ButtonAction.ACTION_DROP, drone.Player.ControllerIndex)) then
         data.Mechasaac_DroneTarget = nil
         local potentialTargets = Isaac.FindInRadius(drone.Player.Position, 1000, EntityPartition.ENEMY)
         local closestDist
         for _, entity in ipairs(potentialTargets) do
-            if entity:IsVulnerableEnemy() and not entity:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and entity.Type ~= MechUtil.EntityTypes.MECHA_RUBBLE then
+            if entity:IsVulnerableEnemy() and entity:IsActiveEnemy(false) and entity.Type ~= MechUtil.EntityTypes.MECHA_RUBBLE then
                 local dist = (entity.Position - drone.Player.Position):LengthSquared()
                 if not data.Mechasaac_DroneTarget then
                     data.Mechasaac_DroneTarget = entity
