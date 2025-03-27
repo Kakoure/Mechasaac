@@ -946,7 +946,6 @@ function Character:SpawnSingleDefenseDrone(player)
         newDronesNeeded = newDronesNeeded + math.min(defModLevel, droneDroneExisting + 1)
     end
 
-    print(newDronesNeeded)
     local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, newDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
     for _, value in pairs(newDrones) do
         if droneDronesToSpawn > 0 then
