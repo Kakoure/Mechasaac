@@ -14,11 +14,11 @@ MechUtil.errorModEffects = {}
 --Config Info--
 
 MechUtil.SettingsInfo = {
-    DEATHBUZZ = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Eject Buzzer", DefaultValue = true,  Helpmarker = "Mechasaac will play a buzzer sound when out of charge." },
-	WARNINGBEEP = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Beep", DefaultValue = true,  Helpmarker = "Mechasaac will play a beeping sound when the mech is at low charge." },
-    WARNINGFLASH = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Flash", DefaultValue = true,  Helpmarker = "Mechasaac will flash in an orange color when the mech is at low charge." },
-    CLIMATEINTENSITY = { ParentElement = "Mechasaac_GeneralTab", ElementType = "FloatSlider", Name = "Climate Change Shader Intensity", DefaultValue = .2,  Helpmarker = "Adjusts the strength of the visual effects of the climate change item." },
-    ENABLEUNLOCKS = { ParentElement = "Mechasaac_UnlocksTab", ElementType = "Checkbox", Name = "Enable Unlocks", DefaultValue = true,  Helpmarker = "Getting completion marks as Mechasaac will unlock the corresponding achievements." },
+    DEATHBUZZ = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Eject Buzzer", DefaultValue = true, Helpmarker = "Mechasaac will play a buzzer sound when out of charge." },
+    WARNINGBEEP = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Beep", DefaultValue = true, Helpmarker = "Mechasaac will play a beeping sound when the mech is at low charge." },
+    WARNINGFLASH = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Flash", DefaultValue = true, Helpmarker = "Mechasaac will flash in an orange color when the mech is at low charge." },
+    CLIMATEINTENSITY = { ParentElement = "Mechasaac_GeneralTab", ElementType = "FloatSlider", Name = "Climate Change Shader Intensity", DefaultValue = .2, Helpmarker = "Adjusts the strength of the visual effects of the climate change item." },
+    ENABLEUNLOCKS = { ParentElement = "Mechasaac_UnlocksTab", ElementType = "Checkbox", Name = "Enable Unlocks", DefaultValue = true, Helpmarker = "Getting completion marks as Mechasaac will unlock the corresponding achievements." },
 }
 
 --Order in which configs are loaded into imgui screens
@@ -80,7 +80,7 @@ MechUtil.Items = {
     STRATAGEMSPHEREBLUE = Isaac.GetItemIdByName("Stratagem Sphere (Blue)"),
     STRATAGEMSPHEREYELLOW = Isaac.GetItemIdByName("Stratagem Sphere (Yellow)"),
     STRATAGEMSPHEREGREEN = Isaac.GetItemIdByName("Stratagem Sphere (Green)"),
-    EAT_17_ITEM =  Isaac.GetItemIdByName("EATItem"),
+    EAT_17_ITEM = Isaac.GetItemIdByName("EATItem"),
     CHARACTERSHEET = Isaac.GetItemIdByName("Character Sheet"),
     WORKSUIT = Isaac.GetItemIdByName("Work Suit"),
     WARPCAP = Isaac.GetItemIdByName("WARP Cap"),
@@ -115,7 +115,7 @@ MechUtil.Achievements = {
 }
 
 MechUtil.AchievementNames = {
-    [MechUtil.Achievements.EXPLOSIVECELL] ="Explosive Cell",
+    [MechUtil.Achievements.EXPLOSIVECELL] = "Explosive Cell",
     [MechUtil.Achievements.MEDIAPLAYER] = "Media Player",
     [MechUtil.Achievements.BREACHINGBOMBS] = "Breaching Bombs",
     [MechUtil.Achievements.CHARACTERSHEET] = "Character Sheet",
@@ -340,6 +340,20 @@ MechUtil.CustomMinisaacSubTypes = {
     ESAU = 20,
 }
 
+MechUtil.DefenseDroneTypes = {
+    WEAK = 0,
+    NORMAL = 1,
+    STRONG = 2,
+    DRONE = 10,
+    DRONESTRONG = 11
+}
+
+MechUtil.DefenseDroneOrbits = {
+    NONE = -1,
+    DRONE = 7,
+    PLAYER = 6,
+}
+
 MechUtil.CustomMiniEdenHairPrefix = "gfx/mechasaac_familiars/customMinisaac/EdenHair/minisaacEdenHair_"
 MechUtil.CustomMiniEdenHairCount = 40
 
@@ -478,7 +492,7 @@ MechUtil.WhiteList.MISSILEMODULE = {
     [CollectibleType.COLLECTIBLE_DR_FETUS] = true,
     [CollectibleType.COLLECTIBLE_EPIC_FETUS] = true,
 
-    
+
     [MechUtil.Items.ATGMISSILES] = true,
 }
 
@@ -644,24 +658,24 @@ MechUtil.Callbacks.POST_MECH_MISSILE = {}
 MechUtil.Callbacks.POST_MECH_HARPOON = {}
 MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT = {}
 
---Stolen from FF 
+--Stolen from FF
 MechUtil.GuppyEyeOffsets = {
-	[1] = {Vector(0, 4)},
-	[2] = {Vector(8, 4), Vector(-8, 4)},
-	[3] = {Vector(0, 8), Vector(-12, 0), Vector(12, 0)},
-	[4] = {Vector(0, 12), Vector(-12, 6), Vector(12, 6), Vector(0, 0)},
-	[5] = {Vector(0, 16), Vector(-9, 9), Vector(9, 9), Vector(-6, 0), Vector(6, 0)},
-	[6] = {Vector(-6, 16), Vector(6, 16), Vector(-9, 8), Vector(9, 8), Vector(-6, 0), Vector(6, 0)},
-	[7] = {Vector(-6, 16), Vector(6, 16), Vector(-12, 8), Vector(0, 8), Vector(12, 8), Vector(-6, 0), Vector(6, 0)},
-	[8] = {Vector(0, 16), Vector(9, 14), Vector(-9, 14), Vector(12, 8), Vector(-12, 8), Vector(9, 2), Vector(-9, 2), Vector(0,0)},
-	[9] = {Vector(-12, 16), Vector(0, 16), Vector(12, 16), Vector(-12, 8), Vector(0, 8), Vector(12, 8), Vector(-12, 0), Vector(0,0), Vector(12, 0)},
-	[10] ={Vector(-8, 16), Vector(0, 16), Vector(8, 16), Vector(-12, 8), Vector(-4, 8), Vector(4, 8), Vector(12, 8), Vector(-8, 0), Vector(0, 0), Vector(8, 0),},
-	[11] ={Vector(-12, 16), Vector(-4, 16), Vector(4, 16), Vector(12, 16), Vector(-8, 8), Vector(0, 8), Vector(8, 8), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0)},
-	[12] ={Vector(-12, 12), Vector(-4, 12), Vector(4, 12), Vector(12, 12), Vector(-12, 6), Vector(-4, 6), Vector(4, 6), Vector(12, 6), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0)},
-	[13] ={Vector(-6, 15), Vector(6, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-8, 0), Vector(0, 0), Vector(8, 0)},
-	[14] ={Vector(-8, 15), Vector(0, 15), Vector(8, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-8, 0), Vector(0, 0), Vector(8, 0)},
-	[15] ={Vector(-8, 15), Vector(0, 15), Vector(8, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0)},
-	[16] ={Vector(-12, 15), Vector(-4, 15), Vector(4, 15), Vector(12, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0)},
+    [1] = { Vector(0, 4) },
+    [2] = { Vector(8, 4), Vector(-8, 4) },
+    [3] = { Vector(0, 8), Vector(-12, 0), Vector(12, 0) },
+    [4] = { Vector(0, 12), Vector(-12, 6), Vector(12, 6), Vector(0, 0) },
+    [5] = { Vector(0, 16), Vector(-9, 9), Vector(9, 9), Vector(-6, 0), Vector(6, 0) },
+    [6] = { Vector(-6, 16), Vector(6, 16), Vector(-9, 8), Vector(9, 8), Vector(-6, 0), Vector(6, 0) },
+    [7] = { Vector(-6, 16), Vector(6, 16), Vector(-12, 8), Vector(0, 8), Vector(12, 8), Vector(-6, 0), Vector(6, 0) },
+    [8] = { Vector(0, 16), Vector(9, 14), Vector(-9, 14), Vector(12, 8), Vector(-12, 8), Vector(9, 2), Vector(-9, 2), Vector(0, 0) },
+    [9] = { Vector(-12, 16), Vector(0, 16), Vector(12, 16), Vector(-12, 8), Vector(0, 8), Vector(12, 8), Vector(-12, 0), Vector(0, 0), Vector(12, 0) },
+    [10] = { Vector(-8, 16), Vector(0, 16), Vector(8, 16), Vector(-12, 8), Vector(-4, 8), Vector(4, 8), Vector(12, 8), Vector(-8, 0), Vector(0, 0), Vector(8, 0), },
+    [11] = { Vector(-12, 16), Vector(-4, 16), Vector(4, 16), Vector(12, 16), Vector(-8, 8), Vector(0, 8), Vector(8, 8), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0) },
+    [12] = { Vector(-12, 12), Vector(-4, 12), Vector(4, 12), Vector(12, 12), Vector(-12, 6), Vector(-4, 6), Vector(4, 6), Vector(12, 6), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0) },
+    [13] = { Vector(-6, 15), Vector(6, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-8, 0), Vector(0, 0), Vector(8, 0) },
+    [14] = { Vector(-8, 15), Vector(0, 15), Vector(8, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-8, 0), Vector(0, 0), Vector(8, 0) },
+    [15] = { Vector(-8, 15), Vector(0, 15), Vector(8, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0) },
+    [16] = { Vector(-12, 15), Vector(-4, 15), Vector(4, 15), Vector(12, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0) },
 }
 
 --Utility Functions--
@@ -669,11 +683,11 @@ MechUtil.Funcs = {}
 MechUtil.CallBackFuncs = {}
 
 function MechUtil.Funcs:GetSettingsVarName(setting, element)
-	local varName = string.gsub(setting.Name, " ", "")
-	if element then
-		varName = "Mechasaac_" .. varName
-	end
-	return varName
+    local varName = string.gsub(setting.Name, " ", "")
+    if element then
+        varName = "Mechasaac_" .. varName
+    end
+    return varName
 end
 
 function MechUtil.Funcs:GetSettingsVarValue(setting)
@@ -808,9 +822,13 @@ end
 function MechUtil.Funcs:GetPocketItem(player, slot)
     local card = player:GetCard(slot)
     local pill = player:GetPill(slot)
-    if card ~= 0 then return {card,'card'}
-    elseif pill ~= 0 then return {pill,'pill'}
-    else return end
+    if card ~= 0 then
+        return { card, 'card' }
+    elseif pill ~= 0 then
+        return { pill, 'pill' }
+    else
+        return
+    end
 end
 
 local mouseLastFrame = false
@@ -820,33 +838,32 @@ function MechUtil.Funcs:TappedShoot(controllerIndex)
         return Direction.NO_DIRECTION
     end
 
-    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTDOWN , controllerIndex) then
+    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTDOWN, controllerIndex) then
         return Direction.DOWN
     end
-    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTLEFT , controllerIndex) then
+    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTLEFT, controllerIndex) then
         return Direction.LEFT
     end
-    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTUP , controllerIndex) then
+    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTUP, controllerIndex) then
         return Direction.UP
     end
-    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTRIGHT , controllerIndex) then
+    if Input.IsActionTriggered(ButtonAction.ACTION_SHOOTRIGHT, controllerIndex) then
         return Direction.RIGHT
     end
     return nil
 end
 
 function MechUtil.Funcs:TappedMove(controllerIndex)
-
-    if Input.IsActionTriggered(ButtonAction.ACTION_DOWN , controllerIndex) then
+    if Input.IsActionTriggered(ButtonAction.ACTION_DOWN, controllerIndex) then
         return Direction.DOWN
     end
-    if Input.IsActionTriggered(ButtonAction.ACTION_LEFT , controllerIndex) then
+    if Input.IsActionTriggered(ButtonAction.ACTION_LEFT, controllerIndex) then
         return Direction.LEFT
     end
-    if Input.IsActionTriggered(ButtonAction.ACTION_UP , controllerIndex) then
+    if Input.IsActionTriggered(ButtonAction.ACTION_UP, controllerIndex) then
         return Direction.UP
     end
-    if Input.IsActionTriggered(ButtonAction.ACTION_RIGHT , controllerIndex) then
+    if Input.IsActionTriggered(ButtonAction.ACTION_RIGHT, controllerIndex) then
         return Direction.RIGHT
     end
     return nil
@@ -864,14 +881,14 @@ end
 function MechUtil.Funcs:toBits(num, forcedBits)
     forcedBits = forcedBits or 0
     -- returns a table of bits, least significant first.
-    local bits={}
-    while num>0 do
-        local rest=math.fmod(num,2)
-        bits[#bits+1]=rest
-        num=(num-rest)/2
+    local bits = {}
+    while num > 0 do
+        local rest = math.fmod(num, 2)
+        bits[#bits + 1] = rest
+        num = (num - rest) / 2
     end
-    while #bits<forcedBits do
-        bits[#bits+1]=0
+    while #bits < forcedBits do
+        bits[#bits + 1] = 0
     end
     return bits
 end
@@ -884,26 +901,26 @@ function MechUtil.Funcs:IsAllOnes(number, bitCount)
             hasZero = true
         end
     end
-   return (not hasZero)
+    return (not hasZero)
 end
 
 function MechUtil.Funcs.tableShallowCopy(t)
     local t2 = {}
-    for k,v in pairs(t) do
-      t2[k] = v
+    for k, v in pairs(t) do
+        t2[k] = v
     end
     return t2
-  end
-  
+end
+
 function MechUtil.Funcs.spairs(t, order)
     -- collect the keys
     local keys = {}
-    for k in pairs(t) do keys[#keys+1] = k end
+    for k in pairs(t) do keys[#keys + 1] = k end
 
     -- if order function given, sort by it by passing the table and keys a, b,
-    -- otherwise just sort the keys 
+    -- otherwise just sort the keys
     if order then
-        table.sort(keys, function(a,b) return order(t, a, b) end)
+        table.sort(keys, function(a, b) return order(t, a, b) end)
     else
         table.sort(keys)
     end
@@ -945,7 +962,7 @@ end
 function MechUtil.Funcs:GetPlayerList()
     local count = Game():GetNumPlayers()
     local playerList = {}
-    for  i = 0, count - 1 do
+    for i = 0, count - 1 do
         playerList[i] = Isaac.GetPlayer(i)
     end
     return playerList
@@ -1041,21 +1058,21 @@ function MechUtil.Funcs:GetShootingDirection(player)
         return MechUtil.Funcs:DirectionToVector(player:GetHeadDirection())
     end
 
-	if player:HasCollectible(CollectibleType.COLLECTIBLE_MARKED)
-    or player:HasCollectible(CollectibleType.COLLECTIBLE_ANALOG_STICK)
-	or player:HasCollectible(CollectibleType.COLLECTIBLE_EYE_OF_THE_OCCULT)
-	or player:HasCollectible(CollectibleType.COLLECTIBLE_LUDOVICO_TECHNIQUE)
-	or player:HasWeaponType(WeaponType.WEAPON_LUDOVICO_TECHNIQUE)
-	then
-		return player:GetAimDirection()
-	end
-	return MechUtil.Funcs:GetAimBoundedVector(player:GetAimDirection())
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_MARKED)
+        or player:HasCollectible(CollectibleType.COLLECTIBLE_ANALOG_STICK)
+        or player:HasCollectible(CollectibleType.COLLECTIBLE_EYE_OF_THE_OCCULT)
+        or player:HasCollectible(CollectibleType.COLLECTIBLE_LUDOVICO_TECHNIQUE)
+        or player:HasWeaponType(WeaponType.WEAPON_LUDOVICO_TECHNIQUE)
+    then
+        return player:GetAimDirection()
+    end
+    return MechUtil.Funcs:GetAimBoundedVector(player:GetAimDirection())
 end
 
 function MechUtil.Funcs:GetAimBoundedVector(dirVector)
     local angle = dirVector:GetAngleDegrees()
     local directionVect
---[[ F made this for analog stick only to find out it allows more than 8 directions
+    --[[ F made this for analog stick only to find out it allows more than 8 directions
     if player:HasCollectible(CollectibleType.COLLECTIBLE_ANALOG_STICK) then
         if angle >= -157.5 and angle <= -112.5 then
             directionVect = Vector.FromAngle(-135) --Up-Left
@@ -1075,28 +1092,27 @@ function MechUtil.Funcs:GetAimBoundedVector(dirVector)
             directionVect = Vector.FromAngle(180) --Left
         end
     else]]
-        
+
     if angle >= -135 and angle <= -45 then
         directionVect = Vector(0, -1) --Up
     elseif angle > -45 and angle < 45 then
-        directionVect = Vector(1, 0) --Right
-    elseif angle >= 45 and angle <=135 then
-        directionVect = Vector(0, 1) --Down
+        directionVect = Vector(1, 0)  --Right
+    elseif angle >= 45 and angle <= 135 then
+        directionVect = Vector(0, 1)  --Down
     else
         directionVect = Vector(-1, 0) --Left
     end
     return directionVect
 end
 
-
 function MechUtil.Funcs:GetDirectionFromVector(dirVector)
     local angle = dirVector:GetAngleDegrees()
-        
+
     if angle >= -135 and angle <= -45 then
         return Direction.UP
     elseif angle > -45 and angle < 45 then
         return Direction.RIGHT
-    elseif angle >= 45 and angle <=135 then
+    elseif angle >= 45 and angle <= 135 then
         return Direction.DOWN
     else
         return Direction.LEFT
@@ -1104,16 +1120,16 @@ function MechUtil.Funcs:GetDirectionFromVector(dirVector)
 end
 
 function MechUtil.Funcs:DirectionToVector(direction)
-	if direction == Direction.RIGHT then
-		return Vector(1, 0)
-	elseif direction == Direction.LEFT then
-		return Vector(-1, 0)
-	elseif direction == Direction.DOWN then
-		return Vector(0, 1)
-	elseif direction == Direction.UP then
-		return Vector(0, -1)
-	end
-	return Vector.Zero
+    if direction == Direction.RIGHT then
+        return Vector(1, 0)
+    elseif direction == Direction.LEFT then
+        return Vector(-1, 0)
+    elseif direction == Direction.DOWN then
+        return Vector(0, 1)
+    elseif direction == Direction.UP then
+        return Vector(0, -1)
+    end
+    return Vector.Zero
 end
 
 function MechUtil.Funcs:GetAllGridEntities(room)
@@ -1121,7 +1137,7 @@ function MechUtil.Funcs:GetAllGridEntities(room)
     for i = 0, room:GetGridSize() - 1 do
         local gridEnt = room:GetGridEntity(i)
         if gridEnt then
-            retList[#retList+1] = gridEnt
+            retList[#retList + 1] = gridEnt
         end
     end
 
@@ -1148,13 +1164,13 @@ function MechUtil.Funcs:IsChestPickup(pickup)
 end
 
 function MechUtil.Funcs:IsSmallChestPickup(pickup)
-    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_BOMBCHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_ETERNALCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_OLDCHEST or pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or  pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or pickup.Variant == PickupVariant.PICKUP_REDCHEST then
+    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_BOMBCHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_ETERNALCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_OLDCHEST or pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or pickup.Variant == PickupVariant.PICKUP_LOCKEDCHEST or pickup.Variant == PickupVariant.PICKUP_REDCHEST then
         return true
     end
 end
 
 function MechUtil.Funcs:IsFreeChestPickup(pickup)
-    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or  pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or pickup.Variant == PickupVariant.PICKUP_MOMSCHEST or pickup.Variant == PickupVariant.PICKUP_REDCHEST then
+    if pickup.Variant == PickupVariant.PICKUP_CHEST or pickup.Variant == PickupVariant.PICKUP_SPIKEDCHEST or pickup.Variant == PickupVariant.PICKUP_MIMICCHEST or pickup.Variant == PickupVariant.PICKUP_WOODENCHEST or pickup.Variant == PickupVariant.PICKUP_HAUNTEDCHEST or pickup.Variant == PickupVariant.PICKUP_MOMSCHEST or pickup.Variant == PickupVariant.PICKUP_REDCHEST then
         return true
     end
 
@@ -1162,7 +1178,7 @@ function MechUtil.Funcs:IsFreeChestPickup(pickup)
     return false
 end
 
-function MechUtil.Funcs:IsModule(collectibleType) 
+function MechUtil.Funcs:IsModule(collectibleType)
     return MechUtil.MechUpgrades[collectibleType]
 end
 
@@ -1180,16 +1196,16 @@ function MechUtil.Funcs:GetModuleCapacity(player, collectibleType)
         return MechUtil.BLANKMODULECAP
     end
 
-    if(MechUtil.SpecialMechUpgrades[collectibleType] == true) then
+    if (MechUtil.SpecialMechUpgrades[collectibleType] == true) then
         capacity = 1
-        if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
+        if (player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
             capacity = capacity + 1
         end
     end
 
-    if(MechUtil.CommonMechUpgrades[collectibleType] == true) then
+    if (MechUtil.CommonMechUpgrades[collectibleType] == true) then
         capacity = 3
-        if(player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
+        if (player:GetCollectibleNum(CollectibleType.COLLECTIBLE_BIRTHRIGHT) >= 1) then
             capacity = capacity + 1
         end
     end
@@ -1265,7 +1281,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
 
     --Module Recycling
     if MechUtil.SpecialMechUpgrades[collectibleType] or MechUtil.CommonMechUpgrades[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.BLANKMODULE
+        retList[#retList + 1] = MechUtil.Items.BLANKMODULE
         return retList
     end
 
@@ -1275,7 +1291,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
     else
         if not MechUtil.BlackList.BATTERY[collectibleType] then
             if config.Type == ItemType.ITEM_ACTIVE then
-               potentialBattery = true
+                potentialBattery = true
             end
         end
     end
@@ -1295,109 +1311,109 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
             for k in pairs(MechUtil.CommonMechUpgrades) do
                 table.insert(keysetCommon, k)
             end
-    
-           local randomCommonMod = keysetCommon[rng:RandomInt(1, #keysetCommon)]
-           table.insert(retList, randomCommonMod)
+
+            local randomCommonMod = keysetCommon[rng:RandomInt(1, #keysetCommon)]
+            table.insert(retList, randomCommonMod)
         end
-    
-    
+
+
         if paperModLevel >= 2 then
             local keysetRare = {}
             for k in pairs(MechUtil.SpecialMechUpgrades) do
-                table.insert( keysetRare, k)
+                table.insert(keysetRare, k)
             end
-    
-            local randomRareMod =  keysetRare[rng:RandomInt(1, #keysetRare)]
-            table.insert(retList, randomRareMod)
-         end
-         table.insert(retList, "Battery")
 
-         return retList
+            local randomRareMod = keysetRare[rng:RandomInt(1, #keysetRare)]
+            table.insert(retList, randomRareMod)
+        end
+        table.insert(retList, "Battery")
+
+        return retList
     end
 
     --Mirror module rules
     if curRoom:IsMirrorWorld() then
-        retList[#retList+1] = MechUtil.Items.MIRRORMODULE
+        retList[#retList + 1] = MechUtil.Items.MIRRORMODULE
     end
 
     --Error module rules
     if curRoomType == RoomType.ROOM_ERROR then
-        retList[#retList+1] = MechUtil.Items.ERRORMODULE
+        retList[#retList + 1] = MechUtil.Items.ERRORMODULE
     end
 
     --Pain module rules
     if curRoomType == RoomType.ROOM_SACRIFICE or curRoomType == RoomType.ROOM_CURSE then
-        retList[#retList+1] = MechUtil.Items.PAINMODULE
+        retList[#retList + 1] = MechUtil.Items.PAINMODULE
     end
 
     --OLD data rules
     if curRoomType == RoomType.ROOM_ULTRASECRET or Game():GetLevel():GetCurrentRoomDesc().Flags & RoomDescriptor.FLAG_RED_ROOM == RoomDescriptor.FLAG_RED_ROOM then
-        retList[#retList+1] = MechUtil.Items.OLDDATA
+        retList[#retList + 1] = MechUtil.Items.OLDDATA
     end
 
     --Arcade module rules
     if curRoomType == RoomType.ROOM_ARCADE then
-        retList[#retList+1] = MechUtil.Items.ARCADEMODULE
+        retList[#retList + 1] = MechUtil.Items.ARCADEMODULE
     end
 
     --Titanium module rules
     if curRoomType == RoomType.ROOM_CHALLENGE or curRoomType == RoomType.ROOM_MINIBOSS then
-        retList[#retList+1] = MechUtil.Items.TITANIUMMODULE
+        retList[#retList + 1] = MechUtil.Items.TITANIUMMODULE
     end
 
     --Paper module rules
     if curRoomType == RoomType.ROOM_LIBRARY then
-        retList[#retList+1] = MechUtil.Items.PAPERMODULE
+        retList[#retList + 1] = MechUtil.Items.PAPERMODULE
     end
 
     --Dice module rules
     if curRoomType == RoomType.ROOM_DICE then
-        retList[#retList+1] = MechUtil.Items.DICEMODULE
+        retList[#retList + 1] = MechUtil.Items.DICEMODULE
     end
 
     --Locked module rules
     if curRoomType == RoomType.ROOM_CHEST then
-        retList[#retList+1] = MechUtil.Items.LOCKEDMODULE
+        retList[#retList + 1] = MechUtil.Items.LOCKEDMODULE
     end
-    
+
     --Overclocked module rules
     if curRoomType == RoomType.ROOM_BOSSRUSH or Game():GetLevel():GetStage() == LevelStage.STAGE4_3 then
-        retList[#retList+1] = MechUtil.Items.OVERCLOCKEDMODULE
+        retList[#retList + 1] = MechUtil.Items.OVERCLOCKEDMODULE
     end
 
     --Decrepit module rules
     if curRoomType == RoomType.ROOM_SECRET or curRoomType == RoomType.ROOM_SUPERSECRET then
-        retList[#retList+1] = MechUtil.Items.DECREPITMODULE
+        retList[#retList + 1] = MechUtil.Items.DECREPITMODULE
     end
 
     --Floppy disk rules
     if curRoomType == RoomType.ROOM_ISAACS or curRoomType == RoomType.ROOM_BARREN or Game():GetLevel():GetStage() == LevelStage.STAGE8 then
-        retList[#retList+1] = MechUtil.Items.FLOPPYDISK
+        retList[#retList + 1] = MechUtil.Items.FLOPPYDISK
     end
 
     --Implosion module rules
     if curRoomType == RoomType.ROOM_PLANETARIUM then
-        retList[#retList+1] = MechUtil.Items.IMPLOSIONMODULE
+        retList[#retList + 1] = MechUtil.Items.IMPLOSIONMODULE
     end
 
     --Angelic module rules
     if curRoomType == RoomType.ROOM_ANGEL then
-        retList[#retList+1] = MechUtil.Items.ANGELICMODULE
+        retList[#retList + 1] = MechUtil.Items.ANGELICMODULE
     end
 
     --Demonic module rules
     if curRoomType == RoomType.ROOM_DEVIL then
-        retList[#retList+1] = MechUtil.Items.DEMONICMODULE
+        retList[#retList + 1] = MechUtil.Items.DEMONICMODULE
     end
 
     --Durability Module rules
     if MechUtil.WhiteList.DURABILITYMODULE[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
+        retList[#retList + 1] = MechUtil.Items.DURABILITYMODULE
         normalModAdded = true
     else
         if not MechUtil.BlackList.DURABILITYMODULE[collectibleType] then
             if config.AddMaxHearts > 0 then
-                retList[#retList+1] = MechUtil.Items.DURABILITYMODULE
+                retList[#retList + 1] = MechUtil.Items.DURABILITYMODULE
                 normalModAdded = true
             end
         end
@@ -1405,12 +1421,12 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
 
     --Drone Module Rules
     if MechUtil.WhiteList.DRONEMODULE[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.DRONEMODULE
+        retList[#retList + 1] = MechUtil.Items.DRONEMODULE
         normalModAdded = true
     else
         if not MechUtil.BlackList.DRONEMODULE[collectibleType] then
             if config.Type == ItemType.ITEM_FAMILIAR then
-                retList[#retList+1] = MechUtil.Items.DRONEMODULE
+                retList[#retList + 1] = MechUtil.Items.DRONEMODULE
                 normalModAdded = true
             end
         end
@@ -1418,15 +1434,14 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
 
     --Missile Module Rules
     if MechUtil.WhiteList.MISSILEMODULE[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.MISSILEMODULE
+        retList[#retList + 1] = MechUtil.Items.MISSILEMODULE
         normalModAdded = true
     else
         if not MechUtil.BlackList.MISSILEMODULE[collectibleType] then
             --apparently some ppl make bomb items that dont use the AddBombs value
             --allcap for vanilla (blood bombs falls under this category and uses localized thing for string)
             if config.AddBombs > 0 or string.find(string.lower(config.Name), "bombs") then
-                
-                retList[#retList+1] = MechUtil.Items.MISSILEMODULE
+                retList[#retList + 1] = MechUtil.Items.MISSILEMODULE
                 normalModAdded = true
             end
         end
@@ -1434,12 +1449,12 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
 
     --Harpoon Module Rules
     if MechUtil.WhiteList.HARPOONMODULE[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.HARPOONMODULE
+        retList[#retList + 1] = MechUtil.Items.HARPOONMODULE
         normalModAdded = true
     else
         if not MechUtil.BlackList.HARPOONMODULE[collectibleType] then
             if config.AddKeys > 0 or string.find(config.Name, "Key") or string.find(config.Name, "Sharp") then
-                retList[#retList+1] = MechUtil.Items.HARPOONMODULE
+                retList[#retList + 1] = MechUtil.Items.HARPOONMODULE
                 normalModAdded = true
             end
         end
@@ -1447,12 +1462,12 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
 
     --Greed Module Rules
     if MechUtil.WhiteList.GREEDMODULE[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.GREEDMODULE
+        retList[#retList + 1] = MechUtil.Items.GREEDMODULE
         normalModAdded = true
     else
         if not MechUtil.BlackList.GREEDMODULE[collectibleType] then
             if config.AddCoins > 0 or string.find(config.Name, "Greed") or string.find(config.Name, "Coin") then
-                retList[#retList+1] = MechUtil.Items.GREEDMODULE
+                retList[#retList + 1] = MechUtil.Items.GREEDMODULE
                 normalModAdded = true
             end
         end
@@ -1460,7 +1475,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
 
     --SelfDestruct Module Rules
     if MechUtil.WhiteList.SELFDESTRUCTMODULE[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.SELFDESTRUCTMODULE
+        retList[#retList + 1] = MechUtil.Items.SELFDESTRUCTMODULE
         normalModAdded = true
     else
         if not MechUtil.BlackList.SELFDESTRUCTMODULE[collectibleType] then
@@ -1470,11 +1485,11 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
 
     --Laser Module Rules
     if MechUtil.WhiteList.LASERMODULE[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.LASERMODULE
+        retList[#retList + 1] = MechUtil.Items.LASERMODULE
     else
         if not MechUtil.BlackList.LASERMODULE[collectibleType] then
             if normalModAdded == false and config:HasTags(ItemConfig.TAG_OFFENSIVE) then
-                retList[#retList+1] = MechUtil.Items.LASERMODULE
+                retList[#retList + 1] = MechUtil.Items.LASERMODULE
                 normalModAdded = true
             end
         end
@@ -1482,42 +1497,42 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
 
     --Defense Module Rules
     if MechUtil.WhiteList.DEFENSEMODULE[collectibleType] then
-        retList[#retList+1] = MechUtil.Items.DEFENSEMODULE
+        retList[#retList + 1] = MechUtil.Items.DEFENSEMODULE
     else
         if not MechUtil.BlackList.DEFENSEMODULE[collectibleType] then
             if normalModAdded == false then
-                retList[#retList+1] = MechUtil.Items.DEFENSEMODULE
+                retList[#retList + 1] = MechUtil.Items.DEFENSEMODULE
             end
         end
     end
 
     --Blank Module Rules
-    retList[#retList+1] = MechUtil.Items.BLANKMODULE
+    retList[#retList + 1] = MechUtil.Items.BLANKMODULE
 
     return retList
 end
 
-function MechUtil.Funcs:ChargeBarRender(Meter,IsCharging,pos,Sprite) --Function credit: Ginger
+function MechUtil.Funcs:ChargeBarRender(Meter, IsCharging, pos, Sprite) --Function credit: Ginger
     if not Game():GetHUD():IsVisible() then return end
     if Meter == nil then Meter = 0 end
     local charge_percentage = Meter
     local render_pos = pos
-      if IsCharging == true then
-          if charge_percentage < 99 then
-              Sprite:SetFrame("Charging", math.floor(charge_percentage))
-          elseif Sprite:IsFinished("Charged") or Sprite:IsFinished("StartCharged") then
-              if not Sprite:IsPlaying("Charged") then
-                  Sprite:Play("Charged", true)
-              end
-          elseif not Sprite:IsPlaying("Charged") then
-              if not Sprite:IsPlaying("StartCharged") then
+    if IsCharging == true then
+        if charge_percentage < 99 then
+            Sprite:SetFrame("Charging", math.floor(charge_percentage))
+        elseif Sprite:IsFinished("Charged") or Sprite:IsFinished("StartCharged") then
+            if not Sprite:IsPlaying("Charged") then
                 Sprite:Play("Charged", true)
-              end
-          end
-      elseif not Sprite:IsPlaying("Disappear") and not Sprite:IsFinished("Disappear") then
-          Sprite:Play("Disappear", true)
-      end
-    Sprite:Render(render_pos + Vector(20, -30),Vector.Zero, Vector.Zero)
+            end
+        elseif not Sprite:IsPlaying("Charged") then
+            if not Sprite:IsPlaying("StartCharged") then
+                Sprite:Play("Charged", true)
+            end
+        end
+    elseif not Sprite:IsPlaying("Disappear") and not Sprite:IsFinished("Disappear") then
+        Sprite:Play("Disappear", true)
+    end
+    Sprite:Render(render_pos + Vector(20, -30), Vector.Zero, Vector.Zero)
     Sprite:Update()
 end
 
@@ -1526,51 +1541,53 @@ function MechUtil.Funcs:ScreenReflectX(screenPos)
 
     local midDiff = screenPos.X - (width / 2)
 
-    local newPos = Vector(screenPos.X - (2 * midDiff),screenPos.Y)
+    local newPos = Vector(screenPos.X - (2 * midDiff), screenPos.Y)
     return newPos
 end
 
 --Returns + or - depending on which direction is closer for rotation to
 function MechUtil.Funcs:GetAngleDifference(fromAngle, toAngle)
-    
     local naiveDiff = toAngle - fromAngle
-   
+
     --account from wrap around
     if math.abs(naiveDiff) > 180 then
         local actualDiff = (360 - math.abs(naiveDiff)) * -1 * MechUtil.Funcs:Sign(naiveDiff)
         return actualDiff
     else
         return naiveDiff
-    end 
-
+    end
 end
 
 function MechUtil.Funcs:Sign(x)
-    if x<0 then
-      return -1
-    elseif x>0 then
-      return 1
+    if x < 0 then
+        return -1
+    elseif x > 0 then
+        return 1
     else
-      return 0
+        return 0
     end
- end
+end
 
 function MechUtil.Funcs:LineSegmentCircleIntersetctionCheck(pointA, pointB, circleCenter, circleRadius)
-    local xIntersect = (math.abs(pointA.X - circleCenter.X) < circleRadius) or (math.abs(pointB.X - circleCenter.X) < circleRadius) or ((pointA.X - circleCenter.X) * (pointB.X - circleCenter.X) < 0)
-    local yIntersect = (math.abs(pointA.Y - circleCenter.Y) < circleRadius) or (math.abs(pointB.Y - circleCenter.Y) < circleRadius) or ((pointA.Y - circleCenter.Y) * (pointB.Y - circleCenter.Y) < 0)
+    local xIntersect = (math.abs(pointA.X - circleCenter.X) < circleRadius) or
+    (math.abs(pointB.X - circleCenter.X) < circleRadius) or
+    ((pointA.X - circleCenter.X) * (pointB.X - circleCenter.X) < 0)
+    local yIntersect = (math.abs(pointA.Y - circleCenter.Y) < circleRadius) or
+    (math.abs(pointB.Y - circleCenter.Y) < circleRadius) or
+    ((pointA.Y - circleCenter.Y) * (pointB.Y - circleCenter.Y) < 0)
 
     if xIntersect or yIntersect then
         --Algo Ref: https://stackoverflow.com/questions/1073336/circle-line-segment-collision-detection-algorithm
         local d = pointB - pointA
         local f = pointA - circleCenter
         local a = d:Dot(d)
-        local b = 2*f:Dot(d)
-        local c = f:Dot(f) - circleRadius*circleRadius
-        local discriminant = b*b-4*a*c
+        local b = 2 * f:Dot(d)
+        local c = f:Dot(f) - circleRadius * circleRadius
+        local discriminant = b * b - 4 * a * c
         if discriminant >= 0 then
-            discriminant = math.sqrt( discriminant );
-            local t1 = (-b - discriminant)/(2*a)
-            local t2 = (-b + discriminant)/(2*a)
+            discriminant = math.sqrt(discriminant);
+            local t1 = (-b - discriminant) / (2 * a)
+            local t2 = (-b + discriminant) / (2 * a)
             if (t1 >= 0 and t1 <= 1) or (t2 >= 0 and t1 <= 1) or (t1 < 0 and t2 > 1) then
                 return true
             end
@@ -1611,7 +1628,7 @@ function MechUtil.Funcs:GetGridsInPath(startIndex, endIndex)
     while true do
         local xInc = false
         local yInc = false
-        local nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0,y0))
+        local nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0, y0))
         if nextGrid then
             table.insert(gridsInLine, nextGrid)
         end
@@ -1638,17 +1655,16 @@ function MechUtil.Funcs:GetGridsInPath(startIndex, endIndex)
 
         --prevent diagonals without thickness
         if xInc and yInc then
-            nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0 - sx,y0))
+            nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0 - sx, y0))
             if nextGrid then
                 table.insert(gridsInLine, nextGrid)
             end
 
-            nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0,y0 - sy))
+            nextGrid = Game():GetRoom():GetGridEntity(MechUtil.Funcs:GetGridIndexFromCoord(x0, y0 - sy))
             if nextGrid then
                 table.insert(gridsInLine, nextGrid)
             end
         end
-
     end
 
     return gridsInLine
@@ -1656,18 +1672,18 @@ end
 
 function MechUtil.Funcs:IsSolidGrid(gridEntity)
     if (gridEntity:GetType() == GridEntityType.GRID_ROCK and gridEntity.State ~= 2)
-    or (gridEntity:GetType() == GridEntityType.GRID_ROCKB and gridEntity.State ~= 2)
-    or (gridEntity:GetType() == GridEntityType.GRID_ROCKT and gridEntity.State ~= 2)
-    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_BOMB and gridEntity.State ~= 2)
-    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_ALT and gridEntity.State ~= 2)
-    or (gridEntity:GetType() == GridEntityType.GRID_LOCK and gridEntity.State ~= 2)
-    or gridEntity:GetType() == GridEntityType.GRID_WALL
-    or gridEntity:GetType() == GridEntityType.GRID_STATUE
-    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_SS and gridEntity.State ~= 2)
-    or gridEntity:GetType() == GridEntityType.GRID_PILLAR
-    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_SPIKED and gridEntity.State ~= 2)
-    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_ALT2 and gridEntity.State ~= 2)
-    or (gridEntity:GetType() == GridEntityType.GRID_ROCK_GOLD and gridEntity.State ~= 2) then
+        or (gridEntity:GetType() == GridEntityType.GRID_ROCKB and gridEntity.State ~= 2)
+        or (gridEntity:GetType() == GridEntityType.GRID_ROCKT and gridEntity.State ~= 2)
+        or (gridEntity:GetType() == GridEntityType.GRID_ROCK_BOMB and gridEntity.State ~= 2)
+        or (gridEntity:GetType() == GridEntityType.GRID_ROCK_ALT and gridEntity.State ~= 2)
+        or (gridEntity:GetType() == GridEntityType.GRID_LOCK and gridEntity.State ~= 2)
+        or gridEntity:GetType() == GridEntityType.GRID_WALL
+        or gridEntity:GetType() == GridEntityType.GRID_STATUE
+        or (gridEntity:GetType() == GridEntityType.GRID_ROCK_SS and gridEntity.State ~= 2)
+        or gridEntity:GetType() == GridEntityType.GRID_PILLAR
+        or (gridEntity:GetType() == GridEntityType.GRID_ROCK_SPIKED and gridEntity.State ~= 2)
+        or (gridEntity:GetType() == GridEntityType.GRID_ROCK_ALT2 and gridEntity.State ~= 2)
+        or (gridEntity:GetType() == GridEntityType.GRID_ROCK_GOLD and gridEntity.State ~= 2) then
         return true
     end
     return false
@@ -1678,34 +1694,32 @@ function MechUtil.Funcs:Contains(table, item)
         if value == item then
             return true
         end
-    end 
+    end
     return false
 end
 
-
 function MechUtil.Funcs:QueueObjectPickupSoundReplacement(pickup, collider, low)
     if collider.Type == 1 and MechUtil.Funcs:Contains(MechUtil.CardObjects, pickup.SubType) then
-		if collider:ToPlayer():CanPickupItem() and not collider:ToPlayer():IsHoldingItem() then
-			MechUtil.ReplaceObjectPickupSound = true
-		end
-	end
+        if collider:ToPlayer():CanPickupItem() and not collider:ToPlayer():IsHoldingItem() then
+            MechUtil.ReplaceObjectPickupSound = true
+        end
+    end
 end
 
 function MechUtil.Funcs:ReplaceObjectPickupSound()
-	if MechUtil.ReplaceObjectPickupSound then
-		MechUtil.ReplaceObjectPickupSound = false
-		if SFXManager():IsPlaying(SoundEffect.SOUND_BOOK_PAGE_TURN_12) then
-			SFXManager():Play(SoundEffect.SOUND_SHELLGAME, 1, 0, false, 1)
-			SFXManager():Stop(SoundEffect.SOUND_BOOK_PAGE_TURN_12)
-		end
-	end
+    if MechUtil.ReplaceObjectPickupSound then
+        MechUtil.ReplaceObjectPickupSound = false
+        if SFXManager():IsPlaying(SoundEffect.SOUND_BOOK_PAGE_TURN_12) then
+            SFXManager():Play(SoundEffect.SOUND_SHELLGAME, 1, 0, false, 1)
+            SFXManager():Stop(SoundEffect.SOUND_BOOK_PAGE_TURN_12)
+        end
+    end
 end
 
 function MechUtil.Funcs:IsOffScreen(position)
     local screenPos = Isaac.WorldToScreen(position)
     if screenPos.X < 0 or screenPos.Y < 0 or screenPos.X > Isaac.GetScreenWidth() or screenPos.Y > Isaac.GetScreenHeight() then
-    return true
-
+        return true
     end
     return false
 end
@@ -1720,15 +1734,14 @@ local ROOM_LEFT_OFFSET = 60
 local ROOM_DOWN_OFFSET = 141.5
 
 function MechUtil.Funcs:GetTrueCurrentRoomIndex(position)
-    
     local currIndex = Game():GetLevel():GetCurrentRoomIndex()
 
-    local room =  Game():GetLevel():GetCurrentRoomDesc().Data
+    local room = Game():GetLevel():GetCurrentRoomDesc().Data
     if not room then
         return currIndex
     end
     local shape = room.Shape
-    local index =  Game():GetLevel():GetRoomByIdx(currIndex).GridIndex
+    local index = Game():GetLevel():GetRoomByIdx(currIndex).GridIndex
 
 
 
@@ -1765,16 +1778,14 @@ function MechUtil.Funcs:GetTrueCurrentRoomIndex(position)
         return index
     elseif roomBasedPos.X > ROOM_WIDTH and roomBasedPos.Y > ROOM_HEIGHT then
         return index + 14
-    elseif roomBasedPos.X > ROOM_WIDTH  then
+    elseif roomBasedPos.X > ROOM_WIDTH then
         return index + 1
     elseif roomBasedPos.Y > ROOM_HEIGHT then
         return index + 13
     end
-    
 end
 
 function MechUtil.Funcs:GetNextRoomWrapped(currIndex, direction)
-
     local safeIndex = Game():GetLevel():GetRoomByIdx(currIndex).SafeGridIndex
 
     if direction == Direction.NO_DIRECTION then
@@ -1805,7 +1816,8 @@ function MechUtil.Funcs:GetNextRoomWrapped(currIndex, direction)
             local testIndex = ((currIndex + step * i) % ROOM_COL_COUNT) + (currRow * ROOM_COL_COUNT)
             local desc = Game():GetLevel():GetRoomByIdx(testIndex)
             if desc.Data and desc.SafeGridIndex ~= safeIndex then
-                local wrapped = (direction == Direction.RIGHT and testIndex < currIndex) or (direction == Direction.LEFT and testIndex > currIndex)
+                local wrapped = (direction == Direction.RIGHT and testIndex < currIndex) or
+                (direction == Direction.LEFT and testIndex > currIndex)
                 return testIndex, wrapped
             end
         end
@@ -1814,7 +1826,8 @@ function MechUtil.Funcs:GetNextRoomWrapped(currIndex, direction)
             local testIndex = (currIndex + step * i) % (ROOM_COL_COUNT * ROOM_COL_COUNT)
             local desc = Game():GetLevel():GetRoomByIdx(testIndex)
             if desc.Data and desc.SafeGridIndex ~= safeIndex then
-                local wrapped = (direction == Direction.DOWN and testIndex < currIndex) or (direction == Direction.UP and testIndex > currIndex)
+                local wrapped = (direction == Direction.DOWN and testIndex < currIndex) or
+                (direction == Direction.UP and testIndex > currIndex)
                 return testIndex, wrapped
             end
         end
@@ -1824,7 +1837,7 @@ end
 
 --Shamelessly Stolen from StageAPI cause I needed some of the overlay stuff but not everything else
 function MechUtil.Funcs.GetScreenBottomRight()
-    return Game():GetRoom():GetRenderSurfaceTopLeft() * 2 + Vector(442,286)
+    return Game():GetRoom():GetRenderSurfaceTopLeft() * 2 + Vector(442, 286)
 end
 
 function MechUtil.Funcs.RenderSpriteTiled(sprite, position, size, centerCorrect)
@@ -1850,7 +1863,7 @@ end
 function MechUtil.Funcs:GetRoomTransitionDoorSlots()
     local currentRoomIndex = Game():GetLevel():GetCurrentRoomIndex()
     local previousRoomIndex = Game():GetLevel():GetPreviousRoomIndex()
-    
+
     local currRoomDesc = Game():GetLevel():GetCurrentRoomDesc()
     local prevRoomDesc = Game():GetLevel():GetLastRoomDesc()
 
@@ -1860,7 +1873,7 @@ function MechUtil.Funcs:GetRoomTransitionDoorSlots()
     local diffY
     if diffYInt < 0 then
         diffY = math.ceil(diffYInt)
-    else 
+    else
         diffY = math.floor(diffYInt)
     end
 
@@ -1870,24 +1883,31 @@ function MechUtil.Funcs:GetRoomTransitionDoorSlots()
 
     if diffX == 0 and diffY == 1 then
         --Current room below previous room
-        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex, Direction.UP)
-        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex, Direction.DOWN)
+        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex,
+            Direction.UP)
+        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex,
+            Direction.DOWN)
     elseif diffX == 0 and diffY == -1 then
         --Current room above previous room
-        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex, Direction.DOWN)
-        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex, Direction.UP)
+        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex,
+            Direction.DOWN)
+        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex,
+            Direction.UP)
     elseif diffX == 1 and diffY == 0 then
         --Current room right of previous room
-        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex, Direction.LEFT)
-        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex, Direction.RIGHT)
+        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex,
+            Direction.LEFT)
+        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex,
+            Direction.RIGHT)
     elseif diffX == -1 and diffY == 0 then
         --Current room left of previous room
-        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex, Direction.RIGHT)
-        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex, Direction.LEFT)
+        ret.DoorSlotCurrent = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(currRoomDesc, currentRoomIndex,
+            Direction.RIGHT)
+        ret.DoorSlotPrevious = MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(prevRoomDesc, previousRoomIndex,
+            Direction.LEFT)
     end
-    
-    return ret
 
+    return ret
 end
 
 function MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(roomDesc, roomIndex, dir)
@@ -1912,7 +1932,6 @@ function MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(roomDesc, roomI
             if shape == RoomShape.ROOMSHAPE_1x2 or shape == RoomShape.ROOMSHAPE_IIV or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBR then
                 return DoorSlot.DOWN0
             end
-            
         end
         if indexDiff == ROOM_COL_COUNT + 1 then
             if shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LTR or shape == RoomShape.ROOMSHAPE_LBL then
@@ -1929,7 +1948,7 @@ function MechUtil.Funcs:GetDoorSlotForSpecificSquareAndDirection(roomDesc, roomI
             end
         end
         if indexDiff == 1 then
-            if shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_2x2  or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR then
+            if shape == RoomShape.ROOMSHAPE_2x1 or shape == RoomShape.ROOMSHAPE_2x2 or shape == RoomShape.ROOMSHAPE_LTL or shape == RoomShape.ROOMSHAPE_LBL or shape == RoomShape.ROOMSHAPE_LBR then
                 return DoorSlot.UP1
             end
         end
@@ -2011,7 +2030,7 @@ function MechUtil.Funcs:GetEntranceDirFromDoorSlot(doorSlot)
     if doorSlot == DoorSlot.RIGHT0 or doorSlot == DoorSlot.RIGHT1 then
         return Direction.LEFT
     end
- 
+
 
     return Direction.NO_DIRECTION
 end
@@ -2027,7 +2046,7 @@ function MechUtil.Funcs:GetAdjustedFireDelay(player)
         --Neptunus mod
         if weapon:GetWeaponType() == WeaponType.WEAPON_TEARS and weapon:GetModifiers() & WeaponModifier.NEPTUNUS ~= 0 then
             local chargeVal = weapon:GetCharge()
-            retVal = math.floor(retVal * (100/(100 + chargeVal * 10)))
+            retVal = math.floor(retVal * (100 / (100 + chargeVal * 10)))
         end
     end
     return retVal
@@ -2035,7 +2054,8 @@ end
 
 function MechUtil.Funcs:GetPlayerDPS(player)
     --Returns estimated dps ignoring non stat-related damage sources
-    local dps = player.Damage * 30 / MechUtil.Funcs:GetAdjustedFireDelay(player) * player:GetMultiShotParams():GetNumTears()
+    local dps = player.Damage * 30 / MechUtil.Funcs:GetAdjustedFireDelay(player) *
+    player:GetMultiShotParams():GetNumTears()
     --Exception for brimstome cause dont like gimping mech stuff when brimstone is obtained
     if player:HasCollectible(CollectibleType.COLLECTIBLE_BRIMSTONE) then
         dps = dps * 3
@@ -2078,11 +2098,11 @@ end
 
 --Taken from https://love2d.org/wiki/HSV_color
 function MechUtil.Funcs:HSV(h, s, v)
-    if s <= 0 then return v,v,v end
-    h = h*6
-    local c = v*s
-    local x = (1-math.abs((h%2)-1))*c
-    local m,r,g,b = (v-c), 0, 0, 0
+    if s <= 0 then return v, v, v end
+    h = h * 6
+    local c = v * s
+    local x = (1 - math.abs((h % 2) - 1)) * c
+    local m, r, g, b = (v - c), 0, 0, 0
     if h < 1 then
         r, g, b = c, x, 0
     elseif h < 2 then
@@ -2096,7 +2116,7 @@ function MechUtil.Funcs:HSV(h, s, v)
     else
         r, g, b = c, 0, x
     end
-    return Color(1, 1, 1, 1, r+m, g+m, b+m)
+    return Color(1, 1, 1, 1, r + m, g + m, b + m)
 end
 
 --Callback Funcs--
@@ -2131,12 +2151,9 @@ function MechUtil.CallBackFuncs:PostNewRoom()
     challengeJustStarted = false
 end
 
-
 function MechUtil.CallBackFuncs:PostGameStarted(isContinued)
-   MechUtil.GibRNG = RNG()
-   MechUtil.GibRNG:SetSeed(Game():GetSeeds():GetStartSeed(), MechUtil.RECOMMENDED_SHIFT_IDX)
+    MechUtil.GibRNG = RNG()
+    MechUtil.GibRNG:SetSeed(Game():GetSeeds():GetStartSeed(), MechUtil.RECOMMENDED_SHIFT_IDX)
 end
-
-
 
 return MechUtil

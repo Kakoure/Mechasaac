@@ -2,12 +2,13 @@ local MechUtil = require("mechasaac_scripts.common")
 local SaveManager = require("mechasaac_scripts.util.save_manager")
 local Harpoon = {}
 
-MAX_RANGE = 600
-TELEPORT_FALL_THRESHOLD = 300
-HEAL_TICKS = 3
-DAMAGE_TICKS = 6
-BUFF_TICKS = 6
-BUFF_AMOUNT = 4
+local MAX_RANGE = 600
+local TELEPORT_FALL_THRESHOLD = 300
+local HEAL_TICKS = 3
+local DAMAGE_TICKS = 6
+local BUFF_TICKS = 6
+local BUFF_AMOUNT = 4
+local MAX_TIMEOUT = 150
 
 --Callback Funcs--
 
@@ -191,6 +192,12 @@ function Harpoon:HandleState(effect)
                 effect:GetData().MechasaacHarpoonState = "returning"
                 return
             end
+        end
+
+        if effect.FrameCount > MAX_TIMEOUT then
+            SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
+            effect:GetData().MechasaacHarpoonState = "returning"
+            return
         end
         
     end

@@ -243,7 +243,12 @@ function MedicalDrone:IdentifyTarget(drone)
     end
 
     --Search buff or enemy targets
-    if(not data.Mechasaac_DroneTarget and data.Mechasaac_DroneCombatFrames > DRONE_TARGET_FREQ) then
+    local droneActionCd = DRONE_TARGET_FREQ
+    if drone.Player and drone.Player:HasTrinket(TrinketType.TRINKET_FORGOTTEN_LULLABY) then
+        droneActionCd = droneActionCd // 2
+    end
+
+    if(not data.Mechasaac_DroneTarget and data.Mechasaac_DroneCombatFrames > droneActionCd) then
 
         if drone:GetDropRNG():RandomFloat() < .5 then
             --Enemy Selected

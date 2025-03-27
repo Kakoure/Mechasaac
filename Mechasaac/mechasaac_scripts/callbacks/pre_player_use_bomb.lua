@@ -1,5 +1,6 @@
 local PreUseBomb = {}
 local MechUtil = require("mechasaac_scripts.common")
+local Mechasaac = require("mechasaac_scripts.characters.mechasaac")
 local BreachingBombs = require("mechasaac_scripts.items.breachingBombs")
 
 function PreUseBomb:init(mod)
@@ -8,7 +9,12 @@ end
 
 
 function PreUseBomb:main(player)
-    local retVal = BreachingBombs:PrePlayerUseBomb(player)
+    local retVal = Mechasaac:PrePlayerUseBomb(player)
+    if retVal ~= nil then
+        return retVal
+    end
+
+    retVal = BreachingBombs:PrePlayerUseBomb(player)
     if retVal ~= nil then
         return retVal
     end

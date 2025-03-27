@@ -93,6 +93,13 @@ local sbPipIndexOffset = Vector(3, 0)
 local NORMALCOLOR = Color(1, 1, 1, 1)
 local TRANSPARENTCOLOR = Color(1, 1, 1, .5)
 local tabPressed = false
+--SelfDestruct Stuff
+local SDCHARGETIME = 30 --How long to hold to self destruct
+local sdPressedFrame = {}
+local sdHoldPercentage = {}
+local sdChargeSprite = {}
+local sdChargeSpriteLoaded = {}
+local sdTriggered = {}
 
 
 local OVERHEAT_STAT_CHANGES = {
@@ -165,6 +172,7 @@ function Character:PostPlayerHUDRenderHearts(offset, heartSprite, position, unkn
     Character:RenderNormalBattery(offset, heartSprite, position, unknown, player, pIndex)
     Character:RenderSoulBattery(offset, heartSprite, position, unknown, player, pIndex)
     Character:RenderPowerCoreChargeCircle(player)
+    Character:RenderPowerCoreSelfDestructChargeCircle(player)
     --
 end
 
@@ -183,6 +191,11 @@ function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, coun
     local retVal = Character:ReturnPowerCoreWhenDamaged(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
+    end
+
+    if entity:ToPlayer() and entity:ToPlayer():GetPlayerType() == MechUtil.Players.MECHA then
+        --Defense module effect (Dull razor/other sources)
+        Character:SpawnSingleDefenseDrone(entity:ToPlayer())
     end
 end
 
@@ -285,7 +298,7 @@ function Character:PostPEffectUpdate(player, playerDataId)
     Character:UpdateChargeTracker(player, playerDataId)
     --Character:HandleExternalChargeChanges(player, playerDataId)
     --Character:HandleMechaCoreActiveDrain(player, playerDataId)
-    --Character:LowCoreSoundWarning(player, playerDataId)
+    Character:LowCoreSoundWarning(player, playerDataId)
     --Character:CallReadySoundIndicator(player, playerDataId)
     Character:HandleAnimationEvents(player, playerDataId)
     Character:HandleRevival(player, playerDataId)
@@ -313,6 +326,7 @@ function Character:PostPlayerUpdate(player, playerDataId)
     Character:CheckHarpoonDoubleTap(player, playerDataId)
     Character:CheckPowerCoreUsage(player, playerDataId)
     Character:HandlePowerCorePressHold(player, playerDataId)
+    Character:HandlePowerCoreSelfDestructPressHold(player, playerDataId)
     Character:ResetUsageFlags(player, playerDataId)
 end
 
@@ -447,6 +461,16 @@ function Character:PrePlayerCollision(player, collider, low)
     -- if retVal ~= nil then
     --     return retVal
     -- end
+end
+
+function Character:PrePlayerUseBomb(player)
+    if not player:GetPlayerType() == MechUtil.Players.MECHA then
+        return
+    end
+
+    if Character:IsHoldingCore(player) then
+        return false
+    end
 end
 
 function Character:PreRoomExit(player, newLevel)
@@ -857,7 +881,11 @@ function Character:HandleFormSwap(player, playerDataId)
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 1, Vector(player.Position.X, player.Position.Y - 50), Vector.Zero, player)
                 player:AddActiveCharge(1, ActiveSlot.SLOT_POCKET, true, false, true)
             end
-        end   
+            if sdTriggered[playerDataId] then
+                player:AddActiveCharge(MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE), ActiveSlot.SLOT_POCKET, true, false, true)
+            end
+            sdTriggered[playerDataId] = false
+        end
        
     end
   
@@ -868,7 +896,7 @@ function Character:HandleFormSwap(player, playerDataId)
             wasMini[playerDataId] = false
             --Allow to still go over grid during jump despite cache refresh
             --player.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
-            Character:SpawnDefenseDrones(player, playerDataId)
+            --Character:SpawnDefenseDrones(player, playerDataId)
         end
         if ejectedDied[playerDataId] then
             ejectedDied[playerDataId] = false
@@ -884,6 +912,59 @@ function Character:HandleFormSwap(player, playerDataId)
         end
     end
     Character:OverClockedCheckStats(player)
+end
+
+function Character:SpawnSingleDefenseDrone(player)
+    --Remove existing drones
+    local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, -1, false, false)
+    local defDroneExisting = 0
+    local droneDroneExisting = 0
+    for _, entity in ipairs(familiars) do
+        local familiar = entity:ToFamiliar()
+        if familiar and GetPtrHash(familiar.Player) == GetPtrHash(player) then
+            if familiar.SubType == MechUtil.DefenseDroneTypes.DRONE or familiar.SubType == MechUtil.DefenseDroneTypes.DRONESTRONG then
+                droneDroneExisting = droneDroneExisting + 1
+            else
+                defDroneExisting = defDroneExisting + 1
+            end
+        end
+    end
+
+
+    --spawn defense drones
+    local droneDroneNeeded = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 1 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 1 --very reasonable and easy to understand variable name yes
+
+    local defModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE)
+    if defModLevel == 0 and (MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 1 or MechUtil.Funcs:HasBirthcake(player)) then
+        defModLevel = 1
+    end
+
+    local newDronesNeeded = math.min(defModLevel, defDroneExisting + 1)
+    local droneDronesToSpawn = 0
+    if droneDroneNeeded then
+        droneDronesToSpawn = math.min(1, defModLevel - (droneDroneExisting))
+        newDronesNeeded = newDronesNeeded + math.min(defModLevel, droneDroneExisting + 1)
+    end
+
+    print(newDronesNeeded)
+    local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, newDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
+    for _, value in pairs(newDrones) do
+        if droneDronesToSpawn > 0 then
+            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) <= 3 then
+                value.SubType = 10
+            else
+                value.SubType = 11
+            end
+
+            droneDronesToSpawn = droneDronesToSpawn - 1
+        elseif MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 4 then
+            value.SubType = 2
+        elseif MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 1 then
+            value.SubType = 1
+        else
+            value.SubType = 0
+        end
+    end
 end
 
 function Character:SpawnDefenseDrones(player, playerDataId)
@@ -913,7 +994,7 @@ function Character:SpawnDefenseDrones(player, playerDataId)
         if droneDronesToSpawn > 0 then
             if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) <= 3 then
                 value.SubType = 10
-            else 
+            else
                 value.SubType = 11
             end
             
@@ -1136,6 +1217,7 @@ function Character:FinishMechTransform(player)
 end
 
 function Character:StartMechDeath(player)
+    player:DischargeActiveItem(ActiveSlot.SLOT_POCKET)
     player:PlayExtraAnimation("MechDeath")
     player:SetMinDamageCooldown(60)
     if MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.DEATHBUZZ) then
@@ -2058,6 +2140,9 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 Character:TriggerStoredImmoralCharage(player)
             end
 
+            --Defense module effect
+            Character:SpawnSingleDefenseDrone(entity:ToPlayer())
+
            --Die if hit 0 or lost curse otherwise do hit fx
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
                 if player:GetData().Mechasaac_UsingPowerCore then
@@ -2238,7 +2323,7 @@ end
 
 --Beeps as health depletes
 function Character:LowCoreSoundWarning(player, playerDataId)
-    if player:GetPlayerType() ~= MechUtil.Players.MECHA or (not MechUtil.Funcs:CurrentlyInCombat()) or mechaDied[playerDataId] then
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA or mechaDied[playerDataId] then
         return nil
     end
     local curFrame = Game():GetFrameCount()
@@ -2246,20 +2331,14 @@ function Character:LowCoreSoundWarning(player, playerDataId)
         mechLastBeepFrame[playerDataId] = curFrame
     end
     local timeSinceBeep = curFrame - mechLastBeepFrame[playerDataId]
-    local percentCharge = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
+    if not sdHoldPercentage[playerDataId] then
+        sdHoldPercentage[playerDataId] = 0
+    end
+        
+    local percentCharge = sdHoldPercentage[playerDataId]
 
-    if percentCharge < .10 then
-        if timeSinceBeep > 2 then
-            Character:DoBeep(player, playerDataId)
-        end
-    end
-    if percentCharge < .20 then
-        if timeSinceBeep > 10 then
-            Character:DoBeep(player, playerDataId)
-        end
-    end
-    if percentCharge < .35 then
-        if timeSinceBeep > 20 then
+    if percentCharge > 25 then
+        if timeSinceBeep > 5 then
             Character:DoBeep(player, playerDataId)
         end
     end
@@ -2270,7 +2349,7 @@ function Character:DoBeep(player, playerDataId)
         SFXManager():Play(MechUtil.SFX.WARNBEEP, 5, 0, false, 1)
     end
     if MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.WARNINGFLASH) then
-        player:SetColor(Color(1, .6, .05, 1), 15, 1, true, false)
+        player:SetColor(Color(1, .6, .05, 1), 5, 1, true, false)
     end
     mechLastBeepFrame[playerDataId] = Game():GetFrameCount()
 end
@@ -3774,9 +3853,9 @@ function Character:SpendSoulBatteryCharge(player, amount)
         player:UseActiveItem(CollectibleType.COLLECTIBLE_NECRONOMICON, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)
     end
 
-    if amountUsed >= 1 and chargeMaxed and player:GetPlayerType() == MechUtil.Players.MECHA then
-        Character:SpawnDefenseDrones(player, playerDataId)
-    end
+    -- if amountUsed >= 1 and chargeMaxed and player:GetPlayerType() == MechUtil.Players.MECHA then
+    --     Character:SpawnDefenseDrones(player, playerDataId)
+    -- end
 
     Character:OverClockedCheckStats(player)
 
@@ -4081,7 +4160,6 @@ function Character:RenderPowerCoreChargeCircle(player)
         powerCoreChargeSprite[playerDataId]:Load("gfx/mechasaac_ui/chargebar_PowerCore.anm2", true)
         powerCoreChargeSpriteLoaded[playerDataId] = true
     end
-    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     local pos = player.Position
     local offset = Vector(-20, 17.5)
     local scaleOffset = Vector(0, -13)
@@ -4099,6 +4177,73 @@ function Character:RenderPowerCoreChargeCircle(player)
     else
         local chargeProgress = coreHoldPercentage[playerDataId]
         MechUtil.Funcs:ChargeBarRender(chargeProgress, true, pos, powerCoreChargeSprite[playerDataId])
+    end
+end
+
+--Handles hold input for self destruct function
+function Character:HandlePowerCoreSelfDestructPressHold(player, playerDataId)
+    if player:GetPlayerType() ~= MechUtil.Players.MECHA then
+        return
+    end
+    if not Character:IsHoldingCore(player) then
+        sdPressedFrame[playerDataId] = nil
+        sdHoldPercentage[playerDataId] = 0
+        return
+    end
+   
+    --Check for hold release
+    if not Input.IsActionPressed(ButtonAction.ACTION_BOMB, player.ControllerIndex) and sdPressedFrame[playerDataId] ~= nil then
+        sdPressedFrame[playerDataId] = nil
+        sdHoldPercentage[playerDataId] = 0
+    elseif(Input.IsActionPressed(ButtonAction.ACTION_BOMB, player.ControllerIndex) and Character:IsHoldingCore(player)) then
+        --Do hold logic
+        if sdPressedFrame[playerDataId] == nil then
+            sdPressedFrame[playerDataId] = Game():GetFrameCount()
+        end
+        local heldDuration = Game():GetFrameCount() - sdPressedFrame[playerDataId]
+        local maxChargeTime = SDCHARGETIME
+        sdHoldPercentage[playerDataId] = (heldDuration / maxChargeTime) * 100
+        if heldDuration > maxChargeTime then
+            sdPressedFrame[playerDataId] = nil
+            sdHoldPercentage[playerDataId] = 0
+            sdTriggered[playerDataId] = true
+            Character:StartMechDeath(player)
+        end
+    end
+   
+end
+
+function Character:RenderPowerCoreSelfDestructChargeCircle(player)
+
+    if not (player:GetPlayerType() == MechUtil.Players.MECHA) then
+        return
+    end
+
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    if not sdChargeSpriteLoaded[playerDataId] then
+        if not sdChargeSprite[playerDataId] then
+            sdChargeSprite[playerDataId] = Sprite()
+        end
+        sdChargeSprite[playerDataId]:Load("gfx/mechasaac_ui/chargebar_SelfDestruct.anm2", true)
+        sdChargeSpriteLoaded[playerDataId] = true
+    end
+    local pos = player.Position
+    local offset = Vector(-20, 17.5)
+    local scaleOffset = Vector(0, -13)
+    local flightOffset = Vector(0, -6) * (player.CanFly and 1 or 0)
+    if player:GetHeldSprite():GetLayer(1) ~= nil then
+        if Game():GetRoom():IsMirrorWorld() then
+            pos = MechUtil.Funcs:ScreenReflectX(Isaac.WorldToScreen(player.Position + player:GetHeldSprite():GetLayer(1):GetPos() + flightOffset + (scaleOffset * player.SpriteScale))) + offset
+        else
+            pos = Isaac.WorldToScreen(player.Position + player:GetHeldSprite():GetLayer(1):GetPos() + flightOffset + (scaleOffset * player.SpriteScale)) + offset
+        end
+    end
+   
+    if sdPressedFrame[playerDataId] == nil or not Character:IsHoldingCore(player) then
+        MechUtil.Funcs:ChargeBarRender(0, false, pos, sdChargeSprite[playerDataId])
+    else
+        local chargeProgress = sdHoldPercentage[playerDataId]
+        MechUtil.Funcs:ChargeBarRender(chargeProgress, true, pos, sdChargeSprite[playerDataId])
     end
 end
 

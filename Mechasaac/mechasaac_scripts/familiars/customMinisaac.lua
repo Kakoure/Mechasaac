@@ -905,10 +905,18 @@ function CustomMini:HandleState(familiar)
         data.CustomMini_TargetPos = data.CustomMini_Target.Position + (dirVect * (data.CustomMini_Target.Size + distToUse + (math.sin(timePassed * STRAFE_SPEED) * rangeToUse)))
         
 
+        local forgottenLullaby = false
+        if familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and familiar.SpawnerEntity:ToPlayer():HasTrinket(TrinketType.TRINKET_FORGOTTEN_LULLABY) then
+            forgottenLullaby = true
+        end
 
         --Shoot
         local timePassedShoot = Game():GetFrameCount() - data.CustomMini_LastFiredFrame
-        if timePassedShoot >= data.CustomMini_MaxFireDelay then
+        local shootCd = data.CustomMini_MaxFireDelay
+        if forgottenLullaby then
+            shootCd = shootCd // 2
+        end
+        if timePassedShoot >= shootCd then
             --local shootVect = -dirFromTarget:Normalized()
             local shootVect = -dirVect
             CustomMini:ShootTear(familiar, shootVect)
@@ -921,7 +929,11 @@ function CustomMini:HandleState(familiar)
             end
     
             timePassedShoot = Game():GetFrameCount() - data.CustomMini_LastWispFiredFrame
-            if timePassedShoot >= WISP_FIREDELAY then
+            local wispShootCd = WISP_FIREDELAY
+            if forgottenLullaby then
+                wispShootCd = wispShootCd // 2
+            end
+            if timePassedShoot >= wispShootCd then
                 --local shootVect = -dirFromTarget:Normalized()
                 local shootVect = -dirVect
                 CustomMini:ShootWisp(familiar, shootVect)

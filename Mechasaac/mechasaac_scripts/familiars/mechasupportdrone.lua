@@ -279,14 +279,19 @@ function SupportDrone:UpdateReticleColor(drone)
     local reticle = data.Mechasaac_DroneReticle
     if reticle and data.Mechasaac_DroneTarget then
 
-        if data.Mechasaac_DronePOI or data.Mechasaac_DroneTarget then
+        if reticle:GetAnimation() ~= "Hidden" and (data.Mechasaac_DronePOI or data.Mechasaac_DroneTarget) then
             if drone.SpawnerEntity and drone.SpawnerEntity:ToPlayer() then
                 local player = drone.SpawnerEntity:ToPlayer()
                 if player:HasCollectible(CollectibleType.COLLECTIBLE_PLAYDOUGH_COOKIE) then
                     local hueVal = (Game():GetFrameCount() % 60) / 60
                     reticle.Color = MechUtil.Funcs:HSV(hueVal, 1, 1)
                 else
-                    reticle.Color = player:GetLaserColor()
+                    reticle.Color = player.LaserColor
+                    if player:HasTrinket(TrinketType.TRINKET_BABY_BENDER) then
+                        if  reticle.Color.R == Color.Default.R and  reticle.Color.G == Color.Default.G and  reticle.Color.B == Color.Default.B then
+                            reticle.Color = Color(0.4, 0.15, 0.38,  reticle.Color.A, 0.27843, 0, 0.4549)
+                        end
+                    end
                 end
             end
         end
