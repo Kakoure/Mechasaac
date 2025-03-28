@@ -4168,6 +4168,7 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
         end
         coreHoldPercentage[playerDataId] = 0
         if heldDuration < RELEASETIMER and not coreFirstPressed[playerDataId] then
+            coreConsecutiveSpent[playerDataId] = 0
             Character:ReturnCore(player)
         else
             corePressedFrame[playerDataId] = nil
@@ -4206,6 +4207,7 @@ function Character:HandlePowerCorePressHold(player, playerDataId)
             SFXManager():Play(SoundEffect.SOUND_GOOATTACH0, .8, 5, false, 1.2)
             corePressedFrame[playerDataId] = Game():GetFrameCount()
             coreHoldPercentage[playerDataId] = 0
+            coreConsecutiveSpent[playerDataId] = 0
             Character:ReturnCore(player)
         end
     end
