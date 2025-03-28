@@ -36,9 +36,10 @@ end
 --Item Funcs--
 
 function Sentry:SetupSentryParams(familiar)
-    familiar:GetData().StratSentryAimDir = STARTAIMDIR
-    familiar:GetData().StratSentryLastBurstFrame = Game():GetFrameCount()
-    familiar:GetData().StratSentryReturned = false
+    local familiarData = familiar:GetData()
+    familiarData.StratSentryAimDir = STARTAIMDIR
+    familiarData.StratSentryLastBurstFrame = Game():GetFrameCount()
+    familiarData.StratSentryReturned = false
 
     familiar.Position = Game():GetRoom():GetClampedPosition(familiar.Position, 20)
 end
@@ -48,8 +49,9 @@ function Sentry:UpdateSpriteDir(familiar)
     if s:IsPlaying("Falling") or s:IsPlaying("Returning") then
         return
     end
+    local familiarData = familiar:GetData()
 
-    local angle = familiar:GetData().StratSentryAimDir:GetAngleDegrees()
+    local angle = familiarData.StratSentryAimDir:GetAngleDegrees()
 
     if angle >= -157.5 and angle < -112.5 then
         if not s:IsPlaying("Top Left") then
@@ -85,9 +87,9 @@ function Sentry:UpdateSpriteDir(familiar)
         end
     end
 
-    if not familiar:GetData().StratSentryTarget then
+    if not familiarData.StratSentryTarget then
        s:Stop()
-    elseif familiar:GetData().StratSentryTarget and not s:IsPlaying() then
+    elseif familiarData.StratSentryTarget and not s:IsPlaying() then
         s:Play()
     end
 
@@ -209,43 +211,45 @@ end
 
 function Sentry:RotateTowardsTarget(familiar)
     --Rotate back to start after ammo gone
-    if familiar:GetData().StratSentryFiredShots and familiar:GetData().StratSentryFiredShots >= AMMOCOUNT then
+    local familiarData = familiar:GetData()
+    if familiarData.StratSentryFiredShots and familiarData.StratSentryFiredShots >= AMMOCOUNT then
         local angleToTarget = (STARTAIMDIR):GetAngleDegrees()
-        local aimDir = familiar:GetData().StratSentryAimDir:GetAngleDegrees()
+        local aimDir = familiarData.StratSentryAimDir:GetAngleDegrees()
         local diff = MechUtil.Funcs:GetAngleDifference(aimDir, angleToTarget)
         local rotationAmount = diff
         if math.abs(diff) > ROTATESPEED then
             rotationAmount = MechUtil.Funcs:Sign(diff) * ROTATESPEED
         end
     
-        familiar:GetData().StratSentryAimDir =  familiar:GetData().StratSentryAimDir:Rotated(rotationAmount)
+        familiarData.StratSentryAimDir =  familiarData.StratSentryAimDir:Rotated(rotationAmount)
         return
     end
 
-    local target = familiar:GetData().StratSentryTarget
+    local target = familiarData.StratSentryTarget
     if not target then
        return
     end
     local angleToTarget = (target.Position - familiar.Position):GetAngleDegrees()
-    local aimDir = familiar:GetData().StratSentryAimDir:GetAngleDegrees()
+    local aimDir = familiarData.StratSentryAimDir:GetAngleDegrees()
     local diff = MechUtil.Funcs:GetAngleDifference(aimDir, angleToTarget)
     local rotationAmount = diff
     if math.abs(diff) > ROTATESPEED then
         rotationAmount = MechUtil.Funcs:Sign(diff) * ROTATESPEED
     end
 
-    familiar:GetData().StratSentryAimDir =  familiar:GetData().StratSentryAimDir:Rotated(rotationAmount)
+    familiarData.StratSentryAimDir =  familiarData.StratSentryAimDir:Rotated(rotationAmount)
 end
 
 function Sentry:CheckReturn(familiar)
-    if familiar:GetData().StratSentryFiredShots and familiar:GetData().StratSentryFiredShots >= AMMOCOUNT then
+    local familiarData = familiar:GetData()
+    if familiarData.StratSentryFiredShots and familiarData.StratSentryFiredShots >= AMMOCOUNT then
         local angleToTarget = (STARTAIMDIR):GetAngleDegrees()
-        local aimDir = familiar:GetData().StratSentryAimDir:GetAngleDegrees()
+        local aimDir = familiarData.StratSentryAimDir:GetAngleDegrees()
         local diff = MechUtil.Funcs:GetAngleDifference(aimDir, angleToTarget)
 
         if math.abs(diff) < 10 then
             familiar:GetSprite():Play("Returning", true)
-            familiar:GetData().StratSentryReturned = true
+            familiarData.StratSentryReturned = true
         end
     end
 end

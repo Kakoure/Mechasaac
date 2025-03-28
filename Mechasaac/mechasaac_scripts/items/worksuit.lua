@@ -260,21 +260,22 @@ end
 
 function Item:CheckShouldGrab(effect)
     if effect.FrameCount % 30 == 0 then
-        if effect:GetData().Mechasaac_JudgementMod == nil then
-            effect:GetData().Mechasaac_JudgementMod = 0
+        local data = effect:GetData()
+        if data.Mechasaac_JudgementMod == nil then
+            data.Mechasaac_JudgementMod = 0
         end
-        if effect:GetDropRNG():RandomFloat() < .2  + effect:GetData().Mechasaac_JudgementMod and not MechUtil.Funcs:CurrentlyInCombat() then
+        if effect:GetDropRNG():RandomFloat() < .2  + data.Mechasaac_JudgementMod and not MechUtil.Funcs:CurrentlyInCombat() then
             local players = Isaac.FindInRadius(effect.Position, 80, EntityPartition.PLAYER)
             if #players == 0 then
                 if Item:GetPotentialSells(effect.Position) > 0 then
                     if effect:GetSprite():IsPlaying("Closed") then
                         effect:GetSprite():Play("Opening", true)
                         SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
-                        effect:GetData().Mechasaac_OpenFrame = Game():GetFrameCount()
-                        effect:GetData().Mechasaac_JudgementMod = 0
-                    elseif effect:GetSprite():GetAnimation() == "Open" and (not effect:GetData().Mechasaac_OpenFrame or Game():GetFrameCount() - effect:GetData().Mechasaac_OpenFrame > 60) then
+                        data.Mechasaac_OpenFrame = Game():GetFrameCount()
+                        data.Mechasaac_JudgementMod = 0
+                    elseif effect:GetSprite():GetAnimation() == "Open" and (not data.Mechasaac_OpenFrame or Game():GetFrameCount() - data.Mechasaac_OpenFrame > 60) then
                         effect:GetSprite():Play("Grab", true)
-                        effect:GetData().Mechasaac_JudgementMod = 0
+                        data.Mechasaac_JudgementMod = 0
                     end
                     
                 elseif effect:GetSprite():IsPlaying("Open") then
@@ -286,7 +287,7 @@ function Item:CheckShouldGrab(effect)
                 SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
             end
         else
-            effect:GetData().Mechasaac_JudgementMod = effect:GetData().Mechasaac_JudgementMod + .1
+            data.Mechasaac_JudgementMod = data.Mechasaac_JudgementMod + .1
         end
     end
 

@@ -162,10 +162,11 @@ function Item:OnUseStratagem(collectibleID, rngObj, playerUsingItem, useFlags, a
 
     if useFlags & UseFlag.USE_CARBATTERY == UseFlag.USE_CARBATTERY then return end
     if not Item:UsingAnySphere(playerUsingItem) then
-        playerUsingItem:GetData().Mechasaac_UsingStratagemBase = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
+        local playerData = playerUsingItem:GetData()
+        playerData.Mechasaac_UsingStratagemBase = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
         playerUsingItem:SetItemState(MechUtil.Items.STRATAGEMSPHERE)
         playerUsingItem:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "LiftItem", "PlayerPickup")
-        playerUsingItem:GetData().Mechasaac_StratSphereActiveSlot = activeSlot
+        playerData.Mechasaac_StratSphereActiveSlot = activeSlot
     else
         Item:ReturnSphere(playerUsingItem)
         Item:ReturnActiveSphere(playerUsingItem)
@@ -179,11 +180,12 @@ end
 
 
 function Item:UsingActiveSphere(player)
-    return (player:GetData().Mechasaac_UsingStratagemOrbital
-    or player:GetData().Mechasaac_UsingStratagemReinforce
-    or player:GetData().Mechasaac_UsingStratagemResupply
-    or player:GetData().Mechasaac_UsingStratagemSentry
-    or player:GetData().Mechasaac_UsingStratagemEAT)
+    local data = player:GetData()
+    return (data.Mechasaac_UsingStratagemOrbital
+    or data.Mechasaac_UsingStratagemReinforce
+    or data.Mechasaac_UsingStratagemResupply
+    or data.Mechasaac_UsingStratagemSentry
+    or data.Mechasaac_UsingStratagemEAT)
 end
 
 function Item:ReturnSphere(player)
@@ -195,11 +197,12 @@ function Item:ReturnSphere(player)
 end
 
 function Item:ReturnActiveSphere(player)
-    player:GetData().Mechasaac_UsingStratagemOrbital = false
-    player:GetData().Mechasaac_UsingStratagemReinforce = false
-    player:GetData().Mechasaac_UsingStratagemResupply = false
-    player:GetData().Mechasaac_UsingStratagemSentry = false
-    player:GetData().Mechasaac_UsingStratagemEAT = false
+    local data = player:GetData()
+    data.Mechasaac_UsingStratagemOrbital = false
+    data.Mechasaac_UsingStratagemReinforce = false
+    data.Mechasaac_UsingStratagemResupply = false
+    data.Mechasaac_UsingStratagemSentry = false
+    data.Mechasaac_UsingStratagemEAT = false
     if Item:IsHoldingSphere(player) then
         player:ResetItemState()
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERE, "HideItem", "PlayerPickup")
@@ -289,11 +292,12 @@ function Item:SetIconPositions(player, offset, playerDataId)
 end
 
 function Item:SetIconAnimations(player, offset, playerDataId)
+    local data = player:GetData()
     for i, v in ipairs(COMMANDS) do
         local iconSpr = playerStratagemData[playerDataId][v].IconSprite
-        if player:GetData().Mechasaac_UsingStratagemBase and iconSpr:IsPlaying("Hidden") then
+        if data.Mechasaac_UsingStratagemBase and iconSpr:IsPlaying("Hidden") then
             iconSpr:Play("Appear", true)
-        elseif not player:GetData().Mechasaac_UsingStratagemBase and not iconSpr:IsPlaying("Hidden") and not iconSpr:IsPlaying("Disappear") and not iconSpr:IsFinished("Disappear")  then
+        elseif not data.Mechasaac_UsingStratagemBase and not iconSpr:IsPlaying("Hidden") and not iconSpr:IsPlaying("Disappear") and not iconSpr:IsFinished("Disappear")  then
             iconSpr:Play("Disappear", true)
         end
 
@@ -303,7 +307,7 @@ function Item:SetIconAnimations(player, offset, playerDataId)
             iconSpr:Play("Hidden")
         end
 
-        if not iconSpr:IsPlaying("Appear") and player:GetData().Mechasaac_UsingStratagemBase then
+        if not iconSpr:IsPlaying("Appear") and data.Mechasaac_UsingStratagemBase then
             if playerStratagemData[playerDataId].ValidCommands[v] then
                 iconSpr:Play("Idle")
             else
@@ -313,9 +317,9 @@ function Item:SetIconAnimations(player, offset, playerDataId)
         
         for ii, iv in ipairs(COMMANDINPUTS[v]) do 
             local arrowSpr = playerStratagemData[playerDataId][v].ArrowSprites[ii]
-            if player:GetData().Mechasaac_UsingStratagemBase and arrowSpr:IsPlaying("Hidden") then
+            if data.Mechasaac_UsingStratagemBase and arrowSpr:IsPlaying("Hidden") then
                 arrowSpr:Play("Appear", true)
-            elseif not player:GetData().Mechasaac_UsingStratagemBase and not arrowSpr:IsPlaying("Hidden") and not arrowSpr:IsPlaying("Disappear") and not arrowSpr:IsFinished("Disappear") then
+            elseif not data.Mechasaac_UsingStratagemBase and not arrowSpr:IsPlaying("Hidden") and not arrowSpr:IsPlaying("Disappear") and not arrowSpr:IsFinished("Disappear") then
                 arrowSpr:Play("Disappear", true)
             end
 
@@ -325,7 +329,7 @@ function Item:SetIconAnimations(player, offset, playerDataId)
                 arrowSpr:Play("Hidden")
             end
             
-            if not arrowSpr:IsPlaying("Appear") and player:GetData().Mechasaac_UsingStratagemBase then
+            if not arrowSpr:IsPlaying("Appear") and data.Mechasaac_UsingStratagemBase then
                 if not playerStratagemData[playerDataId].ValidCommands[v] then
                     arrowSpr:Play("Invalid")
                 elseif #playerStratagemData[playerDataId].InputStr + 1 == ii then
@@ -456,39 +460,40 @@ function Item:InputCompleted(player, playerDataId, command)
     playerStratagemData[playerDataId].InputStr = ""
     Item:UpdatePossibleCommands(playerDataId)
     Item:ReturnSphere(player)
+    local data = player:GetData()
 
     if command == "ORBITAL" then
-        player:GetData().Mechasaac_UsingStratagemOrbital = true
+        data.Mechasaac_UsingStratagemOrbital = true
         player:SetItemState(MechUtil.Items.STRATAGEMSPHERERED)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHERERED, "LiftItem", "PlayerPickup")
     end
 
     if command == "REINFORCE" then
-        player:GetData().Mechasaac_UsingStratagemReinforce = true
+        data.Mechasaac_UsingStratagemReinforce = true
         player:SetItemState(MechUtil.Items.STRATAGEMSPHEREBLUE)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
     if command == "RESUPPLY" then
-        player:GetData().Mechasaac_UsingStratagemResupply = true
+        data.Mechasaac_UsingStratagemResupply = true
         player:SetItemState(MechUtil.Items.STRATAGEMSPHEREBLUE)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
     if command == "SENTRY" then
-        player:GetData().Mechasaac_UsingStratagemSentry = true
+        data.Mechasaac_UsingStratagemSentry = true
         player:SetItemState(MechUtil.Items.STRATAGEMSPHEREBLUE)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
     if command == "EAT" then
-        player:GetData().Mechasaac_UsingStratagemEAT = true
+        data.Mechasaac_UsingStratagemEAT = true
         player:SetItemState(MechUtil.Items.STRATAGEMSPHEREBLUE)
         player:AnimateCollectible(MechUtil.Items.STRATAGEMSPHEREBLUE, "LiftItem", "PlayerPickup")
     end
 
 
-    player:GetData().Mechasaac_StratagemActivationFrame = Game():GetFrameCount()
+    data.Mechasaac_StratagemActivationFrame = Game():GetFrameCount()
     SFXManager():Play(SoundEffect.SOUND_BEEP, 1.5, 0, false, 1.5)
 
 end
@@ -501,12 +506,12 @@ function Item:CheckThrowSphere(player)
     if not Item:UsingActiveSphere(player) then
         return
     end
-    if Game():GetFrameCount() - player:GetData().Mechasaac_StratagemActivationFrame < 15 then
+    local data =  player:GetData()
+    if Game():GetFrameCount() - data.Mechasaac_StratagemActivationFrame < 15 then
         return
     end
 
     local isFiring = player:GetAimDirection():Length() > 0.3
-    local data =  player:GetData()
     if isFiring then
         local directionVect = MechUtil.Funcs:GetShootingDirection(player)
         local throwVel = (directionVect * 15) + player:GetTearMovementInheritance(MechUtil.Funcs:GetShootingDirection(player))

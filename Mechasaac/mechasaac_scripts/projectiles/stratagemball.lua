@@ -64,24 +64,26 @@ end
 
 function StratagemBall:InitBallData(effect)
     effect.SpriteOffset = Vector(0, -STARTHEIGHT)
-    effect:GetData().StratBallHitSomething = false
-    effect:GetData().StratBallEffectTriggered = false
-    effect:GetData().StratBallTimerTriggered = false
+    local data = effect:GetData()
+    data.StratBallHitSomething = false
+    data.StratBallEffectTriggered = false
+    data.StratBallTimerTriggered = false
     effect.FallingSpeed = -2
     effect.FallingAcceleration = .3
     StratagemBall:CalcTimerStr(effect)
 end
 
 function StratagemBall:TriggerStratBallEffect(effect)
-    if effect:GetData().StratBallEffectTriggered  then
+    local data = effect:GetData()
+    if data.StratBallEffectTriggered  then
         return
     end
-    if not effect:GetData().StratBallTimerTriggered then
+    if not data.StratBallTimerTriggered then
         return
     end
-    local framesLeft = (TIMERINITVAL - (Game():GetFrameCount() - effect:GetData().StratBallTimerTriggeredFrame))
+    local framesLeft = (TIMERINITVAL - (Game():GetFrameCount() - data.StratBallTimerTriggeredFrame))
     if framesLeft <= 0 then
-        effect:GetData().StratBallEffectTriggered = true
+        data.StratBallEffectTriggered = true
 
         if effect.SubType == MechUtil.StratagemBallSubtypes.ORBITAL then
             local missile = Isaac.Spawn(MechUtil.EntityTypes.STRATAGEM_MISSILE, MechUtil.EntityVariants.STRATAGEM_MISSILE, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
@@ -137,21 +139,24 @@ function StratagemBall:Fall(effect)
         floorLevel = -10
     end
 
-    if not effect:GetData().StratBallHitFloor and effect.SpriteOffset.Y >= floorLevel then
+    local data = effect:GetData()
+
+    if not data.StratBallHitFloor and effect.SpriteOffset.Y >= floorLevel then
         StratagemBall:HitFloor(effect)
-    elseif not effect:GetData().StratBallHitFloor then
+    elseif not data.StratBallHitFloor then
         local newHeight = math.min(effect.SpriteOffset.Y + effect.FallingSpeed, 0)
         effect.SpriteOffset = Vector(0, newHeight)
         effect.FallingSpeed = effect.FallingSpeed + (effect.FallingAcceleration / 2)
-    elseif effect:GetData().StratBallHitFloor and effect.SpriteOffset.Y <= floorLevel then
+    elseif data.StratBallHitFloor and effect.SpriteOffset.Y <= floorLevel then
         effect:GetSprite().PlaybackSpeed = 1
-        effect:GetData().StratBallHitFloor = false
+        data.StratBallHitFloor = false
     end
 
 end
 
 function StratagemBall:HitEnemies(effect)
-    if effect:GetData().StratBallHitSomething then
+    local data = effect:GetData()
+    if data.StratBallHitSomething then
         return nil
     end
 
@@ -171,14 +176,15 @@ function StratagemBall:HitEnemies(effect)
      if hitTarget ~= nil then
         hitTarget:TakeDamage(COLLISIONDAMAGE, 0, EntityRef(effect), 1)
         effect.Velocity = -(effect.Velocity * .1) + (hitTarget.Velocity * .1)
-        effect:GetData().StratBallHitSomething = true
+        data.StratBallHitSomething = true
         effect:GetSprite().PlaybackSpeed = .5
      end
 
 end
 
 function StratagemBall:HitWalls(effect)
-    if effect:GetData().StratBallHitSomething then
+    local data = effect:GetData()
+    if data.StratBallHitSomething then
         return
     end
     local height = effect.SpriteOffset.Y
@@ -186,27 +192,28 @@ function StratagemBall:HitWalls(effect)
 
     if (height > -10 and (gridCol == GridCollisionClass.COLLISION_OBJECT or gridCol == GridCollisionClass.COLLISION_SOLID)) or gridCol == GridCollisionClass.COLLISION_WALL or gridCol == GridCollisionClass.COLLISION_WALL_EXCEPT_PLAYER then
         effect.Velocity = -(effect.Velocity * .2)
-        effect:GetData().StratBallHitSomething = true
+        data.StratBallHitSomething = true
         effect:GetSprite().PlaybackSpeed = .5
     end
 end
 
 function StratagemBall:HitFloor(effect)
+    local data = effect:GetData()
     effect:GetSprite().PlaybackSpeed = 0
     effect.Velocity = Vector(0, 0)
-    effect:GetData().StratBallHitFloor = true
-    effect:GetData().StratBallHitSomething = true
+    data.StratBallHitFloor = true
+    data.StratBallHitSomething = true
     
-    if not effect:GetData().StratBallTimerTriggered then
-        effect:GetData().StratBallTimerTriggered = true
-        effect:GetData().StratBallTimerTriggeredFrame = Game():GetFrameCount()
-        effect:GetData().StratBallLaserSprite = Sprite()
-        effect:GetData().StratBallLaserSprite:Load(MechUtil.AnmPaths.STRATAGEMLASER, true)
+    if not data.StratBallTimerTriggered then
+        data.StratBallTimerTriggered = true
+        data.StratBallTimerTriggeredFrame = Game():GetFrameCount()
+        data.StratBallLaserSprite = Sprite()
+        data.StratBallLaserSprite:Load(MechUtil.AnmPaths.STRATAGEMLASER, true)
     
         if effect.SubType == MechUtil.StratagemBallSubtypes.ORBITAL then
-            effect:GetData().StratBallLaserSprite:Play("Red", true)
+            data.StratBallLaserSprite:Play("Red", true)
         else
-            effect:GetData().StratBallLaserSprite:Play("Blue", true)
+            data.StratBallLaserSprite:Play("Blue", true)
         end
         SFXManager():Play(SoundEffect.SOUND_REDLIGHTNING_ZAP_STRONG, 1, 0, false, 1.5)
         
@@ -214,19 +221,21 @@ function StratagemBall:HitFloor(effect)
 end
 
 function StratagemBall:CalcTimerStr(effect)
-    if not effect:GetData().StratBallTimerTriggered then
-        effect:GetData().StratBallTimerStr = ""
+    local data = effect:GetData()
+    if not data.StratBallTimerTriggered then
+        data.StratBallTimerStr = ""
         return
     end
-    local secondsLeft = (TIMERINITVAL - (Game():GetFrameCount() - effect:GetData().StratBallTimerTriggeredFrame)) / 30
+    local secondsLeft = (TIMERINITVAL - (Game():GetFrameCount() - data.StratBallTimerTriggeredFrame)) / 30
     if secondsLeft <= 0 then
         secondsLeft = 0
     end
-    effect:GetData().StratBallTimerStr = string.format("%.2f", secondsLeft)
+    data.StratBallTimerStr = string.format("%.2f", secondsLeft)
 end
 
 function StratagemBall:RenderTimer(effect)
-    if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT or not effect:GetData().StratBallTimerTriggered then
+    local data = effect:GetData()
+    if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT or not data.StratBallTimerTriggered then
         return nil
     end
     local screenPos = Isaac.WorldToScreen(effect.Position) + effect.SpriteOffset + Vector(1, -22)
@@ -237,14 +246,15 @@ function StratagemBall:RenderTimer(effect)
         textColor = TextColors.BLUE
     end
 
-    timerFont:DrawString(effect:GetData().StratBallTimerStr, screenPos.X - 50, screenPos.Y, textColor, 100, true)
+    timerFont:DrawString(data.StratBallTimerStr, screenPos.X - 50, screenPos.Y, textColor, 100, true)
 end
 
 function StratagemBall:RenderLaser(effect, offset)
-    if not effect:GetData().StratBallLaserSprite or effect:GetData().StratBallEffectTriggered then
+    local data = effect:GetData()
+    if not data.StratBallLaserSprite or data.StratBallEffectTriggered then
         return nil
     end
-    effect:GetData().StratBallLaserSprite:Render(Isaac.WorldToRenderPosition(effect.Position) + Vector(.5, 0) + offset)
+    data.StratBallLaserSprite:Render(Isaac.WorldToRenderPosition(effect.Position) + Vector(.5, 0) + offset)
 end
 
 function StratagemBall:CheckStratagemFamiliars(player, cacheFlag) 

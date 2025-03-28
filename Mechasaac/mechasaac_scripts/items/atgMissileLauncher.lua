@@ -103,9 +103,9 @@ function Item:MissileSpawnCheck(player, entity, dmg)
         --Set some missile data
         lastMissileFiredFrame[playerDataId] = Game():GetFrameCount()
         
-        
-        missile:GetData().Mechasaac_MechMissileLevel = missileType
-        missile:GetData().Mechasaac_MechaMissileTarget = entity
+        local missileData = missile:GetData()
+        missileData.Mechasaac_MechMissileLevel = missileType
+        missileData.Mechasaac_MechaMissileTarget = entity
         local missileToEntityVect = (entity.Position - missile.Position):Normalized()
         missileToEntityVect = missileToEntityVect:Rotated((player:GetCollectibleRNG(MechUtil.Items.ATGMISSILES):RandomFloat() * 90) + 135)
         missile.Velocity = missileToEntityVect * 15

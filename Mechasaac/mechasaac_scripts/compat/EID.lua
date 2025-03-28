@@ -56,7 +56,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.DRONEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Spawns a drone mimicking {{Collectible"..MechUtil.Items.LASERMODULE.."}}{{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} effects with reduced power#Lvl 2: Drone reveals adjacent secret rooms and tinted/crawlspace rocks, mimics {{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.SELFDESTRUCTMODULE.."}}#Lvl 3: Drone occasionally fires lasers intercepting projectiles")
     EID:addCollectible(MechUtil.Items.HARPOONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Double-tapping the fire key fires a harpoon dealing damage on impact and while stuck#Lvl 2: Double-tapping again pulls out the harpoon for bonus damage#Lvl 3: Pulling the harpoon out causes {{BleedingOut}} bleed")
     EID:addCollectible(MechUtil.Items.GREEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Killing enemies has a 5% chance to drop a {{Battery}} micro battery that disappaers after a few seconds#Lvl 2: 10% chance#Lvl 3: 15% chance")
-    EID:addCollectible(MechUtil.Items.SELFDESTRUCTMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: On death, {{Player"..MechUtil.Players.MECHA.."}} explodes for 50 damage#Lvl 1: 100 damage, radius increased, copies bomb effects and no longer harms players#Manual self-destructs refund one charge per module owned#Lvl 2: 150 damage, Attracts nearby enemies before exploding#Lvl 3: 200 damage, radius increased, rubble has a chance to drop a {{Battery}} micro battery")
+    EID:addCollectible(MechUtil.Items.SELFDESTRUCTMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: On death, {{Player"..MechUtil.Players.MECHA.."}} explodes for 50 damage#Manual self-destructs refund one charge per level#Lvl 1: 100 damage, radius increased, copies bomb effects and no longer harms players#Lvl 2: 150 damage, Attracts nearby enemies before exploding#Lvl 3: 200 damage, radius increased, rubble has a chance to drop a {{Battery}} micro battery")
     EID:addCollectible(MechUtil.Items.DEFENSEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Taking damage as Mechasaac spawns an orbital that reflects projectiles and pushes enemies away#Lvl 2: 2 max orbitals at once#Lvl 3: 3 max orbitals")
     EID:addCollectible(MechUtil.Items.PAINMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Taking damage as Mechasaac triggers any on-damaged effects")
     EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")
@@ -192,12 +192,13 @@ function EIDCompat:GetModuleCapacityString(player, itemID)
 end
 
 function EIDCompat:GetModuleMorphString(descObj, paperModLevel)
-    local modList = descObj.Entity:GetData().Mechasaac_ModuleTable
+    local objData = descObj.Entity:GetData()
+    local modList = objData.Mechasaac_ModuleTable
     if not modList then
         modList = MechUtil.Funcs:GetModuleMorphList(descObj.ObjSubType, paperModLevel)
     end
     local contentString = "{{Collectible"..MechUtil.Items.POWERCORE.."}} :"
-    local orig = descObj.Entity:GetData().Mechasaac_OriginalForm
+    local orig = objData.Mechasaac_OriginalForm
     if orig then
         contentString = contentString.."{{Collectible"..orig.."}}->"
     else

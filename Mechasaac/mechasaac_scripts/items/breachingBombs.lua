@@ -54,10 +54,11 @@ function Item:UpdateBreachPreview(player)
     local hasItem = player:HasCollectible(MechUtil.Items.BREACHINGBOMBS)
     local canPlace = player:GetNumBombs() >= 1 or player:HasGoldenBomb()
     local validIndex = Game():GetLevel():GetCurrentRoomIndex() > 0
+    local data = player:GetData()
 
     if not hasItem or not canPlace or not validIndex then
-        if player:GetData().Mechasaac_BreachBombPreview and player:GetData().Mechasaac_BreachBombPreview:Exists() and player:GetData().Mechasaac_BreachBombPreview:IsVisible() then
-            player:GetData().Mechasaac_BreachBombPreview.Visible = false
+        if data.Mechasaac_BreachBombPreview and data.Mechasaac_BreachBombPreview:Exists() and data.Mechasaac_BreachBombPreview:IsVisible() then
+            data.Mechasaac_BreachBombPreview.Visible = false
         end
         return
     end
@@ -75,26 +76,26 @@ function Item:UpdateBreachPreview(player)
     end
 
     if not breachExplosionReady and closestDoor and closestDoor:GetSprite():GetLayer("Frame") then
-        if not player:GetData().Mechasaac_BreachBombPreview or not player:GetData().Mechasaac_BreachBombPreview:Exists() then
-            player:GetData().Mechasaac_BreachBombPreview = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, closestDoor.Position, Vector.Zero, player)
-            player:GetData().Mechasaac_BreachBombPreview:GetSprite():Play("Preview", true)
-            player:GetData().Mechasaac_BreachBombPreview:GetSprite().Rotation = closestDoor:GetSprite().Rotation
+        if not data.Mechasaac_BreachBombPreview or not data.Mechasaac_BreachBombPreview:Exists() then
+            data.Mechasaac_BreachBombPreview = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, closestDoor.Position, Vector.Zero, player)
+            data.Mechasaac_BreachBombPreview:GetSprite():Play("Preview", true)
+            data.Mechasaac_BreachBombPreview:GetSprite().Rotation = closestDoor:GetSprite().Rotation
         else
-            if not player:GetData().Mechasaac_BreachBombPreview:IsVisible() then
-                player:GetData().Mechasaac_BreachBombPreview.Visible = true
-                player:GetData().Mechasaac_BreachBombPreview:GetSprite().Rotation = closestDoor:GetSprite().Rotation
-                player:GetData().Mechasaac_BreachBombPreview.Position = closestDoor.Position
+            if not data.Mechasaac_BreachBombPreview:IsVisible() then
+                data.Mechasaac_BreachBombPreview.Visible = true
+                data.Mechasaac_BreachBombPreview:GetSprite().Rotation = closestDoor:GetSprite().Rotation
+                data.Mechasaac_BreachBombPreview.Position = closestDoor.Position
             end
 
-            if player:GetData().Mechasaac_BreachBombPreview:GetSprite():GetAnimation() == "Preview" and player:GetNumGigaBombs() > 0 then
-                player:GetData().Mechasaac_BreachBombPreview:GetSprite():Play("PreviewGiga", true)
-            elseif player:GetData().Mechasaac_BreachBombPreview:GetSprite():GetAnimation() == "PreviewGiga" and player:GetNumGigaBombs() <= 0 then
-                player:GetData().Mechasaac_BreachBombPreview:GetSprite():Play("Preview", true)
+            if data.Mechasaac_BreachBombPreview:GetSprite():GetAnimation() == "Preview" and player:GetNumGigaBombs() > 0 then
+                data.Mechasaac_BreachBombPreview:GetSprite():Play("PreviewGiga", true)
+            elseif data.Mechasaac_BreachBombPreview:GetSprite():GetAnimation() == "PreviewGiga" and player:GetNumGigaBombs() <= 0 then
+                data.Mechasaac_BreachBombPreview:GetSprite():Play("Preview", true)
             end
        end
     else
-        if player:GetData().Mechasaac_BreachBombPreview and player:GetData().Mechasaac_BreachBombPreview:Exists() and player:GetData().Mechasaac_BreachBombPreview:IsVisible() then
-            player:GetData().Mechasaac_BreachBombPreview.Visible = false
+        if data.Mechasaac_BreachBombPreview and data.Mechasaac_BreachBombPreview:Exists() and data.Mechasaac_BreachBombPreview:IsVisible() then
+            data.Mechasaac_BreachBombPreview.Visible = false
         end
     end
 

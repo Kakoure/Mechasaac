@@ -50,11 +50,12 @@ function Missile:SetupFirstFrameParams(bomb)
     if bomb.FrameCount > 1 then
         return nil
     end
+    local data = bomb:GetData()
     --cleanup bombs on room change
-    if(bomb:GetData().Mechasaac_MechaMissileTarget == nil) then
+    if(data.Mechasaac_MechaMissileTarget == nil) then
         bomb:Remove()
     end
-    local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+    local glitched = data.Mechasaac_MechaMissileGlitched
     if glitched then
         bomb.SpriteScale = Vector(.5, .5)
     end
@@ -62,8 +63,9 @@ function Missile:SetupFirstFrameParams(bomb)
 end
 
 function Missile:ValidateTarget(bomb)
-    local target = bomb:GetData().Mechasaac_MechaMissileTarget
-    if  bomb:GetData().Mechasaac_MechaMissileNoTargets then
+    local data = bomb:GetData()
+    local target = data.Mechasaac_MechaMissileTarget
+    if data.Mechasaac_MechaMissileNoTargets then
         return
     end
 
@@ -84,9 +86,9 @@ function Missile:ValidateTarget(bomb)
         end
         if hitTarget == nil then
             --Don't try to find targets if none left
-            bomb:GetData().Mechasaac_MechaMissileNoTargets = true
+            data.Mechasaac_MechaMissileNoTargets = true
         end
-        bomb:GetData().Mechasaac_MechaMissileTarget = hitTarget
+        data.Mechasaac_MechaMissileTarget = hitTarget
     end
 end
 
@@ -98,17 +100,18 @@ function Missile:RotateTowardsDir(bomb)
 end
 
 function Missile:AccelerateTowardsTarget(bomb)
-    local target = bomb:GetData().Mechasaac_MechaMissileTarget
+    local data = bomb:GetData()
+    local target = data.Mechasaac_MechaMissileTarget
     local toTargetVect
     if target ~= nil and target:Exists() == true and target:IsVulnerableEnemy() then
         toTargetVect = (target.Position - bomb.Position):Normalized()
-        bomb:GetData().Mechasaac_MechaMissileLastSeenPos = target.Position
-        bomb:GetData().Mechasaac_MechaMissileReachedTarget = false
-    elseif bomb:GetData().Mechasaac_MechaMissileReachedTarget == false then
-        local toTargetVectRaw = (bomb:GetData().Mechasaac_MechaMissileLastSeenPos - bomb.Position)
+        data.Mechasaac_MechaMissileLastSeenPos = target.Position
+        data.Mechasaac_MechaMissileReachedTarget = false
+    elseif data.Mechasaac_MechaMissileReachedTarget == false then
+        local toTargetVectRaw = (data.Mechasaac_MechaMissileLastSeenPos - bomb.Position)
         toTargetVect = (toTargetVectRaw):Normalized()
         if(toTargetVectRaw:LengthSquared() < 500) then
-            bomb:GetData().Mechasaac_MechaMissileReachedTarget = true
+            data.Mechasaac_MechaMissileReachedTarget = true
         end
     else
         toTargetVect = bomb.Velocity:Normalized()
@@ -161,7 +164,8 @@ end
 function Missile:ExplodeMissile(bomb, targetPos) 
     --bomb:SetExplosionCountdown(0)
     targetPos = targetPos or bomb.Position
-    local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+    local data = bomb:GetData()
+    local glitched = data.Mechasaac_MechaMissileGlitched
     if glitched then
         local missleExp = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MECHA_MISSILE_GEXP, 0, targetPos, Vector.Zero, bomb)
         SFXManager():Play(MechUtil.SFX.INSCRYPTGLITCH, 3)
@@ -199,7 +203,7 @@ function Missile:ExplodeMissile(bomb, targetPos)
                     missileToEntityVect = missileToEntityVect:Rotated((bomb:GetDropRNG():RandomFloat() * 90) + 135)
                     missile.Velocity = missileToEntityVect * 15
                     missile.Position = missile.Position + missileToEntityVect * 5
-                    missile:GetData().Mechasaac_MechaMissileTarget = bomb:GetData().Mechasaac_MechaMissileTarget
+                    missile:GetData().Mechasaac_MechaMissileTarget = data.Mechasaac_MechaMissileTarget
                 end
                
             end
@@ -286,8 +290,9 @@ end
 function Missile:InitScatterMissile(bomb, spawnerBomb)
     local sprite = bomb:GetSprite()
     local missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. -1 .. ".anm2"
-    bomb:GetData().Mechasaac_MechaMissileGlitched = spawnerBomb:GetData().Mechasaac_MechaMissileGlitched
-    local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+    local bombData = bomb:GetData()
+    bombData.Mechasaac_MechaMissileGlitched = spawnerBomb:GetData().Mechasaac_MechaMissileGlitched
+    local glitched = bombData.Mechasaac_MechaMissileGlitched
     if glitched then
         missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. "Glitched" .. ".anm2"
         sprite:Load(missileAnmPath, true)

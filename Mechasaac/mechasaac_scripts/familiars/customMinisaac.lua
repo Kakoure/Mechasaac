@@ -157,8 +157,8 @@ function CustomMini:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, c
         return false
     end
 
-    if minisaac:GetData().CustomMini_Body and minisaac:GetData().CustomMini_Body:Exists() then
-        minisaac:GetData().CustomMini_Body:TakeDamage(amount,  DamageFlag.DAMAGE_IGNORE_ARMOR, EntityRef(minisaac), 10)
+    if data.CustomMini_Body and data.CustomMini_Body:Exists() then
+        data.CustomMini_Body:TakeDamage(amount,  DamageFlag.DAMAGE_IGNORE_ARMOR, EntityRef(minisaac), 10)
     end
 
     data.CustonmMini_LastDamaged = Game():GetFrameCount()

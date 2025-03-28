@@ -35,10 +35,11 @@ end
 
 function EAT17:UseEAT(player)
     if not EAT17:UsingEAT(player) then
-        player:GetData().Mechasaac_UsingEAT = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
+        local data = player:GetData()
+        data.Mechasaac_UsingEAT = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
         player:SetItemState(MechUtil.Items.EAT_17_ITEM)
         player:AnimateCollectible(MechUtil.Items.EAT_17_ITEM, "LiftItem", "PlayerPickup")
-        player:GetData().Mechasaac_UsingEATFrame = Game():GetFrameCount()
+        data.Mechasaac_UsingEATFrame = Game():GetFrameCount()
     else
         EAT17:ReturnEAT(player)
     end
@@ -110,10 +111,11 @@ end
 
 
 function EAT17:updateMissileDir(bomb)
-    if not bomb:GetData().isEATRocket then
+    local data = bomb:GetData()
+    if not data.isEATRocket then
         return
     end
-    bomb.Velocity = bomb:GetData().EATVel
+    bomb.Velocity = data.EATVel
     bomb.SpriteRotation = bomb.Velocity:GetAngleDegrees()
 
 end

@@ -17,14 +17,14 @@ function ModuleNotif:PostEffectUpdateModNotif(effect)
         effect:Remove()
     end
 
-
+    local effectData = effect:GetData()
     if effect.FrameCount == 1 and effect.Parent ~= nil then
-        effect:GetData().MechParentOffset = effect.Position - effect.Parent.Position
+        effectData.MechParentOffset = effect.Position - effect.Parent.Position
     end
 
 
-    if effect:GetData().MechParentOffset then
-        effect.Velocity = (effect.Parent.Position + effect:GetData().MechParentOffset) - effect.Position
+    if effectData.MechParentOffset then
+        effect.Velocity = (effect.Parent.Position + effectData.MechParentOffset) - effect.Position
     end
 end
 

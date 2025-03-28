@@ -327,13 +327,13 @@ function MedicalDrone:FireHarpoon(drone)
     local aimDir = (data.Mechasaac_DroneTarget.Position - drone.Position):Normalized()
 
     local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MEDICAL_HARPOON, 0, drone.Position, aimDir * 30, drone)
-    
+    local harpoonData = harpoon:GetData()
     data.Mechasaac_ActiveHarpoons = data.Mechasaac_ActiveHarpoons + 1
-    harpoon:GetData().MechasaacHarpoonAimTarget = data.Mechasaac_DroneTarget
-    harpoon:GetData().MechasaacHarpoonBFF = data.Mechasaac_DroneBFF
-    harpoon:GetData().MechasaacHarpoonParent = drone
+    harpoonData.MechasaacHarpoonAimTarget = data.Mechasaac_DroneTarget
+    harpoonData.MechasaacHarpoonBFF = data.Mechasaac_DroneBFF
+    harpoonData.MechasaacHarpoonParent = drone
     if data.Mechasaac_DroneHealing then
-        harpoon:GetData().MechasaacHarpoonHealing = true
+        harpoonData.MechasaacHarpoonHealing = true
     end
     data.Mechasaac_DroneAttacked = true
     drone:AddKnockback(EntityRef(drone), aimDir:Normalized() * -5 * 1.5, 2, false)
@@ -342,7 +342,8 @@ end
 
 
 function MedicalDrone:ResetActiveHarpoons(drone)
-    if  drone:GetData().Mechasaac_ActiveHarpoons > 0 then
+    local droneData = drone:GetData()
+    if  droneData.Mechasaac_ActiveHarpoons > 0 then
         --Make sure to clear active medical harpoon buffs
         local playerList = MechUtil.Funcs:GetPlayerList()
 
@@ -352,7 +353,7 @@ function MedicalDrone:ResetActiveHarpoons(drone)
             playerCheck:EvaluateItems()
         end
     end
-    drone:GetData().Mechasaac_ActiveHarpoons = 0
+    droneData.Mechasaac_ActiveHarpoons = 0
 end
 
 

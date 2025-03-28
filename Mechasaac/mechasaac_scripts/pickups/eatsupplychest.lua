@@ -60,7 +60,8 @@ end
 
 function EATSupply:InitDrops(pickup)
     EATSupply:InitDropInfo()
-    pickup:GetData().StratSupplyDrops = {}
+    local data = pickup:GetData()
+    data.StratSupplyDrops = {}
     local dropRNG = RNG()
     local phantomRNG = RNG()
     dropRNG:SetSeed(pickup.InitSeed, MechUtil.RECOMMENDED_SHIFT_IDX)
@@ -75,7 +76,7 @@ function EATSupply:InitDrops(pickup)
     if PlayerManager.AnyoneHasTrinket(TrinketType.TRINKET_POKER_CHIP) then
         phantomRNG:SetSeed(phantomSeed1, MechUtil.RECOMMENDED_SHIFT_IDX)
         if phantomRNG:RandomInt(2) == 1 then
-            table.insert(pickup:GetData().StratSupplyDrops, dropInfo.FLY)
+            table.insert(data.StratSupplyDrops, dropInfo.FLY)
             return
         else
             dropCountMult = dropCountMult * 2
@@ -88,7 +89,7 @@ function EATSupply:InitDrops(pickup)
 
     local dropCount = 2 * dropCountMult
     for i=1,dropCount do
-        table.insert(pickup:GetData().StratSupplyDrops, EATSupply:GetPickupData())
+        table.insert(data.StratSupplyDrops, EATSupply:GetPickupData())
     end
 
 end

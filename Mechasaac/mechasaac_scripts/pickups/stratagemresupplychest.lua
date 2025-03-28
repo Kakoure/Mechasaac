@@ -111,7 +111,8 @@ end
 
 function Resupply:InitDrops(pickup)
     Resupply:InitDropInfo()
-    pickup:GetData().StratSupplyDrops = {}
+    local data = pickup:GetData()
+    data.StratSupplyDrops = {}
     local dropRNG = RNG()
     local phantomRNG = RNG()
     dropRNG:SetSeed(pickup.InitSeed, MechUtil.RECOMMENDED_SHIFT_IDX)
@@ -126,7 +127,7 @@ function Resupply:InitDrops(pickup)
     if PlayerManager.AnyoneHasTrinket(TrinketType.TRINKET_POKER_CHIP) then
         phantomRNG:SetSeed(phantomSeed1, MechUtil.RECOMMENDED_SHIFT_IDX)
         if phantomRNG:RandomInt(2) == 1 then
-            table.insert(pickup:GetData().StratSupplyDrops, dropInfo.FLY)
+            table.insert(data.StratSupplyDrops, dropInfo.FLY)
             return
         else
             dropCountMult = dropCountMult * 2
@@ -139,7 +140,7 @@ function Resupply:InitDrops(pickup)
 
     local dropCount = dropCountPicker:PickOutcome(dropRNG) * dropCountMult
     for i=1,dropCount do
-        table.insert(pickup:GetData().StratSupplyDrops, Resupply:GetPickupData(dropRNG))
+        table.insert(data.StratSupplyDrops, Resupply:GetPickupData(dropRNG))
     end
 
 end
@@ -273,13 +274,14 @@ function Resupply:CheckPlayerOpenChest(pickup, collider, low)
 end
 
 function Resupply:GetLootList(pickup)
-    if not pickup:GetData().StratSupplyDrops then
+    local data = pickup:GetData()
+    if not data.StratSupplyDrops then
         Resupply:InitDrops(pickup)
     end
 
     local lootList = LootList()
 
-    for index, value in ipairs(pickup:GetData().StratSupplyDrops) do
+    for index, value in ipairs(data.StratSupplyDrops) do
         lootList:PushEntry(value.Id, value.Variant, value.SubType)
     end
 

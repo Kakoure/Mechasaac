@@ -56,12 +56,13 @@ function Item:PostBombUpdate(bomb)
 
             if #minisaacs < MINISAAC_LIMIT then
                 local minisaac = bomb.SpawnerEntity:ToPlayer():AddMinisaac(bomb.Position, true)
-                minisaac:GetData().Mechasaac_ExplosiveCellFlags = bomb.Flags
+                local miniData = minisaac:GetData()
+                miniData.Mechasaac_ExplosiveCellFlags = bomb.Flags
                 if bomb.Variant == BombVariant.BOMB_GIGA then
-                    minisaac:GetData().Mechasaac_ExplosiveCellGiga = true
+                    miniData.Mechasaac_ExplosiveCellGiga = true
                 end
                 if bomb.SpawnerEntity:ToPlayer():HasCollectible(CollectibleType.COLLECTIBLE_MR_MEGA) then
-                    minisaac:GetData().Mechasaac_ExplosiveCellMega = true
+                    miniData.Mechasaac_ExplosiveCellMega = true
                 end
             end
 
@@ -99,7 +100,8 @@ end
 
 function Item:PostTearInit(tear)
     if tear.SpawnerEntity and tear.SpawnerEntity.Type == EntityType.ENTITY_FAMILIAR and tear.SpawnerEntity.Variant == FamiliarVariant.MINISAAC and tear.SpawnerEntity:GetData().Mechasaac_ExplosiveCellFlags then
-        local flags = tear.SpawnerEntity:GetData().Mechasaac_ExplosiveCellFlags
+        local spawnerData = tear.SpawnerEntity:GetData()
+        local flags = spawnerData.Mechasaac_ExplosiveCellFlags
         local player = nil
         local collisionDmgMod = 0
         if tear.SpawnerEntity.SpawnerEntity and tear.SpawnerEntity.SpawnerEntity:ToPlayer() then
@@ -128,7 +130,7 @@ function Item:PostTearInit(tear)
            tear.Velocity = tear.Velocity * 1.5
         end
 
-        if tear.SpawnerEntity:GetData().Mechasaac_ExplosiveCellGiga then
+        if spawnerData.Mechasaac_ExplosiveCellGiga then
             tear.Scale = tear.Scale * 2
             collisionDmgMod = collisionDmgMod + 2.5
             tear:AddTearFlags(TearFlags.TEAR_PERSISTENT)
@@ -182,7 +184,7 @@ function Item:PostTearInit(tear)
         end
         
 
-        if tear.SpawnerEntity:GetData().Mechasaac_ExplosiveCellMega then
+        if spawnerData.Mechasaac_ExplosiveCellMega then
             tear.Scale = tear.Scale * 1.25
             collisionDmgMod = collisionDmgMod + .5
         end

@@ -102,7 +102,9 @@ function Item:LightningOnKill(entity, collider)
         return
     end
 
-    if entity:GetData().Mechasaac_LightningTriggered then
+    local data = entity:GetData()
+
+    if data.Mechasaac_LightningTriggered then
         return
     end
 
@@ -167,7 +169,7 @@ function Item:LightningOnKill(entity, collider)
         collider:TakeDamage(lightningDamage / 2, DamageFlag.DAMAGE_LASER, EntityRef(entity), 0)
     end
 
-    entity:GetData().Mechasaac_LightningTriggered = true
+    data.Mechasaac_LightningTriggered = true
 end
 
 return Item

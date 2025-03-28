@@ -9,21 +9,6 @@ local DAMAGE_COOLDOWN = 30
 local DEALDMG_COOLDOWN = 30
 local MAXSPEED = 20
 
-
-local const DEFENSEDRONETYPES = {
-    WEAK = 0,
-    NORMAL = 1,
-    STRONG = 2,
-    DRONE = 10,
-    DRONESTRONG = 11
-}
-
-local const DEFENSEDRONEORBITS = {
-    NONE = -1,
-    DRONE = 7,
-    PLAYER = 6,
-}
-
 --Callback Funcs--
 
 function DefenseDrone:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, countdownframes)
@@ -64,7 +49,7 @@ function DefenseDrone:PostCallMech(player)
     for _, entity in ipairs(familiars) do
         local familiar = entity:ToFamiliar()
         if GetPtrHash(familiar.Player) == GetPtrHash(player) then
-            DefenseDrone:BlowUp(familiar, player)
+            --DefenseDrone:BlowUp(familiar, player)
         end
     end
 end
@@ -87,14 +72,14 @@ function DefenseDrone:UpdateDronePos(drone)
         return
     end
     local data = drone:GetData()
-    if drone.OrbitLayer == DEFENSEDRONEORBITS.NONE then
+    if drone.OrbitLayer == MechUtil.DefenseDroneOrbits.NONE then
         return
     end
     local player = drone.Player
     local targetVelocity = Vector.Zero
     local targetPosition = drone.Position
 
-    if drone.SubType ~= DEFENSEDRONETYPES.DRONE and drone.SubType ~= DEFENSEDRONETYPES.DRONESTRONG then
+    if drone.SubType ~= MechUtil.DefenseDroneTypes.DRONE and drone.SubType ~= MechUtil.DefenseDroneTypes.DRONESTRONG then
 
         
 
@@ -129,9 +114,9 @@ function DefenseDrone:FindNearbyThreats(drone)
     local data = drone:GetData()
     local radius = 30
     --radius based on drone lvl
-    if drone.SubType <= 0 or drone.SubType == DEFENSEDRONETYPES.DRONE then
+    if drone.SubType <= 0 or drone.SubType == MechUtil.DefenseDroneTypes.DRONE then
         radius = 15
-    elseif drone.SubType == 1 or drone.SubType == DEFENSEDRONETYPES.DRONESTRONG then
+    elseif drone.SubType == 1 or drone.SubType == MechUtil.DefenseDroneTypes.DRONESTRONG then
         radius = 30
     elseif drone.SubType >= 2 then
         radius = 45
@@ -198,12 +183,12 @@ function DefenseDrone:HandleLevelChange(drone)
         data.Mechasaac_DroneLvl = level
 
         local droneType = MechUtil.Funcs:Clamp(level, 0, 2)
-        if drone.SubType == DEFENSEDRONETYPES.DRONESTRONG then --subtype 11 is special type for lvl 4 support drone, equivalent to lvl 1 but knwos to orbit drone instead
-            droneType = DEFENSEDRONETYPES.NORMAL
+        if drone.SubType == MechUtil.DefenseDroneTypes.DRONESTRONG then --subtype 11 is special type for lvl 4 support drone, equivalent to lvl 1 but knwos to orbit drone instead
+            droneType = MechUtil.DefenseDroneTypes.NORMAL
         end
 
-        if drone.SubType == DEFENSEDRONETYPES.DRONE then --subtype 10 is special type for lvl 3- support drone, equivalent to lvl 0 but knwos to orbit drone instead
-            droneType = DEFENSEDRONETYPES.WEAK
+        if drone.SubType == MechUtil.DefenseDroneTypes.DRONE then --subtype 10 is special type for lvl 3- support drone, equivalent to lvl 0 but knwos to orbit drone instead
+            droneType = MechUtil.DefenseDroneTypes.WEAK
         end
 
         local droneAnimPath = MechUtil.AnmPaths.MECHA_DEFENSE_DRONEBASE .. droneType .. ".anm2"
@@ -215,31 +200,31 @@ function DefenseDrone:HandleLevelChange(drone)
         data.Mechasaac_DroneEye:Load(droneEyeAnimPath, true)
         data.Mechasaac_DroneEye:Play("Idle", true)
 
-        if drone.OrbitLayer ~= DEFENSEDRONEORBITS.NONE then
+        if drone.OrbitLayer ~= MechUtil.DefenseDroneOrbits.NONE then
             drone:RecalculateOrbitOffset(drone.OrbitLayer, true)
         end
 
-        if droneType <= DEFENSEDRONETYPES.WEAK then
+        if droneType <= MechUtil.DefenseDroneTypes.WEAK then
             drone.MaxHitPoints = 3
             drone.HitPoints = 3
-            if drone.SubType == DEFENSEDRONETYPES.DRONE then
-                drone:AddToOrbit(DEFENSEDRONEORBITS.DRONE)
+            if drone.SubType == MechUtil.DefenseDroneTypes.DRONE then
+                drone:AddToOrbit(MechUtil.DefenseDroneOrbits.DRONE)
             else
-                drone:AddToOrbit(DEFENSEDRONEORBITS.PLAYER)
+                drone:AddToOrbit(MechUtil.DefenseDroneOrbits.PLAYER)
             end
-            drone:AddToOrbit(DEFENSEDRONEORBITS.DRONE)
-        elseif droneType == DEFENSEDRONETYPES.NORMAL then
+            drone:AddToOrbit(MechUtil.DefenseDroneOrbits.DRONE)
+        elseif droneType == MechUtil.DefenseDroneTypes.NORMAL then
             drone.MaxHitPoints = 4
             drone.HitPoints = 4
-            if drone.SubType == DEFENSEDRONETYPES.DRONESTRONG  then
-                drone:AddToOrbit(DEFENSEDRONEORBITS.DRONE)
+            if drone.SubType == MechUtil.DefenseDroneTypes.DRONESTRONG  then
+                drone:AddToOrbit(MechUtil.DefenseDroneOrbits.DRONE)
             else
-                drone:AddToOrbit(DEFENSEDRONEORBITS.PLAYER)
+                drone:AddToOrbit(MechUtil.DefenseDroneOrbits.PLAYER)
             end
-        elseif droneType >= DEFENSEDRONETYPES.STRONG then
+        elseif droneType >= MechUtil.DefenseDroneTypes.STRONG then
             drone.MaxHitPoints = 6
             drone.HitPoints = 6
-            drone:AddToOrbit(DEFENSEDRONEORBITS.PLAYER)
+            drone:AddToOrbit(MechUtil.DefenseDroneOrbits.PLAYER)
         end
        
         drone:RecalculateOrbitOffset(drone.OrbitLayer, true)

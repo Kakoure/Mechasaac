@@ -588,9 +588,10 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
         doubleTapCD[playerDataId] = 0
     end
 
+    local data = player:GetData()
 
-    if not player:GetData().Mechasaac_ActiveHarpoons then
-        player:GetData().Mechasaac_ActiveHarpoons = 0
+    if not data.Mechasaac_ActiveHarpoons then
+        data.Mechasaac_ActiveHarpoons = 0
     end
     local harpoonLvl = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE)
     local arcadeLvl = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.ARCADEMODULE)
@@ -620,13 +621,14 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
     end
 
     --Fire the harpoon
-    if  (harpoonLvl >= 1 or arcadeLvl >= 1 or lockedLvl >= 1 or MechUtil.Funcs:HasBirthcake(player)) and player:GetData().Mechasaac_ActiveHarpoons < 1 then
+    if  (harpoonLvl >= 1 or arcadeLvl >= 1 or lockedLvl >= 1 or MechUtil.Funcs:HasBirthcake(player)) and data.Mechasaac_ActiveHarpoons < 1 then
         if harpoonFired then
             local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, player.Position, MechUtil.Funcs:GetShootingDirection(player) * 30 * player.ShotSpeed + player:GetTearMovementInheritance(MechUtil.Funcs:GetShootingDirection(player)), player)
-            harpoon:GetData().MechasaacHarpoonLvl = harpoonLvl
-            harpoon:GetData().MechasaacHarpoonArcadeLvl = arcadeLvl
-            harpoon:GetData().MechasaacHarpoonLockedLvl = lockedLvl
-            player:GetData().Mechasaac_ActiveHarpoons =  player:GetData().Mechasaac_ActiveHarpoons + 1
+            local harpoonData = harpoon:GetData()
+            harpoonData.MechasaacHarpoonLvl = harpoonLvl
+            harpoonData.MechasaacHarpoonArcadeLvl = arcadeLvl
+            harpoonData.MechasaacHarpoonLockedLvl = lockedLvl
+            data.Mechasaac_ActiveHarpoons =  data.Mechasaac_ActiveHarpoons + 1
             Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_HARPOON, player, harpoon)
         end
     end
@@ -1224,8 +1226,9 @@ function Character:StartMechDeath(player)
     end 
     --SFXManager():Play(MechUtil.SFX.WARNDING)
     player.ControlsEnabled = false
-    if player:GetData().Mechasaac_UsingPowerCore then
-        player:GetData().Mechasaac_UsingPowerCore = false
+    local data = player:GetData()
+    if data.Mechasaac_UsingPowerCore then
+        data.Mechasaac_UsingPowerCore = false
     end
 end
 
@@ -1247,9 +1250,10 @@ function Character:EjectFromMech(player)
      end, 60, 1, true)
     --Spawn exploding mech remains
     local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
-    rubble:GetData().Mechasaac_RubbleSize = playerSize
-    rubble:GetData().Mechasaac_NoExplodeAnim = false
-    rubble:GetData().Mechasaac_FirstSpawn = true
+    local rubbleData = rubble:GetData()
+    rubbleData.Mechasaac_RubbleSize = playerSize
+    rubbleData.Mechasaac_NoExplodeAnim = false
+    rubbleData.Mechasaac_FirstSpawn = true
 
     local drone = Character:GetSupportDrone(player)
     if drone and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 2 then
@@ -1296,9 +1300,10 @@ function Character:HandleRevival(player, playerDataId)
             player:EvaluateItems()
                 
             local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
-            rubble:GetData().Mechasaac_RubbleSize = playerSize
-            rubble:GetData().Mechasaac_NoExplodeAnim = true
-            rubble:GetData().Mechasaac_FirstSpawn = true
+            local rubbleData = rubble:GetData()
+            rubbleData.Mechasaac_RubbleSize = playerSize
+            rubbleData.Mechasaac_NoExplodeAnim = true
+            rubbleData.Mechasaac_FirstSpawn = true
 
 
         end
@@ -1480,10 +1485,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
         return
     end
     local playerSprite = player:GetSprite()
-    if not player:GetData().Mechasaac_PowerCoreTriggeredFrame then
-        player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+    local data = player:GetData()
+    if not data.Mechasaac_PowerCoreTriggeredFrame then
+        data.Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
     end
-    if player:GetPlayerType() == MechUtil.Players.MECHA and Game():GetFrameCount() - player:GetData().Mechasaac_PowerCoreTriggeredFrame > 10 then
+    if player:GetPlayerType() == MechUtil.Players.MECHA and Game():GetFrameCount() - data.Mechasaac_PowerCoreTriggeredFrame > 10 then
         if (mechaUnstableFired[playerDataId] == nil) then
             mechaUnstableFired[playerDataId] = 0
         end
@@ -1698,18 +1704,19 @@ function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags
 
     if useFlags & UseFlag.USE_CARBATTERY == UseFlag.USE_CARBATTERY then return end
 
-    if not playerUsingItem:GetData().Mechasaac_UsingPowerCore then
-        playerUsingItem:GetData().Mechasaac_UsingPowerCore = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
+    local data = playerUsingItem:GetData()
+    if not data.Mechasaac_UsingPowerCore then
+        data.Mechasaac_UsingPowerCore = true -- VERY IMPORTANT! Make the name of your GetData something more specific than "usingThrowableActive" so that other mods don't overwrite it!!
         --Commenting this out for now because it bugs out the holding to charge functionality by playing the hideItem anim early and i cannot figure out why
         --playerUsingItem:SetItemState(MechUtil.Items.POWERCORE)
-        playerUsingItem:GetData().Mechasaac_PowerCoreActiveSlot = activeSlot -- store what slot the active item was used from (primary, secondary, or pocket?)
+        data.Mechasaac_PowerCoreActiveSlot = activeSlot -- store what slot the active item was used from (primary, secondary, or pocket?)
         playerUsingItem:AnimateCollectible(MechUtil.Items.POWERCORE, "LiftItem", "PlayerPickup")
         corePressedFrame[playerDataId] = Game():GetFrameCount()
         coreFirstPressed[playerDataId] = true
     else
         corePressedFrame[playerDataId] = Game():GetFrameCount()
     end
-    playerUsingItem:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+    data.Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
     return {Discharge = false, Remove = false, ShowAnim = false} -- stops the item from discharging unless something actually shoots out
 end
 
@@ -1792,44 +1799,45 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
         if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
             local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
             local collectibleType = pickup.SubType
+            local pickupData = pickup:GetData()
             if MechUtil.Funcs:CanModuleMorph(entity) then
                 --Check if item got swapped, if so regenerate table
-                if not MechUtil.Funcs:IsModule(collectibleType) and collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
-                    pickup:GetData().Mechasaac_OriginalForm = nil
+                if not MechUtil.Funcs:IsModule(collectibleType) and collectibleType ~= pickupData.Mechasaac_OriginalForm then
+                    pickupData.Mechasaac_OriginalForm = nil
                 end
-                if pickup:GetData().Mechasaac_OriginalForm and collectibleType == pickup:GetData().Mechasaac_OriginalForm and pickup:GetData().Mechasaac_PaperModLevel and pickup:GetData().Mechasaac_PaperModLevel ~= MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE) then
-                    pickup:GetData().Mechasaac_OriginalForm = nil
+                if pickupData.Mechasaac_OriginalForm and collectibleType == pickupData.Mechasaac_OriginalForm and pickupData.Mechasaac_PaperModLevel and pickupData.Mechasaac_PaperModLevel ~= MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE) then
+                    pickupData.Mechasaac_OriginalForm = nil
                 end
 
-                if pickup:GetData().Mechasaac_OriginalForm then
-                    if collectibleType ~= pickup:GetData().Mechasaac_OriginalForm then
-                        local tempOrig = pickup:GetData().Mechasaac_OriginalForm
-                        local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
-                        local tempModIndex = pickup:GetData().Mechasaac_ModuleTableIndex + 1
-                        local tempPaperLevel = pickup:GetData().Mechasaac_PaperModLevel
-                        if  tempModIndex > #pickup:GetData().Mechasaac_ModuleTable then
-                            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickup:GetData().Mechasaac_OriginalForm, true)
-                            pickup:GetData().Mechasaac_OriginalForm = tempOrig
-                            pickup:GetData().Mechasaac_ModuleTable = tempModTable
-                            pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
-                            pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
+                if pickupData.Mechasaac_OriginalForm then
+                    if collectibleType ~= pickupData.Mechasaac_OriginalForm then
+                        local tempOrig = pickupData.Mechasaac_OriginalForm
+                        local tempModTable = MechUtil.Funcs.tableShallowCopy(pickupData.Mechasaac_ModuleTable)
+                        local tempModIndex = pickupData.Mechasaac_ModuleTableIndex + 1
+                        local tempPaperLevel = pickupData.Mechasaac_PaperModLevel
+                        if  tempModIndex > #pickupData.Mechasaac_ModuleTable then
+                            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickupData.Mechasaac_OriginalForm, true)
+                            pickupData.Mechasaac_OriginalForm = tempOrig
+                            pickupData.Mechasaac_ModuleTable = tempModTable
+                            pickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                            pickupData.Mechasaac_PaperModLevel = tempPaperLevel
                         else
                             if tempModTable[tempModIndex] == "Battery" then
                                 pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, true)
-                                pickup:GetData().Mechasaac_OriginalForm = tempOrig
-                                pickup:GetData().Mechasaac_ModuleTable = tempModTable
-                                pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
-                                pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
+                                pickupData.Mechasaac_OriginalForm = tempOrig
+                                pickupData.Mechasaac_ModuleTable = tempModTable
+                                pickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                                pickupData.Mechasaac_PaperModLevel = tempPaperLevel
                                 --Handle edge case with sack head (There still exists and edge-edge case with morphing multiple active items with a single action but cant figure it out and i think its rare enough to not matter much unless ppl report it)
                                 Isaac.CreateTimer(function ()
                                     if not(pickup:Exists()) then
                                         local nearbyPickups = Isaac.FindByType(EntityType.ENTITY_PICKUP)
                                         for _, value in pairs(nearbyPickups) do
                                             if value:Exists() and not value:GetData().Mechasaac_OriginalForm and (value.FrameCount < 2 or value.InitSeed == pickup.InitSeed) then
-                                                pickup:GetData().Mechasaac_OriginalForm = tempOrig
-                                                pickup:GetData().Mechasaac_ModuleTable = tempModTable
-                                                pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
-                                                pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
+                                                pickupData.Mechasaac_OriginalForm = tempOrig
+                                                pickupData.Mechasaac_ModuleTable = tempModTable
+                                                pickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                                                pickupData.Mechasaac_PaperModLevel = tempPaperLevel
                                                 return
                                             end
                                         end
@@ -1837,46 +1845,47 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                                 end, 1, 1, false)
                             else
                                 pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[tempModIndex], true)
-                                pickup:GetData().Mechasaac_OriginalForm = tempOrig
-                                pickup:GetData().Mechasaac_ModuleTable = tempModTable
-                                pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
-                                pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
+                                pickupData.Mechasaac_OriginalForm = tempOrig
+                                pickupData.Mechasaac_ModuleTable = tempModTable
+                                pickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                                pickupData.Mechasaac_PaperModLevel = tempPaperLevel
                             end
                         end
                     else
-                        local tempOrig = pickup:GetData().Mechasaac_OriginalForm
-                        local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
+                        local tempOrig = pickupData.Mechasaac_OriginalForm
+                        local tempModTable = MechUtil.Funcs.tableShallowCopy(pickupData.Mechasaac_ModuleTable)
                         local tempModIndex = 1
-                        local tempPaperLevel = pickup:GetData().Mechasaac_PaperModLevel
-                        local selectedType = pickup:GetData().Mechasaac_OriginalForm
+                        local tempPaperLevel = pickupData.Mechasaac_PaperModLevel
+                        local selectedType = pickupData.Mechasaac_OriginalForm
                         if tempModIndex <= #tempModTable then
                             selectedType = tempModTable[tempModIndex]
                         end
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, selectedType, true)
-                        pickup:GetData().Mechasaac_OriginalForm = tempOrig
-                        pickup:GetData().Mechasaac_ModuleTable = tempModTable
-                        pickup:GetData().Mechasaac_ModuleTableIndex = tempModIndex
-                        pickup:GetData().Mechasaac_PaperModLevel = tempPaperLevel
+                        pickupData.Mechasaac_OriginalForm = tempOrig
+                        pickupData.Mechasaac_ModuleTable = tempModTable
+                        pickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                        pickupData.Mechasaac_PaperModLevel = tempPaperLevel
                     end
                     
                 else
                     local tempModTable = MechUtil.Funcs:GetModuleMorphList(collectibleType, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE))
                     if tempModTable == -1 or tempModTable[1] == "Battery" then
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, true)
-                        pickup:GetData().Mechasaac_OriginalForm = collectibleType
-                        pickup:GetData().Mechasaac_ModuleTable = {}
-                        pickup:GetData().Mechasaac_ModuleTableIndex = 1
-                        pickup:GetData().Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
+                        pickupData.Mechasaac_OriginalForm = collectibleType
+                        pickupData.Mechasaac_ModuleTable = {}
+                        pickupData.Mechasaac_ModuleTableIndex = 1
+                        pickupData.Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
                         --Handle edge case with sack head (There still exists and edge-edge case with morphing multiple active items with a single action but cant figure it out and i think its rare enough to not matter much unless ppl report it)
                         Isaac.CreateTimer(function ()
                             if not(pickup:Exists()) then
                                 local nearbyPickups = Isaac.FindByType(EntityType.ENTITY_PICKUP)
                                 for _, value in pairs(nearbyPickups) do
-                                    if value:Exists() and not value:GetData().Mechasaac_OriginalForm and (value.FrameCount < 2 or value.InitSeed == pickup.InitSeed) then
-                                        value:GetData().Mechasaac_OriginalForm = collectibleType
-                                        value:GetData().Mechasaac_ModuleTable = {}
-                                        value:GetData().Mechasaac_ModuleTableIndex = 1
-                                        value:GetData().Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
+                                    local valueData = value:GetData()
+                                    if value:Exists() and not valueData.Mechasaac_OriginalForm and (value.FrameCount < 2 or value.InitSeed == pickup.InitSeed) then
+                                        valueData.Mechasaac_OriginalForm = collectibleType
+                                        valueData.Mechasaac_ModuleTable = {}
+                                        valueData.Mechasaac_ModuleTableIndex = 1
+                                        valueData.Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
                                         return
                                     end
                                 end
@@ -1884,10 +1893,10 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                         end, 1, 1, false)
                     else
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[1], true)
-                        pickup:GetData().Mechasaac_OriginalForm = collectibleType
-                        pickup:GetData().Mechasaac_ModuleTable = tempModTable
-                        pickup:GetData().Mechasaac_ModuleTableIndex = 1
-                        pickup:GetData().Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
+                        pickupData.Mechasaac_OriginalForm = collectibleType
+                        pickupData.Mechasaac_ModuleTable = tempModTable
+                        pickupData.Mechasaac_ModuleTableIndex = 1
+                        pickupData.Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
                     end
 
                 end
@@ -1899,10 +1908,11 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                 end
             end
 
-        elseif pickup and not (pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType == CollectibleType.COLLECTIBLE_NULL) and pickup:GetData().Mechasaac_OriginalForm then
+        elseif pickup and not (pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType == CollectibleType.COLLECTIBLE_NULL) and pickupData.Mechasaac_OriginalForm then
             --Revert morphed battery to item
-            local tempOrig = pickup:GetData().Mechasaac_OriginalForm
-            local tempModTable = MechUtil.Funcs.tableShallowCopy(pickup:GetData().Mechasaac_ModuleTable)
+            local pickupData = pickup:GetData()
+            local tempOrig = pickupData.Mechasaac_OriginalForm
+            local tempModTable = MechUtil.Funcs.tableShallowCopy(pickupData.Mechasaac_ModuleTable)
             local tempModIndex = 1
             pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempOrig, true)
         elseif pickup and pickup.Variant == PickupVariant.PICKUP_HEART and pickup.Price == 0 and (pickup.SubType == HeartSubType.HEART_HALF or pickup.SubType == HeartSubType.HEART_FULL or pickup.SubType == HeartSubType.HEART_DOUBLEPACK or pickup.SubType == HeartSubType.HEART_ROTTEN or pickup.SubType == HeartSubType.HEART_SCARED) and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.VAMPIRICMODULE) >= 1 then
@@ -1931,14 +1941,15 @@ function Character:UnmorphModules(player, newLevel)
     local affectedPickups = Isaac.FindByType(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, nil, false, false)
     for _, entity in ipairs(affectedPickups) do
         local pickup = entity:ToPickup()
-        if pickup.SubType == CollectibleType.COLLECTIBLE_NULL then
-            return nil
+        if pickup == nil or pickup.SubType == CollectibleType.COLLECTIBLE_NULL then
+            break
         end
+        local pickupData = pickup:GetData()
         local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
         local collectibleType = pickup.SubType
-        if not config:HasTags(ItemConfig.TAG_QUEST) and (MechUtil.Funcs:IsModule(collectibleType) and pickup:GetData().Mechasaac_OriginalForm) then
+        if not config:HasTags(ItemConfig.TAG_QUEST) and (MechUtil.Funcs:IsModule(collectibleType) and pickupData.Mechasaac_OriginalForm) then
             --Unmorph this one
-            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickup:GetData().Mechasaac_OriginalForm, true)
+            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickupData.Mechasaac_OriginalForm, true)
         end
 
     end
@@ -1946,9 +1957,13 @@ function Character:UnmorphModules(player, newLevel)
     local affectedPickups = Isaac.FindByType(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, nil, false, false)
     for _, entity in ipairs(affectedPickups) do
         local pickup = entity:ToPickup()
-        if pickup:GetData().Mechasaac_OriginalForm then
+        if pickup == nil then
+            break
+        end
+        local pickupData = pickup:GetData()
+        if pickupData.Mechasaac_OriginalForm then
             --Unmorph this one
-            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickup:GetData().Mechasaac_OriginalForm, true)
+            pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickupData.Mechasaac_OriginalForm, true)
         end
     end
 
@@ -2166,9 +2181,9 @@ function Character:SharpPlugPocketImmunity(entity, amount, damageFlags, source, 
         return nil
     end
 
-    if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
+    if (player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC) and player:HasCollectible(CollectibleType.COLLECTIBLE_SHARP_PLUG) then
         --check exact damage flags of sharp plug
-        if damageFlags == DamageFlag.DAMAGE_RED_HEARTS | DamageFlag.DAMAGE_INVINCIBLE | DamageFlag.DAMAGE_IV_BAG | DamageFlag.DAMAGE_NOKILL | DamageFlag.DAMAGE_ISSAC_HEART | DamageFlag.DAMAGE_NO_MODIFIERS then
+        if damageFlags == MechUtil.SharpPlugDmgFlags then
             --prob very rare cases where this will negate damage uninentionally
             if Input.IsActionTriggered(ButtonAction.ACTION_PILLCARD, player.ControllerIndex) then
                 return false
@@ -2263,6 +2278,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         lastChargePercentage[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) / player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)
     end
 
+    local data = player:GetData()
     local overclockedMod = 0
     local overclockedGainMod = 0
     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 1 then
@@ -2285,7 +2301,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
 
         lastChargePercentage[playerDataId] = chargePercentage
         --Check for out of charge, die (not during transform tho)
-        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 and not mechTransformStarted[playerDataId] and not (player:GetData().Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then
+        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) <= 0 and not mechTransformStarted[playerDataId] and not (data.Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then
             Character:StartMechDeath(player)
         end
     elseif player:GetPlayerType() == MechUtil.Players.MINISAAC and (MechUtil.Funcs:CurrentlyInCombat()) then
@@ -2293,7 +2309,7 @@ function Character:HandleMechaCoreActiveDrain(player, playerDataId)
         if (Game():GetFrameCount() - miniLastDmgFrame[playerDataId] < MINICHARGETIMEOUT) and (Game():GetFrameCount() % CHARGEGAINFRAMES == 0) then
             player:AddActiveCharge(CHARGEGAINRATE + overclockedGainMod, ActiveSlot.SLOT_POCKET, false, false, false)
         end        
-    elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] and not (player:GetData().Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then
+    elseif player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not mechTransformStarted[playerDataId] and not (data.Mechasaac_UsingPowerCore and coreHoldPercentage[playerDataId] > 0) --[[ and not Character:SpendSoulBatteryCharge(player)]] then
         --Prevent locking up as mecha
         if not mechaDied[playerDataId] then
             Character:StartMechDeath(player)
@@ -2694,9 +2710,9 @@ function Character:MissileSpawnCheck(player, entity)
         --Set some missile data
         lastMissileFiredFrame[playerDataId] = Game():GetFrameCount()
         
-        
-        missile:GetData().Mechasaac_MechMissileLevel = missileType
-        missile:GetData().Mechasaac_MechaMissileTarget = entity
+        local missileData = missile:GetData()
+        missileData.Mechasaac_MechMissileLevel = missileType
+        missileData.Mechasaac_MechaMissileTarget = entity
         local missileToEntityVect = (entity.Position - missile.Position):Normalized()
         missileToEntityVect = missileToEntityVect:Rotated((player:GetCollectibleRNG(MechUtil.Items.MISSILEMODULE):RandomFloat() * 90) + 135)
         missile.Velocity = missileToEntityVect * 15
@@ -2705,7 +2721,7 @@ function Character:MissileSpawnCheck(player, entity)
         if oldDataCount > 0 then
             local glitchChance = oldDataCount * .15
             if player:GetCollectibleRNG(MechUtil.Items.MISSILEMODULE):RandomFloat() <= glitchChance then
-                missile:GetData().Mechasaac_MechaMissileGlitched = true
+                missileData.Mechasaac_MechaMissileGlitched = true
             end
         end
 
@@ -3763,6 +3779,29 @@ function Character:SpendSoulBatteryCharge(player, amount)
         --Activate pip effect
 
         if latestCharge == SOULPIP.NONE then
+
+            --Sharp plug effect
+            if index == 1 and player:HasCollectible(CollectibleType.COLLECTIBLE_SHARP_PLUG) then
+                local totalHearts = player:GetHearts() + player:GetRottenHearts() + player:GetBoneHearts()
+                if totalHearts > 1 then
+                    local added = player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET)
+                    if added > 0 then
+                        pipUsed = true
+                        bloodPipUsed = true
+                        runData.sbContents[index] = SOULPIP.NONE
+                        amountUsed = amountUsed + 1
+                        --Don't Do battery overchange with mini
+                         if (player:GetPlayerType() == MechUtil.Players.MINISAAC and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMaxCharge(ActiveSlot.SLOT_POCKET)) then
+                            chargeMaxed = true
+                        end
+
+                        --Deal dmg
+                        player:TakeDamage(1, MechUtil.SharpPlugDmgFlags, EntityRef(player), 0)
+                    else
+                        chargeMaxed = true
+                    end
+                end
+            end
         elseif latestCharge == SOULPIP.BLOOD then
             local added = player:AddActiveCharge(chargeToAdd, ActiveSlot.SLOT_POCKET)
             if added > 0 then
@@ -3845,7 +3884,9 @@ function Character:SpendSoulBatteryCharge(player, amount)
             player:SetColor(Color(.5, .5, 1, 1), 30, -1, true, true)
             SFXManager():Play(MechUtil.SFX.USEPIP, 1)
         end
-        player:SetMinDamageCooldown(30)
+        if chargeMaxed then
+            player:SetMinDamageCooldown(30)
+        end
     end
 
     if blackPipUsed then
@@ -3994,7 +4035,13 @@ function Character:CanSpendSoulBatteryCharge(player)
     end
     --Activate pip effect
     if latestCharge == SOULPIP.NONE then
-        return false
+        --Sharp plug logic
+        if player:HasCollectible(CollectibleType.COLLECTIBLE_SHARP_PLUG) then
+            local totalHearts = player:GetHearts() + player:GetRottenHearts() + player:GetBoneHearts()
+            return totalHearts > 1
+        else
+            return false
+        end
     else
         return true
     end
@@ -4269,8 +4316,9 @@ function Character:ReturnCore(player)
     if player:GetItemState() == MechUtil.Items.POWERCORE then
         player:ResetItemState()
     end
-    player:GetData().Mechasaac_UsingPowerCore = false
-    player:GetData().Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
+    local data = player:GetData()
+    data.Mechasaac_UsingPowerCore = false
+    data.Mechasaac_PowerCoreTriggeredFrame = Game():GetFrameCount()
 end
 
 --Returns if player is visibly holding sphere

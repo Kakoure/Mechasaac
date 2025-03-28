@@ -750,19 +750,20 @@ function SupportDrone:FireMissile(drone, player, missile)
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, drone.Position, Vector.Zero, drone)
         local bomb = missile:ToBomb()
         local missileLvl = -1
+        local missileData = missile:GetData()
         if data.Mechasaac_DroneLvl < 4 then
             missileLvl = -1
-            missile:GetData().Mechasaac_MechMissileLevel = missileLvl
+            missileData.Mechasaac_MechMissileLevel = missileLvl
         else
             missileLvl = 0
-            missile:GetData().Mechasaac_MechMissileLevel = missileLvl
+            missileData.Mechasaac_MechMissileLevel = missileLvl
         end
         --Shoot min lvl missile
         MechMissile:InitPlayerLvl(bomb, player, missileLvl)        
 
        
         
-        missile:GetData().Mechasaac_MechaMissileTarget = data.Mechasaac_DroneTarget
+        missileData.Mechasaac_MechaMissileTarget = data.Mechasaac_DroneTarget
         local missileToEntityVect = (data.Mechasaac_DroneTarget.Position - missile.Position):Normalized()
         missileToEntityVect = missileToEntityVect:Rotated((rng:RandomFloat() * 90) + 135)
         missile.Velocity = missileToEntityVect * 15

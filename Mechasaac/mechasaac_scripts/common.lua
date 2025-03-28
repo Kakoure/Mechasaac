@@ -678,6 +678,8 @@ MechUtil.GuppyEyeOffsets = {
     [16] = { Vector(-12, 15), Vector(-4, 15), Vector(4, 15), Vector(12, 15), Vector(-12, 10), Vector(-4, 10), Vector(4, 10), Vector(12, 10), Vector(-12, 5), Vector(-4, 5), Vector(4, 5), Vector(12, 5), Vector(-12, 0), Vector(-4, 0), Vector(4, 0), Vector(12, 0) },
 }
 
+MechUtil.SharpPlugDmgFlags =  (DamageFlag.DAMAGE_RED_HEARTS | DamageFlag.DAMAGE_INVINCIBLE | DamageFlag.DAMAGE_IV_BAG | DamageFlag.DAMAGE_NOKILL | DamageFlag.DAMAGE_ISSAC_HEART | DamageFlag.DAMAGE_NO_MODIFIERS)
+
 --Utility Functions--
 MechUtil.Funcs = {}
 MechUtil.CallBackFuncs = {}

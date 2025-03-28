@@ -36,15 +36,15 @@ function StratagemLid:Fall(effect)
     if gridCol == GridCollisionClass.COLLISION_OBJECT or gridCol == GridCollisionClass.COLLISION_SOLID then
         floorLevel = -10
     end
-
-    if not effect:GetData().StratBallHitFloor and effect.SpriteOffset.Y >= floorLevel then
+    local effectData = effect:GetData()
+    if not effectData.StratBallHitFloor and effect.SpriteOffset.Y >= floorLevel then
         StratagemLid:HitFloor(effect)
-    elseif not effect:GetData().StratBallHitFloor then
+    elseif not effectData.StratBallHitFloor then
         local newHeight = math.min(effect.SpriteOffset.Y + effect.FallingSpeed, 0)
         effect.SpriteOffset = Vector(0, newHeight)
         effect.FallingSpeed = effect.FallingSpeed + (effect.FallingAcceleration / 2)
-    elseif effect:GetData().StratBallHitFloor and effect.SpriteOffset.Y <= floorLevel then
-        effect:GetData().StratBallHitFloor = false
+    elseif effectData.StratBallHitFloor and effect.SpriteOffset.Y <= floorLevel then
+        effectData.StratBallHitFloor = false
     end
 
 end
