@@ -298,6 +298,7 @@ function Character:PostPEffectUpdate(player, playerDataId)
     Character:UpdateChargeTracker(player, playerDataId)
     --Character:HandleExternalChargeChanges(player, playerDataId)
     --Character:HandleMechaCoreActiveDrain(player, playerDataId)
+    Character:PreventLockAsMecha(player, playerDataId)
     Character:LowCoreSoundWarning(player, playerDataId)
     --Character:CallReadySoundIndicator(player, playerDataId)
     Character:HandleAnimationEvents(player, playerDataId)
@@ -1817,27 +1818,30 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                         local tempPaperLevel = pickupData.Mechasaac_PaperModLevel
                         if  tempModIndex > #pickupData.Mechasaac_ModuleTable then
                             pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, pickupData.Mechasaac_OriginalForm, true)
-                            pickupData.Mechasaac_OriginalForm = tempOrig
-                            pickupData.Mechasaac_ModuleTable = tempModTable
-                            pickupData.Mechasaac_ModuleTableIndex = tempModIndex
-                            pickupData.Mechasaac_PaperModLevel = tempPaperLevel
+                            local newPickupData = pickup:GetData()
+                            newPickupData.Mechasaac_OriginalForm = tempOrig
+                            newPickupData.Mechasaac_ModuleTable = tempModTable
+                            newPickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                            newPickupData.Mechasaac_PaperModLevel = tempPaperLevel
                         else
                             if tempModTable[tempModIndex] == "Battery" then
                                 pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, true)
-                                pickupData.Mechasaac_OriginalForm = tempOrig
-                                pickupData.Mechasaac_ModuleTable = tempModTable
-                                pickupData.Mechasaac_ModuleTableIndex = tempModIndex
-                                pickupData.Mechasaac_PaperModLevel = tempPaperLevel
+                                local newPickupData = pickup:GetData()
+                                newPickupData.Mechasaac_OriginalForm = tempOrig
+                                newPickupData.Mechasaac_ModuleTable = tempModTable
+                                newPickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                                newPickupData.Mechasaac_PaperModLevel = tempPaperLevel
                                 --Handle edge case with sack head (There still exists and edge-edge case with morphing multiple active items with a single action but cant figure it out and i think its rare enough to not matter much unless ppl report it)
                                 Isaac.CreateTimer(function ()
                                     if not(pickup:Exists()) then
                                         local nearbyPickups = Isaac.FindByType(EntityType.ENTITY_PICKUP)
                                         for _, value in pairs(nearbyPickups) do
                                             if value:Exists() and not value:GetData().Mechasaac_OriginalForm and (value.FrameCount < 2 or value.InitSeed == pickup.InitSeed) then
-                                                pickupData.Mechasaac_OriginalForm = tempOrig
-                                                pickupData.Mechasaac_ModuleTable = tempModTable
-                                                pickupData.Mechasaac_ModuleTableIndex = tempModIndex
-                                                pickupData.Mechasaac_PaperModLevel = tempPaperLevel
+                                                local newPickupData = pickup:GetData()
+                                                newPickupData.Mechasaac_OriginalForm = tempOrig
+                                                newPickupData.Mechasaac_ModuleTable = tempModTable
+                                                newPickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                                                newPickupData.Mechasaac_PaperModLevel = tempPaperLevel
                                                 return
                                             end
                                         end
@@ -1845,10 +1849,11 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                                 end, 1, 1, false)
                             else
                                 pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[tempModIndex], true)
-                                pickupData.Mechasaac_OriginalForm = tempOrig
-                                pickupData.Mechasaac_ModuleTable = tempModTable
-                                pickupData.Mechasaac_ModuleTableIndex = tempModIndex
-                                pickupData.Mechasaac_PaperModLevel = tempPaperLevel
+                                local newPickupData = pickup:GetData()
+                                newPickupData.Mechasaac_OriginalForm = tempOrig
+                                newPickupData.Mechasaac_ModuleTable = tempModTable
+                                newPickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                                newPickupData.Mechasaac_PaperModLevel = tempPaperLevel
                             end
                         end
                     else
@@ -1861,20 +1866,22 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                             selectedType = tempModTable[tempModIndex]
                         end
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, selectedType, true)
-                        pickupData.Mechasaac_OriginalForm = tempOrig
-                        pickupData.Mechasaac_ModuleTable = tempModTable
-                        pickupData.Mechasaac_ModuleTableIndex = tempModIndex
-                        pickupData.Mechasaac_PaperModLevel = tempPaperLevel
+                        local newPickupData = pickup:GetData()
+                        newPickupData.Mechasaac_OriginalForm = tempOrig
+                        newPickupData.Mechasaac_ModuleTable = tempModTable
+                        newPickupData.Mechasaac_ModuleTableIndex = tempModIndex
+                        newPickupData.Mechasaac_PaperModLevel = tempPaperLevel
                     end
                     
                 else
                     local tempModTable = MechUtil.Funcs:GetModuleMorphList(collectibleType, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE))
                     if tempModTable == -1 or tempModTable[1] == "Battery" then
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, true)
-                        pickupData.Mechasaac_OriginalForm = collectibleType
-                        pickupData.Mechasaac_ModuleTable = {}
-                        pickupData.Mechasaac_ModuleTableIndex = 1
-                        pickupData.Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
+                        local newPickupData = pickup:GetData()
+                        newPickupData.Mechasaac_OriginalForm = collectibleType
+                        newPickupData.Mechasaac_ModuleTable = {}
+                        newPickupData.Mechasaac_ModuleTableIndex = 1
+                        newPickupData.Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
                         --Handle edge case with sack head (There still exists and edge-edge case with morphing multiple active items with a single action but cant figure it out and i think its rare enough to not matter much unless ppl report it)
                         Isaac.CreateTimer(function ()
                             if not(pickup:Exists()) then
@@ -1893,10 +1900,11 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
                         end, 1, 1, false)
                     else
                         pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, tempModTable[1], true)
-                        pickupData.Mechasaac_OriginalForm = collectibleType
-                        pickupData.Mechasaac_ModuleTable = tempModTable
-                        pickupData.Mechasaac_ModuleTableIndex = 1
-                        pickupData.Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
+                        local newPickupData = pickup:GetData()
+                        newPickupData.Mechasaac_OriginalForm = collectibleType
+                        newPickupData.Mechasaac_ModuleTable = tempModTable
+                        newPickupData.Mechasaac_ModuleTableIndex = 1
+                        newPickupData.Mechasaac_PaperModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE)
                     end
 
                 end
@@ -2245,6 +2253,15 @@ function Character:HandleExternalChargeChanges(player, playerDataId)
   end
 
   lastCoreCharge[playerDataId] = player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET)
+end
+
+function Character:PreventLockAsMecha(player, playerDataId)
+    if player:GetPlayerType() == MechUtil.Players.MECHA and player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) == 0 and not Character:PlayingTransitionAnim(player) then
+    --Prevent locking up as mecha
+        if not mechaDied[playerDataId] then
+            Character:StartMechDeath(player)
+        end
+    end
 end
 
 --Drains the Core Over time in uncleared rooms
@@ -3774,6 +3791,9 @@ function Character:SpendSoulBatteryCharge(player, amount)
     local chargeToAdd = SOULPIPCHARGEAMOUNTMECHA
     if player:GetPlayerType() == MechUtil.Players.MINISAAC then
         chargeToAdd = SOULPIPCHARGEAMOUNTMINI
+    end
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_CAR_BATTERY) then
+        chargeToAdd = chargeToAdd * 2
     end
     while amountUsed < amount and index > 0 and chargeMaxed == false do
         --Activate pip effect
