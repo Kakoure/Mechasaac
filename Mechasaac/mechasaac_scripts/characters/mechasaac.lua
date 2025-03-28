@@ -1797,10 +1797,10 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
     local affectedPickups = Isaac.FindInRadius(effectOrigin, 40, EntityPartition.PICKUP)
     for _, entity in ipairs(affectedPickups) do
         local pickup = entity:ToPickup()
+        local pickupData = pickup:GetData()
         if (pickup and pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL) then
             local config = Isaac.GetItemConfig():GetCollectible(pickup.SubType)
             local collectibleType = pickup.SubType
-            local pickupData = pickup:GetData()
             if MechUtil.Funcs:CanModuleMorph(entity) then
                 --Check if item got swapped, if so regenerate table
                 if not MechUtil.Funcs:IsModule(collectibleType) and collectibleType ~= pickupData.Mechasaac_OriginalForm then
@@ -1918,7 +1918,6 @@ function Character:PowerCoreEffect(player, playerDataId, aimDir)
 
         elseif pickup and not (pickup.Variant == PickupVariant.PICKUP_COLLECTIBLE and pickup.SubType == CollectibleType.COLLECTIBLE_NULL) and pickupData.Mechasaac_OriginalForm then
             --Revert morphed battery to item
-            local pickupData = pickup:GetData()
             local tempOrig = pickupData.Mechasaac_OriginalForm
             local tempModTable = MechUtil.Funcs.tableShallowCopy(pickupData.Mechasaac_ModuleTable)
             local tempModIndex = 1
