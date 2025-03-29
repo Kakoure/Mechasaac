@@ -491,6 +491,7 @@ MechUtil.WhiteList.MISSILEMODULE = {
     [CollectibleType.COLLECTIBLE_BOMB_BAG] = true,
     [CollectibleType.COLLECTIBLE_DR_FETUS] = true,
     [CollectibleType.COLLECTIBLE_EPIC_FETUS] = true,
+    [CollectibleType.COLLECTIBLE_MATCH_BOOK] = true,
 
 
     [MechUtil.Items.ATGMISSILES] = true,

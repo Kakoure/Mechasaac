@@ -100,6 +100,7 @@ local sdHoldPercentage = {}
 local sdChargeSprite = {}
 local sdChargeSpriteLoaded = {}
 local sdTriggered = {}
+local DEFENSEDRONESONDAMAGED = 2
 
 
 local OVERHEAT_STAT_CHANGES = {
@@ -938,15 +939,18 @@ function Character:SpawnSingleDefenseDrone(player)
     local droneDroneNeeded = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 1 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 1 --very reasonable and easy to understand variable name yes
 
     local defModLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE)
+    if defModLevel > 0 then
+        defModLevel = defModLevel * 2
+    end
     if defModLevel == 0 and (MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 1 or MechUtil.Funcs:HasBirthcake(player)) then
-        defModLevel = 1
+        defModLevel = 2
     end
 
-    local newDronesNeeded = math.min(defModLevel, defDroneExisting + 1)
+    local newDronesNeeded = math.min(defModLevel, defDroneExisting + DEFENSEDRONESONDAMAGED)
     local droneDronesToSpawn = 0
     if droneDroneNeeded then
-        droneDronesToSpawn = math.min(1, defModLevel - (droneDroneExisting))
-        newDronesNeeded = newDronesNeeded + math.min(defModLevel, droneDroneExisting + 1)
+        droneDronesToSpawn = math.min(DEFENSEDRONESONDAMAGED, defModLevel - (droneDroneExisting))
+        newDronesNeeded = newDronesNeeded + math.min(defModLevel, droneDroneExisting + DEFENSEDRONESONDAMAGED)
     end
 
     local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, newDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
@@ -983,8 +987,11 @@ function Character:SpawnDefenseDrones(player, playerDataId)
     --spawn defense drones
     local droneDroneNeeded = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 1 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 1 --very reasonable and easy to understand variable name yes
     local defDronesNeeded = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE)
+    if defDronesNeeded > 0 then
+        defDronesNeeded = defDronesNeeded * 2
+    end
     if defDronesNeeded == 0 and (MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 1 or MechUtil.Funcs:HasBirthcake(player)) then
-        defDronesNeeded = 1
+        defDronesNeeded = 2
     end
     local droneDronesToSpawn = 0
     if droneDroneNeeded then
@@ -1510,12 +1517,12 @@ function Character:UnstableTechTearEffect(player, playerDataId)
 
             local angelMod = false
             local demonMod = false
-            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.ANGELICMODULE) == 1 and mechaUnstableTotalFired[playerDataId] % 10 == 0 then
+            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.ANGELICMODULE) == 1 and mechaUnstableTotalFired[playerDataId] % 8 == 0 then
                 angelMod = true
-            elseif MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.ANGELICMODULE) >= 2 and mechaUnstableTotalFired[playerDataId] % 5 == 0 then
+            elseif MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.ANGELICMODULE) >= 2 and mechaUnstableTotalFired[playerDataId] % 4 == 0 then
                 angelMod = true
             end
-            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 1 and mechaUnstableTotalFired[playerDataId] % 10 == 0 then
+            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 1 and mechaUnstableTotalFired[playerDataId] % 8 == 0 then
                 demonMod = true
             end
 
@@ -1559,11 +1566,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 30, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage * 2
                         mechaUnstableStaticLaser[playerDataId][i] = laser
                     else
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 30, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage
                         mechaUnstableStaticLaser[playerDataId][i] = laser
                     end
@@ -1586,11 +1593,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local sidewaysDir = fireVect:Rotated(sidewaysAngle)
                     
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, sidewaysDir:GetAngleDegrees(), 40, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, sidewaysDir:GetAngleDegrees(), 30, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
                         laser.CollisionDamage = player.Damage * 2
                         mechaUnstableStaticLaser[playerDataId][#mechaUnstableStaticLaser[playerDataId]+1] = laser
                     else
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position, sidewaysDir:GetAngleDegrees(), 40, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position, sidewaysDir:GetAngleDegrees(), 30, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
                         laser.CollisionDamage = player.Damage
                         mechaUnstableStaticLaser[playerDataId][#mechaUnstableStaticLaser[playerDataId]+1] = laser
                     end
@@ -1630,7 +1637,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 for i = 1,lasersToFire do
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i- 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
-                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, player:GetLaserOffset(laserOrigin, directionVect), player)
                     laser.CollisionDamage = player.Damage
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1649,7 +1656,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 end
                 for _, sidewaysAngle in pairs(sidewaysAngles) do
                     local sidewaysDir = fireVect:Rotated(sidewaysAngle)
-                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position, sidewaysDir:GetAngleDegrees(), 20, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position, sidewaysDir:GetAngleDegrees(), 15, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
                     laser.CollisionDamage = player.Damage
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1661,10 +1668,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laserCustomTag = MechUtil.MechLaserCustomTags.DEMONICBIG
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage * 2
                     else
-                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 20, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser.CollisionDamage = player.Damage
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1685,10 +1693,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local sidewaysDir = fireVect:Rotated(sidewaysAngle)
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laserCustomTag = MechUtil.MechLaserCustomTags.DEMONICBIG
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), 20, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), 15, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
                         laser.CollisionDamage = player.Damage * 2
                     else
-                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), 20, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), 15, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser.CollisionDamage = player.Damage
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player

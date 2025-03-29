@@ -167,7 +167,7 @@ function Harpoon:HandleState(effect)
         for _, entity in ipairs(potentialTargets) do
             if entity:IsVulnerableEnemy() and not baseData.MechasaacHarpoonHitTable[GetPtrHash(entity)] then
                 if not closestLen or (entity.Position - effect.Position):LengthSquared() < closestLen then
-                    if entity.HitPoints + 1 < effectData.MechasaacHarpoonImpactDamage then
+                    if entity.MaxHitPoints + 1 < effectData.MechasaacHarpoonImpactDamage then
                         entity:TakeDamage(effectData.MechasaacHarpoonImpactDamage,  0, EntityRef(effect), 10)
                         effectData.MechasaacHarpoonImpactDamage = effectData.MechasaacHarpoonImpactDamage - entity.HitPoints
                     else
@@ -486,6 +486,7 @@ function Harpoon:YankOut(effect)
                 if data.MechasaacHarpoonArcadeLvl >= 2 then
                     shoveDir = shoveDir * 1.25
                 end
+                target:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
                 if data.MechasaacHarpoonLvl >= 2 then
                     target:AddKnockback(EntityRef(effect), shoveDir * 25, 10, true)
                     --target:TakeDamage(player.Damage * 3 * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)
@@ -499,7 +500,6 @@ function Harpoon:YankOut(effect)
                     --target:TakeDamage(player.Damage * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3,  0, EntityRef(effect), 10)    
                     target:TakeDamage(MechUtil.Funcs:GetPlayerDPS(player) / 8,  0, EntityRef(effect), 10)
                 end
-    
     
                 if data.MechasaacHarpoonLvl >= 3 then
                     target:AddBleeding(EntityRef(effect), 120)
@@ -517,7 +517,7 @@ function Harpoon:YankOut(effect)
                 if data.MechasaacHarpoonParent ~= nil then
                     dirToSpawner = (data.MechasaacHarpoonParent.Position - target.Position):Normalized()
                 end
-               
+                target:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
                 if data.MechasaacHarpoonLvl >= 1 then
                     target:AddVelocity(dirToSpawner * 25)
                     target:TakeDamage(MechUtil.Funcs:GetPlayerDPS(player) / 1.5,  0, EntityRef(effect), 10)    

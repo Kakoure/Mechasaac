@@ -8,6 +8,7 @@ local DRONE_CENTER_OFFSET_REFLECTION = Vector(-23, -20)
 local DAMAGE_COOLDOWN = 30
 local DEALDMG_COOLDOWN = 30
 local MAXSPEED = 20
+local DEATHKBMULT = 3
 
 --Callback Funcs--
 
@@ -310,7 +311,7 @@ function DefenseDrone:HitThreats(drone)
             dmg = dmg * 2
         end
         local dirFromPlayer = v.Position - drone.Player.Position
-        v:AddKnockback(EntityRef(drone), dirFromPlayer:Normalized() * 10, 1, false)
+        local kbValue = 10
 
         if data.Mechasaac_DefDroneHitEnemies == nil then
             data.Mechasaac_DefDroneHitEnemies = {}
@@ -326,7 +327,14 @@ function DefenseDrone:HitThreats(drone)
             drone:TakeDamage(1, 0, EntityRef(v), DAMAGE_COOLDOWN)
         end
 
-        end     
+        if drone:HasMortalDamage() then
+            kbValue = kbValue * DEATHKBMULT
+        end
+
+        v:AddKnockback(EntityRef(drone), dirFromPlayer:Normalized() * kbValue, 1, false)
+
+
+        end
     end
 
     --HandleDeath
