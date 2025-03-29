@@ -1545,7 +1545,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             end
 
             local laser = nil
-            local multiShotParams = player:GetMultiShotParams()
+            local multiShotParams = player:GetMultiShotParams(WeaponType.WEAPON_LASER)
             local lasersToFire = multiShotParams:GetNumTears()
             local fireVect = MechUtil.Funcs:GetShootingDirection(player)
             local laserCustomTag = ""
@@ -1554,6 +1554,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             mechaUnstableStaticLaser[playerDataId] = {}
             if angelMod and demonMod then
                 laserCustomTag = MechUtil.MechLaserCustomTags.DOGMA
+                --Handle primary fire direction
                 for i = 1,lasersToFire do
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
@@ -1565,6 +1566,33 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                         laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 40, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage
                         mechaUnstableStaticLaser[playerDataId][i] = laser
+                    end
+                    laser.TearFlags = laserFlags
+                    laser.SpawnerEntity = player
+                end
+                --Handle lokis horns and mom's eye and eye sore
+                local sidewaysAngles = {}
+                if multiShotParams:IsShootingBackwards() then
+                    table.insert(sidewaysAngles, 180)
+                end
+                if multiShotParams:IsShootingSideways() then
+                    table.insert(sidewaysAngles, 90)
+                    table.insert(sidewaysAngles, 270)
+                end
+                for i = 1, multiShotParams:GetNumRandomDirTears(), 1 do
+                    table.insert(sidewaysAngles, rng:RandomInt(0, 360))
+                end
+                for _, sidewaysAngle in pairs(sidewaysAngles) do
+                    local sidewaysDir = fireVect:Rotated(sidewaysAngle)
+                    
+                    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, sidewaysDir:GetAngleDegrees(), 40, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser.CollisionDamage = player.Damage * 2
+                        mechaUnstableStaticLaser[playerDataId][#mechaUnstableStaticLaser[playerDataId]+1] = laser
+                    else
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position, sidewaysDir:GetAngleDegrees(), 40, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser.CollisionDamage = player.Damage
+                        mechaUnstableStaticLaser[playerDataId][#mechaUnstableStaticLaser[playerDataId]+1] = laser
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1607,6 +1635,25 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
                 end
+                --Handle lokis horns and mom's eye and eye sore
+                local sidewaysAngles = {}
+                if multiShotParams:IsShootingBackwards() then
+                    table.insert(sidewaysAngles, 180)
+                end
+                if multiShotParams:IsShootingSideways() then
+                    table.insert(sidewaysAngles, 90)
+                    table.insert(sidewaysAngles, 270)
+                end
+                for i = 1, multiShotParams:GetNumRandomDirTears(), 1 do
+                    table.insert(sidewaysAngles, rng:RandomInt(0, 360))
+                end
+                for _, sidewaysAngle in pairs(sidewaysAngles) do
+                    local sidewaysDir = fireVect:Rotated(sidewaysAngle)
+                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position, sidewaysDir:GetAngleDegrees(), 20, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                    laser.CollisionDamage = player.Damage
+                    laser.TearFlags = laserFlags
+                    laser.SpawnerEntity = player
+                end
             elseif demonMod then
                 laserCustomTag = MechUtil.MechLaserCustomTags.DEMONIC
                 for i = 1,lasersToFire do
@@ -1622,6 +1669,30 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
                 end
+                --Handle lokis horns and mom's eye and eye sore
+                local sidewaysAngles = {}
+                if multiShotParams:IsShootingBackwards() then
+                    table.insert(sidewaysAngles, 180)
+                end
+                if multiShotParams:IsShootingSideways() then
+                    table.insert(sidewaysAngles, 90)
+                    table.insert(sidewaysAngles, 270)
+                end
+                for i = 1, multiShotParams:GetNumRandomDirTears(), 1 do
+                    table.insert(sidewaysAngles, rng:RandomInt(0, 360))
+                end
+                for _, sidewaysAngle in pairs(sidewaysAngles) do
+                    local sidewaysDir = fireVect:Rotated(sidewaysAngle)
+                    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
+                        laserCustomTag = MechUtil.MechLaserCustomTags.DEMONICBIG
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), 20, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser.CollisionDamage = player.Damage * 2
+                    else
+                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), 20, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                    end
+                    laser.TearFlags = laserFlags
+                    laser.SpawnerEntity = player
+                end
             else
                 local movementInheritVect = player:GetTearMovementInheritance(player:GetAimDirection())
                 for i = 1,lasersToFire do
@@ -1630,6 +1701,35 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     --laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, directionVect:GetAngleDegrees(), 5, player:GetLaserOffset(laserOrigin, directionVect), player)
                     --Using this function allows laser to hit grid objects
                     laser = player:FireTechLaser(player.Position + multishotPosVel.Position, laserOrigin, directionVect, leftEye, false, player, 1)
+                    if player:IsCoopGhost() then
+                        laser.CollisionDamage = player.Damage / 4
+                    else
+                        laser.CollisionDamage = player.Damage
+                    end
+                    laser.TearFlags = laserFlags
+                    laser.SpawnerEntity = player
+                    laser:GetSprite().Color = player.LaserColor
+                    laser:SetDisableFollowParent(true)
+                    laser:SetOneHit(true)
+                end
+
+                --Handle lokis horns and mom's eye and eye sore
+                local sidewaysAngles = {}
+                if multiShotParams:IsShootingBackwards() then
+                    table.insert(sidewaysAngles, 180)
+                end
+                if multiShotParams:IsShootingSideways() then
+                    table.insert(sidewaysAngles, 90)
+                    table.insert(sidewaysAngles, 270)
+                end
+                for i = 1, multiShotParams:GetNumRandomDirTears(), 1 do
+                    table.insert(sidewaysAngles, rng:RandomInt(0, 360))
+                end
+                for _, sidewaysAngle in pairs(sidewaysAngles) do
+                    local sidewaysDir = fireVect:Rotated(sidewaysAngle)
+                    local sidewaysInher = movementInheritVect:Rotated(sidewaysAngle)
+                    
+                    laser = player:FireTechLaser(player.Position, LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir + (sidewaysInher / 20), leftEye, false, player, 1)
                     if player:IsCoopGhost() then
                         laser.CollisionDamage = player.Damage / 4
                     else
