@@ -22,15 +22,15 @@ function FutureCompat:AddStevenDialogue()
     TheFuture.ModdedCharacterDialogue["Minisaac"] = {
         "hey lil guy",
         "you look a little smaller than what i usually get",
-        "don't worry though!",
-        "i don't discriminate"
+        "don't sweat it though",
+        "size isn't everything"
     }
 
     TheFuture.ModdedCharacterDialogue["Minisaac-Plain"] = {
         "hey lil guy",
         "you look a little smaller than what i usually get",
-        "don't worry though!",
-        "i don't discriminate"
+        "don't sweat it though",
+        "size isn't everything"
     }
 end
 
