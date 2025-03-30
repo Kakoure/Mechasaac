@@ -1196,6 +1196,9 @@ function MechUtil.Funcs:GetModuleCapacity(player, collectibleType)
     local capacity = 0
 
     if collectibleType == MechUtil.Items.BLANKMODULE then
+        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE) then
+            return MechUtil.BLANKMODULECAP - 1
+        end
         return MechUtil.BLANKMODULECAP
     end
 
@@ -1309,7 +1312,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
         end
         local rng = RNG()
         rng:SetSeed(seed, MechUtil.RECOMMENDED_SHIFT_IDX)
-        if paperModLevel >= 1 then
+        if paperModLevel >= 2 then
             local keysetCommon = {}
             for k in pairs(MechUtil.CommonMechUpgrades) do
                 table.insert(keysetCommon, k)
@@ -1318,7 +1321,6 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
             local randomCommonMod = keysetCommon[rng:RandomInt(1, #keysetCommon)]
             table.insert(retList, randomCommonMod)
         end
-
 
         if paperModLevel >= 2 then
             local keysetRare = {}
@@ -1329,7 +1331,13 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
             local randomRareMod = keysetRare[rng:RandomInt(1, #keysetRare)]
             table.insert(retList, randomRareMod)
         end
+
+        if paperModLevel >= 1 then
+            table.insert(retList, MechUtil.Items.BLANKMODULE)
+        end
+
         table.insert(retList, "Battery")
+
 
         return retList
     end

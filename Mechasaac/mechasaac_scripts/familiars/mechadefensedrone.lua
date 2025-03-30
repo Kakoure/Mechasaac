@@ -213,7 +213,6 @@ function DefenseDrone:HandleLevelChange(drone)
             else
                 drone:AddToOrbit(MechUtil.DefenseDroneOrbits.PLAYER)
             end
-            drone:AddToOrbit(MechUtil.DefenseDroneOrbits.DRONE)
         elseif droneType == MechUtil.DefenseDroneTypes.NORMAL then
             drone.MaxHitPoints = 4
             drone.HitPoints = 4

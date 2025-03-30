@@ -579,6 +579,7 @@ end
 function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag)
     local data = drone:GetData()
     local dirToTarget
+    local tag = customTag
     if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() then
         local droneLaserTearFlags = laser.TearFlags
         local droneOffset = DRONE_CENTER_OFFSET
@@ -601,6 +602,9 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
         if data.Mechasaac_DroneLvl >= 4 then
             damageMultiplier = 1
         end
+        if data.Mechasaac_DroneLvl < 3 then
+            tag = nil
+        end
         if data.Mechasaac_DroneBFF then
             damageMultiplier = damageMultiplier * 2
         end
@@ -611,7 +615,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
             local lasersToFire = multiShotParams:GetNumTears()
             droneUnstableStaticLaser[GetPtrHash(drone)] = {}
             for i = 1,lasersToFire do
-                if customTag == MechUtil.MechLaserCustomTags.ANGELIC then
+                if tag == MechUtil.MechLaserCustomTags.ANGELIC then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     local droneLaser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, droneOffset, drone)
@@ -623,7 +627,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local savedDirectionVect = savedMultishotPosVel.Velocity
                     droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
                     droneLaser.Parent = drone
-                elseif customTag == MechUtil.MechLaserCustomTags.DEMONIC then
+                elseif tag == MechUtil.MechLaserCustomTags.DEMONIC then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     local droneLaser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, droneOffset, drone)
@@ -635,7 +639,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local savedDirectionVect = savedMultishotPosVel.Velocity
                     droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
                     droneLaser.Parent = drone
-                elseif customTag == MechUtil.MechLaserCustomTags.DEMONICBIG then
+                elseif tag == MechUtil.MechLaserCustomTags.DEMONICBIG then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, droneOffset, drone)
@@ -647,7 +651,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local savedDirectionVect = savedMultishotPosVel.Velocity
                     droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
                     droneLaser.Parent = drone
-                elseif customTag == MechUtil.MechLaserCustomTags.DOGMA then
+                elseif tag == MechUtil.MechLaserCustomTags.DOGMA then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 30, droneOffset, drone)
@@ -660,7 +664,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local savedDirectionVect = savedMultishotPosVel.Velocity
                     droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
                     droneLaser.Parent = drone
-                elseif customTag == MechUtil.MechLaserCustomTags.DOGMABIG then
+                elseif tag == MechUtil.MechLaserCustomTags.DOGMABIG then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 30, droneOffset, drone)
@@ -848,17 +852,25 @@ function SupportDrone:FireHarpoon(drone, player)
         return nil
     end
     
-    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE) < 1 or data.Mechasaac_DroneLvl < 2 then
+    if data.Mechasaac_DroneLvl < 2 then
         return nil
     end
 
     local aimDir = (data.Mechasaac_DroneTarget.Position - drone.Position):Normalized()
 
     local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, drone.Position, aimDir * 30 * player.ShotSpeed, drone)
+    local harpoonData = harpoon:GetData()
     if data.Mechasaac_DroneLvl < 4 then
-        harpoon:GetData().MechasaacHarpoonLvl = 0
+        harpoonData.MechasaacHarpoonLvl = 0
     else
-        harpoon:GetData().MechasaacHarpoonLvl = 1
+        harpoonData.MechasaacHarpoonLvl = 1
+    end
+
+    if data.Mechasaac_DroneLvl >= 3 then
+        local arcadeLvl = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.ARCADEMODULE)
+        local lockedLvl = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.LOCKEDMODULE)
+        harpoonData.MechasaacHarpoonArcadeLvl = arcadeLvl
+        harpoonData.MechasaacHarpoonLockedLvl = lockedLvl
     end
     
     data.Mechasaac_ActiveHarpoons = data.Mechasaac_ActiveHarpoons + 1
