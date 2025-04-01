@@ -11,7 +11,7 @@ local MechBirthrightDesc = {
     [MechUtil.Items.GREEDMODULE] = "Lvl 4: +5% chance for {{Battery}} lil batteries",
     [MechUtil.Items.SELFDESTRUCTMODULE] = "Lvl 4: Also triggers a {{Collectible"..CollectibleType.COLLECTIBLE_MAMA_MEGA.."}} Mama Mega explosion for the room",
     [MechUtil.Items.PAINMODULE] = "Lvl 2: Triggers an additional time",
-    [MechUtil.Items.ANGELICMODULE] = "Lvl 2: Every 5th laser",
+    [MechUtil.Items.ANGELICMODULE] = "Lvl 2: Every 4th laser",
     [MechUtil.Items.DEMONICMODULE] = "Lvl 2: Brimstone laser is larger and does more damage",
     [MechUtil.Items.IMPLOSIONMODULE] = "Lvl 2: Black hole lasts longer",
     [MechUtil.Items.DICEMODULE] = "Lvl 2: An additional module is added to the cycle",
@@ -19,7 +19,7 @@ local MechBirthrightDesc = {
     [MechUtil.Items.ERRORMODULE] = "Lvl 2: Copies an additional 2 special modules",
     [MechUtil.Items.OLDDATA] = "Lvl 2: 30% chance for corrupted missiles",
     [MechUtil.Items.LOCKEDMODULE] = "Lvl 2: Harpoons chain an additional time",
-    [MechUtil.Items.DEFENSEMODULE] = "Lvl 4: 4 max orbitals, increased orbital size, contact damage, and health",
+    [MechUtil.Items.DEFENSEMODULE] = "Lvl 4: 8 max orbitals, increased orbital size, contact damage, and health",
     [MechUtil.Items.MIRRORMODULE] = "Lvl 2: Drone copies tears while {{Player"..MechUtil.Players.MECHA.."}} Mechasaac is active",
     [MechUtil.Items.PAPERMODULE] = "Lvl 2: Active items can also be recycled into random standard and special modules",
     [MechUtil.Items.OVERCLOCKEDMODULE] = "Lvl 2: Mech gains additional all stats up based on how much charge it has",
@@ -59,8 +59,8 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.SELFDESTRUCTMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: On death, {{Player"..MechUtil.Players.MECHA.."}} explodes for 50 damage#Manual self-destructs refund one charge per level#Lvl 1: 100 damage, radius increased, copies bomb effects and no longer harms players#Lvl 2: 150 damage, Attracts nearby enemies before exploding#Lvl 3: 200 damage, radius increased, rubble has a chance to drop a {{Battery}} micro battery")
     EID:addCollectible(MechUtil.Items.DEFENSEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Taking damage as Mechasaac spawns two orbitals that reflect projectiles and push enemies away#Lvl 2: 4 max orbitals at once#Lvl 3: 6 max orbitals")
     EID:addCollectible(MechUtil.Items.PAINMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Taking damage as Mechasaac triggers any on-damaged effects")
-    EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")
-    EID:addCollectible(MechUtil.Items.DEMONICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 10th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_BRIMSTONE.."}} brimstone laser")
+    EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 8th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")
+    EID:addCollectible(MechUtil.Items.DEMONICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 8th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_BRIMSTONE.."}} brimstone laser")
     EID:addCollectible(MechUtil.Items.IMPLOSIONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.SELFDESTRUCTMODULE.."}} When Mechasaac self-destructs, it spawns a black hole at its location")
     EID:addCollectible(MechUtil.Items.DICEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} All future items cycle between the original item and a random standard module")
     EID:addCollectible(MechUtil.Items.ARCADEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons push enemies in a given direction when the fire key is double-tapped, harpoon stick duration increased")
@@ -74,7 +74,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.TITANIUMMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} Defense drones spawn a temporary shield when destroyed#Beginning challenges and boss fights restores the mech, spawns defense drones, and gives two soul charges")
     EID:addCollectible(MechUtil.Items.DECREPITMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mechasaac's remains will be reanimated after a short period of time and fight for the player")
     EID:addCollectible(MechUtil.Items.FLOPPYDISK, "{{Player"..MechUtil.Players.MECHA.."}} Revives the player on death, recharging the mech and giving 4 soul charges#Replaces itself with another random special module on activation")
-    EID:addCollectible(MechUtil.Items.BLANKMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Collecting "..MechUtil.BLANKMODULECAP.." blank modules provides the mech a random unmaxed standard module")
+    EID:addCollectible(MechUtil.Items.BLANKMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Collecting the max amount of blank modules consumes them to provide the mech a random unmaxed standard module")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
     EID:addCollectible(MechUtil.Items.POWERCOREITEM, "When taking damage, consumes 3 bars of charge to prevent it")

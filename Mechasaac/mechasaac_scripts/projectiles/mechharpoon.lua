@@ -305,6 +305,7 @@ function Harpoon:HandleState(effect)
         if effect:CollidesWithGrid() then
             SFXManager():Play(SoundEffect.SOUND_BONE_BOUNCE)
             effectData.MechasaacHarpoonState = "returning"
+            effect.Velocity = Vector.Zero
             return
         end
         --check if exceeded range
@@ -312,12 +313,14 @@ function Harpoon:HandleState(effect)
             if (effect.Position - effect.SpawnerEntity.Position):Length() > MAX_RANGE then
                 SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
                 effectData.MechasaacHarpoonState = "returning"
+                effect.Velocity = Vector.Zero
                 return
             end
         else
             if (effect.Position - Harpoon:GetPlayer(effect).Position):Length() > MAX_RANGE then
                 SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
                 effectData.MechasaacHarpoonState = "returning"
+                effect.Velocity = Vector.Zero
                 return
             end
         end
@@ -325,6 +328,7 @@ function Harpoon:HandleState(effect)
         if effect.FrameCount > MAX_TIMEOUT then
             SFXManager():Play(SoundEffect.SOUND_BIRD_FLAP)
             effectData.MechasaacHarpoonState = "returning"
+            effect.Velocity = Vector.Zero
             return
         end
         
@@ -341,7 +345,7 @@ function Harpoon:HandleState(effect)
             else
                 SFXManager():Play(SoundEffect.SOUND_HEARTOUT)
                 effectData.MechasaacHarpoonState = "returning"
-            end     
+            end
             return
         end
         if not target:Exists() then

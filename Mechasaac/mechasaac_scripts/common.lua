@@ -459,6 +459,7 @@ MechUtil.ImagePaths = {
     STRATAGEMBALLBLUE = "gfx/mechasaac_effects/StratagemBall/stratagemball blue.png",
     STRATAGEMBALLGREEN = "gfx/mechasaac_effects/StratagemBall/stratagemball green.png",
     STRATAGEMBALLYELLOW = "gfx/mechasaac_effects/StratagemBall/stratagemball yellow.png",
+    CALLMECH = "gfx/mechasaac_items/collectibles/Call Mech.png",
     POWERCORE = "gfx/mechasaac_items/collectibles/power_core.png",
     SENTRYTEAR = "gfx/sentry_tears.png",
     EAT_17_ITEM = "gfx/mechasaac_items/collectibles/EAT-17.png",

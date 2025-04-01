@@ -300,6 +300,7 @@ function Character:PostPEffectUpdate(player, playerDataId)
     Character:UpdateChargeTracker(player, playerDataId)
     --Character:HandleExternalChargeChanges(player, playerDataId)
     --Character:HandleMechaCoreActiveDrain(player, playerDataId)
+    Character:ReturnPowerCoreOnCallMaxed(player)
     Character:PreventLockAsMecha(player, playerDataId)
     Character:LowCoreSoundWarning(player, playerDataId)
     --Character:CallReadySoundIndicator(player, playerDataId)
@@ -1825,7 +1826,7 @@ function Character:UsePowerCore(collectibleID, rngObj, playerUsingItem, useFlags
         --Commenting this out for now because it bugs out the holding to charge functionality by playing the hideItem anim early and i cannot figure out why
         --playerUsingItem:SetItemState(MechUtil.Items.POWERCORE)
         data.Mechasaac_PowerCoreActiveSlot = activeSlot -- store what slot the active item was used from (primary, secondary, or pocket?)
-        playerUsingItem:AnimateCollectible(MechUtil.Items.POWERCORE, "LiftItem", "PlayerPickup")
+        playerUsingItem:AnimateCollectible(Character:GetHeldCoreSprite(playerUsingItem), "LiftItem", "PlayerPickup")
         corePressedFrame[playerDataId] = Game():GetFrameCount()
         coreFirstPressed[playerDataId] = true
     else
@@ -2672,6 +2673,14 @@ function Character:ReturnPowerCoreOnNewRoom()
     for i = 0, Game():GetNumPlayers() - 1 do
         local player = Isaac.GetPlayer(i)
         if player:GetData().Mechasaac_UsingPowerCore then
+            Character:ReturnCore(player)
+        end
+    end
+end
+
+function Character:ReturnPowerCoreOnCallMaxed(player)
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC then
+        if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) >= player:GetActiveMinUsableCharge(ActiveSlot.SLOT_POCKET) and player:GetData().Mechasaac_UsingPowerCore then
             Character:ReturnCore(player)
         end
     end
@@ -4490,7 +4499,7 @@ end
 
 function Character:ReturnCore(player)
     if not player:IsDead() and Character:IsCoreVisible(player) then
-        player:AnimateCollectible(MechUtil.Items.POWERCORE, "HideItem", "PlayerPickup")
+        player:AnimateCollectible(Character:GetHeldCoreSprite(player), "HideItem", "PlayerPickup")
     end
     if player:GetItemState() == MechUtil.Items.POWERCORE then
         player:ResetItemState()
@@ -4503,9 +4512,20 @@ end
 --Returns if player is visibly holding sphere
 function Character:IsCoreVisible(player)
     local heldItemLayer = player:GetHeldSprite():GetLayer(1)
-    if heldItemLayer ~= nil and heldItemLayer:GetSpritesheetPath() == MechUtil.ImagePaths.POWERCORE then
-        return true
+    if heldItemLayer ~= nil then
+        local itemSprite = heldItemLayer:GetSpritesheetPath()
+        return (itemSprite == MechUtil.ImagePaths.POWERCORE
+        or itemSprite == MechUtil.ImagePaths.CALLMECH
+        or string.sub(itemSprite, 1, string.len("gfx/mechasaac_items/collectibles/Power")) == "gfx/mechasaac_items/collectibles/Power")
     end
+end
+
+function Character:GetHeldCoreSprite(player)
+    local pocketItem = player:GetActiveItem(ActiveSlot.SLOT_POCKET)
+    if pocketItem == 0 then
+        pocketItem = MechUtil.Items.POWERCORE
+    end
+    return pocketItem
 end
 
 --Returns if player item state is core
