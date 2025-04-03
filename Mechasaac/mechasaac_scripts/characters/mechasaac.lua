@@ -1323,7 +1323,7 @@ function Character:TriggerSelfDestruct(player, expPosition, damageSource)
     damageSource = damageSource or true
     local destructSizeMult = math.max(1, player.SpriteScale:Length())
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-    Game():BombExplosionEffects(expPosition, 50, TearFlags.TEAR_NORMAL, nil, player, 1 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
+    Game():BombExplosionEffects(expPosition, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
     
     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.IMPLOSIONMODULE) >= 1 then

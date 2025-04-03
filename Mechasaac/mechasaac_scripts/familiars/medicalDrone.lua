@@ -311,6 +311,7 @@ function MedicalDrone:ResetRoomFlags(drone)
     if data.Mechasaac_DroneAttacked then
         data.Mechasaac_DroneCombatFrames = 0
     end
+    data.Mechasaac_DroneHealing = false
 end
 
 

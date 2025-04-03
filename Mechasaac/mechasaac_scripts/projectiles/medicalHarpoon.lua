@@ -302,7 +302,17 @@ function Harpoon:HandleState(effect)
                     if not floorData then
                         floorData = {}
                     end
-                    floorData.medicalDroneHealed = true
+                    if not floorData.medicalDroneHealTicks then
+                        floorData.medicalDroneHealTicks = 1
+                    else
+                        floorData.medicalDroneHealTicks = floorData.medicalDroneHealTicks + 1
+                    end
+
+                    effectData.MechasaacHarpoonHealTicks =  floorData.medicalDroneHealTicks
+                    
+                    if floorData.medicalDroneHealTicks >= HEAL_TICKS * bffMult then
+                        floorData.medicalDroneHealed = true
+                    end
                 else
                     if not effectData.MechasaacHarpoonBuffTicks then
                         effectData.MechasaacHarpoonBuffTicks = 1

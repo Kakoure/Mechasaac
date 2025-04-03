@@ -221,17 +221,44 @@ function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
         for index, chainsaw in ipairs(chainsawData[playerDataId].Chainsaws) do
             local capsule = chainsaw:GetNullCapsule("Hitbox")
             local potentialHits = Isaac.FindInCapsule(capsule, EntityPartition.ENEMY)
-            for index, value in ipairs(potentialHits) do
-                if not value:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and value:IsVulnerableEnemy() or value.Type == EntityType.ENTITY_FIREPLACE then
-                    value:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
+            local collisionDmgMod = 0
+            if player:HasCollectible(CollectibleType.COLLECTIBLE_MOMS_HEELS) then
+                collisionDmgMod = collisionDmgMod + .6
+            end
 
+            if player:HasCollectible(CollectibleType.COLLECTIBLE_VIRUS) then
+                collisionDmgMod = collisionDmgMod + .6
+            end
+
+            if player:HasCollectible(CollectibleType.COLLECTIBLE_MIDAS_TOUCH) then
+                collisionDmgMod = collisionDmgMod + .175 + math.min(player:GetNumCoins(), 99) * .01
+            end
+
+            local damageFlags = 0
+            if player:HasCollectible(CollectibleType.COLLECTIBLE_SERPENTS_KISS) then
+                local chainRNG = player:GetCollectibleRNG(MechUtil.Items.CHAINSAWMODULE)
+                local outcome = chainRNG:RandomFloat()
+                local chance = .05 + math.min(player.Luck, 20) * .001
+
+                if outcome < chance then
+                    damageFlags = damageFlags | DamageFlag.DAMAGE_SPAWN_BLACK_HEART
+                end
+            end
+
+            for index, value in ipairs(potentialHits) do
+                if not value:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and value:IsVulnerableEnemy() or value.Type == EntityType.ENTITY_FIREPLACE or value.Type == EntityType.ENTITY_POOP then
+                    value:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
+                    
+                    MechChainsaw:ChainsawContactEffects(player, playerDataId, value)
                     if chainsawData[playerDataId].ChainsawLevel <= 1 then
-                        value:TakeDamage((MechUtil.Funcs:GetPlayerDPS(player) + player.CollisionDamage) * .03, 0, EntityRef(player), 0)
+                        value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player)) * .03) + collisionDmgMod, damageFlags, EntityRef(player), 0)
                     elseif chainsawData[playerDataId].ChainsawLevel <= 2 then
-                        value:TakeDamage((MechUtil.Funcs:GetPlayerDPS(player) + player.CollisionDamage) * .04, 0, EntityRef(player), 0)
+                        value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player)) * .04) + collisionDmgMod, damageFlags, EntityRef(player), 0)
                     elseif chainsawData[playerDataId].ChainsawLevel >= 3 then
-                        value:TakeDamage((MechUtil.Funcs:GetPlayerDPS(player) + player.CollisionDamage) * .06, 0, EntityRef(player), 0)
+                        value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player)) * .06) + collisionDmgMod, damageFlags, EntityRef(player), 0)
                     end
+
+                    
 
                     
                     if value.Friction > 0 then
@@ -314,6 +341,58 @@ function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
         end
         local timeSinceHit = Game():GetFrameCount() - chainsawData[playerDataId].LastFrameHit
         
+    end
+end
+
+function MechChainsaw:ChainsawContactEffects(player, playerDataId, entity)
+    local chainRNG = player:GetCollectibleRNG(MechUtil.Items.CHAINSAWMODULE)
+    local eColi = player:HasCollectible(CollectibleType.COLLECTIBLE_E_COLI)
+    local midasTouch = player:HasCollectible(CollectibleType.COLLECTIBLE_MIDAS_TOUCH)
+
+    if eColi and entity:IsBoss() == false then
+        local outcome = chainRNG:RandomFloat()
+        local chance = .005 + math.min(player.Luck, 8) * .0005
+        if outcome < chance then
+            if not midasTouch then
+                if entity:ToNPC() and entity:IsActiveEnemy() then
+                    entity:Remove()
+                    Isaac.Spawn(EntityType.ENTITY_POOP, EntityPoopVariant.NORMAL, 0, entity.Position, Vector.Zero, player)
+                end
+            else
+                if entity:ToNPC() and entity:IsActiveEnemy() then
+                    entity:Remove()
+                    Isaac.Spawn(EntityType.ENTITY_POOP, EntityPoopVariant.GOLDEN, 0, entity.Position, Vector.Zero, player)
+                end
+            end
+        end
+    elseif midasTouch then
+        local outcome = chainRNG:RandomFloat()
+        local chance = .005 + math.min(player.Luck, 8) * .0005
+
+        if outcome < chance then
+            entity:AddMidasFreeze(EntityRef(player), 90)
+        end
+    end
+
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_VIRUS) then
+        local outcome = chainRNG:RandomFloat()
+        local chance = .01 + math.min(player.Luck, 15) * .001
+
+        if outcome < chance then
+            local hearts = (player:GetMaxHearts() // 2) + player:GetBoneHearts()
+            local poisionDmg = (.2 * hearts) + 2
+            entity:AddPoison(EntityRef(player), 123, poisionDmg)
+        end
+    end
+
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_SERPENTS_KISS) then
+        local outcome = chainRNG:RandomFloat()
+        local chance = .01 + math.min(player.Luck, 15) * .001
+
+        if outcome < chance then
+            local poisionDmg = player.Damage
+            entity:AddPoison(EntityRef(player), 103, poisionDmg)
+        end
     end
 end
 
