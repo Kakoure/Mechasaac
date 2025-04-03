@@ -424,7 +424,13 @@ function SupportDrone:UpdateDronePos(drone)
             end
             dirEnemyToPlayer = dirEnemyToPlayer:Rotated(ANGLE_OFFSET_PER_DRONE * ((data.Mechasaac_DroneIndex + 1) // 2) * mult)
         end
-        local droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * (data.Mechasaac_DroneTarget.Size + drone.Size) * 2)
+
+        local followDist =  (data.Mechasaac_DroneTarget.Size + drone.Size) * 2
+        if data.Mechasaac_DroneHasChainsaw then
+            followDist =  (data.Mechasaac_DroneTarget.Size + drone.Size) + 10
+        end
+
+        local droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * followDist)
 
 
         drone.Velocity = MechUtil.Funcs:Lerpv(drone.Velocity, (droneTargetPos - drone.Position) * .5, .2)

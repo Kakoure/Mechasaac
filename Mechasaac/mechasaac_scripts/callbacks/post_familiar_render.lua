@@ -5,6 +5,7 @@ local MechaDefenseDrone = require("mechasaac_scripts.familiars.mechadefensedrone
 local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 local MiniWisp = require("mechasaac_scripts.familiars.miniWisp")
 local MedicalDrone = require("mechasaac_scripts.familiars.medicalDrone")
+local MechChainsaw = require("mechasaac_scripts.effects.mechChainsaw")
 
 
 function FamiliarRender:init(mod)
@@ -24,6 +25,7 @@ end
 
 function FamiliarRender:mainDrone(baby, renderOffset)
     MechaDrone:FamiliarRenderDrone(baby, renderOffset)
+    MechChainsaw:FamiliarRenderDrone(baby, renderOffset)
 end
 
 function FamiliarRender:mainDefenseDrone(baby, renderOffset)

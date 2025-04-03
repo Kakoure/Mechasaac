@@ -10,6 +10,7 @@ local MiniDeadBird = require("mechasaac_scripts.familiars.miniDeadBird")
 local MiniIncubus = require("mechasaac_scripts.familiars.miniIncubus")
 local MiniWisp = require("mechasaac_scripts.familiars.miniWisp")
 local MedicalDrone = require("mechasaac_scripts.familiars.medicalDrone")
+local MechChainsaw = require("mechasaac_scripts.effects.mechChainsaw")
 
 function FamiliarUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_FAMILIAR_UPDATE, FamiliarUpdate.main)
@@ -31,6 +32,7 @@ end
 
 function FamiliarUpdate:mainDrone(baby)
     MechaDrone:FamiliarUpdateDrone(baby)
+    MechChainsaw:FamiliarUpdateDrone(baby)
 end
 
 function FamiliarUpdate:mainDefenseDrone(baby)
