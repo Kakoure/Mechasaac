@@ -66,11 +66,11 @@ function Item:SpawnDoorClosed(type, charge, firstTime, slot, varData, player)
     if Item:IsValidRoom() and not spawnedDoor then
         local spawnPos = Item:GetSpawnPosFromRoomShape(Game():GetRoom():GetRoomShape())
         
-        local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
+        local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
         door:GetSprite().Rotation = 180
         doorPos = door.Position
         doorEffect = door
-        local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
+        local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
 
         door:GetSprite():Play("Spawn", true)
         door.SortingLayer = SortingLayer.SORTING_DOOR
@@ -83,14 +83,14 @@ function Item:SpawnDoorNormal()
 
         if  Item:IsValidRoom() and not spawnedDoor then
             local spawnPos = Item:GetSpawnPosFromRoomShape(Game():GetRoom():GetRoomShape())
-            local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
+            local door = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.LETHAL_DOOR, 0, spawnPos, Vector.Zero, nil)
             door:GetSprite().Rotation = 180
             doorPos = door.Position
             doorEffect = door
             door.SortingLayer = SortingLayer.SORTING_DOOR
             
 
-            local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
+            local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
             bell.SortingLayer = SortingLayer.SORTING_BACKGROUND
                 
         else

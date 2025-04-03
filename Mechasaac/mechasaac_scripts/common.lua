@@ -55,6 +55,7 @@ MechUtil.Items = {
     GREEDMODULE = Isaac.GetItemIdByName("Greed Module"),
     DRONEMODULE = Isaac.GetItemIdByName("Drone Module"),
     SELFDESTRUCTMODULE = Isaac.GetItemIdByName("Self-Destruct Module"),
+    CHAINSAWMODULE = Isaac.GetItemIdByName("Chainsaw Module"),
     PAINMODULE = Isaac.GetItemIdByName("Pain Module"),
     ANGELICMODULE = Isaac.GetItemIdByName("Angelic Module"),
     DEMONICMODULE = Isaac.GetItemIdByName("Demonic Module"),
@@ -139,7 +140,7 @@ MechUtil.MechUpgrades = {
     [MechUtil.Items.DRONEMODULE] = true,
     [MechUtil.Items.HARPOONMODULE] = true,
     [MechUtil.Items.GREEDMODULE] = true,
-    [MechUtil.Items.SELFDESTRUCTMODULE] = true,
+    [MechUtil.Items.CHAINSAWMODULE] = true,
     [MechUtil.Items.PAINMODULE] = true,
     [MechUtil.Items.ANGELICMODULE] = true,
     [MechUtil.Items.DEMONICMODULE] = true,
@@ -167,7 +168,7 @@ MechUtil.CommonMechUpgrades = {
     [MechUtil.Items.DRONEMODULE] = true,
     [MechUtil.Items.HARPOONMODULE] = true,
     [MechUtil.Items.GREEDMODULE] = true,
-    [MechUtil.Items.SELFDESTRUCTMODULE] = true,
+    [MechUtil.Items.CHAINSAWMODULE] = true,
     [MechUtil.Items.DEFENSEMODULE] = true,
 }
 
@@ -241,7 +242,7 @@ MechUtil.EntityVariants = {
 }
 
 --EffectVariants--
-MechUtil.EffectVarants = {
+MechUtil.EffectVariants = {
     MECHA_MISSILE_GTRAIL = Isaac.GetEntityVariantByName("Mecha Missile Glitched Trail Particle"),
     MECHA_MISSILE_GEXP = Isaac.GetEntityVariantByName("Mecha Missile Glitched Explosion"),
     STRATAGEM_LID = Isaac.GetEntityVariantByName("Stratagem Lid"),
@@ -261,7 +262,8 @@ MechUtil.EffectVarants = {
     BREACHBOMBPLANTED = Isaac.GetEntityVariantByName("Breach Bomb Planted"),
     BREACHEXPLOSION = Isaac.GetEntityVariantByName("Breach Explosion"),
     MODNOTIF = Isaac.GetEntityVariantByName("Module Notif Effect"),
-    BULLETCASING = Isaac.GetEntityVariantByName("Bullet Casing (Mechasaac)")
+    BULLETCASING = Isaac.GetEntityVariantByName("Bullet Casing (Mechasaac)"),
+    MECHA_CHAINSAW = Isaac.GetEntityVariantByName("Mecha Chainsaw"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -385,6 +387,8 @@ MechUtil.SFX = {
     LETHALROAR = Isaac.GetSoundIdByName("lethal_roar"),
     LETHALREWARD = Isaac.GetSoundIdByName("lethal_reward"),
     LETHALMIC = Isaac.GetSoundIdByName("lethal_mic"),
+    MECHSAW = Isaac.GetSoundIdByName("mech_saw"),
+    MECHSAWEND = Isaac.GetSoundIdByName("mech_saw_end"),
 }
 
 --anm2Paths--
@@ -395,6 +399,7 @@ MechUtil.AnmPaths = {
     MECHA_MISSILEBASE = "gfx/mechasaac_items/pick ups/bombs/mechaMissile",
     MECHA_HARPOONBASE = "gfx/mechasaac_projectiles/mechaHarpoon/mechaHarpoon",
     MECHA_HARPOONROPEBASE = "gfx/mechasaac_projectiles/mechaHarpoon/mechaHarpoonRope",
+    MECHA_CHAINSAWBASE = "gfx/mechasaac_effects/mechaChainsaw/mechaChainsaw",
     MECHA_DRONE_EYE = "gfx/mechasaac_familiars/mechaDrone/mechaSupportDroneEye.anm2",
     MECHA_DRONEBASE = "gfx/mechasaac_familiars/mechaDrone/mechaSupportDrone",
     MECHA_DEFENSE_DRONE_EYE = "gfx/mechaDefenseDroneEye.anm2",
@@ -442,6 +447,7 @@ MechUtil.AnmPaths = {
 MechUtil.ImagePaths = {
     MECHASPRITEBASE = "gfx/characters/costumes/character_mechasaac",
     MINISPRITEBASE = "gfx/characters/costumes/character_minisaac",
+    MECHACHAINSAWBASE = "gfx/mechasaac_effects/mechaChainsaw/mecha_chainsaw",
     DRONELASER = "gfx/mechasaac_effects/mechaDroneSlowLaser.png",
     DRONELASERIMPACT = "gfx/mechasaac_effects/mechaDroneSlowLaserImpact.png",
     STATICLASER = "gfx/mechasaac_effects/mechaStaticLaser.png",
@@ -507,8 +513,6 @@ MechUtil.WhiteList.HARPOONMODULE = {
     [CollectibleType.COLLECTIBLE_DEATHS_TOUCH] = true,
     [CollectibleType.COLLECTIBLE_IRON_BAR] = true,
     [CollectibleType.COLLECTIBLE_LATCH_KEY] = true,
-    [CollectibleType.COLLECTIBLE_MOMS_KNIFE] = true,
-    [CollectibleType.COLLECTIBLE_SACRIFICIAL_DAGGER] = true,
     [CollectibleType.COLLECTIBLE_SAFETY_PIN] = true,
     [CollectibleType.COLLECTIBLE_SAGITTARIUS] = true,
     [CollectibleType.COLLECTIBLE_SAMSONS_CHAINS] = true,
@@ -522,17 +526,17 @@ MechUtil.WhiteList.HARPOONMODULE = {
     [CollectibleType.COLLECTIBLE_DOG_TOOTH] = true,
     [CollectibleType.COLLECTIBLE_LEAD_PENCIL] = true,
     [CollectibleType.COLLECTIBLE_MOMS_RAZOR] = true,
-    [CollectibleType.COLLECTIBLE_POINTY_RIB] = true,
     [CollectibleType.COLLECTIBLE_SHARD_OF_GLASS] = true,
-    [CollectibleType.COLLECTIBLE_SPIRIT_SWORD] = true,
     [CollectibleType.COLLECTIBLE_STAPLER] = true,
-    [CollectibleType.COLLECTIBLE_TOOTH_AND_NAIL] = true,
 
     --Double Tap
     [CollectibleType.COLLECTIBLE_DIVINE_INTERVENTION] = true,
     [CollectibleType.COLLECTIBLE_MARS] = true,
     [CollectibleType.COLLECTIBLE_HEMOPTYSIS] = true,
     [MechUtil.Items.WARPCAP] = true,
+
+    --Picks up stuff
+    [CollectibleType.COLLECTIBLE_JAW_BONE] = true,
 }
 
 MechUtil.BlackList.HARPOONMODULE = {}
@@ -569,7 +573,7 @@ MechUtil.WhiteList.GREEDMODULE = {
 MechUtil.BlackList.GREEDMODULE = {}
 
 --Should be on damaged on on contact related items, or kamikaze thingies
-MechUtil.WhiteList.SELFDESTRUCTMODULE = {
+MechUtil.WhiteList.CHAINSAWMODULE = {
     --On damaged
     [CollectibleType.COLLECTIBLE_ANEMIC] = true,
     [CollectibleType.COLLECTIBLE_BEST_BUD] = true,
@@ -615,18 +619,23 @@ MechUtil.WhiteList.SELFDESTRUCTMODULE = {
     [CollectibleType.COLLECTIBLE_MOMS_HEELS] = true,
     [CollectibleType.COLLECTIBLE_MIDAS_TOUCH] = true,
     [CollectibleType.COLLECTIBLE_E_COLI] = true,
+    [CollectibleType.COLLECTIBLE_TOOTH_AND_NAIL] = true,
 
-    --Kamikaze buds
-    [CollectibleType.COLLECTIBLE_BOBS_BRAIN] = true,
-    [CollectibleType.COLLECTIBLE_BBF] = true,
-    [CollectibleType.COLLECTIBLE_FIRE_MIND] = true, --u are the kamikaze bud in this instance
-
+    --Melee-Related
+    [CollectibleType.COLLECTIBLE_SPIRIT_SWORD] = true,
+    [CollectibleType.COLLECTIBLE_POINTY_RIB] = true,
+    [CollectibleType.COLLECTIBLE_TRINITY_SHIELD] = true,
+    [CollectibleType.COLLECTIBLE_SPEAR_OF_DESTINY] = true,
+    [CollectibleType.COLLECTIBLE_PROPTOSIS] = true,
+    [CollectibleType.COLLECTIBLE_MOMS_KNIFE] = true,
+    [CollectibleType.COLLECTIBLE_SACRIFICIAL_DAGGER] = true,
 }
 
-MechUtil.BlackList.SELFDESTRUCTMODULE = {}
+MechUtil.BlackList.CHAINSAWMODULE = {}
 
 MechUtil.WhiteList.DRONEMODULE = {
     [CollectibleType.COLLECTIBLE_BFFS] = true,
+    [CollectibleType.COLLECTIBLE_HIVE_MIND] = true,
 
     [MechUtil.Items.CHARACTERSHEET] = true,
 }
@@ -724,8 +733,8 @@ function MechUtil.Funcs:ModuleWhitelistItem(moduleType, itemID)
         selectedList = MechUtil.WhiteList.HARPOONMODULE
     elseif moduleType == MechUtil.Items.MISSILEMODULE then
         selectedList = MechUtil.WhiteList.MISSILEMODULE
-    elseif moduleType == MechUtil.Items.SELFDESTRUCTMODULE then
-        selectedList = MechUtil.WhiteList.SELFDESTRUCTMODULE
+    elseif moduleType == MechUtil.Items.CHAINSAWMODULE then
+        selectedList = MechUtil.WhiteList.CHAINSAWMODULE
     elseif moduleType == MechUtil.Items.DURABILITYMODULE then
         selectedList = MechUtil.WhiteList.DURABILITYMODULE
     elseif moduleType == MechUtil.Items.DRONEMODULE then
@@ -756,8 +765,8 @@ function MechUtil.Funcs:ModuleBlacklistItem(moduleType, itemID)
         selectedList = MechUtil.BlackList.HARPOONMODULE
     elseif moduleType == MechUtil.Items.MISSILEMODULE then
         selectedList = MechUtil.BlackList.MISSILEMODULE
-    elseif moduleType == MechUtil.Items.SELFDESTRUCTMODULE then
-        selectedList = MechUtil.BlackList.SELFDESTRUCTMODULE
+    elseif moduleType == MechUtil.Items.CHAINSAWMODULE then
+        selectedList = MechUtil.BlackList.CHAINSAWMODULE
     elseif moduleType == MechUtil.Items.DURABILITYMODULE then
         selectedList = MechUtil.BlackList.DURABILITYMODULE
     elseif moduleType == MechUtil.Items.DRONEMODULE then
@@ -1197,7 +1206,7 @@ function MechUtil.Funcs:GetModuleCapacity(player, collectibleType)
     local capacity = 0
 
     if collectibleType == MechUtil.Items.BLANKMODULE then
-        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE) then
+        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.PAPERMODULE) >= 1 then
             return MechUtil.BLANKMODULECAP - 1
         end
         return MechUtil.BLANKMODULECAP
@@ -1252,14 +1261,17 @@ function MechUtil.Funcs:GetModuleLevelValue(player, moduleType)
     return player:GetCollectibleNum(moduleType) + errorModBonus
 end
 
-function MechUtil.Funcs:GetMaxModuleLevelValueAnyone(moduleType)
+function MechUtil.Funcs:GetMaxModuleLevelValueAnyone(moduleType, requiresMech)
+    requiresMech = requiresMech or false
     local ret = 0
     local playerList = MechUtil.Funcs:GetPlayerList()
     for i = 0, #playerList do
         local player = playerList[i]
-        local playerModLevel = MechUtil.Funcs:GetModuleLevelValue(player, moduleType)
-        if playerModLevel > ret then
-            ret = playerModLevel
+        if(requiresMech and player:GetPlayerType() == MechUtil.Players.MECHA or not requiresMech) then
+            local playerModLevel = MechUtil.Funcs:GetModuleLevelValue(player, moduleType)
+            if playerModLevel > ret then
+                ret = playerModLevel
+            end
         end
     end
     return ret
@@ -1485,12 +1497,12 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
         end
     end
 
-    --SelfDestruct Module Rules
-    if MechUtil.WhiteList.SELFDESTRUCTMODULE[collectibleType] then
-        retList[#retList + 1] = MechUtil.Items.SELFDESTRUCTMODULE
+    --Chainsaw Module Rules
+    if MechUtil.WhiteList.CHAINSAWMODULE[collectibleType] then
+        retList[#retList + 1] = MechUtil.Items.CHAINSAWMODULE
         normalModAdded = true
     else
-        if not MechUtil.BlackList.SELFDESTRUCTMODULE[collectibleType] then
+        if not MechUtil.BlackList.CHAINSAWMODULE[collectibleType] then
             --No idea how to make a general condition for this one folks
         end
     end
@@ -1512,7 +1524,7 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
         retList[#retList + 1] = MechUtil.Items.DEFENSEMODULE
     else
         if not MechUtil.BlackList.DEFENSEMODULE[collectibleType] then
-            if normalModAdded == false then
+            if normalModAdded == false or config.AddSoulHearts > 0 or config.AddBlackHearts > 0 then
                 retList[#retList + 1] = MechUtil.Items.DEFENSEMODULE
             end
         end
@@ -1561,9 +1573,18 @@ end
 function MechUtil.Funcs:GetAngleDifference(fromAngle, toAngle)
     local naiveDiff = toAngle - fromAngle
 
+    while naiveDiff < 0 do
+        naiveDiff = naiveDiff + 360
+    end
+
+    while naiveDiff > 360 do
+        naiveDiff = naiveDiff - 360
+    end
     --account from wrap around
     if math.abs(naiveDiff) > 180 then
         local actualDiff = (360 - math.abs(naiveDiff)) * -1 * MechUtil.Funcs:Sign(naiveDiff)
+        if actualDiff > 200 then
+        end
         return actualDiff
     else
         return naiveDiff

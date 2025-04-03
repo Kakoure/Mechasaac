@@ -65,5 +65,12 @@
         <sample weight="1" path="lethalMic8.wav" /> -->
         <sample weight="100" path="lethalMic9.wav" />
     </sound>
+        <sound name="mech_saw">
+        <sample weight="1" path="mechSaw.wav" />
+    </sound>
+    <sound name="mech_saw_end">
+        <sample weight="1" path="mechSawEnd.wav" />
+    </sound>
+
 
 </sounds>

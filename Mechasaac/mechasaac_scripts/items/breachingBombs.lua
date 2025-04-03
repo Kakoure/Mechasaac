@@ -77,7 +77,7 @@ function Item:UpdateBreachPreview(player)
 
     if not breachExplosionReady and closestDoor and closestDoor:GetSprite():GetLayer("Frame") then
         if not data.Mechasaac_BreachBombPreview or not data.Mechasaac_BreachBombPreview:Exists() then
-            data.Mechasaac_BreachBombPreview = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, closestDoor.Position, Vector.Zero, player)
+            data.Mechasaac_BreachBombPreview = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BREACHBOMBPLANTED, 0, closestDoor.Position, Vector.Zero, player)
             data.Mechasaac_BreachBombPreview:GetSprite():Play("Preview", true)
             data.Mechasaac_BreachBombPreview:GetSprite().Rotation = closestDoor:GetSprite().Rotation
         else
@@ -220,7 +220,7 @@ function Item:PlaceBreachCharge(player)
             closestDoor:GetSprite():SetLastFrame()
         end
 
-        local plantedBomb = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, closestDoor.Position, Vector.Zero, player)
+        local plantedBomb = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BREACHBOMBPLANTED, 0, closestDoor.Position, Vector.Zero, player)
         plantedBomb:GetSprite().Rotation = closestDoor:GetSprite().Rotation
         
 
@@ -299,7 +299,7 @@ function Item:ReloadBreachCharges()
                     door:GetSprite():Play("Closed", true)
                 end
                 
-                local plantedBomb = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHBOMBPLANTED, 0, door.Position, Vector.Zero, player)
+                local plantedBomb = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BREACHBOMBPLANTED, 0, door.Position, Vector.Zero, player)
                 plantedBomb:GetSprite().Rotation = door:GetSprite().Rotation
 
                 if currItem.Type == BREACHBOMBTYPES.GIGA then
@@ -495,7 +495,7 @@ function Item:TriggerBreachExplosion()
 
             Game():ShakeScreen(20)
             SFXManager():Play(SoundEffect.SOUND_EXPLOSION_STRONG)
-            local expEffect = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BREACHEXPLOSION, 0, expPos, Vector.Zero, playerWhoTriggered)
+            local expEffect = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BREACHEXPLOSION, 0, expPos, Vector.Zero, playerWhoTriggered)
             expEffect.SpriteScale = Vector(3, 3)
             expEffect.SpriteRotation = expDir
 

@@ -37,6 +37,7 @@ function Missile:SetupBombParams(bomb)
     bomb:SetExplosionCountdown(120)
     bomb.SpriteOffset = Vector(0, -10)
     bomb.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
+    bomb.EntityCollisionClass = EntityCollisionClass.ENTCOLL_ENEMIES
 end
 
 function Missile:ExplodeOldMissiles(bomb)
@@ -128,7 +129,7 @@ function Missile:ExhaustFX(bomb)
         local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
         local rng = bomb:GetDropRNG()
         if glitched then
-            local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MECHA_MISSILE_GTRAIL, 0, bomb.Position + Vector(rng:RandomFloat() * 5, rng:RandomFloat() * 5), -bomb.Velocity:Normalized() + Vector(rng:RandomFloat() * 2, rng:RandomFloat() * 2), nil):ToEffect()
+            local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MECHA_MISSILE_GTRAIL, 0, bomb.Position + Vector(rng:RandomFloat() * 5, rng:RandomFloat() * 5), -bomb.Velocity:Normalized() + Vector(rng:RandomFloat() * 2, rng:RandomFloat() * 2), nil):ToEffect()
             cloud:SetTimeout(15)
             local size = rng:RandomFloat() * .5 + .25
             cloud.SpriteScale = Vector(size, size)
@@ -167,7 +168,7 @@ function Missile:ExplodeMissile(bomb, targetPos)
     local data = bomb:GetData()
     local glitched = data.Mechasaac_MechaMissileGlitched
     if glitched then
-        local missleExp = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MECHA_MISSILE_GEXP, 0, targetPos, Vector.Zero, bomb)
+        local missleExp = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MECHA_MISSILE_GEXP, 0, targetPos, Vector.Zero, bomb)
         SFXManager():Play(MechUtil.SFX.INSCRYPTGLITCH, 3)
         missleExp.SpriteScale = Vector.One * bomb.RadiusMultiplier * 2
         Missile:GlitchExplosionEffect(bomb, targetPos)
@@ -262,16 +263,16 @@ function Missile:InitPlayerLvl(bomb, player, level, dmgOverride, dmgMult)
         bomb.ExplosionDamage = player.Damage * 1
     elseif level <= 0 then
         bomb.RadiusMultiplier = .3
-        bomb.ExplosionDamage = player.Damage * 2
+        bomb.ExplosionDamage = player.Damage * 1.5
     elseif level == 1 then
         bomb.RadiusMultiplier = .5
-        bomb.ExplosionDamage = player.Damage * 3
+        bomb.ExplosionDamage = player.Damage * 2
     elseif level == 2 then
         bomb.RadiusMultiplier = .7
-        bomb.ExplosionDamage = player.Damage * 5
+        bomb.ExplosionDamage = player.Damage * 2.5
     elseif level >= 3 then
         bomb.RadiusMultiplier = 1
-        bomb.ExplosionDamage = player.Damage * 8
+        bomb.ExplosionDamage = player.Damage * 4
     end
 
     if dmgOverride then

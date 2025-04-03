@@ -130,7 +130,7 @@ function EAT17:CheckFireMissile(player)
     if isFiring then
         SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_SHORT)
         EAT17:FireMissile(player)
-        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.STRATAGEM_LID, 0, player.Position, player:GetCardRNG(MechUtil.CardSubTypes.EAT_17):RandomVector() * 3, player):ToEffect()
+        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.STRATAGEM_LID, 0, player.Position, player:GetCardRNG(MechUtil.CardSubTypes.EAT_17):RandomVector() * 3, player):ToEffect()
         gib:GetSprite():ReplaceSpritesheet(0, MechUtil.ImagePaths.EATGIB, true)
         EAT17:ShotEAT(player)
         if player:GetItemState() == MechUtil.Items.EAT_17_ITEM then

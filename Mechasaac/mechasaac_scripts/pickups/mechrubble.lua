@@ -256,9 +256,6 @@ function Rubble:HandleAnimationEvents(rubble)
             else
                 sprite:Play("MechaDeath", true)
             end
-            if rubble.SpawnerEntity ~= nil and rubble.SpawnerEntity:ToPlayer() ~= nil and MechUtil.Funcs:GetModuleLevelValue(rubble.SpawnerEntity:ToPlayer(), MechUtil.Items.SELFDESTRUCTMODULE) >= 2 then
-                rubble:AddMagnetized(EntityRef(rubble.SpawnerEntity), 60)
-            end
         elseif sprite:IsPlaying("Idle") then
             if MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.DECREPITMODULE) >= 1 then
                 sprite:Play("Revive", true)
@@ -303,95 +300,90 @@ function Rubble:RubbleDeathFX(rubble)
 end
 
 function Rubble:CheckRubbleDrops(rubble)
-    local modCount = MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.SELFDESTRUCTMODULE)
-
-    if modCount >= 3 then
-        --Drop goodies
-        local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.SELFDESTRUCTMODULE)
-        local wop = WeightedOutcomePicker()
-        --No drop
-        wop:AddOutcomeWeight(1, 50)
-        --Micro battery
-        wop:AddOutcomeWeight(2, 100)
-        --AAA battery
-        wop:AddOutcomeWeight(3, 1)
-        --Cartridge
-        wop:AddOutcomeWeight(4, 1)
-        --Watch battery
-        wop:AddOutcomeWeight(5, 1)
-        --Dim Bulb
-        wop:AddOutcomeWeight(6, 1)
-        --Vibrant Bulb
-        wop:AddOutcomeWeight(7, 1)
-        --Extension Chord
-        wop:AddOutcomeWeight(8, 1)
-        --Duct Tape
-        wop:AddOutcomeWeight(9, 1)
-        --Hairpin
-        wop:AddOutcomeWeight(10, 1)
-        --Extension pack
-        wop:AddOutcomeWeight(11, 1)
-        --Old capacitor
-        wop:AddOutcomeWeight(12, 1)
-        --Lil Battery
-        wop:AddOutcomeWeight(13, 10)
-
-        local outcome = wop:PickOutcome(rng)
-
-        if outcome == 1 then
-            --No drop bozo
-        elseif outcome == 2 then
-            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_MICRO, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = battery:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 3 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_AAA_BATTERY, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 4 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_CARTRIDGE, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 5 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_WATCH_BATTERY, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 6 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DIM_BULB, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 7 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_VIBRANT_BULB, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 8 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXTENSION_CORD, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 9 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DUCT_TAPE, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 10 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_HAIRPIN, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 11 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXPANSION_PACK, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 12 then
-            local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_OLD_CAPACITOR, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = trinket:ToPickup()
-            pickup:AppearFast()
-        elseif outcome == 13 then
-            local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, rubble.Position, rng:RandomVector() * 1.5, rubble)
-            local pickup = battery:ToPickup()
-            pickup:AppearFast()
-        end
-
-    end
-
+           --Drop goodies
+           local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.DECREPITMODULE)
+           local wop = WeightedOutcomePicker()
+           --No drop
+           wop:AddOutcomeWeight(1, 500)
+           --Micro battery
+           wop:AddOutcomeWeight(2, 20)
+           --AAA battery
+           wop:AddOutcomeWeight(3, 1)
+           --Cartridge
+           wop:AddOutcomeWeight(4, 1)
+           --Watch battery
+           wop:AddOutcomeWeight(5, 1)
+           --Dim Bulb
+           wop:AddOutcomeWeight(6, 1)
+           --Vibrant Bulb
+           wop:AddOutcomeWeight(7, 1)
+           --Extension Chord
+           wop:AddOutcomeWeight(8, 1)
+           --Duct Tape
+           wop:AddOutcomeWeight(9, 1)
+           --Hairpin
+           wop:AddOutcomeWeight(10, 1)
+           --Extension pack
+           wop:AddOutcomeWeight(11, 1)
+           --Old capacitor
+           wop:AddOutcomeWeight(12, 1)
+           --Lil Battery
+           wop:AddOutcomeWeight(13, 5)
+   
+           local outcome = wop:PickOutcome(rng)
+   
+           if outcome == 1 then
+               --No drop bozo
+           elseif outcome == 2 then
+               local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_MICRO, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = battery:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 3 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_AAA_BATTERY, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 4 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_CARTRIDGE, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 5 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_WATCH_BATTERY, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 6 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DIM_BULB, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 7 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_VIBRANT_BULB, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 8 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXTENSION_CORD, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 9 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_DUCT_TAPE, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 10 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_HAIRPIN, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 11 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_EXPANSION_PACK, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 12 then
+               local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_OLD_CAPACITOR, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = trinket:ToPickup()
+               pickup:AppearFast()
+           elseif outcome == 13 then
+               local battery = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_LIL_BATTERY, BatterySubType.BATTERY_NORMAL, rubble.Position, rng:RandomVector() * 1.5, rubble)
+               local pickup = battery:ToPickup()
+               pickup:AppearFast()
+           end
+   
 end
 
 return Rubble

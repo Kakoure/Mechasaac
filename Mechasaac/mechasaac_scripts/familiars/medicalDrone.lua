@@ -224,7 +224,7 @@ function MedicalDrone:IdentifyTarget(drone)
         local player = playerList[i]
         
         local hearts = player:GetHearts() + player:GetSoulHearts()
-        if not floorData.medicalDroneHealed and not data.Mechasaac_DroneHealing and hearts <= 2 then
+        if (not floorData.medicalDroneHealed or floorData.medicalDroneHealed == false) and not data.Mechasaac_DroneHealing and hearts <= 2 then
 
             if player:GetHealthType() ~= HealthType.LOST or (player:GetEffects():GetNullEffectNum(NullItemID.ID_HOLY_CARD) <= 0 and player:GetEffects():GetCollectibleEffectNum(CollectibleType.COLLECTIBLE_HOLY_MANTLE) <= 0) then
                  --Yank out if needed
@@ -288,7 +288,7 @@ end
 
 function MedicalDrone:DroneModuleCache(player, cacheFlag)
     if cacheFlag == CacheFlag.CACHE_FAMILIARS then
-        player:CheckFamiliar(MechUtil.FamiliarVariants.MEDICAL_DRONE, player:GetCollectibleNum(MechUtil.Items.MEDICALDRONE), RNG())
+        player:CheckFamiliar(MechUtil.FamiliarVariants.MEDICAL_DRONE, player:GetCollectibleNum(MechUtil.Items.MEDICALDRONE) + player:GetEffects():GetCollectibleEffectNum(MechUtil.Items.MEDICALDRONE), RNG())
     end
 
 end
@@ -343,6 +343,10 @@ end
 
 function MedicalDrone:ResetActiveHarpoons(drone)
     local droneData = drone:GetData()
+    if not droneData.Mechasaac_ActiveHarpoons then
+        --If missing trigger cache eval to be safe
+        droneData.Mechasaac_ActiveHarpoons = 1
+    end
     if  droneData.Mechasaac_ActiveHarpoons > 0 then
         --Make sure to clear active medical harpoon buffs
         local playerList = MechUtil.Funcs:GetPlayerList()

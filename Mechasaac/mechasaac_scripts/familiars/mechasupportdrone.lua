@@ -98,13 +98,7 @@ function SupportDrone:PostMechDoubleTap(player, dir)
 end
 
 function SupportDrone:PostMechSelfDestruct(player)
-    local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, false, false)
-    for _, entity in ipairs(familiars) do
-        local familiar = entity:ToFamiliar()
-        if GetPtrHash(familiar.Player) == GetPtrHash(player) then
-            SupportDrone:BlowUp(familiar, player)
-        end
-    end
+
 end
 
 function SupportDrone:PostNewRoom()
@@ -432,12 +426,7 @@ function SupportDrone:UpdateDronePos(drone)
         end
         local droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * (data.Mechasaac_DroneTarget.Size + drone.Size) * 2)
 
-        --If mech dying go ontop of target if can self destruct
-        if MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and data.Mechasaac_DroneLvl >= 2 then
-            if Mechasaac:PlayingDeathAnim(drone.Player) or drone.Player:IsDead() or data.Mechasaac_MechExploding then
-                droneTargetPos = data.Mechasaac_DroneTarget.Position + (dirEnemyToPlayer * .2)
-            end
-        end
+
         drone.Velocity = MechUtil.Funcs:Lerpv(drone.Velocity, (droneTargetPos - drone.Position) * .5, .2)
 
         if drone.Velocity:Length() > DRONE_MAX_CHASE_SPEED then
@@ -599,6 +588,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
         end
         dirToTarget = (data.Mechasaac_DroneTarget.Position - drone.Position)
         local damageMultiplier = .5
+        local specialLaserLength = 8
         if data.Mechasaac_DroneLvl >= 4 then
             damageMultiplier = 1
         end
@@ -618,7 +608,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                 if tag == MechUtil.MechLaserCustomTags.ANGELIC then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
-                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, droneOffset, drone)
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, droneOffset, drone)
                     droneLaser.CollisionDamage = player.Damage * damageMultiplier
                     droneLaser.TearFlags = droneLaserTearFlags
                     droneLaser.SpawnerEntity = player
@@ -630,7 +620,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                 elseif tag == MechUtil.MechLaserCustomTags.DEMONIC then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
-                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, droneOffset, drone)
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, droneOffset, drone)
                     droneLaser.CollisionDamage = player.Damage * damageMultiplier
                     droneLaser.TearFlags = droneLaserTearFlags
                     droneLaser.SpawnerEntity = player
@@ -642,7 +632,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                 elseif tag == MechUtil.MechLaserCustomTags.DEMONICBIG then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
-                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, droneOffset, drone)
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, droneOffset, drone)
                     droneLaser.CollisionDamage = player.Damage * damageMultiplier * 2
                     droneLaser.TearFlags = droneLaserTearFlags
                     droneLaser.SpawnerEntity = player
@@ -654,7 +644,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                 elseif tag == MechUtil.MechLaserCustomTags.DOGMA then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
-                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 30, droneOffset, drone)
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength * 2, droneOffset, drone)
                     droneLaser.CollisionDamage = player.Damage * damageMultiplier
                     droneLaser.TearFlags = droneLaserTearFlags
                     droneLaser.SpawnerEntity = player
@@ -667,7 +657,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                 elseif tag == MechUtil.MechLaserCustomTags.DOGMABIG then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
-                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), 30, droneOffset, drone)
+                    local droneLaser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, laserPos + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength * 2, droneOffset, drone)
                     droneLaser.CollisionDamage = player.Damage * damageMultiplier * 2
                     droneLaser.TearFlags = droneLaserTearFlags
                     droneLaser.SpawnerEntity = player
@@ -856,6 +846,14 @@ function SupportDrone:FireHarpoon(drone, player)
         return nil
     end
 
+    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE) <= 0 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.ARCADEMODULE) <= 0 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.LOCKEDMODULE) <= 0 then
+        return nil
+    end
+
+    if data.Mechasaac_DroneLvl < 3 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE) <= 0 then
+        return nil
+    end
+
     local aimDir = (data.Mechasaac_DroneTarget.Position - drone.Position):Normalized()
 
     local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, drone.Position, aimDir * 30 * player.ShotSpeed, drone)
@@ -887,20 +885,6 @@ function SupportDrone:WarningBeep(drone)
     end
     
 
-end
-
-function SupportDrone:BlowUp(drone, player)
-    local data = drone:GetData()
-    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE) < 1 or data.Mechasaac_DroneLvl < 2 then
-        return nil
-    end
-    if data.Mechasaac_DroneLvl <= 3 then
-        Game():BombExplosionEffects(drone.Position, 25, TearFlags.TEAR_NORMAL, nil, drone, .5, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-    else 
-        Game():BombExplosionEffects(drone.Position, 50, TearFlags.TEAR_NORMAL, nil, drone, .8, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-    end
-    
-    data.Mechasaac_MechExploding = false
 end
 
 function SupportDrone:ResetActiveHarpoons(drone)

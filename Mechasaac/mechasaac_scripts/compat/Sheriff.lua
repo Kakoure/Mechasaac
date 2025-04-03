@@ -27,7 +27,7 @@ function SheriffCompat:AddModuleTransforms()
     MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.GREEDMODULE, Sheriff.Items.BanditsBandana.ID)
 
     --SD Module
-    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.SELFDESTRUCTMODULE, Sheriff.Items.TenGallonHat.ID)
+    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.CHAINSAWMODULE, Sheriff.Items.TenGallonHat.ID)
 
 end
 

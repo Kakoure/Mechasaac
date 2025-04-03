@@ -319,7 +319,7 @@ function Item:SpawnSnowRipples()
         for i = 1, 2, 1 do
             local pos = Game():GetRoom():GetRandomPosition(4)
             if Game():GetRoom():GetGridCollisionAtPos(pos) == GridCollisionClass.COLLISION_NONE then
-                local ripple = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.SNOWDROP, 0, pos, Vector.Zero, nil)
+                local ripple = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.SNOWDROP, 0, pos, Vector.Zero, nil)
             end
         end 
     end
@@ -476,7 +476,7 @@ function Item:RainLightningEffect()
                 local entity = enemyList[rng:RandomInt(1, #enemyList)]
               
                 local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE))
-                local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.CLIMATELIGHTNING, 0, entity.Position, Vector.Zero, source.Entity)
+                local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.CLIMATELIGHTNING, 0, entity.Position, Vector.Zero, source.Entity)
             end
 
         end

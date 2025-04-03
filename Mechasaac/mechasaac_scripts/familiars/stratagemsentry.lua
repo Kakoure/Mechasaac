@@ -149,7 +149,7 @@ function Sentry:LandingImpact(familiar)
 end
 
 function Sentry:PopLid(familiar)
-    local lid = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.STRATAGEM_LID, 0, familiar.Position, familiar:GetDropRNG():RandomVector() * 3, familiar):ToEffect()
+    local lid = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.STRATAGEM_LID, 0, familiar.Position, familiar:GetDropRNG():RandomVector() * 3, familiar):ToEffect()
     local dust = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DUST_CLOUD, 0, familiar.Position, Vector(0, 0), familiar):ToEffect()
     if dust == nil then
         return
@@ -300,7 +300,7 @@ function Sentry:FireAtTarget(familiar)
         --Bullet casing
         -- number inside RandomInt is the max speed
         local velocity = MechUtil.GibRNG:RandomVector() * (MechUtil.GibRNG:RandomInt(2) + 2)
-        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BULLETCASING, 0,
+        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BULLETCASING, 0,
             tear.Position, velocity, familiar):ToEffect()
         gib:GetSprite().Rotation = MechUtil.GibRNG:RandomInt(360) + 1
         gib.PositionOffset = Vector(0, -23)

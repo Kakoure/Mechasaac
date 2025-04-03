@@ -108,17 +108,17 @@ function StratagemBall:TriggerStratBallEffect(effect)
         end
 
         if effect.SubType == MechUtil.StratagemBallSubtypes.RESUPPLY then
-            local resupply = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.STRATAGEM_RESUPPLY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
+            local resupply = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.STRATAGEM_RESUPPLY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
             local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
         end
 
         if effect.SubType == MechUtil.StratagemBallSubtypes.EAT then
-            local resupply = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.EAT_SUPPLY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
+            local resupply = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.EAT_SUPPLY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
             local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
         end
 
         if effect.SubType == MechUtil.StratagemBallSubtypes.REINFORCE then
-            local resupply = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.RECRUIT_SUPPLY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
+            local resupply = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.RECRUIT_SUPPLY, 0, effect.Position, Vector(0, 0), effect.SpawnerEntity)
             local timer = Isaac.CreateTimer(function() effect:Remove() end, 5, 0, false)
         end
 

@@ -249,13 +249,7 @@ function Harpoon:HandleState(effect)
             --pickup hit
             if hitTarget ~= nil then
                 if MechUtil.Funcs:IsChestPickup(hitTarget:ToPickup()) then
-                    if MechUtil.Funcs:IsFreeChestPickup(hitTarget:ToPickup()) then
-                        if hitTarget:ToPickup():TryOpenChest(player) then
-                            SFXManager():Play(SoundEffect.SOUND_FETUS_LAND)
-                        else 
-                            SFXManager():Play(SoundEffect.SOUND_BONE_BOUNCE)
-                        end
-                    elseif MechUtil.Funcs:IsSmallChestPickup(hitTarget:ToPickup()) then
+                    if MechUtil.Funcs:IsFreeChestPickup(hitTarget:ToPickup()) or MechUtil.Funcs:IsSmallChestPickup(hitTarget:ToPickup()) then
                         effectData.MechasaacHarpoonHitPickup = hitTarget
                         SFXManager():Play(SoundEffect.SOUND_FETUS_LAND)
                     else
@@ -404,6 +398,11 @@ function Harpoon:HandleState(effect)
         if effectData.MechasaacHarpoonHitPickup ~= nil then
             effectData.MechasaacHarpoonHitPickup.Position = effect.Position
             effectData.MechasaacHarpoonHitPickup.Velocity = Vector.Zero
+            if effectData.MechasaacHarpoonHitPickup.Variant == PickupVariant.PICKUP_COIN and effectData.MechasaacHarpoonHitPickup.SubType == CoinSubType.COIN_STICKYNICKEL then
+                --Drop sticky nickel
+                effectData.MechasaacHarpoonHitPickup = nil
+                SFXManager():Play(SoundEffect.SOUND_NICKELDROP)
+            end
         end
 
 

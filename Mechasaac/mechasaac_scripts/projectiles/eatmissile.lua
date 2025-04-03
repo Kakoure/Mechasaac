@@ -67,7 +67,7 @@ function EATMissile:ExhaustFX(bomb)
         local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
         local rng = bomb:GetDropRNG()
         if glitched then
-            local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MECHA_MISSILE_GTRAIL, 0, bomb.Position + Vector(rng:RandomFloat() * 5, rng:RandomFloat() * 5), -bomb.Velocity:Normalized() + Vector(rng:RandomFloat() * 2, rng:RandomFloat() * 2), nil):ToEffect()
+            local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MECHA_MISSILE_GTRAIL, 0, bomb.Position + Vector(rng:RandomFloat() * 5, rng:RandomFloat() * 5), -bomb.Velocity:Normalized() + Vector(rng:RandomFloat() * 2, rng:RandomFloat() * 2), nil):ToEffect()
             cloud:SetTimeout(15)
             local size = rng:RandomFloat() * .5 + .25
             cloud.SpriteScale = Vector(size, size)

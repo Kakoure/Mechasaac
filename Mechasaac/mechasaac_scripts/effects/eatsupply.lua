@@ -78,7 +78,7 @@ end
 
 function EATSupply:PopLid(effect)
 
-    local lid = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.STRATAGEM_LID, 0, effect.Position, effect:GetDropRNG():RandomVector() * 3, effect):ToEffect()
+    local lid = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.STRATAGEM_LID, 0, effect.Position, effect:GetDropRNG():RandomVector() * 3, effect):ToEffect()
     local dust = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DUST_CLOUD, 0, effect.Position, Vector(0, 0), effect):ToEffect()
     if dust == nil then
         return

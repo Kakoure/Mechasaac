@@ -81,7 +81,7 @@ function Item:PostTearInit(tear)
         --Bullet casing
         -- number inside RandomInt is the max speed
         local velocity = MechUtil.GibRNG:RandomVector() * (MechUtil.GibRNG:RandomInt(2) + 2)
-        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BULLETCASING, 0,
+        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BULLETCASING, 0,
             tear.Position, velocity, familiar):ToEffect()
         gib:GetSprite().Rotation = MechUtil.GibRNG:RandomInt(360) + 1
         gib.PositionOffset = Vector(0, -23)

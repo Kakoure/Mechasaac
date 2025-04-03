@@ -6,7 +6,7 @@ local BIRTHCAKE_SPRITE_INFO_MECHA = {SpritePath = "gfx/mechasaac_items/trinkets/
 local BIRTHCAKE_DESC_MECHA = "Missing Module Package"
 local BIRTHCAKE_ACC_DESC_MECHA = "Lvl 0 effect for unowned standard modules"
 local BIRTHCAKE_EID_MECHA = {
-    en_us = {"Provides a weaker effect of all unowned standard modules: {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}}{{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.DRONEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.GREEDMODULE.."}}"}
+    en_us = {"Provides a weaker effect of all unowned standard modules: {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}}{{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.DRONEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.GREEDMODULE.."}}{{Collectible"..MechUtil.Items.CHAINSAWMODULE.."}}"}
 }
 
 function BirthcakeCompat:init() --Runs during the ModCallbacks.MC_POST_MODS_LOADED callback

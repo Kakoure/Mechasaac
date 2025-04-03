@@ -64,10 +64,10 @@ function FFCompat:AddModuleTransforms()
     MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.GREEDMODULE, FiendFolio.ITEM.COLLECTIBLE.FIENDS_THIRD_LEG)
 
     --SD Module
-    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.SELFDESTRUCTMODULE, FiendFolio.ITEM.COLLECTIBLE.SPARE_RIBS)
-    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.SELFDESTRUCTMODULE, FiendFolio.ITEM.COLLECTIBLE.CETUS)
+    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.CHAINSAWMODULE, FiendFolio.ITEM.COLLECTIBLE.SPARE_RIBS)
+    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.CHAINSAWMODULE, FiendFolio.ITEM.COLLECTIBLE.CETUS)
 
-    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.SELFDESTRUCTMODULE, FiendFolio.ITEM.COLLECTIBLE.FIENDS_THIRD_LEG)
+    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.CHAINSAWMODULE, FiendFolio.ITEM.COLLECTIBLE.FIENDS_THIRD_LEG)
 end
 
 

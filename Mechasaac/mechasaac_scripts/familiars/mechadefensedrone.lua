@@ -36,13 +36,7 @@ function DefenseDrone:FamiliarRenderDrone(drone, renderOffset)
 end
 
 function DefenseDrone:PostMechSelfDestruct(player)
-    local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, -1, false, false)
-    for _, entity in ipairs(familiars) do
-        local familiar = entity:ToFamiliar()
-        if GetPtrHash(familiar.Player) == GetPtrHash(player) then
-            --DefenseDrone:BlowUp(familiar, player)
-        end
-    end
+
 end
 
 function DefenseDrone:PostCallMech(player)
@@ -310,7 +304,7 @@ function DefenseDrone:HitThreats(drone)
             dmg = dmg * 2
         end
         local dirFromPlayer = v.Position - drone.Player.Position
-        local kbValue = 10
+        local kbValue = 5
 
         if data.Mechasaac_DefDroneHitEnemies == nil then
             data.Mechasaac_DefDroneHitEnemies = {}
@@ -330,8 +324,9 @@ function DefenseDrone:HitThreats(drone)
             kbValue = kbValue * DEATHKBMULT
         end
 
-        v:AddKnockback(EntityRef(drone), dirFromPlayer:Normalized() * kbValue, 1, false)
-
+        if v.Friction > 0 then
+            v.Velocity = v.Velocity + (dirFromPlayer:Normalized() * kbValue / v.Friction)
+        end
 
         end
     end

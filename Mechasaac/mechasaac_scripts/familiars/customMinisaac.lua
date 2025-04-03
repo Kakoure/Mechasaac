@@ -1031,7 +1031,7 @@ function CustomMini:ShootTear(familiar, dir)
         --Bullet casing
         -- number inside RandomInt is the max speed
         local velocity = MechUtil.GibRNG:RandomVector() * (MechUtil.GibRNG:RandomInt(2) + 2)
-        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.BULLETCASING, 0,
+        local gib = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BULLETCASING, 0,
             tear.Position, velocity, familiar):ToEffect()
         gib:GetSprite().Rotation = MechUtil.GibRNG:RandomInt(360) + 1
         gib.PositionOffset = Vector(0, -23)
@@ -1164,7 +1164,7 @@ function CustomMini:ShootTear(familiar, dir)
     elseif familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTEN then
         local tearDamage = data.CustomMini_Damage + (data.CustomMini_Damage * .1 * Game():GetLevel():GetAbsoluteStage())
         local offset = (dir * 20)
-        local swing = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_SWING, 0, familiar.Position + offset, Vector.Zero, familiar):ToEffect()
+        local swing = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MINI_SWING, 0, familiar.Position + offset, Vector.Zero, familiar):ToEffect()
         swing:GetData().MiniSwingDamage = tearDamage
         swing:GetSprite().Rotation = dir:GetAngleDegrees()
         swing.Parent = familiar
@@ -1780,7 +1780,7 @@ function CustomMini:VoidCheck(familiar)
         end
 
 
-        local voidPip = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.VOID_PIP, 0, value.Position, Vector.Zero, nil)
+        local voidPip = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.VOID_PIP, 0, value.Position, Vector.Zero, nil)
         voidPip:GetData().voidpip_Target = familiar
     end
 
@@ -1834,7 +1834,7 @@ function CustomMini:CheckReturnBody(familiar)
     if not data.CustomMini_Soul:Exists() or (familiar.SpawnerEntity and familiar.SpawnerEntity:ToPlayer() and Input.IsActionTriggered(ButtonAction.ACTION_DROP, familiar.SpawnerEntity:ToPlayer().ControllerIndex)) then
         if data.CustomMini_Soul:Exists() then
             data.CustomMini_Soul:Remove()
-            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_DISAPPEAR, 0, data.CustomMini_Soul.Position, Vector.Zero, nil)
+            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MINI_DISAPPEAR, 0, data.CustomMini_Soul.Position, Vector.Zero, nil)
             poof:GetSprite().Offset = Vector(0, -8)
         end
         data.CustomMini_PlayingExtraAnim = false
@@ -1878,7 +1878,7 @@ function CustomMini:RenderChain(familiar)
         if not data.CustomMini_ChainEffects then
             data.CustomMini_ChainEffects = {}
             for i = 1, 5, 1 do
-                data.CustomMini_ChainEffects[i] = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_CHAIN, 0, familiar.Position, Vector.Zero, familiar)
+                data.CustomMini_ChainEffects[i] = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MINI_CHAIN, 0, familiar.Position, Vector.Zero, familiar)
                 data.CustomMini_ChainEffects[i]:GetSprite().Offset = Vector(0, -6)
             end
         else
@@ -1890,7 +1890,7 @@ function CustomMini:RenderChain(familiar)
 
             for i = 1, 5, 1 do
                 if not data.CustomMini_ChainEffects[i]:Exists() then
-                    data.CustomMini_ChainEffects[i] = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_CHAIN, 0, familiar.Position, Vector.Zero, familiar)
+                    data.CustomMini_ChainEffects[i] = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MINI_CHAIN, 0, familiar.Position, Vector.Zero, familiar)
                     data.CustomMini_ChainEffects[i]:GetSprite().Offset = Vector(0, -6)
                 end
                 if data.CustomMini_ChainEffects[i]:GetSprite():GetAnimation() ~= "Idle" then
@@ -1916,7 +1916,7 @@ function CustomMini:DeathCheck(familiar)
         SFXManager():Play(SoundEffect.SOUND_BABY_HURT, .6, 5, false , 1.4)
 
         if familiar.SubType == MechUtil.CustomMinisaacSubTypes.FORGOTTENSOUL then
-            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MINI_DISAPPEAR, 0, familiar.Position, Vector.Zero, nil)
+            local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MINI_DISAPPEAR, 0, familiar.Position, Vector.Zero, nil)
             poof:GetSprite().Offset = Vector(0, -8)
         end
 

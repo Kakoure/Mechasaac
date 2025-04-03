@@ -19,7 +19,7 @@ local mechaUnstableFired = {}
 local mechaUnstableTotalFired = {}
 local mechaUnstableStaticLaser = {}
 local mechaUnstableFiredFrame = {}
-local UNSTABLELASERCOOLDOWN = 5
+local UNSTABLELASERCOOLDOWN = 6
 local LASERMODREDUCTION = 1
 --PowerCore Morph Stuff
 local usedPill = {}
@@ -891,9 +891,6 @@ function Character:HandleFormSwap(player, playerDataId)
                 Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HEART, 1, Vector(player.Position.X, player.Position.Y - 50), Vector.Zero, player)
                 player:AddActiveCharge(1, ActiveSlot.SLOT_POCKET, true, false, true)
             end
-            if sdTriggered[playerDataId] then
-                player:AddActiveCharge(MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE), ActiveSlot.SLOT_POCKET, true, false, true)
-            end
             sdTriggered[playerDataId] = false
         end
        
@@ -1268,11 +1265,6 @@ function Character:EjectFromMech(player)
     rubbleData.Mechasaac_RubbleSize = playerSize
     rubbleData.Mechasaac_NoExplodeAnim = false
     rubbleData.Mechasaac_FirstSpawn = true
-
-    local drone = Character:GetSupportDrone(player)
-    if drone and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE) >= 1 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) >= 2 then
-        drone:GetData().Mechasaac_MechExploding = true
-    end
     
 end
 
@@ -1331,19 +1323,7 @@ function Character:TriggerSelfDestruct(player, expPosition, damageSource)
     damageSource = damageSource or true
     local destructSizeMult = math.max(1, player.SpriteScale:Length())
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
-    local selfDestructLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.SELFDESTRUCTMODULE)
-    if selfDestructLevel <= 0 then
-        Game():BombExplosionEffects(expPosition, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-    elseif selfDestructLevel == 1 then
-        Game():BombExplosionEffects(expPosition, 100, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-    elseif selfDestructLevel == 2 then
-        Game():BombExplosionEffects(expPosition, 150, player:GetBombFlags(), nil, player, 1 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-    elseif selfDestructLevel == 3 then
-        Game():BombExplosionEffects(expPosition, 200, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-    elseif selfDestructLevel >= 4 then
-        Game():BombExplosionEffects(expPosition, 200, player:GetBombFlags(), nil, player, 1.2 * destructSizeMult, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
-        Game():GetRoom():MamaMegaExplosion(expPosition)
-    end
+    Game():BombExplosionEffects(expPosition, 50, TearFlags.TEAR_NORMAL, nil, player, 1 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
     
     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.IMPLOSIONMODULE) >= 1 then
@@ -1562,6 +1542,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             local lasersToFire = multiShotParams:GetNumTears()
             local fireVect = MechUtil.Funcs:GetShootingDirection(player)
             local laserCustomTag = ""
+            local specialLaserLength = 8
         
             --local laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, true)
             mechaUnstableStaticLaser[playerDataId] = {}
@@ -1572,11 +1553,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 30, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage * 2
                         mechaUnstableStaticLaser[playerDataId][i] = laser
                     else
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 30, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage
                         mechaUnstableStaticLaser[playerDataId][i] = laser
                     end
@@ -1599,11 +1580,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local sidewaysDir = fireVect:Rotated(sidewaysAngle)
                     
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, sidewaysDir:GetAngleDegrees(), 30, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
                         laser.CollisionDamage = player.Damage * 2
                         mechaUnstableStaticLaser[playerDataId][#mechaUnstableStaticLaser[playerDataId]+1] = laser
                     else
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position, sidewaysDir:GetAngleDegrees(), 30, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
                         laser.CollisionDamage = player.Damage
                         mechaUnstableStaticLaser[playerDataId][#mechaUnstableStaticLaser[playerDataId]+1] = laser
                     end
@@ -1643,7 +1624,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 for i = 1,lasersToFire do
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i- 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
-                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(laserOrigin, directionVect), player)
                     laser.CollisionDamage = player.Damage
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1662,7 +1643,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 end
                 for _, sidewaysAngle in pairs(sidewaysAngles) do
                     local sidewaysDir = fireVect:Rotated(sidewaysAngle)
-                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position, sidewaysDir:GetAngleDegrees(), 15, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
                     laser.CollisionDamage = player.Damage
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1674,10 +1655,10 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laserCustomTag = MechUtil.MechLaserCustomTags.DEMONICBIG
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage * 2
                     else
-                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), 15, player:GetLaserOffset(laserOrigin, directionVect), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(laserOrigin, directionVect), player)
                         laser.CollisionDamage = player.Damage
                     end
                     laser.TearFlags = laserFlags
@@ -1699,10 +1680,10 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local sidewaysDir = fireVect:Rotated(sidewaysAngle)
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laserCustomTag = MechUtil.MechLaserCustomTags.DEMONICBIG
-                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), 15, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
                         laser.CollisionDamage = player.Damage * 2
                     else
-                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), 15, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
+                        laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
                         laser.CollisionDamage = player.Damage
                     end
                     laser.TearFlags = laserFlags
@@ -2156,7 +2137,7 @@ function Character:FloppyDiskRevive(player)
     player:AddCollectible(modOption)
     
     --Show module transformation effect
-    local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MODNOTIF, 0, player.Position + Vector(30, -40), Vector.Zero, player)
+    local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MODNOTIF, 0, player.Position + Vector(30, -40), Vector.Zero, player)
     notif.Parent = player
     notif:GetSprite():ReplaceSpritesheet(1, Isaac.GetItemConfig():GetCollectible(modOption).GfxFileName, true)
 
@@ -2687,7 +2668,7 @@ function Character:ReturnPowerCoreOnCallMaxed(player)
 end
 
 --Prevents collecting cards over the maximum limit
-function Character:DropExcessModules(player) 
+function Character:DropExcessModules(player)
     local total = 0
     for key, value in pairs(MechUtil.SpecialMechUpgrades) do
         total = total + player:GetCollectibleNum(key, true)
@@ -2937,7 +2918,7 @@ function Character:CheckGreedModuleDrop(npc)
     -- if player == nil or player:GetPlayerType() ~= MechUtil.Players.MECHA then
     --     return nil
     -- end
-    local moduleCount = MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.GREEDMODULE)
+    local moduleCount = MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.GREEDMODULE, true)
 
     if moduleCount >= 1 or (MechUtil.Funcs:AnyMechHasBirthcake()) then
 
@@ -3060,7 +3041,7 @@ function Character:DiceModuleEffect(pickup)
             modOption = MechUtil.Items.DURABILITYMODULE
             picker:RemoveOutcome(5)
         elseif outcome == 6 then
-            modOption = MechUtil.Items.SELFDESTRUCTMODULE
+            modOption = MechUtil.Items.CHAINSAWMODULE
             picker:RemoveOutcome(6)
         elseif outcome == 7 then
             modOption = MechUtil.Items.DEFENSEMODULE
@@ -3205,7 +3186,7 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
         end
 
         Isaac.CreateTimer(function()
-            local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.MODNOTIF, 1, player.Position + Vector(40, -20 * i), Vector.Zero, player)
+            local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MODNOTIF, 1, player.Position + Vector(40, -20 * i), Vector.Zero, player)
             notif.Parent = player
             for j = 1, 2, 1 do
                 notif:GetSprite():ReplaceSpritesheet(j-1, notifGfx[j], true)

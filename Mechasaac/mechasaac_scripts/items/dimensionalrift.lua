@@ -93,7 +93,7 @@ function Item:CheckTripleTap(player, playerDataId)
         local hitThing, hitPos = Game():GetRoom():CheckLine(player.Position,
             player.Position + (MechUtil.Funcs:DirectionToVector(tripleTapDir[playerDataId] * 40)), 0)
         targetPos = hitPos
-        rift = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.DIMESNIONAL_RIFT, 0, targetPos, Vector.Zero, player)
+        rift = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.DIMESNIONAL_RIFT, 0, targetPos, Vector.Zero, player)
         rift:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
         rift:GetSprite():Play("Appear", true)
         rift.DepthOffset = -1000
@@ -150,7 +150,7 @@ function Item:WarpFinish()
         local playerList = MechUtil.Funcs:GetPlayerList()
        
         SFXManager():Play(SoundEffect.SOUND_PORTAL_SPAWN, 1, 0, false, 1.5)
-        rift = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVarants.DIMESNIONAL_RIFT, 0, riftPos, Vector.Zero, nil)
+        rift = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.DIMESNIONAL_RIFT, 0, riftPos, Vector.Zero, nil)
         rift:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
         rift:GetSprite():Play("Disappear", true)
         rift.DepthOffset = -1000

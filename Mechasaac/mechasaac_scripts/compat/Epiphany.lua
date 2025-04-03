@@ -31,7 +31,7 @@ function EpiphanyCompat:AddModuleTransforms()
     
 
     --SD Module
-    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.SELFDESTRUCTMODULE, Isaac.GetItemIdByName("Retribution"))
+    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.CHAINSAWMODULE, Isaac.GetItemIdByName("Retribution"))
     
 end
 
