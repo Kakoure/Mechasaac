@@ -222,16 +222,17 @@ function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
             local capsule = chainsaw:GetNullCapsule("Hitbox")
             local potentialHits = Isaac.FindInCapsule(capsule, EntityPartition.ENEMY)
             local collisionDmgMod = 0
+            --.025 ratio for collision dmg to saw dmg
             if player:HasCollectible(CollectibleType.COLLECTIBLE_MOMS_HEELS) then
-                collisionDmgMod = collisionDmgMod + .6
+                collisionDmgMod = collisionDmgMod + .3
             end
 
             if player:HasCollectible(CollectibleType.COLLECTIBLE_VIRUS) then
-                collisionDmgMod = collisionDmgMod + .6
+                collisionDmgMod = collisionDmgMod + .3
             end
 
             if player:HasCollectible(CollectibleType.COLLECTIBLE_MIDAS_TOUCH) then
-                collisionDmgMod = collisionDmgMod + .175 + math.min(player:GetNumCoins(), 99) * .01
+                collisionDmgMod = collisionDmgMod + .0875 + math.min(player:GetNumCoins(), 99) * .005
             end
 
             local damageFlags = 0
