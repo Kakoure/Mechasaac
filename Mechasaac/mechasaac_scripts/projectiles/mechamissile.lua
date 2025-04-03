@@ -38,6 +38,17 @@ function Missile:SetupBombParams(bomb)
     bomb.SpriteOffset = Vector(0, -10)
     bomb.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_WALLS
     bomb.EntityCollisionClass = EntityCollisionClass.ENTCOLL_ENEMIES
+    if bomb.SpawnerEntity and bomb.SpawnerEntity:ToPlayer() then
+        local player = bomb.SpawnerEntity:ToPlayer()
+        if player:HasCollectible(MechUtil.Items.EXPLOSIVECELL) then
+            local chance = .15 + .05 * player.Luck
+            local outcome = player:GetCollectibleRNG(MechUtil.Items.EXPLOSIVECELL):RandomFloat()
+            if outcome <= chance then
+                bomb:GetData().Mechasaac_ExplosiveCell = true
+            end
+           
+        end
+    end
 end
 
 function Missile:ExplodeOldMissiles(bomb)

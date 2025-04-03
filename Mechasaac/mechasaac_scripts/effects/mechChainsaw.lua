@@ -23,9 +23,9 @@ local CHAINSAW_AMOUNTS = {
 
 local CHAINSAW_ANGLE_OFFSETS = {
     [0] = {0},
-    [1] = {15, -15},
-    [2] = {15, -15},
-    [3] = {15, -15},
+    [1] = {0, 0},
+    [2] = {0, 0},
+    [3] = {0, 0},
     [4] = {20, -20, 10, -10},
 }
 
@@ -111,11 +111,11 @@ end
 function MechChainsaw:HandleSound()
     if bladeSpinning then
         if not SFXManager():IsPlaying(MechUtil.SFX.MECHSAW) then
-            SFXManager():Play(MechUtil.SFX.MECHSAW, 1.2, 2, true)
+            SFXManager():Play(MechUtil.SFX.MECHSAW, 2, 2, true)
         end
     elseif bladeFading then
         SFXManager():Stop(MechUtil.SFX.MECHSAW)
-        SFXManager():Play(MechUtil.SFX.MECHSAWEND, 1.2)
+        SFXManager():Play(MechUtil.SFX.MECHSAWEND, 2)
     elseif not bladeActive and SFXManager():IsPlaying(MechUtil.SFX.MECHSAW) then
         SFXManager():Stop(MechUtil.SFX.MECHSAW)
     end
@@ -344,7 +344,7 @@ function MechChainsaw:SetupPlayerLevel(player,playerDataId)
         chainsawData[playerDataId] = {}
     end
     local currentChainsawLevel = -1
-    if player:GetPlayerType() == MechUtil.Players.MECHA then
+    if player:GetPlayerType() == MechUtil.Players.MECHA and not MechChainsaw:PlayingTransitionAnim(player) then
         currentChainsawLevel = MechUtil.Funcs:GetModuleLevelValue(player,MechUtil.Items.CHAINSAWMODULE)
         --If level 0 and no special modules do not spawn
         if currentChainsawLevel == 0 and not MechUtil.Funcs:HasBirthcake(player) then
@@ -387,13 +387,17 @@ function MechChainsaw:SetupPlayerLevel(player,playerDataId)
         local sprite = chainsaw:GetSprite()
         chainsaw.SpriteRotation = aimDir:GetAngleDegrees() + angleOffset
         chainsaw.SpriteOffset = CHAINSAW_SPRITE_OFFSET
-        chainsaw.DepthOffset = 5
         sprite:Load(chainsawAnimPath, true)
         sprite:Play("Idle", true)
         sprite:GetLayer("blood"):SetColor(chainsawData[playerDataId].BloodColor)
         table.insert(chainsawData[playerDataId].Chainsaws, chainsaw)
     end
     MechChainsaw:SetSpritesheet(player, playerDataId)
+end
+
+function MechChainsaw:PlayingTransitionAnim(player)
+    local s = player:GetSprite()
+    return (s:IsPlaying("MechDeath") or s:IsPlaying("MechReturn") or s:IsPlaying("CallMech") or s:IsPlaying("JumpMech"))
 end
 
 return MechChainsaw
