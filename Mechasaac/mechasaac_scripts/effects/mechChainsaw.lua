@@ -12,12 +12,13 @@ local CHAINSAW_AIM_DISTANCE_DRONE = 7.5
 local CHAINSAW_SHAKE_STRENGTH = .5
 local CHAINSAW_DELAY_AFTER_HIT = 30
 local CHAINSAW_HIT_DELAY = 3
+local CHAINSAW_HIT_DELAY_DRONE = 5
 
 local CHAINSAW_SPRITE_OFFSET = Vector(0, -10)
 local DRONE_DEFAULT_DIR = Vector(0, 1)
 
-local DRONE_DMG_MOD = .25
-local DRONE_LUCK_MOD = .25
+local DRONE_DMG_MOD = .4
+local DRONE_LUCK_MOD = .4
 
 local CHAINSAW_AMOUNTS = {
     [-1] = 0,
@@ -471,7 +472,7 @@ function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
 end
 
 function MechChainsaw:ChainsawHitEnemiesDrone(drone)
-    if Game():GetFrameCount() % CHAINSAW_HIT_DELAY == 0 then
+    if Game():GetFrameCount() % CHAINSAW_HIT_DELAY_DRONE == 0 then
         return
     end
     local droneId = GetPtrHash(drone)
@@ -581,6 +582,17 @@ function MechChainsaw:ChainsawHitParticles(entity, hitForce)
     --Spawn particles
     local splatColor = entity.SplatColor
     local entityConfig = EntityConfig.GetEntity(entity.Type)
+    local data = entity:GetData()
+    if not data.Mechasaac_LastParticleGibFrame then
+        data.Mechasaac_LastParticleGibFrame = 0
+    end
+
+    if  data.Mechasaac_LastParticleGibFrame == Game():GetFrameCount() then
+        return
+    end
+
+    data.Mechasaac_LastParticleGibFrame = Game():GetFrameCount()
+
     if entityConfig and splatColor.A > .01 then
         if entityConfig:HasGibFlags(GibFlag.ROCK) then
             if rng:RandomFloat() < .5 then
