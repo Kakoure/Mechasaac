@@ -15,6 +15,10 @@ function Missile:PostBombUpdateMechMissile(bomb)
    Missile:AccelerateTowardsTarget(bomb)
    Missile:ExhaustFX(bomb)
    Missile:ExplodeOnWalls(bomb)
+
+   if bomb:GetExplosionCountdown() <= 1 then
+    Missile:ExplodeMissile(bomb, bomb.Position)
+   end
 end
 
 function Missile:PreBombCollisionMechMissile(bomb, collider, low)
@@ -133,6 +137,12 @@ function Missile:AccelerateTowardsTarget(bomb)
         homeMult = 4
     end
     bomb.Velocity = bomb.Velocity + (toTargetVect * homeMult)
+    if target == nil and bomb.Velocity:LengthSquared() < 64 then
+        if bomb.Velocity:LengthSquared() < 1 then
+            bomb.Velocity = bomb.Velocity:Resized(1)
+        end
+        bomb.Velocity = bomb.Velocity * 1.2
+    end
 end
 
 function Missile:ExhaustFX(bomb)
@@ -178,6 +188,13 @@ function Missile:ExplodeMissile(bomb, targetPos)
     targetPos = targetPos or bomb.Position
     local data = bomb:GetData()
     local glitched = data.Mechasaac_MechaMissileGlitched
+    local player = nil
+    if bomb.SpawnerEntity ~= nil then
+        player = bomb.SpawnerEntity:ToPlayer()
+    end
+    if player == nil and bomb.SpawnerEntity and bomb.SpawnerEntity:ToFamiliar()  then
+        player = bomb.SpawnerEntity:ToFamiliar().Player
+    end
     if glitched then
         local missleExp = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MECHA_MISSILE_GEXP, 0, targetPos, Vector.Zero, bomb)
         SFXManager():Play(MechUtil.SFX.INSCRYPTGLITCH, 3)
@@ -186,20 +203,16 @@ function Missile:ExplodeMissile(bomb, targetPos)
         bomb:Remove()
     else
         --Game():BombExplosionEffects(targetPos, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
-        Game():BombExplosionEffects(bomb.Position, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
+        Game():BombExplosionEffects(bomb.Position, bomb.ExplosionDamage, bomb.Flags, Color.Default, player, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
 
 
         --ghost bomb synergy
         if bomb.Flags & TearFlags.TEAR_GHOST_BOMB == TearFlags.TEAR_GHOST_BOMB then
-            local ghost = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.PURGATORY, 1, bomb.Position, Vector.Zero, bomb.SpawnerEntity)
+            local ghost = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.PURGATORY, 1, bomb.Position, Vector.Zero, player)
         end
 
         --Scatter synergy
         if bomb.Flags & TearFlags.TEAR_SCATTER_BOMB == TearFlags.TEAR_SCATTER_BOMB then
-            local player = nil
-            if bomb.SpawnerEntity ~= nil then
-                player = bomb.SpawnerEntity:ToPlayer()
-            end       
             if player == nil and bomb.SpawnerEntity ~= nil and bomb.SpawnerEntity.SpawnerEntity ~= nil then
                 player = bomb.SpawnerEntity.SpawnerEntity:ToPlayer()
             end
@@ -208,7 +221,7 @@ function Missile:ExplodeMissile(bomb, targetPos)
                 local numScatter = bomb:GetDropRNG():RandomInt(2, 4)
 
                 for i=1,numScatter do
-                    local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, bomb.Position, Vector.Zero, bomb.SpawnerEntity)
+                    local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, bomb.Position, Vector.Zero, player)
                     local newBomb = missile:ToBomb()
                     Missile:InitScatterMissile(newBomb, bomb)  
                     local missileToEntityVect = (targetPos - missile.Position):Normalized()
@@ -223,6 +236,34 @@ function Missile:ExplodeMissile(bomb, targetPos)
         end
 
         bomb:Remove()
+    end
+
+    if data.Mechasaac_MechaMissileImplosionLvl and data.Mechasaac_MechaMissileImplosionLvl >=1 then
+        --Check for nearby black holes
+        local timeOutBonus = 15
+        if data.Mechasaac_MechaMissileLvl then
+            timeOutBonus = timeOutBonus + data.Mechasaac_MechaMissileLvl * 15
+        end
+        local blackHoles = Isaac.FindByType(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.IMPLOSION_BLACK_HOLE)
+        local nearbyHole = nil
+        if blackHoles then
+            for key, value in pairs(blackHoles) do
+                if (value.Position - targetPos):Length() < 120 and value:GetSprite():GetAnimation() ~= "Fading" then
+                    nearbyHole = value:ToEffect()
+                    break
+                end
+            end
+        end
+        if nearbyHole then
+            nearbyHole.Timeout = nearbyHole.Timeout + timeOutBonus
+            if data.Mechasaac_MechaMissileImplosionLvl >= 2 then
+                local holeData = nearbyHole:GetData()
+                holeData.Mechasaac_ImplosionDmg = holeData.Mechasaac_ImplosionDmg + (bomb.ExplosionDamage * .1)
+            end
+        else
+            local blackHole = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.IMPLOSION_BLACK_HOLE, 0, bomb.Position, Vector.Zero, player):ToEffect()
+            blackHole.Timeout = blackHole.Timeout + timeOutBonus
+        end
     end
  
 end
@@ -244,16 +285,18 @@ function Missile:GlitchExplosionEffect(bomb, expPos)
             enemy:Remove()
         end
 
-
     end
 
 end
 
 function Missile:InitPlayerLvl(bomb, player, level, dmgOverride, dmgMult)
     dmgMult = dmgMult or 1
+    local bombData = bomb:GetData()
     local sprite = bomb:GetSprite()
     local missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. level .. ".anm2"
-    local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+    local glitched = bombData.Mechasaac_MechaMissileGlitched
+    local implosionLvl = bombData.Mechasaac_MechaMissileImplosionLvl
+    bombData.Mechasaac_MechaMissileLvl = level
     if glitched then
         missileAnmPath = MechUtil.AnmPaths.MECHA_MISSILEBASE .. "Glitched" .. ".anm2"
         sprite:Load(missileAnmPath, true)
@@ -265,7 +308,12 @@ function Missile:InitPlayerLvl(bomb, player, level, dmgOverride, dmgMult)
         else
             SFXManager():Play(SoundEffect.SOUND_ROCKET_LAUNCH_SHORT)
         end
+        if implosionLvl and implosionLvl >= 1 then
+            sprite:ReplaceSpritesheet(0, MechUtil.ImagePaths.MISSILEIMPLOSIONSKIN)
+            sprite:ReplaceSpritesheet(1, MechUtil.ImagePaths.MISSILEIMPLOSIONSKIN_EXHAUST, true)
+        end
     end
+
 
     bomb.Flags = player:GetBombFlags()
 

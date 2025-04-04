@@ -17,6 +17,7 @@ local CHAINSAW_HIT_DELAY_DRONE = 5
 local CHAINSAW_SPRITE_OFFSET = Vector(0, -10)
 local DRONE_DEFAULT_DIR = Vector(0, 1)
 
+local DRONE_BASE_DMG = 3.5
 local DRONE_DMG_MOD = .4
 local DRONE_LUCK_MOD = .4
 
@@ -353,7 +354,7 @@ function MechChainsaw:UpdateChainsawsPosRotDrone(drone)
 
             chainsaw.Position = drone.Position + shakeOffset + posOffset:Rotated(aimDegrees) + (Vector(1, 0):Rotated(aimDegrees) * CHAINSAW_AIM_DISTANCE_DRONE)
             chainsaw.SpriteRotation = aimDegrees + angleOffset
-            chainsaw.Velocity = Vector.Zero
+            chainsaw.Velocity = drone.Velocity
 
             if chainsawDataDrone[droneId].BloodColor and chainsawDataDrone[droneId].BloodColor.A > .3 then
                 if rng:RandomFloat() < .025 then
@@ -406,7 +407,7 @@ function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
             end
 
             for index, value in ipairs(potentialHits) do
-                if not value:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and value:IsVulnerableEnemy() or value.Type == EntityType.ENTITY_FIREPLACE or value.Type == EntityType.ENTITY_POOP then
+                if not value:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and value:IsVulnerableEnemy() or (value.Type == EntityType.ENTITY_FIREPLACE and value.Variant ~= 2 and value.Variant ~= 3) or value.Type == EntityType.ENTITY_POOP then
                     value:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
                     
                     MechChainsaw:ChainsawContactEffects(player, playerDataId, value)
@@ -421,7 +422,7 @@ function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
                     
 
                     
-                    if value.Friction > 0 then
+                    if value.Friction > 0 and value:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) == false then
                         value.Velocity = value.Velocity + (knockBackAmount / value.Friction)
                     end
 
@@ -478,15 +479,15 @@ function MechChainsaw:ChainsawHitEnemiesDrone(drone)
     local droneId = GetPtrHash(drone)
     if chainsawDataDrone[droneId] and chainsawDataDrone[droneId].Chainsaws and #chainsawDataDrone[droneId].Chainsaws > 0 then
         local player = drone.Player
+        local droneData = drone:GetData()
         if not player or player:GetGnawedLeafTimer() > 90 then
             return
         end
         local playerDataId = MechUtil.Funcs:GetPlayerID(player)
         local hitSomething = false
-        local knockBackAmount = Vector(1, 0):Rotated(chainsawDataDrone[droneId].CurrAim or 0) * .1
+        local knockBackAmount = Vector(1, 0):Rotated(chainsawDataDrone[droneId].CurrAim or 0) * .05
         for index, chainsaw in ipairs(chainsawDataDrone[droneId].Chainsaws) do
             local capsule = chainsaw:GetNullCapsule("Hitbox")
-            local potentialHits = Isaac.FindInCapsule(capsule, EntityPartition.ENEMY)
             local collisionDmgMod = 0
             --.025 ratio for collision dmg to saw dmg
             if player:HasCollectible(CollectibleType.COLLECTIBLE_MOMS_HEELS) then
@@ -501,6 +502,8 @@ function MechChainsaw:ChainsawHitEnemiesDrone(drone)
                 collisionDmgMod = collisionDmgMod + .0875 + math.min(player:GetNumCoins(), 99) * .005
             end
 
+            collisionDmgMod = collisionDmgMod / 2
+
             local damageFlags = 0
             if player:HasCollectible(CollectibleType.COLLECTIBLE_SERPENTS_KISS) then
                 local chainRNG = player:GetCollectibleRNG(MechUtil.Items.CHAINSAWMODULE)
@@ -512,32 +515,37 @@ function MechChainsaw:ChainsawHitEnemiesDrone(drone)
                 end
             end
 
-            for index, value in ipairs(potentialHits) do
-                if not value:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and value:IsVulnerableEnemy() or value.Type == EntityType.ENTITY_FIREPLACE or value.Type == EntityType.ENTITY_POOP then
-                    value:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
+            if droneData.Mechasaac_DroneNearTarget and droneData.Mechasaac_DroneTarget then
+                local target = droneData.Mechasaac_DroneTarget
+                if not target:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and target:IsVulnerableEnemy() or (target.Type == EntityType.ENTITY_FIREPLACE and target.Variant ~= 2 and target.Variant ~= 3) or target.Type == EntityType.ENTITY_POOP then
+                    target:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
                     
-                    MechChainsaw:ChainsawContactEffects(player, playerDataId, value, DRONE_LUCK_MOD)
+                    MechChainsaw:ChainsawContactEffects(player, playerDataId, target, DRONE_LUCK_MOD)
+                    local bffMult = 1
+                    if chainsawDataDrone[droneId].BFFs then
+                        bffMult = 2
+                    end
                     if chainsawDataDrone[droneId].ChainsawLevel <= 1 then
-                        value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player) * .03) + collisionDmgMod) * DRONE_DMG_MOD, damageFlags, EntityRef(player), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .03) + collisionDmgMod) * DRONE_DMG_MOD * bffMult, damageFlags, EntityRef(drone), 0)
                     elseif chainsawDataDrone[droneId].ChainsawLevel <= 2 then
-                        value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player) * .04) + collisionDmgMod) * DRONE_DMG_MOD, damageFlags, EntityRef(player), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .04) + collisionDmgMod) * DRONE_DMG_MOD * bffMult, damageFlags, EntityRef(drone), 0)
                     elseif chainsawDataDrone[droneId].ChainsawLevel >= 3 then
-                        value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player) * .06) + collisionDmgMod) * DRONE_DMG_MOD, damageFlags, EntityRef(player), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .06) + collisionDmgMod) * DRONE_DMG_MOD * bffMult, damageFlags, EntityRef(drone), 0)
                     end
 
                     
 
                     
-                    if value.Friction > 0 then
-                        value.Velocity = value.Velocity + (knockBackAmount / value.Friction)
+                    if target.Friction > 0 and target:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) == false then
+                        target.Velocity = target.Velocity + (knockBackAmount / target.Friction)
                     end
 
                     --Spawn particles
-                    local splatColor = value.SplatColor
-                    local entityConfig = EntityConfig.GetEntity(value.Type)
-                    MechChainsaw:ChainsawHitParticles(value, knockBackAmount)
+                    local splatColor = target.SplatColor
+                    local entityConfig = EntityConfig.GetEntity(target.Type)
+                    MechChainsaw:ChainsawHitParticles(target, knockBackAmount)
 
-                    if value:HasMortalDamage() and entityConfig then
+                    if target:HasMortalDamage() and entityConfig then
                         if entityConfig:HasGibFlags(GibFlag.ROCK) or entityConfig:HasGibFlags(GibFlag.BLOOD) or entityConfig:HasGibFlags(GibFlag.GUT) or entityConfig:HasGibFlags(GibFlag.POOP) or entityConfig:HasGibFlags(GibFlag.BONE) then
                             if chainsawDataDrone[droneId].BloodColor.A <= .01 
                             or (chainsawDataDrone[droneId].BloodColor.R == splatColor.R
@@ -594,13 +602,7 @@ function MechChainsaw:ChainsawHitParticles(entity, hitForce)
     data.Mechasaac_LastParticleGibFrame = Game():GetFrameCount()
 
     if entityConfig and splatColor.A > .01 then
-        if entityConfig:HasGibFlags(GibFlag.ROCK) then
-            if rng:RandomFloat() < .5 then
-                local rockParticle = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.ROCK_PARTICLE, 0, entity.Position, (hitForce * rng:RandomFloat() * -35):Rotated(rng:RandomFloat() * 30 - 15), entity):ToEffect()
-                rockParticle.FallingSpeed = -20
-                rockParticle.Color = splatColor
-            end
-        elseif entityConfig:HasGibFlags(GibFlag.BLOOD) or entityConfig:HasGibFlags(GibFlag.GUT) then
+        if entityConfig:HasGibFlags(GibFlag.BLOOD) or entityConfig:HasGibFlags(GibFlag.GUT) then
             local bloodSplat = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLOOD_SPLAT, 0, entity.Position, rng:RandomVector()* rng:RandomFloat() * 15, entity)
             bloodSplat.Color = splatColor
             if rng:RandomFloat() < .5 then
@@ -614,6 +616,12 @@ function MechChainsaw:ChainsawHitParticles(entity, hitForce)
             if rng:RandomFloat() < .5 then
                 local poopParticle = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.POOP_PARTICLE, 0, entity.Position, (hitForce * rng:RandomFloat() * -35):Rotated(rng:RandomFloat() * 30 - 15), entity):ToEffect()
                 poopParticle.FallingSpeed = -20
+            end
+        elseif entityConfig:HasGibFlags(GibFlag.ROCK) then
+            if rng:RandomFloat() < .5 then
+                local rockParticle = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.ROCK_PARTICLE, 0, entity.Position, (hitForce * rng:RandomFloat() * -35):Rotated(rng:RandomFloat() * 30 - 15), entity):ToEffect()
+                rockParticle.FallingSpeed = -20
+                rockParticle.Color = splatColor
             end
         elseif entityConfig:HasGibFlags(GibFlag.BONE) then
             if rng:RandomFloat() < .5 then
@@ -795,11 +803,14 @@ function MechChainsaw:SetupDroneLevel(drone)
         end
     end
 
+    local hasBFFs = player:HasCollectible(CollectibleType.COLLECTIBLE_BFFS)
+
     --Load Mech chainsaws if needed
-    if chainsawDataDrone[droneId].ChainsawLevel == currentDroneChainsawLevel and (chainsawDataDrone[droneId].Chainsaws and #chainsawDataDrone[droneId].Chainsaws >= 1 and chainsawDataDrone[droneId].Chainsaws[1]:Exists()) then
+    if chainsawDataDrone[droneId].ChainsawLevel == currentDroneChainsawLevel and hasBFFs == chainsawDataDrone[droneId].BFFs and (chainsawDataDrone[droneId].Chainsaws and #chainsawDataDrone[droneId].Chainsaws >= 1 and chainsawDataDrone[droneId].Chainsaws[1]:Exists()) then
         --Chainsaws exist already, no need to load
     else
         chainsawDataDrone[droneId].ChainsawLevel = currentDroneChainsawLevel
+        chainsawDataDrone[droneId].BFFs = hasBFFs
         chainsawDataDrone[droneId].Drone = drone
         chainsawDataDrone[droneId].LastFrameHit = 0
         chainsawDataDrone[droneId].Chainsaws = {}
@@ -813,8 +824,13 @@ function MechChainsaw:SetupDroneLevel(drone)
         else
             droneData.Mechasaac_DroneHasChainsaw = true
         end
-    
-        local chainsawAnimPath = MechUtil.AnmPaths.MECHA_CHAINSAWBASE .. currentDroneChainsawLevel .. ".anm2"
+        
+        local chainsawLevelSprite = currentDroneChainsawLevel
+        if hasBFFs then
+            chainsawLevelSprite = 2
+        end
+
+        local chainsawAnimPath = MechUtil.AnmPaths.MECHA_CHAINSAWBASE .. chainsawLevelSprite .. ".anm2"
         local aimDir = DRONE_DEFAULT_DIR
         for i = 1, CHAINSAW_AMOUNTS[currentDroneChainsawLevel], 1 do
             local posOffset = CHAINSAW_POS_OFFSETS[currentDroneChainsawLevel][i]

@@ -54,7 +54,6 @@ MechUtil.Items = {
     HARPOONMODULE = Isaac.GetItemIdByName("Harpoon Module"),
     GREEDMODULE = Isaac.GetItemIdByName("Greed Module"),
     DRONEMODULE = Isaac.GetItemIdByName("Drone Module"),
-    SELFDESTRUCTMODULE = Isaac.GetItemIdByName("Self-Destruct Module"),
     CHAINSAWMODULE = Isaac.GetItemIdByName("Chainsaw Module"),
     PAINMODULE = Isaac.GetItemIdByName("Pain Module"),
     ANGELICMODULE = Isaac.GetItemIdByName("Angelic Module"),
@@ -264,6 +263,7 @@ MechUtil.EffectVariants = {
     MODNOTIF = Isaac.GetEntityVariantByName("Module Notif Effect"),
     BULLETCASING = Isaac.GetEntityVariantByName("Bullet Casing (Mechasaac)"),
     MECHA_CHAINSAW = Isaac.GetEntityVariantByName("Mecha Chainsaw"),
+    IMPLOSION_BLACK_HOLE = Isaac.GetEntityVariantByName("Implosion Module Black Hole"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -365,6 +365,11 @@ MechUtil.MechLaserCustomTags = {
     DEMONICBIG = "demonic2",
     DOGMA = "dogma",
     DOGMABIG = "dogma2",
+}
+
+MechUtil.MechMissileCustomTags = {
+    GLITCH = "glitch",
+    IMPLOSION = "implosion",
 }
 
 --SFX--
@@ -470,7 +475,9 @@ MechUtil.ImagePaths = {
     SENTRYTEAR = "gfx/sentry_tears.png",
     EAT_17_ITEM = "gfx/mechasaac_items/collectibles/EAT-17.png",
     EATGIB = "gfx/mechasaac_effects/EatGib.png",
-    DEFENSEDRONEINTERVENTION = "gfx/mechasaac_effects/defensedrone_intervention.png"
+    DEFENSEDRONEINTERVENTION = "gfx/mechasaac_effects/defensedrone_intervention.png",
+    MISSILEIMPLOSIONSKIN = "gfx/mechasaac_items/pick ups/bombs/costumes/mecha_missile_implosion.png",
+    MISSILEIMPLOSIONSKIN_EXHAUST = "gfx/mechasaac_items/pick ups/bombs/costumes/mecha_missile_exhaust_implosion.png"
 }
 
 --ShaderPaths--

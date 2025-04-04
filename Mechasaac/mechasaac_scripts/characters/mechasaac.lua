@@ -953,7 +953,7 @@ function Character:SpawnSingleDefenseDrone(player)
     local droneDronesToSpawn = 0
     if droneDroneNeeded then
         droneDronesToSpawn = math.min(DEFENSEDRONESONDAMAGED, defModLevel - (droneDroneExisting))
-        newDronesNeeded = newDronesNeeded + math.min(defModLevel, droneDroneExisting + DEFENSEDRONESONDAMAGED)
+        newDronesNeeded = newDronesNeeded + math.min(2, droneDroneExisting + DEFENSEDRONESONDAMAGED)
     end
 
     local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, newDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
@@ -1325,25 +1325,6 @@ function Character:TriggerSelfDestruct(player, expPosition, damageSource)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
     Game():BombExplosionEffects(expPosition, 50, TearFlags.TEAR_NORMAL, nil, player, .9 * destructSizeMult, true, damageSource, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_IGNORE_ARMOR)
     Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_SELF_DESTRUCT, player)
-    
-    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.IMPLOSIONMODULE) >= 1 then
-        implosionBlackHole[playerDataId] = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLACK_HOLE, 0, expPosition, Vector.Zero, player)
-        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.IMPLOSIONMODULE) == 1 then
-            --End black hole early
-            Isaac.CreateTimer(function() 
-                    if implosionBlackHole[playerDataId]:Exists() then
-                        implosionBlackHole[playerDataId]:ToEffect():SetTimeout(30)
-                    end
-                 end, 90, 1, false)
-        else 
-            --Tried to make it last longer not sure if its working tho
-            Isaac.CreateTimer(function() 
-                if implosionBlackHole[playerDataId]:Exists() then
-                    implosionBlackHole[playerDataId]:ToEffect():SetTimeout(120)
-                end
-             end, 120, 1, false)
-        end 
-    end
 end
 --prevents bug preventing transform if anim skipped by changing rooms
 function Character:ForceSpawnMecha()
@@ -2760,22 +2741,25 @@ function Character:CheckSpawnMissileOnDmg(entity, amount, damageFlags, source, c
     if not entity:IsVulnerableEnemy() or source == nil or source.Entity == nil or source.Entity:ToFamiliar() ~= nil or damageFlags & DamageFlag.DAMAGE_CLONES == DamageFlag.DAMAGE_CLONES then
         return nil
     end
-    local player = source.Entity:ToPlayer()
-    if player == nil then
-        local sourceEntity = source.Entity.SpawnerEntity
-        if sourceEntity ~= nil then
-            player = sourceEntity:ToPlayer()
-            if player == nil then
-                return nil
-            end
-        else
-            return nil
-        end
-
-        --if source.Entity:ToTear() == nil then
-         --   return nil
-        --end
+    if source.Type == EntityType.ENTITY_EFFECT and source.Variant == MechUtil.EffectVariants.IMPLOSION_BLACK_HOLE then
+        return nil
     end
+    local player = source.Entity:ToPlayer()
+    -- if player == nil then
+    --     local sourceEntity = source.Entity.SpawnerEntity
+    --     if sourceEntity ~= nil then
+    --         player = sourceEntity:ToPlayer()
+    --         if player == nil then
+    --             return nil
+    --         end
+    --     else
+    --         return nil
+    --     end
+
+    --     --if source.Entity:ToTear() == nil then
+    --      --   return nil
+    --     --end
+    -- end
 
     --bombs cant spawn more bombs
     if source.Entity:ToBomb() ~= nil or (source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:ToBomb() ~= nil) then
@@ -2820,7 +2804,11 @@ function Character:MissileSpawnCheck(player, entity)
     local playerDataId = MechUtil.Funcs:GetPlayerID(player)
 
     local numModules = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE)
-    local oldDataCount =  MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OLDDATA)
+    local oldDataCount = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OLDDATA)
+    local implosionCount = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.IMPLOSIONMODULE)
+
+    local hasSpecialEffect = (oldDataCount > 0 or implosionCount > 0)
+
 
     if checkMissileThisFrame[playerDataId] == true then
         return nil
@@ -2830,9 +2818,9 @@ function Character:MissileSpawnCheck(player, entity)
     checkMissileThisFrame[MechUtil.Funcs:GetPlayerID(player)] = true
    
     --Spawn the missile
-    if (numModules > 0 or oldDataCount > 0 or MechUtil.Funcs:HasBirthcake(player)) and player:GetCollectibleRNG(MechUtil.Items.MISSILEMODULE):RandomFloat() <= Character:GetMissileChance(player) then
+    if (numModules > 0 or hasSpecialEffect or MechUtil.Funcs:HasBirthcake(player)) and player:GetCollectibleRNG(MechUtil.Items.MISSILEMODULE):RandomFloat() <= Character:GetMissileChance(player) then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, player.Position, Vector.Zero, player)
-       
+
         local missileType = MechUtil.Funcs:Clamp(numModules - 1, -1, 3)
         local bomb = missile:ToBomb()
         --Set some missile data
@@ -2853,6 +2841,11 @@ function Character:MissileSpawnCheck(player, entity)
             end
         end
 
+        --Implosion Effect
+        if implosionCount > 0 then
+            missileData.Mechasaac_MechaMissileImplosionLvl = implosionCount
+        end
+        
         MechMissile:InitPlayerLvl(bomb, player, missileType)
         Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_MISSILE, player, missile)
 

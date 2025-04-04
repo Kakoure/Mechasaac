@@ -119,6 +119,9 @@
   <entity anm2path="mechasaac_effects/mechaChainsaw/mechaChainsaw.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Mecha Chainsaw" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
+  <entity anm2path="mechasaac_effects/implosionModuleEffect.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Implosion Module Black Hole" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+    <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
+  </entity>
   <entity name="Explosive Cell Bomb"
 		id="4" variant="565" subtype="0" anm2path="items/pick ups/bombs/explosivecell/bomb2.anm2" friction="1"
 		baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16" stageHP="0">

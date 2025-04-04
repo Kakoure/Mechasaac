@@ -1,0 +1,122 @@
+local MechUtil = require("mechasaac_scripts.common")
+local ImplosionBlackHole = {}
+
+local DEFUALT_TIMEOUT = 60
+local PULL_STRENGTH = 3000
+local DEFUALT_DAMAGE = 5
+local MAX_TIMEOUT = 150
+
+--Callback Funcs--
+function ImplosionBlackHole:PostEffectInitImplosionBlackHole(effect)
+    ImplosionBlackHole:InitAnimation(effect)
+end
+
+function ImplosionBlackHole:PostEffectUpdateImplosionBlackHole(effect)
+    if effect.Timeout > MAX_TIMEOUT then
+        effect.Timeout = MAX_TIMEOUT
+    end
+    ImplosionBlackHole:HandleAnimation(effect)
+    ImplosionBlackHole:AbsorbNearbyEntities(effect)
+end
+--Effect Funcs--
+function ImplosionBlackHole:InitAnimation(effect)
+    effect:GetSprite():Play("Appear", true)
+    effect.DepthOffset = 1000
+
+    local data = effect:GetData()
+    local player = nil
+    if effect.SpawnerEntity then
+        player = effect.SpawnerEntity:ToPlayer()
+    end
+    if player then
+        local implosionLvl = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.IMPLOSIONMODULE)
+        data.Mechasaac_ImplosionLevel = implosionLvl
+        if implosionLvl <= 1 then
+            data.Mechasaac_ImplosionDmg = player.Damage / 2
+            effect.Timeout = 60
+        else
+            data.Mechasaac_ImplosionDmg = player.Damage
+            effect.Timeout = 90
+        end
+    else
+        data.Mechasaac_ImplosionDmg = DEFUALT_DAMAGE
+        if effect.Timeout <= 0 then
+            effect.Timeout = DEFUALT_TIMEOUT
+        end
+    end
+end
+
+function ImplosionBlackHole:HandleAnimation(effect)
+    local sprite = effect:GetSprite()
+    if sprite:IsFinished("Appear") then
+        sprite:Play("Idle", true)
+    end
+    if sprite:IsFinished("Fade") then
+        Game():MakeShockwave(effect.Position, -.05, .01, 5)
+        local nearbyProjectiles = Isaac.FindInRadius(effect.Position, 60, EntityPartition.BULLET)
+        for index, value in ipairs(nearbyProjectiles) do
+            local projectile = value:ToProjectile()
+            if projectile then
+                projectile:Die()
+            else
+                value:Remove()
+            end
+        end
+        effect:Remove()
+    end
+    if effect.Timeout <= 15 and not sprite:IsPlaying("Fade") then
+        sprite:Play("Fade", true)
+    end
+end
+
+function ImplosionBlackHole:AbsorbNearbyEntities(effect)
+    local targetPos = effect.Position
+    Game():MakeShockwave(targetPos, .025, .005, 10)
+        
+    for key, value in pairs(Isaac.GetRoomEntities()) do
+        local player = nil
+        if effect.SpawnerEntity then
+            player = effect.SpawnerEntity:ToPlayer()
+        end
+        local enemy = value:ToNPC()
+        local projectile = value:ToProjectile()
+        local tear = value:ToTear()
+        local bomb = value:ToBomb()
+        local pickup = value:ToPickup()
+
+        if(enemy or projectile or tear or bomb or pickup) then
+            local dirToTarget = value.Position - targetPos
+            local distFromTarget = dirToTarget:Length()
+            if not value:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) then
+                dirToTarget = dirToTarget:Normalized() * -1 * math.min((PULL_STRENGTH / distFromTarget / distFromTarget), 80)
+                value.Velocity = value.Velocity + (dirToTarget / value.Friction)
+                if value.Velocity:Length() > distFromTarget / 2 then
+                    if projectile then
+                        value.Velocity = (dirToTarget:Normalized() * distFromTarget / value.Friction)
+                    else
+                        value.Velocity = MechUtil.Funcs:Lerpv(value.Velocity:Resized(distFromTarget), Vector.Zero, .2)
+                    end
+                end
+            end
+
+            if distFromTarget < 60 and player and enemy and enemy:IsVulnerableEnemy() and Game():GetFrameCount() % 15 == 0 then
+                local data = effect:GetData()
+                if data.Mechasaac_ImplosionDmg then
+                    enemy:TakeDamage(data.Mechasaac_ImplosionDmg, 0, EntityRef(effect), 0)
+                end
+            end
+
+            if (distFromTarget < 10 or distFromTarget < 40 and effect:GetSprite():GetAnimation() == "Fading") and projectile then
+                projectile:Die()
+                if effect:GetData().Mechasaac_ImplosionLevel >= 2 then
+                    effect.Timeout = effect.Timeout - 2
+                else
+                    effect.Timeout = effect.Timeout - 5
+                end
+            end
+        end
+
+    end
+end
+
+return ImplosionBlackHole

@@ -15,7 +15,7 @@ local ANGLE_OFFSET_PER_DRONE = 15
 local DRONE_ENEMY_COLOR = Color(.95, 1, .4)
 local DRONE_POI_COLOR = Color(.75, .95, .75)
 
-local DRONE_MAX_CHASE_SPEED = 20
+local DRONE_MAX_CHASE_SPEED = 12
 local DRONE_STASISRAY_CD = 90
 local DRONE_STASISRAY_COUNT = 5
 local DRONE_STASISRAY_SHOOTCD = 3
@@ -438,6 +438,13 @@ function SupportDrone:UpdateDronePos(drone)
         if drone.Velocity:Length() > DRONE_MAX_CHASE_SPEED then
             drone.Velocity = drone.Velocity:Resized(DRONE_MAX_CHASE_SPEED)
         end
+
+        if (drone.Position - droneTargetPos):Length() < 40 then
+            data.Mechasaac_DroneNearTarget = true
+        else
+            data.Mechasaac_DroneNearTarget = false
+        end
+
     elseif data.Mechasaac_DronePOI then
         --Get between player and POI
         if drone.IsFollower then
@@ -484,7 +491,7 @@ function SupportDrone:IdentifyTarget(drone)
         local potentialTargets = Isaac.FindInRadius(drone.Player.Position, 1000, EntityPartition.ENEMY)
         local closestDist
         for _, entity in ipairs(potentialTargets) do
-            if entity:IsVulnerableEnemy() and entity:IsActiveEnemy(false) and entity.Type ~= MechUtil.EntityTypes.MECHA_RUBBLE then
+            if entity:IsVulnerableEnemy() and entity:IsActiveEnemy(false) and entity:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY ~= EntityFlag.FLAG_FRIENDLY and entity.Type ~= MechUtil.EntityTypes.MECHA_RUBBLE then
                 local dist = (entity.Position - drone.Player.Position):LengthSquared()
                 if not data.Mechasaac_DroneTarget then
                     data.Mechasaac_DroneTarget = entity
@@ -810,13 +817,14 @@ function SupportDrone:LaserStickToTarget(laser)
     end
 end
 
-function SupportDrone:FireMissile(drone, player, missile)
+function SupportDrone:FireMissile(drone, player, origMissile)
     local data = drone:GetData()
     if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() and data.Mechasaac_DroneLvl >= 2 and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE) >= 1 then
         local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, drone.Position, Vector.Zero, drone)
         local bomb = missile:ToBomb()
         local missileLvl = -1
         local missileData = missile:GetData()
+        local origMissileData = origMissile:GetData()
         if data.Mechasaac_DroneLvl < 4 then
             missileLvl = -1
             missileData.Mechasaac_MechMissileLevel = missileLvl
@@ -824,8 +832,20 @@ function SupportDrone:FireMissile(drone, player, missile)
             missileLvl = 0
             missileData.Mechasaac_MechMissileLevel = missileLvl
         end
+
+        if data.Mechasaac_DroneLvl >= 3 then
+            if origMissileData.Mechasaac_MechaMissileGlitched then
+                missileData.Mechasaac_MechaMissileGlitched = origMissileData.Mechasaac_MechaMissileGlitched
+            end
+    
+            if origMissileData.Mechasaac_MechaMissileImplosionLvl and origMissileData.Mechasaac_MechaMissileImplosionLvl >= 1 then
+                missileData.Mechasaac_MechaMissileImplosionLvl = 1
+            end
+            
+        end
+
         --Shoot min lvl missile
-        MechMissile:InitPlayerLvl(bomb, player, missileLvl)        
+        MechMissile:InitPlayerLvl(bomb, player, missileLvl)
 
        
         

@@ -18,6 +18,7 @@ local MedicalHarpoon = require("mechasaac_scripts.projectiles.medicalHarpoon")
 local BreachBombPlaced = require("mechasaac_scripts.effects.breachBombPlaced")
 local ModNotif = require("mechasaac_scripts.effects.moduleNotif")
 local BulletCasing = require("mechasaac_scripts.effects.bulletCasing")
+local ImplosionBlackHole = require("mechasaac_scripts.effects.implosionBlackHole")
 
 function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.main)
@@ -39,6 +40,7 @@ function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainBreachBombPlaced, MechUtil.EffectVariants.BREACHBOMBPLANTED)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainModNotif, MechUtil.EffectVariants.MODNOTIF)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainBulletCasing, MechUtil.EffectVariants.BULLETCASING)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainImplosionBlackHole, MechUtil.EffectVariants.IMPLOSION_BLACK_HOLE)
 end
 
 
@@ -115,6 +117,10 @@ end
 
 function PostEffectInit:mainBulletCasing(effect)
     BulletCasing:PostEffectInitBulletCasing(effect)
+end
+
+function PostEffectInit:mainImplosionBlackHole(effect)
+    ImplosionBlackHole:PostEffectInitImplosionBlackHole(effect)
 end
 
 return PostEffectInit

@@ -13,7 +13,7 @@ local MechBirthrightDesc = {
     [MechUtil.Items.PAINMODULE] = "Lvl 2: Triggers an additional time",
     [MechUtil.Items.ANGELICMODULE] = "Lvl 2: Every 4th laser",
     [MechUtil.Items.DEMONICMODULE] = "Lvl 2: Brimstone laser is larger and does more damage",
-    [MechUtil.Items.IMPLOSIONMODULE] = "Lvl 2: Black hole lasts longer",
+    [MechUtil.Items.IMPLOSIONMODULE] = "Lvl 2: Black hole damage and duration is increased by 100%, additional missiles increase the black hole's damage further",
     [MechUtil.Items.DICEMODULE] = "Lvl 2: An additional module is added to the cycle",
     [MechUtil.Items.ARCADEMODULE] = "Lvl 2: Harpoon duration is multiplied further",
     [MechUtil.Items.ERRORMODULE] = "Lvl 2: Copies an additional 2 special modules",
@@ -56,12 +56,12 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.DRONEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Spawns a drone mimicking {{Collectible"..MechUtil.Items.LASERMODULE.."}}{{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} effects with reduced power#Lvl 2: Drone reveals adjacent secret rooms and tinted/crawlspace rocks, mimics {{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.CHAINSAWMODULE.."}}#Lvl 3: Drone occasionally fires lasers intercepting projectiles, mimics special module effects")
     EID:addCollectible(MechUtil.Items.HARPOONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Double-tapping the fire key fires a harpoon dealing damage on impact and while stuck#Lvl 2: Double-tapping again pulls out the harpoon for bonus damage#Lvl 3: Pulling the harpoon out causes {{BleedingOut}} bleed")
     EID:addCollectible(MechUtil.Items.GREEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Killing enemies has a 5% chance to drop a {{Battery}} micro battery that disappaers after a few seconds#Lvl 2: 10% chance#Lvl 3: 15% chance")
-    EID:addCollectible(MechUtil.Items.CHAINSAWMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Mecha has two sawblades that each do 30% DPS on contact#Has a chance to trigger contact-related effects#Lvl 2: Size increased, 40% DPS#Lvl 3: Size further increased, 60% DPS")
+    EID:addCollectible(MechUtil.Items.CHAINSAWMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Mecha has two sawblades that each do 30% damage per second on contact#Has a chance to trigger contact-related effects#Lvl 2: Size increased, 40% damage per second#Lvl 3: Size further increased, 60% damage per second")
     EID:addCollectible(MechUtil.Items.DEFENSEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Taking damage as Mechasaac spawns two orbitals that reflect projectiles and push enemies away#Lvl 2: 4 max orbitals at once#Lvl 3: 6 max orbitals")
     EID:addCollectible(MechUtil.Items.PAINMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Taking damage as Mechasaac triggers any on-damaged effects")
     EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 8th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")
     EID:addCollectible(MechUtil.Items.DEMONICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 8th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_BRIMSTONE.."}} brimstone laser")
-    EID:addCollectible(MechUtil.Items.IMPLOSIONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.SELFDESTRUCTMODULE.."}} When Mechasaac self-destructs, it spawns a black hole at its location")
+    EID:addCollectible(MechUtil.Items.IMPLOSIONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.MISSILEMODULE.."}} Missles spawn a black hole that pull nearby entities and deal Isaac's damage every second#Explosions in the same area increase black hole duration")
     EID:addCollectible(MechUtil.Items.DICEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Items cycle between the original item and a random standard module")
     EID:addCollectible(MechUtil.Items.ARCADEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons push enemies in a given direction when the fire key is double-tapped, harpoon stick duration increased")
     EID:addCollectible(MechUtil.Items.ERRORMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mimics the effects of two different special modules, which changes every room")

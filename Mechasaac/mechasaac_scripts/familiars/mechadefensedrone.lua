@@ -293,18 +293,18 @@ function DefenseDrone:HitThreats(drone)
         DefenseDrone:PlayDeflectSound(drone)
 
         local dmg = 3
-        if drone.SubType <= 0 then
+        if drone.SubType == MechUtil.DefenseDroneTypes.WEAK or drone.SubType == MechUtil.DefenseDroneTypes.DRONE then
             dmg = 1.5
-        elseif drone.SubType == 1 or drone.SubType == 11 then
+        elseif drone.SubType == MechUtil.DefenseDroneTypes.NORMAL or drone.SubType == MechUtil.DefenseDroneTypes.DRONESTRONG then
             dmg = 3.5
-        elseif drone.SubType >= 2 then
-            dmg = 10
+        elseif drone.SubType == MechUtil.DefenseDroneTypes.STRONG then
+            dmg = 6
         end
         if data.Mechasaac_DroneBFF then
             dmg = dmg * 2
         end
         local dirFromPlayer = v.Position - drone.Player.Position
-        local kbValue = 5
+        local kbValue = 1
 
         if data.Mechasaac_DefDroneHitEnemies == nil then
             data.Mechasaac_DefDroneHitEnemies = {}
@@ -314,7 +314,10 @@ function DefenseDrone:HitThreats(drone)
         if data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] == nil or Game():GetFrameCount() - data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] > DEALDMG_COOLDOWN then
             v:TakeDamage(dmg, 0, EntityRef(drone), 30)
             data.Mechasaac_DefDroneHitEnemies[GetPtrHash(v)] = Game():GetFrameCount()
+            kbValue = 3
         else
+
+        end
 
         if v.CollisionDamage > 0 then
             drone:TakeDamage(1, 0, EntityRef(v), DAMAGE_COOLDOWN)
@@ -326,8 +329,6 @@ function DefenseDrone:HitThreats(drone)
 
         if v.Friction > 0 then
             v.Velocity = v.Velocity + (dirFromPlayer:Normalized() * kbValue / v.Friction)
-        end
-
         end
     end
 
