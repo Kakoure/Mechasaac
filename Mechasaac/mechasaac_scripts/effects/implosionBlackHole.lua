@@ -6,6 +6,11 @@ local PULL_STRENGTH = 3000
 local DEFUALT_DAMAGE = 5
 local MAX_TIMEOUT = 150
 
+--RNG obj--
+local seeds = Game():GetSeeds()
+local startSeed = seeds:GetStartSeed()
+local rng = RNG()
+
 --Callback Funcs--
 function ImplosionBlackHole:PostEffectInitImplosionBlackHole(effect)
     ImplosionBlackHole:InitAnimation(effect)
@@ -17,6 +22,7 @@ function ImplosionBlackHole:PostEffectUpdateImplosionBlackHole(effect)
     end
     ImplosionBlackHole:HandleAnimation(effect)
     ImplosionBlackHole:AbsorbNearbyEntities(effect)
+    ImplosionBlackHole:SpawnParticles(effect)
 end
 --Effect Funcs--
 function ImplosionBlackHole:InitAnimation(effect)
@@ -108,15 +114,20 @@ function ImplosionBlackHole:AbsorbNearbyEntities(effect)
 
             if (distFromTarget < 10 or distFromTarget < 40 and effect:GetSprite():GetAnimation() == "Fading") and projectile then
                 projectile:Die()
-                if effect:GetData().Mechasaac_ImplosionLevel >= 2 then
-                    effect.Timeout = effect.Timeout - 2
+                if effect:GetData().Mechasaac_ImplosionLevel and effect:GetData().Mechasaac_ImplosionLevel >= 2 then
+                    effect.Timeout = math.max(effect.Timeout - 2, 2)
                 else
-                    effect.Timeout = effect.Timeout - 5
+                    effect.Timeout = math.max(effect.Timeout - 5, 2)
                 end
             end
         end
 
     end
+end
+
+function ImplosionBlackHole:SpawnParticles(effect)
+    Game():SpawnParticles(effect.Position, EffectVariant.EMBER_PARTICLE, rng:RandomInt(1, 5), rng:RandomFloat() * 5,  Color(1, 1, 1, 1, 0, 1, 1), 100000, 0)
+    --bloodParticle.Color = splatColor
 end
 
 return ImplosionBlackHole

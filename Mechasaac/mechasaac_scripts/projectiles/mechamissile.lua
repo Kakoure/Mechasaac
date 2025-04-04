@@ -147,7 +147,9 @@ end
 
 function Missile:ExhaustFX(bomb)
     if(bomb.FrameCount >= 10 and math.fmod(bomb.FrameCount, 2) == 0) then
-        local glitched = bomb:GetData().Mechasaac_MechaMissileGlitched
+        local bombData = bomb:GetData()
+        local glitched = bombData.Mechasaac_MechaMissileGlitched
+        local implosion = bombData.Mechasaac_MechaMissileImplosionLvl and bombData.Mechasaac_MechaMissileImplosionLvl > 0
         local rng = bomb:GetDropRNG()
         if glitched then
             local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MECHA_MISSILE_GTRAIL, 0, bomb.Position + Vector(rng:RandomFloat() * 5, rng:RandomFloat() * 5), -bomb.Velocity:Normalized() + Vector(rng:RandomFloat() * 2, rng:RandomFloat() * 2), nil):ToEffect()
@@ -157,6 +159,10 @@ function Missile:ExhaustFX(bomb)
         else
             local cloud = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.DARK_BALL_SMOKE_PARTICLE, -1, bomb.Position + Vector(0, -10), Vector.Zero, bomb):ToEffect()
             cloud.Timeout = 30
+        end
+
+        if implosion then
+            Game():SpawnParticles(bomb.Position + Vector(0, -20), EffectVariant.EMBER_PARTICLE, rng:RandomInt(1, 5), rng:RandomFloat() * 5,  Color(1, 1, 1, 1, 0, 1, 1), 100000, 0)
         end
     end
 end

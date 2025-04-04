@@ -16,6 +16,12 @@ local targetPos = nil
 local rift = nil
 local warpFinished = false
 
+--RNG obj--
+local seeds = Game():GetSeeds()
+local startSeed = seeds:GetStartSeed()
+local rng = RNG()
+
+
 --Callback Funcs--
 function Item:PostPlayerUpdate(player, playerDataId)
     if not player:HasCollectible(MechUtil.Items.WARPCAP) then
@@ -101,6 +107,8 @@ function Item:CheckTripleTap(player, playerDataId)
         player:PlayExtraAnimation("Trapdoor")
         player.ControlsEnabled = false
 
+        Game():SpawnParticles(rift.Position, EffectVariant.EMBER_PARTICLE, rng:RandomInt(10, 20), 2,  Color(1, 1, 1, 1, .8, 0, 1), 100000, 0)
+
         SFXManager():Play(SoundEffect.SOUND_PORTAL_SPAWN)
 
     end
@@ -157,7 +165,7 @@ function Item:WarpFinish()
         rift.SpriteOffset = Vector(0, -3)
         warpFinished = false
         warpDir = nil
-
+        Game():SpawnParticles(rift.Position, EffectVariant.EMBER_PARTICLE, rng:RandomInt(10, 20), 2,  Color(1, 1, 1, 1, .8, 0, 1), 100000, 0)
 
         for i = 0, #playerList do
             local player = playerList[i]
