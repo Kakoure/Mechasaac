@@ -306,7 +306,7 @@ function Rubble:CheckRubbleDrops(rubble)
            --No drop
            wop:AddOutcomeWeight(1, 500)
            --Micro battery
-           wop:AddOutcomeWeight(2, 20)
+           wop:AddOutcomeWeight(2, 1)
            --AAA battery
            wop:AddOutcomeWeight(3, 1)
            --Cartridge
@@ -328,7 +328,7 @@ function Rubble:CheckRubbleDrops(rubble)
            --Old capacitor
            wop:AddOutcomeWeight(12, 1)
            --Lil Battery
-           wop:AddOutcomeWeight(13, 5)
+           wop:AddOutcomeWeight(13, 1)
    
            local outcome = wop:PickOutcome(rng)
    

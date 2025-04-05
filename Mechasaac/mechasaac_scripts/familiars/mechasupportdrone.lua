@@ -684,6 +684,7 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_LASER, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     local droneLaser = player:FireTechLaser(laserPos + multishotPosVel.Position, LaserOffset.LASER_MOMS_EYE_OFFSET, directionVect, true, true, drone, damageMultiplier)
+                    droneLaser.SpawnerEntity = player
                     droneLaser.TearFlags = droneLaserTearFlags
                     droneLaser:GetSprite().Color = laserColor
                     droneLaser:SetDisableFollowParent(true)

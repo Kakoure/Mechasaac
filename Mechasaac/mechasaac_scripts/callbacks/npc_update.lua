@@ -2,6 +2,7 @@ local NPCUpdate = {}
 local MechUtil = require("mechasaac_scripts.common")
 local MechRubble = require("mechasaac_scripts.pickups.mechrubble")
 local DecrepitMech = require("mechasaac_scripts.npcs.decrepitMech")
+local MechChainsaw = require("mechasaac_scripts.effects.mechChainsaw")
 
 function NPCUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_NPC_UPDATE, NPCUpdate.main)
@@ -20,6 +21,7 @@ end
 
 function NPCUpdate:mainDecrepit(npc)
     DecrepitMech:NPCUpdate(npc)
+    MechChainsaw:NPCUpdateDecrepitMech(npc)
 end
 
 

@@ -52,6 +52,8 @@ function MechCore:init()
         "post_new_level",
         "post_new_room",
         "post_npc_death",
+        "post_npc_init",
+        "post_npc_render",
         "post_peffect_update",
         "post_pickup_init",
         "post_pickup_render",

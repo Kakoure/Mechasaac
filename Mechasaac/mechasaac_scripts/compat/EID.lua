@@ -4,8 +4,8 @@ local mod = Mechasaac
 
 local MechBirthrightDesc = {
     [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: Lose 2 less charges when hit",
-    [MechUtil.Items.LASERMODULE] = "Lvl 4: 1/2 fire rate",
-    [MechUtil.Items.MISSILEMODULE] = "Lvl 4: 25% chance, 4x damage",
+    [MechUtil.Items.LASERMODULE] = "Lvl 4: 1/3 fire rate",
+    [MechUtil.Items.MISSILEMODULE] = "Lvl 4: 17.5% chance, 3x damage",
     [MechUtil.Items.DRONEMODULE] = "Lvl 4: All previous effects enhanced",
     [MechUtil.Items.HARPOONMODULE] = "Lvl 4: Harpoon causes {{Weakness}} weakness",
     [MechUtil.Items.GREEDMODULE] = "Lvl 4: +5% chance for {{Battery}} lil batteries",
@@ -50,9 +50,9 @@ function EIDCompat:init()
     EID:addBirthright(MechUtil.Players.MINISAAC, "One additional copy of each standard module can be held#One additional special module can be held#Spawns a pedestal rotating between all standard module types")
     EID:addBirthright(MechUtil.Players.MINISAAC_PURE, "Removes the damage, tear size, and range penalties innate to Minisaac")
     --Collectibles(Modules)
-    EID:addCollectible(MechUtil.Items.LASERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: Fire lasers at 1/6 fire rate#Lvl 1: 1/5 fire rate#Lvl 2: 1/4 fire rate#Lvl 3: 1/3 fire rate")
+    EID:addCollectible(MechUtil.Items.LASERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: Fire lasers at 1/7 fire rate#Lvl 1: 1/6 fire rate#Lvl 2: 1/5 fire rate#Lvl 3: 1/4 fire rate")
     EID:addCollectible(MechUtil.Items.DURABILITYMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Mech survives +1 additional point of damage#Lvl 2: Survives +2 dmg#Lvl 3: Survives +3 dmg")
-    EID:addCollectible(MechUtil.Items.MISSILEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: 15% chance on hit to spawn missile with 1.5x damage#Lvl 2: 17.5% chance, 2x damage#Lvl 3: 20% chance, 2.5x damage")
+    EID:addCollectible(MechUtil.Items.MISSILEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: 10% chance on hit to spawn missile with 1x Issac's tear damage#{{Luck}} +10% chance at 20 luck#Lvl 2: 12.5% chance, 1.5x damage#Lvl 3: 15% chance, 2x damage")
     EID:addCollectible(MechUtil.Items.DRONEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Spawns a drone mimicking {{Collectible"..MechUtil.Items.LASERMODULE.."}}{{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} effects with reduced power#Lvl 2: Drone reveals adjacent secret rooms and tinted/crawlspace rocks, mimics {{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.CHAINSAWMODULE.."}}#Lvl 3: Drone occasionally fires lasers intercepting projectiles, mimics special module effects")
     EID:addCollectible(MechUtil.Items.HARPOONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Double-tapping the fire key fires a harpoon dealing damage on impact and while stuck#Lvl 2: Double-tapping again pulls out the harpoon for bonus damage#Lvl 3: Pulling the harpoon out causes {{BleedingOut}} bleed")
     EID:addCollectible(MechUtil.Items.GREEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Killing enemies has a 5% chance to drop a {{Battery}} micro battery that disappaers after a few seconds#Lvl 2: 10% chance#Lvl 3: 15% chance")
@@ -61,7 +61,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.PAINMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Taking damage as Mechasaac triggers any on-damaged effects")
     EID:addCollectible(MechUtil.Items.ANGELICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 8th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_REVELATION.."}} revelation laser")
     EID:addCollectible(MechUtil.Items.DEMONICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Every 8th {{Collectible"..MechUtil.Items.LASERMODULE.."}} laser becomes a {{Collectible"..CollectibleType.COLLECTIBLE_BRIMSTONE.."}} brimstone laser")
-    EID:addCollectible(MechUtil.Items.IMPLOSIONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.MISSILEMODULE.."}} Missles spawn a black hole that pull nearby entities and deal Isaac's damage every second#Explosions in the same area increase black hole duration")
+    EID:addCollectible(MechUtil.Items.IMPLOSIONMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.MISSILEMODULE.."}} Missles spawn a black hole that pull nearby entities and deal half of Isaac's tear damage 2x a second#Explosions in the same area increase black hole's duration")
     EID:addCollectible(MechUtil.Items.DICEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Items cycle between the original item and a random standard module")
     EID:addCollectible(MechUtil.Items.ARCADEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons push enemies in a given direction when the fire key is double-tapped, harpoon stick duration increased")
     EID:addCollectible(MechUtil.Items.ERRORMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mimics the effects of two different special modules, which changes every room")
@@ -72,8 +72,8 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.OVERCLOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech gains additional damage, tears, and speed when at full charge")
     EID:addCollectible(MechUtil.Items.VAMPIRICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Red hearts can be recycled into blood charges which function like soul charges")
     EID:addCollectible(MechUtil.Items.TITANIUMMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} Defense drones spawn a temporary shield when destroyed#Beginning challenges and boss fights restores the mech, spawns defense drones, and gives two soul charges")
-    EID:addCollectible(MechUtil.Items.DECREPITMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mechasaac's remains will be reanimated after a short period of time and fight for the player")
-    EID:addCollectible(MechUtil.Items.FLOPPYDISK, "{{Player"..MechUtil.Players.MECHA.."}} Revives the player on death, recharging the mech and giving 4 soul charges#Replaces itself with another random special module on activation")
+    EID:addCollectible(MechUtil.Items.DECREPITMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mechasaac's remains will be reanimated after a short period of time and fight for Isaac#The mech is strengthened based on Isaac's owned standard modules")
+    EID:addCollectible(MechUtil.Items.FLOPPYDISK, "{{Player"..MechUtil.Players.MECHA.."}} Revives Isaac on death, recharging the mech and giving 4 soul charges#Replaces itself with another random special module on activation")
     EID:addCollectible(MechUtil.Items.BLANKMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Collecting the max amount of blank modules consumes them to provide the mech a random unmaxed standard module")
     --Collectibles(Normal)
     EID:addCollectible(MechUtil.Items.MEDIAPLAYER, "Slow floating familiar that changes color when hitting the wall#Applies status effects based on color#Deals 4 damage per tick")
@@ -82,7 +82,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.CHARACTERSHEET, "Spawns a Minisaac resembling one of the playable characters#Another one spawns 5 seconds after it dies")
     EID:addCollectible(MechUtil.Items.WORKSUIT, "Trinkets will appear on the floor in unvisited rooms#Pickups can be sold by dropping them off near special trapdoors in the starting, treasure, shop, and boss rooms")
     EID:addCollectible(MechUtil.Items.WARPCAP, "Triple-tapping a movement key in a cleared room teleports you to the next room in that direction#The warp can pass through gaps in the map")
-    EID:addCollectible(MechUtil.Items.ATGMISSILES, "10% chance on hit to fire a homing missile dealing 3x the dealt damage#{{Luck}} 100% chance at 30 luck")
+    EID:addCollectible(MechUtil.Items.ATGMISSILES, "10% chance on hit to fire a homing missile dealing 3x the dealt damage#{{Luck}} 30% chance at 20 luck")
     EID:addCollectible(MechUtil.Items.EXPLOSIVECELL, "{{Bomb}} +5 Bombs#Bombs spawn a Minisaac when they explode#Minisaacs chase and shoot nearby enemies#Minisaacs spawned by this item will have tears influenced by bomb synergies")
     EID:addCollectible(MechUtil.Items.OUTERCHILD, "{{Player"..MechUtil.Players.MINISAAC.."}} Spawns a controllable Minisaac as a second character#Minisaac has the effects of all items in the inventory#{{Warning}} Costs 1 max health to revive if it dies")
     EID:addCollectible(MechUtil.Items.CLIMATECHANGE, "Causes various weather conditions which swap every few rooms#{{Burning}} Droughts sporadically spawn fires and ignite enemies#{{Freezing}} Blizzards occasionally slow all enemies#{{TearsizeSmall}} Storms periodically cause lightning to strike a random enemy")

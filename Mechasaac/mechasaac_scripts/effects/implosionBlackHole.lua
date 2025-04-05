@@ -34,6 +34,8 @@ function ImplosionBlackHole:InitAnimation(effect)
     if effect.SpawnerEntity then
         player = effect.SpawnerEntity:ToPlayer()
     end
+
+    data.Mechasaac_ImplosionAbsorbed = 0
     if player then
         local implosionLvl = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.IMPLOSIONMODULE)
         data.Mechasaac_ImplosionLevel = implosionLvl
@@ -77,7 +79,19 @@ end
 
 function ImplosionBlackHole:AbsorbNearbyEntities(effect)
     local targetPos = effect.Position
-    Game():MakeShockwave(targetPos, .025, .005, 10)
+    local data = effect:GetData()
+
+    if not data.Mechasaac_ImplosionAbsorbed then
+        data.Mechasaac_ImplosionAbsorbed = 0
+    end
+
+    local visualImplosionAmount = math.min(data.Mechasaac_ImplosionAbsorbed, 8)
+
+    local implosionShockwaveMod = visualImplosionAmount * .0025
+    local implosionPullStrengthMod = data.Mechasaac_ImplosionAbsorbed * 200
+    local imploslionScaleMod = visualImplosionAmount * .1
+    effect.SpriteScale = Vector(1 + imploslionScaleMod, 1 + imploslionScaleMod)
+    Game():MakeShockwave(targetPos, .025 + implosionShockwaveMod, .005, 10)
         
     for key, value in pairs(Isaac.GetRoomEntities()) do
         local player = nil
@@ -94,7 +108,7 @@ function ImplosionBlackHole:AbsorbNearbyEntities(effect)
             local dirToTarget = value.Position - targetPos
             local distFromTarget = dirToTarget:Length()
             if not value:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) then
-                dirToTarget = dirToTarget:Normalized() * -1 * math.min((PULL_STRENGTH / distFromTarget / distFromTarget), 80)
+                dirToTarget = dirToTarget:Normalized() * -1 * math.min(((PULL_STRENGTH + implosionPullStrengthMod) / distFromTarget / distFromTarget), 80)
                 value.Velocity = value.Velocity + (dirToTarget / value.Friction)
                 if value.Velocity:Length() > distFromTarget / 2 then
                     if projectile then
@@ -106,7 +120,6 @@ function ImplosionBlackHole:AbsorbNearbyEntities(effect)
             end
 
             if distFromTarget < 60 and player and enemy and enemy:IsVulnerableEnemy() and Game():GetFrameCount() % 15 == 0 then
-                local data = effect:GetData()
                 if data.Mechasaac_ImplosionDmg then
                     enemy:TakeDamage(data.Mechasaac_ImplosionDmg, 0, EntityRef(effect), 0)
                 end

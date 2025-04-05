@@ -354,6 +354,7 @@ MechUtil.DefenseDroneOrbits = {
     NONE = -1,
     DRONE = 7,
     PLAYER = 6,
+    DECREPIT = 8,
 }
 
 MechUtil.CustomMiniEdenHairPrefix = "gfx/mechasaac_familiars/customMinisaac/EdenHair/minisaacEdenHair_"
@@ -1074,6 +1075,11 @@ function MechUtil.Funcs:ShootActionPressed(player)
 end
 
 function MechUtil.Funcs:GetShootingDirection(player)
+    local mark = player:GetMarkedTarget()
+    if mark then
+        return (mark.Position - player.Position):Normalized()
+    end
+
     if player:GetAimDirection():LengthSquared() < .1 then
         return MechUtil.Funcs:DirectionToVector(player:GetHeadDirection())
     end
@@ -1274,7 +1280,7 @@ function MechUtil.Funcs:GetMaxModuleLevelValueAnyone(moduleType, requiresMech)
     local playerList = MechUtil.Funcs:GetPlayerList()
     for i = 0, #playerList do
         local player = playerList[i]
-        if(requiresMech and player:GetPlayerType() == MechUtil.Players.MECHA or not requiresMech) then
+        if((requiresMech and player:GetPlayerType() == MechUtil.Players.MECHA) or not requiresMech) then
             local playerModLevel = MechUtil.Funcs:GetModuleLevelValue(player, moduleType)
             if playerModLevel > ret then
                 ret = playerModLevel
@@ -1405,6 +1411,11 @@ function MechUtil.Funcs:GetModuleMorphList(collectibleType, paperModLevel)
     --Locked module rules
     if curRoomType == RoomType.ROOM_CHEST then
         retList[#retList + 1] = MechUtil.Items.LOCKEDMODULE
+    end
+
+    --Vampiric module rules
+    if curRoomType == RoomType.ROOM_BLACK_MARKET then
+        retList[#retList + 1] = MechUtil.Items.VAMPIRICMODULE
     end
 
     --Overclocked module rules
@@ -2113,7 +2124,6 @@ function MechUtil.Funcs:HasBirthcake(player)
     if not BirthcakeRebaked then
         return false
     end
-
     if player:GetPlayerType() ~= MechUtil.Players.MECHA and player:GetPlayerType() ~= MechUtil.Players.MINISAAC then
         return false
     end
@@ -2121,15 +2131,19 @@ function MechUtil.Funcs:HasBirthcake(player)
     return player:HasTrinket(BirthcakeRebaked.Birthcake.ID)
 end
 
-function MechUtil.Funcs:AnyMechHasBirthcake(player)
+function MechUtil.Funcs:AnyMechHasBirthcake(requiresMech)
     if not BirthcakeRebaked then
         return false
     end
-
+    requiresMech = requiresMech or false
     if PlayerManager.AnyPlayerTypeHasTrinket(MechUtil.Players.MECHA, BirthcakeRebaked.Birthcake.ID) then
         return true
     end
-    return PlayerManager.AnyPlayerTypeHasTrinket(MechUtil.Players.MINISAAC, BirthcakeRebaked.Birthcake.ID)
+    if requiresMech then
+        return false
+    else
+        return PlayerManager.AnyPlayerTypeHasTrinket(MechUtil.Players.MINISAAC, BirthcakeRebaked.Birthcake.ID)
+    end
 end
 
 function MechUtil.Funcs:CurrentlyInCombat()

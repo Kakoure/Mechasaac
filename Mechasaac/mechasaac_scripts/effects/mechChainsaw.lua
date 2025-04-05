@@ -5,6 +5,7 @@ local MechChainsaw = {}
 local chainsawsLoaded = false
 local chainsawData = {}
 local chainsawDataDrone = {}
+local chainsawDataDecrepit = {}
 
 --Distance chainsaw is offset towards aim dir
 local CHAINSAW_AIM_DISTANCE = 10
@@ -18,8 +19,15 @@ local CHAINSAW_SPRITE_OFFSET = Vector(0, -10)
 local DRONE_DEFAULT_DIR = Vector(0, 1)
 
 local DRONE_BASE_DMG = 3.5
+local DRONE_STG_DMG = .5
 local DRONE_DMG_MOD = .4
 local DRONE_LUCK_MOD = .4
+
+local DECREPIT_DEFAULT_DIR = Vector(0, 1)
+local DECREPIT_BASE_DMG = 3.5
+local DECREPIT_STG_DMG = .5
+local DECREPIT_DMG_MOD = 1
+local CHAINSAW_HIT_DELAY_DECREPIT = 3
 
 local CHAINSAW_AMOUNTS = {
     [-1] = 0,
@@ -77,6 +85,15 @@ function  MechChainsaw:FamiliarRenderDrone(drone, renderOffset)
     MechChainsaw:UpdateChainsawsPosRotDrone(drone)
 end
 
+function MechChainsaw:NPCUpdateDecrepitMech(npc)
+    MechChainsaw:SetupDecrepitLevel(npc)
+    MechChainsaw:ChainsawHitEnemiesDecrepit(npc)
+end
+
+function MechChainsaw:PostNPCRenderDecrepitMech(npc)
+    MechChainsaw:UpdateChainsawsPosRotDecrepit(npc)
+end
+
 function MechChainsaw:PreEffectRenderMechChainsaw(effect, renderOffset)
     if Game():GetRoom():GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then
         --Cant figure this out agh
@@ -98,6 +115,7 @@ end
 function MechChainsaw:PostUpdate()
     MechChainsaw:HandleSound()
     MechChainsaw:CleanUnusedDroneSaws()
+    MechChainsaw:CleanUnusedDecrepitSaws()
 end
 
 --Effect Funcs--
@@ -161,6 +179,23 @@ function MechChainsaw:CleanUnusedDroneSaws()
     end
     for index, value in ipairs(keysToRemove) do
         chainsawDataDrone[value] = nil
+    end
+end
+
+function MechChainsaw:CleanUnusedDecrepitSaws()
+    local keysToRemove = {}
+    for key, value in pairs(chainsawDataDecrepit) do
+        if not value.DecrepitMech or not value.DecrepitMech:Exists() then
+            table.insert(keysToRemove, key)
+            if value.Chainsaws then
+                for index, chainsaw in ipairs(value.Chainsaws) do
+                    chainsaw:Remove()
+                end
+            end
+        end
+    end
+    for index, value in ipairs(keysToRemove) do
+        chainsawDataDecrepit[value] = nil
     end
 end
 
@@ -368,6 +403,118 @@ function MechChainsaw:UpdateChainsawsPosRotDrone(drone)
     end
 end
 
+function MechChainsaw:UpdateChainsawsPosRotDecrepit(npc)
+    if Game():IsPaused() then
+        return
+    end
+    local renderMode = Game():GetRoom():GetRenderMode()
+    if renderMode == RenderMode.RENDER_NORMAL or renderMode == RenderMode.RENDER_WATER_ABOVE then
+        
+    else
+        return
+    end
+    local npcId = GetPtrHash(npc)
+    if chainsawDataDecrepit[npcId] and chainsawDataDecrepit[npcId].Chainsaws and #chainsawDataDecrepit[npcId].Chainsaws > 0 then
+        local data = npc:GetData()
+        local aimDir = DECREPIT_DEFAULT_DIR
+        local timeSinceHit = Game():GetFrameCount() - chainsawDataDecrepit[npcId].LastFrameHit
+        if timeSinceHit < CHAINSAW_HIT_DELAY then
+            bladeSpinning = true
+            bladeActive = true
+        elseif timeSinceHit == 15 then
+            bladeFading = true
+            bladeActive = true
+        elseif timeSinceHit < 15  then
+            bladeActive = true
+        end
+        
+        if not chainsawDataDecrepit[npcId].BloodColor then
+            chainsawDataDecrepit[npcId].BloodColor = Color(1, 1, 1, 0)
+        end
+
+        if timeSinceHit > 90 and chainsawDataDecrepit[npcId].BloodColor.A > 0 then
+            local color = chainsawDataDecrepit[npcId].BloodColor
+            chainsawDataDecrepit[npcId].BloodColor = Color(color.R, color.G, color.B, math.max(color.A - .01, 0), color.RO, color.GO, color.BO, color.RC, color.GC, color.BC, color.AC)
+            chainsawDataDecrepit[npcId].UpdateBloodColor = true
+        end
+
+        local hitShakeMod = math.max(CHAINSAW_DELAY_AFTER_HIT - timeSinceHit, 0) / CHAINSAW_DELAY_AFTER_HIT
+        local hasTarget = false
+        local target = npc:GetPlayerTarget()
+        if target and not target:ToPlayer() then
+            hasTarget = true
+            aimDir = (target.Position - npc.Position):Normalized()
+        end
+        local aimDegrees = aimDir:GetAngleDegrees()
+
+
+        if not chainsawDataDecrepit[npcId].CurrAim then
+            chainsawDataDecrepit[npcId].CurrAim = aimDegrees
+        else
+            local diff = MechUtil.Funcs:GetAngleDifference(chainsawDataDecrepit[npcId].CurrAim, aimDegrees)
+            local targetAngle = chainsawDataDecrepit[npcId].CurrAim + diff
+            chainsawDataDecrepit[npcId].CurrAim = MechUtil.Funcs:Lerpf(chainsawDataDecrepit[npcId].CurrAim, targetAngle, .2)
+        end
+        aimDegrees = chainsawDataDecrepit[npcId].CurrAim
+       
+        for index, chainsaw in ipairs(chainsawDataDecrepit[npcId].Chainsaws) do
+            local sprite = chainsaw:GetSprite()
+            local posOffset = CHAINSAW_POS_OFFSETS[chainsawDataDecrepit[npcId].ChainsawLevel][index]
+            local angleOffset = CHAINSAW_ANGLE_OFFSETS[chainsawDataDecrepit[npcId].ChainsawLevel][index]
+            local shakeOffset = Vector.Zero
+
+            if sprite:IsFinished("BeginSaw") then
+                sprite:Play("Sawing")
+            end
+            if sprite:IsFinished("EndSaw") then
+                sprite:Play("Idle")
+            end
+            if sprite:IsFinished("Retract") then
+                sprite:Play("IdleRetracted")
+            end
+            if sprite:IsFinished("Extend") then
+                sprite:Play("Idle")
+            end
+            if not hasTarget and sprite:GetAnimation() == "Idle" then
+                sprite:Play("Retract")
+            end
+            if hasTarget and sprite:GetAnimation() == "IdleRetracted" then
+                sprite:Play("Extend")
+            end
+            if sprite:IsPlaying("Sawing") then
+                shakeOffset = rng:RandomVector() * CHAINSAW_SHAKE_STRENGTH * hitShakeMod
+            end
+
+            if timeSinceHit > CHAINSAW_DELAY_AFTER_HIT and sprite:IsPlaying("Sawing") then
+                sprite:Play("EndSaw")
+            elseif timeSinceHit == 0 and (sprite:GetAnimation() == "EndSaw" or sprite:GetAnimation() == "Idle") then
+                sprite:Play("BeginSaw")
+            end
+
+            if chainsawDataDecrepit[npcId].BloodColor and chainsawDataDecrepit[npcId].UpdateBloodColor and chainsawDataDecrepit[npcId].UpdateBloodColor == true then
+                local layer = sprite:GetLayer("blood")
+                if layer then
+                    layer:SetColor(chainsawDataDecrepit[npcId].BloodColor)
+                end
+                
+            end
+
+            chainsaw.Position = npc.Position + shakeOffset + posOffset:Rotated(aimDegrees) + (Vector(1, 0):Rotated(aimDegrees) * CHAINSAW_AIM_DISTANCE)
+            chainsaw.SpriteRotation = aimDegrees + angleOffset
+            chainsaw.Velocity = npc.Velocity
+
+            if chainsawDataDecrepit[npcId].BloodColor and chainsawDataDecrepit[npcId].BloodColor.A > .3 then
+                if rng:RandomFloat() < .025 then
+                    local drip = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLOOD_SPLAT, 0, chainsaw.Position + rng:RandomVector() * 5, Vector.Zero, chainsaw):ToEffect()
+                    drip.Color = chainsawDataDecrepit[npcId].BloodColor
+                    local dripSize = rng:RandomFloat() * .2
+                    drip.Scale = .1 + dripSize
+                end
+            end
+        end
+    end
+end
+
 function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
     if Game():GetFrameCount() % CHAINSAW_HIT_DELAY == 0 then
         return
@@ -487,50 +634,49 @@ function MechChainsaw:ChainsawHitEnemiesDrone(drone)
         local hitSomething = false
         local knockBackAmount = Vector(1, 0):Rotated(chainsawDataDrone[droneId].CurrAim or 0) * .05
         for index, chainsaw in ipairs(chainsawDataDrone[droneId].Chainsaws) do
-            local capsule = chainsaw:GetNullCapsule("Hitbox")
             local collisionDmgMod = 0
             --.025 ratio for collision dmg to saw dmg
-            if player:HasCollectible(CollectibleType.COLLECTIBLE_MOMS_HEELS) then
-                collisionDmgMod = collisionDmgMod + .3
-            end
+            -- if player:HasCollectible(CollectibleType.COLLECTIBLE_MOMS_HEELS) then
+            --     collisionDmgMod = collisionDmgMod + .3
+            -- end
 
-            if player:HasCollectible(CollectibleType.COLLECTIBLE_VIRUS) then
-                collisionDmgMod = collisionDmgMod + .3
-            end
+            -- if player:HasCollectible(CollectibleType.COLLECTIBLE_VIRUS) then
+            --     collisionDmgMod = collisionDmgMod + .3
+            -- end
 
-            if player:HasCollectible(CollectibleType.COLLECTIBLE_MIDAS_TOUCH) then
-                collisionDmgMod = collisionDmgMod + .0875 + math.min(player:GetNumCoins(), 99) * .005
-            end
+            -- if player:HasCollectible(CollectibleType.COLLECTIBLE_MIDAS_TOUCH) then
+            --     collisionDmgMod = collisionDmgMod + .0875 + math.min(player:GetNumCoins(), 99) * .005
+            -- end
 
-            collisionDmgMod = collisionDmgMod / 2
+            -- collisionDmgMod = collisionDmgMod / 2
 
             local damageFlags = 0
-            if player:HasCollectible(CollectibleType.COLLECTIBLE_SERPENTS_KISS) then
-                local chainRNG = player:GetCollectibleRNG(MechUtil.Items.CHAINSAWMODULE)
-                local outcome = chainRNG:RandomFloat()
-                local chance = (.05 + math.min(player.Luck, 20) * .001) * DRONE_LUCK_MOD
+            -- if player:HasCollectible(CollectibleType.COLLECTIBLE_SERPENTS_KISS) then
+            --     local chainRNG = player:GetCollectibleRNG(MechUtil.Items.CHAINSAWMODULE)
+            --     local outcome = chainRNG:RandomFloat()
+            --     local chance = (.05 + math.min(player.Luck, 20) * .001) * DRONE_LUCK_MOD
 
-                if outcome < chance then
-                    damageFlags = damageFlags | DamageFlag.DAMAGE_SPAWN_BLACK_HEART
-                end
-            end
+            --     if outcome < chance then
+            --         damageFlags = damageFlags | DamageFlag.DAMAGE_SPAWN_BLACK_HEART
+            --     end
+            -- end
 
             if droneData.Mechasaac_DroneNearTarget and droneData.Mechasaac_DroneTarget then
                 local target = droneData.Mechasaac_DroneTarget
                 if not target:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and target:IsVulnerableEnemy() or (target.Type == EntityType.ENTITY_FIREPLACE and target.Variant ~= 2 and target.Variant ~= 3) or target.Type == EntityType.ENTITY_POOP then
                     target:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
                     
-                    MechChainsaw:ChainsawContactEffects(player, playerDataId, target, DRONE_LUCK_MOD)
+                    --MechChainsaw:ChainsawContactEffects(player, playerDataId, target, DRONE_LUCK_MOD)
                     local bffMult = 1
                     if chainsawDataDrone[droneId].BFFs then
                         bffMult = 2
                     end
                     if chainsawDataDrone[droneId].ChainsawLevel <= 1 then
-                        target:TakeDamage(((DRONE_BASE_DMG * .03) + collisionDmgMod) * DRONE_DMG_MOD * bffMult, damageFlags, EntityRef(drone), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .03) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
                     elseif chainsawDataDrone[droneId].ChainsawLevel <= 2 then
-                        target:TakeDamage(((DRONE_BASE_DMG * .04) + collisionDmgMod) * DRONE_DMG_MOD * bffMult, damageFlags, EntityRef(drone), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .04) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
                     elseif chainsawDataDrone[droneId].ChainsawLevel >= 3 then
-                        target:TakeDamage(((DRONE_BASE_DMG * .06) + collisionDmgMod) * DRONE_DMG_MOD * bffMult, damageFlags, EntityRef(drone), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .06) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
                     end
 
                     
@@ -581,6 +727,85 @@ function MechChainsaw:ChainsawHitEnemiesDrone(drone)
 
         if hitSomething then
             chainsawDataDrone[droneId].LastFrameHit = Game():GetFrameCount()
+        end
+        
+    end
+end
+
+function MechChainsaw:ChainsawHitEnemiesDecrepit(npc)
+    if Game():GetFrameCount() % CHAINSAW_HIT_DELAY_DECREPIT == 0 then
+        return
+    end
+    local npcId = GetPtrHash(npc)
+    if chainsawDataDecrepit[npcId] and chainsawDataDecrepit[npcId].Chainsaws and #chainsawDataDecrepit[npcId].Chainsaws > 0 then
+        local npcData = npc:GetData()
+        local hitSomething = false
+        local knockBackAmount = Vector(1, 0):Rotated(chainsawDataDecrepit[npcId].CurrAim or 0) * .05
+        local target = npc:GetPlayerTarget()
+
+        local distFromTarget = (npc.Position - target.Position):Length()
+
+        for index, chainsaw in ipairs(chainsawDataDecrepit[npcId].Chainsaws) do
+            local collisionDmgMod = 0
+            local damageFlags = 0
+            
+            if target and not target:ToPlayer() and distFromTarget < 50 then
+                if not target:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and target:IsVulnerableEnemy() or (target.Type == EntityType.ENTITY_FIREPLACE and target.Variant ~= 2 and target.Variant ~= 3) or target.Type == EntityType.ENTITY_POOP then
+                    target:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
+                    
+                    if chainsawDataDecrepit[npcId].ChainsawLevel <= 1 then
+                        target:TakeDamage(((DECREPIT_BASE_DMG * .03) + collisionDmgMod) * (DECREPIT_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DECREPIT_STG_DMG), damageFlags, EntityRef(npc), 0)
+                    elseif chainsawDataDecrepit[npcId].ChainsawLevel <= 2 then
+                        target:TakeDamage(((DECREPIT_BASE_DMG * .04) + collisionDmgMod) * (DECREPIT_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DECREPIT_STG_DMG), damageFlags, EntityRef(npc), 0)
+                    elseif chainsawDataDecrepit[npcId].ChainsawLevel >= 3 then
+                        target:TakeDamage(((DECREPIT_BASE_DMG * .06) + collisionDmgMod) * (DECREPIT_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DECREPIT_STG_DMG), damageFlags, EntityRef(npc), 0)
+                    end
+
+                    if target.Friction > 0 and target:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) == false then
+                        target.Velocity = target.Velocity + (knockBackAmount / target.Friction)
+                    end
+
+                    --Spawn particles
+                    local splatColor = target.SplatColor
+                    local entityConfig = EntityConfig.GetEntity(target.Type)
+                    MechChainsaw:ChainsawHitParticles(target, knockBackAmount)
+
+                    if target:HasMortalDamage() and entityConfig then
+                        if entityConfig:HasGibFlags(GibFlag.ROCK) or entityConfig:HasGibFlags(GibFlag.BLOOD) or entityConfig:HasGibFlags(GibFlag.GUT) or entityConfig:HasGibFlags(GibFlag.POOP) or entityConfig:HasGibFlags(GibFlag.BONE) then
+                            if chainsawDataDecrepit[npcId].BloodColor.A <= .01 
+                            or (chainsawDataDecrepit[npcId].BloodColor.R == splatColor.R
+                            and chainsawDataDecrepit[npcId].BloodColor.G == splatColor.G
+                            and chainsawDataDecrepit[npcId].BloodColor.B == splatColor.B
+                            and chainsawDataDecrepit[npcId].BloodColor.RO == splatColor.RO
+                            and chainsawDataDecrepit[npcId].BloodColor.GO == splatColor.GO
+                            and chainsawDataDecrepit[npcId].BloodColor.BO == splatColor.BO) then
+                                chainsawDataDecrepit[npcId].BloodColor = splatColor
+                                chainsawDataDecrepit[npcId].UpdateBloodColor = true
+                            else
+                                chainsawDataDecrepit[npcId].BloodColor = Color.Lerp(chainsawDataDecrepit[npcId].BloodColor, splatColor, .5)
+                                chainsawDataDecrepit[npcId].UpdateBloodColor = true
+                            end
+                        end
+                    elseif entityConfig then
+                        if entityConfig:HasGibFlags(GibFlag.ROCK) or entityConfig:HasGibFlags(GibFlag.BLOOD) or entityConfig:HasGibFlags(GibFlag.GUT) or entityConfig:HasGibFlags(GibFlag.POOP) or entityConfig:HasGibFlags(GibFlag.BONE) then
+                            if chainsawDataDecrepit[npcId].BloodColor.A <= 0 then
+                                chainsawDataDecrepit[npcId].BloodColor =  Color(splatColor.R, splatColor.G, splatColor.B, .01, splatColor.RO, splatColor.GO, splatColor.BO)
+                                chainsawDataDecrepit[npcId].UpdateBloodColor = true
+                            else
+                                chainsawDataDecrepit[npcId].BloodColor = Color.Lerp(chainsawDataDecrepit[npcId].BloodColor, splatColor, .03)
+                                chainsawDataDecrepit[npcId].UpdateBloodColor = true
+                            end
+                        end
+                    end
+                  
+
+                    hitSomething = true
+                end
+            end
+        end
+
+        if hitSomething then
+            chainsawDataDecrepit[npcId].LastFrameHit = Game():GetFrameCount()
         end
         
     end
@@ -847,5 +1072,68 @@ function MechChainsaw:SetupDroneLevel(drone)
     end
 end
 
+function MechChainsaw:SetupDecrepitLevel(npc)
+    MechChainsaw:ClearChainsaws()
+    local npcId = GetPtrHash(npc)
+    local npcData = npc:GetData()
+    if not chainsawDataDecrepit[npcId] then
+        chainsawDataDecrepit[npcId] = {}
+    end
+    local currentChainsawLevel = -1
+    if npcData.Mechasaac_DecrepitChainsawLvl then
+        currentChainsawLevel = npcData.Mechasaac_DecrepitChainsawLvl
+    end
+
+    --If level 0 and no special modules do not spawn
+    if currentChainsawLevel == 0 then
+        currentChainsawLevel = -1
+    end
+
+    if chainsawDataDecrepit[npcId].ChainsawLevel ~= nil and chainsawDataDecrepit[npcId].ChainsawLevel ~= currentChainsawLevel then
+        if chainsawDataDecrepit[npcId].Chainsaws then
+             --Revoke previous chainsaws
+            for key, value in pairs(chainsawDataDecrepit[npcId].Chainsaws) do
+                value:Remove()
+            end
+        end
+    end
+
+    --Load Mech chainsaws if needed
+    if chainsawDataDecrepit[npcId].ChainsawLevel == currentChainsawLevel and (chainsawDataDecrepit[npcId].Chainsaws and #chainsawDataDecrepit[npcId].Chainsaws >= 1 and chainsawDataDecrepit[npcId].Chainsaws[1]:Exists()) then
+        --Chainsaws exist already, no need to load
+    else
+        chainsawDataDecrepit[npcId].ChainsawLevel = currentChainsawLevel
+        chainsawDataDecrepit[npcId].DecrepitMech = npc
+        chainsawDataDecrepit[npcId].LastFrameHit = 0
+        chainsawDataDecrepit[npcId].Chainsaws = {}
+        if not chainsawDataDecrepit[npcId].BloodColor then
+            chainsawDataDecrepit[npcId].BloodColor = Color(1, 1, 1, 0)
+        end
+        chainsawDataDecrepit[npcId].UpdateBloodColor = false
+        if currentChainsawLevel <= -1 then
+            npcData.Mechasaac_MechHasChainsaw = false
+            return
+        else
+            npcData.Mechasaac_MechHasChainsaw = true
+        end
+        
+        local chainsawLevelSprite = currentChainsawLevel
+
+        local chainsawAnimPath = MechUtil.AnmPaths.MECHA_CHAINSAWBASE .. chainsawLevelSprite .. ".anm2"
+        local aimDir = DECREPIT_DEFAULT_DIR
+        for i = 1, CHAINSAW_AMOUNTS[currentChainsawLevel], 1 do
+            local posOffset = CHAINSAW_POS_OFFSETS[currentChainsawLevel][i]
+            local angleOffset = CHAINSAW_ANGLE_OFFSETS[currentChainsawLevel][i]
+            local chainsaw = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MECHA_CHAINSAW, 0, npc.Position + posOffset + (aimDir * CHAINSAW_AIM_DISTANCE_DRONE), Vector.Zero, npc)
+            local sprite = chainsaw:GetSprite()
+            chainsaw.SpriteRotation = aimDir:GetAngleDegrees() + angleOffset
+            chainsaw.SpriteOffset = CHAINSAW_SPRITE_OFFSET
+            sprite:Load(chainsawAnimPath, true)
+            sprite:Play("IdleRetracted", true)
+            sprite:GetLayer("blood"):SetColor(chainsawDataDecrepit[npcId].BloodColor)
+            table.insert(chainsawDataDecrepit[npcId].Chainsaws, chainsaw)
+        end
+    end
+end
 
 return MechChainsaw

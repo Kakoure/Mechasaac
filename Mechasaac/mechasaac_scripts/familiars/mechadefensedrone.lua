@@ -76,11 +76,23 @@ function DefenseDrone:UpdateDronePos(drone)
 
     if drone.SubType ~= MechUtil.DefenseDroneTypes.DRONE and drone.SubType ~= MechUtil.DefenseDroneTypes.DRONESTRONG then
 
-        
+    
 
         drone.OrbitDistance = Vector(50, 50)
         drone.DepthOffset = -1
-        targetVelocity = drone:GetOrbitPosition(player.Position + player.Velocity) - drone.Position
+
+        if data.Mechasaac_DroneDecrepitMech and not data.Mechasaac_DroneDecrepitMech:Exists() then
+            drone:Die()
+            return
+        end
+
+        if data.Mechasaac_DroneDecrepitMech and data.Mechasaac_DroneDecrepitMech:Exists() then
+            targetVelocity = drone:GetOrbitPosition(data.Mechasaac_DroneDecrepitMech.Position + data.Mechasaac_DroneDecrepitMech.Velocity) - drone.Position
+        else
+            targetVelocity = drone:GetOrbitPosition(player.Position + player.Velocity) - drone.Position
+        end
+
+       
         --targetPosition = drone:GetOrbitPosition(player.Position + player.Velocity)
     else
         --orbit drone if type 0 or 11(special type for lvl 4 supp drone)
@@ -219,6 +231,10 @@ function DefenseDrone:HandleLevelChange(drone)
             drone.MaxHitPoints = 6
             drone.HitPoints = 6
             drone:AddToOrbit(MechUtil.DefenseDroneOrbits.PLAYER)
+        end
+
+        if data.Mechasaac_DroneDecrepitMech then
+            drone:AddToOrbit(MechUtil.DefenseDroneOrbits.DECREPIT)
         end
        
         drone:RecalculateOrbitOffset(drone.OrbitLayer, true)

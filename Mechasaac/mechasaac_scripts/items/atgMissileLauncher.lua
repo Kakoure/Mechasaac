@@ -118,7 +118,7 @@ end
 function Item:GetMissileChance(player)
     local baseChance = 0
 
-    local denom = 10 - (player.Luck / 3)
+    local denom = 10 - (math.min(player.Luck, 20) / 3)
     if denom <= 0 then
         baseChance = 1
     else

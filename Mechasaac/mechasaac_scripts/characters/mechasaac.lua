@@ -19,7 +19,7 @@ local mechaUnstableFired = {}
 local mechaUnstableTotalFired = {}
 local mechaUnstableStaticLaser = {}
 local mechaUnstableFiredFrame = {}
-local UNSTABLELASERCOOLDOWN = 6
+local UNSTABLELASERCOOLDOWN = 7
 local LASERMODREDUCTION = 1
 --PowerCore Morph Stuff
 local usedPill = {}
@@ -197,7 +197,10 @@ function Character:EntityTakeDmgPlayer(entity, amount, damageFlags, source, coun
 
     if entity:ToPlayer() and entity:ToPlayer():GetPlayerType() == MechUtil.Players.MECHA then
         --Defense module effect (Dull razor/other sources)
-        Character:SpawnSingleDefenseDrone(entity:ToPlayer())
+        local player = entity:ToPlayer()
+        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 1 or MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 1 then
+            Character:SpawnSingleDefenseDrone(player)
+        end
     end
 end
 
@@ -926,12 +929,17 @@ function Character:SpawnSingleDefenseDrone(player)
     local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, -1, false, false)
     local defDroneExisting = 0
     local droneDroneExisting = 0
+    local overCapDrones = 0
     for _, entity in ipairs(familiars) do
         local familiar = entity:ToFamiliar()
         if familiar and GetPtrHash(familiar.Player) == GetPtrHash(player) then
             if familiar.SubType == MechUtil.DefenseDroneTypes.DRONE or familiar.SubType == MechUtil.DefenseDroneTypes.DRONESTRONG then
                 droneDroneExisting = droneDroneExisting + 1
             else
+                local data = familiar:GetData()
+                if data.Mechasaac_DroneDecrepitMech then
+                    overCapDrones = overCapDrones + 1
+                end
                 defDroneExisting = defDroneExisting + 1
             end
         end
@@ -949,13 +957,14 @@ function Character:SpawnSingleDefenseDrone(player)
         defModLevel = 2
     end
 
+    defModLevel = defModLevel + overCapDrones
+
     local newDronesNeeded = math.min(defModLevel, defDroneExisting + DEFENSEDRONESONDAMAGED)
     local droneDronesToSpawn = 0
     if droneDroneNeeded then
         droneDronesToSpawn = math.min(DEFENSEDRONESONDAMAGED, defModLevel - (droneDroneExisting))
         newDronesNeeded = newDronesNeeded + math.min(2, droneDroneExisting + DEFENSEDRONESONDAMAGED)
     end
-
     local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, newDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
     for _, value in pairs(newDrones) do
         if droneDronesToSpawn > 0 then
@@ -977,12 +986,19 @@ function Character:SpawnSingleDefenseDrone(player)
 end
 
 function Character:SpawnDefenseDrones(player, playerDataId)
+    local overCapDrones = 0
     --Remove existing drones
     local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, -1, false, false)
     for _, entity in ipairs(familiars) do
         local familiar = entity:ToFamiliar()
-        if GetPtrHash(familiar.Player) == GetPtrHash(player) then
-            familiar:Remove()
+        local data = familiar:GetData()
+
+        if data.Mechasaac_DroneDecrepitMech then
+            overCapDrones = overCapDrones + 1
+        else
+            if GetPtrHash(familiar.Player) == GetPtrHash(player) then
+                familiar:Remove()
+            end
         end
     end
 
@@ -998,9 +1014,10 @@ function Character:SpawnDefenseDrones(player, playerDataId)
     end
     local droneDronesToSpawn = 0
     if droneDroneNeeded then
-        droneDronesToSpawn = defDronesNeeded
-        defDronesNeeded = defDronesNeeded * 2
+        droneDronesToSpawn = 2
+        defDronesNeeded = defDronesNeeded + 2
     end
+    defDronesNeeded = defDronesNeeded + overCapDrones
     local newDrones = player:CheckFamiliarEx(MechUtil.FamiliarVariants.MECHA_DEFENSE_DRONE, defDronesNeeded, player:GetCollectibleRNG(MechUtil.Items.DEFENSEMODULE), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.DEFENSEMODULE))
     for _, value in pairs(newDrones) do
         if droneDronesToSpawn > 0 then
@@ -1009,7 +1026,7 @@ function Character:SpawnDefenseDrones(player, playerDataId)
             else
                 value.SubType = 11
             end
-            
+            value:GetData().Mechasaac_DroneOrbiting = Character:GetSupportDrone(player)
             droneDronesToSpawn = droneDronesToSpawn - 1
         elseif MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 4 then
             value.SubType = 2
@@ -1028,6 +1045,11 @@ function Character:DefenseDroneDestroyed(familiar)
     local player = familiar.SpawnerEntity:ToPlayer()
 
     if (familiar.SubType == 10 or familiar.SubType == 11) and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DRONEMODULE) < 3 then
+        return
+    end
+
+    local familiarData = familiar:GetData()
+    if familiarData.Mechasaac_DroneDecrepitMech then
         return
     end
 
@@ -2247,7 +2269,10 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
             end
 
             --Defense module effect
-            Character:SpawnSingleDefenseDrone(entity:ToPlayer())
+            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE) >= 1 or MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.TITANIUMMODULE) >= 1 then
+                Character:SpawnSingleDefenseDrone(entity:ToPlayer())
+            end
+            
 
            --Die if hit 0 or lost curse otherwise do hit fx
             if player:GetTotalActiveCharge(ActiveSlot.SLOT_POCKET) > 0 and not player:GetEffects():HasNullEffect(NullItemID.ID_LOST_CURSE) then
@@ -2745,21 +2770,21 @@ function Character:CheckSpawnMissileOnDmg(entity, amount, damageFlags, source, c
         return nil
     end
     local player = source.Entity:ToPlayer()
-    -- if player == nil then
-    --     local sourceEntity = source.Entity.SpawnerEntity
-    --     if sourceEntity ~= nil then
-    --         player = sourceEntity:ToPlayer()
-    --         if player == nil then
-    --             return nil
-    --         end
-    --     else
-    --         return nil
-    --     end
+    if player == nil then
+        local sourceEntity = source.Entity.SpawnerEntity
+        if sourceEntity ~= nil then
+            player = sourceEntity:ToPlayer()
+            if player == nil then
+                return nil
+            end
+        else
+            return nil
+        end
 
-    --     --if source.Entity:ToTear() == nil then
-    --      --   return nil
-    --     --end
-    -- end
+        if source.Entity:ToFamiliar() ~= nil then
+           return nil
+        end
+    end
 
     --bombs cant spawn more bombs
     if source.Entity:ToBomb() ~= nil or (source.Entity.SpawnerEntity ~= nil and source.Entity.SpawnerEntity:ToBomb() ~= nil) then
@@ -2854,17 +2879,18 @@ end
 
 function Character:GetMissileChance(player)
     local baseChance = 0
+    local luckChance = math.max(0, math.min(player.Luck, 20)) * .005
     local numModules = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE)
     if numModules <= 0 then
-        baseChance = .1
+        baseChance = .05
     elseif numModules == 1 then
-        baseChance = .15
+        baseChance = .1
     elseif numModules == 2 then
-        baseChance = .175
+        baseChance = .125
     elseif numModules == 3 then
-        baseChance = .2
+        baseChance = .15
     elseif numModules >= 4 then
-        baseChance = .25
+        baseChance = .175
     end
     --Chance decays immediately after firing missile
     local DECAY_DURATION = 60
@@ -2875,8 +2901,7 @@ function Character:GetMissileChance(player)
 
     local timeSinceFire = Game():GetFrameCount() - lastMissileFiredFrame[playerDataId]
     local decayMult = MechUtil.Funcs:Clamp((timeSinceFire / DECAY_DURATION), 0, 1)
-
-    local finalChance = baseChance * decayMult
+    local finalChance = (baseChance + luckChance) * decayMult
     return finalChance
 end
 
@@ -2903,7 +2928,7 @@ function Character:CheckGreedModuleDrop(npc)
     if npc:IsEnemy() == false then
         return nil
     end
-    if npc.Type == EntityType.ENTITY_FIREPLACE then
+    if npc.Type == EntityType.ENTITY_FIREPLACE or npc.Type == MechUtil.EntityTypes.DECREPIT_MECH then
         return nil
     end
     --check if killed by mecha
@@ -2912,8 +2937,7 @@ function Character:CheckGreedModuleDrop(npc)
     --     return nil
     -- end
     local moduleCount = MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.GREEDMODULE, true)
-
-    if moduleCount >= 1 or (MechUtil.Funcs:AnyMechHasBirthcake()) then
+    if moduleCount >= 1 or (MechUtil.Funcs:AnyMechHasBirthcake(true)) then
 
         --Do the check
         if moduleCount >= 0 then

@@ -178,7 +178,7 @@ end
 
 function Missile:HandleCollision(bomb, collider, low)
     --ignore non enemy colisions
-    if not collider:IsVulnerableEnemy() then
+    if not collider:IsVulnerableEnemy() or collider:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY == EntityFlag.FLAG_FRIENDLY then
         return true
     else
         --explode on contact
@@ -208,9 +208,18 @@ function Missile:ExplodeMissile(bomb, targetPos)
         Missile:GlitchExplosionEffect(bomb, targetPos)
         bomb:Remove()
     else
+        --Don't harm players
+        local playerList = MechUtil.Funcs:GetPlayerList()
+        for i = 0, #playerList do
+            local player = playerList[i]
+            local dist = (player.Position - bomb.Position):Length()
+            if dist < 100 * bomb.RadiusMultiplier and player:GetDamageCooldown() <= 0 then
+                player:SetMinDamageCooldown(1)
+            end
+        end
+
         --Game():BombExplosionEffects(targetPos, bomb.ExplosionDamage, bomb.Flags, Color.Default, bomb.SpawnerEntity, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
         Game():BombExplosionEffects(bomb.Position, bomb.ExplosionDamage, bomb.Flags, Color.Default, player, bomb.RadiusMultiplier, true, false, DamageFlag.DAMAGE_EXPLOSION | DamageFlag.DAMAGE_CLONES)
-
 
         --ghost bomb synergy
         if bomb.Flags & TearFlags.TEAR_GHOST_BOMB == TearFlags.TEAR_GHOST_BOMB then
@@ -265,6 +274,7 @@ function Missile:ExplodeMissile(bomb, targetPos)
             if data.Mechasaac_MechaMissileImplosionLvl >= 2 then
                 local holeData = nearbyHole:GetData()
                 holeData.Mechasaac_ImplosionDmg = holeData.Mechasaac_ImplosionDmg + (bomb.ExplosionDamage * .1)
+                holeData.Mechasaac_ImplosionAbsorbed = holeData.Mechasaac_ImplosionAbsorbed + 1
             end
         else
             local blackHole = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.IMPLOSION_BLACK_HOLE, 0, bomb.Position, Vector.Zero, player):ToEffect()
@@ -320,31 +330,32 @@ function Missile:InitPlayerLvl(bomb, player, level, dmgOverride, dmgMult)
         end
     end
 
+    if player then
+        bomb.Flags = player:GetBombFlags()
 
-    bomb.Flags = player:GetBombFlags()
-
-    if level <= -1 then
-        bomb.RadiusMultiplier = .2
-        bomb.ExplosionDamage = player.Damage * 1
-    elseif level <= 0 then
-        bomb.RadiusMultiplier = .3
-        bomb.ExplosionDamage = player.Damage * 1.5
-    elseif level == 1 then
-        bomb.RadiusMultiplier = .5
-        bomb.ExplosionDamage = player.Damage * 2
-    elseif level == 2 then
-        bomb.RadiusMultiplier = .7
-        bomb.ExplosionDamage = player.Damage * 2.5
-    elseif level >= 3 then
-        bomb.RadiusMultiplier = 1
-        bomb.ExplosionDamage = player.Damage * 4
+        if level <= -1 then
+            bomb.RadiusMultiplier = .2
+            bomb.ExplosionDamage = player.Damage * .5
+        elseif level <= 0 then
+            bomb.RadiusMultiplier = .3
+            bomb.ExplosionDamage = player.Damage * 1
+        elseif level == 1 then
+            bomb.RadiusMultiplier = .5
+            bomb.ExplosionDamage = player.Damage * 1.5
+        elseif level == 2 then
+            bomb.RadiusMultiplier = .7
+            bomb.ExplosionDamage = player.Damage * 2
+        elseif level >= 3 then
+            bomb.RadiusMultiplier = 1
+            bomb.ExplosionDamage = player.Damage * 3
+        end
     end
 
     if dmgOverride then
         bomb.ExplosionDamage = dmgOverride
     end
 
-    if player:HasCollectible(CollectibleType.COLLECTIBLE_MR_MEGA) then
+    if player and player:HasCollectible(CollectibleType.COLLECTIBLE_MR_MEGA) then
         bomb.RadiusMultiplier = bomb.RadiusMultiplier * 1.5
         bomb.ExplosionDamage = bomb.ExplosionDamage * 1.5
     end

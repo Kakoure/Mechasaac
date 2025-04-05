@@ -11,12 +11,14 @@ local EAT17 = require("mechasaac_scripts.pickups.eat17")
 local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 local ATG = require("mechasaac_scripts.items.atgMissileLauncher")
 local ExplosiveCell = require("mechasaac_scripts.items.explosiveCell")
+local DecrepitMech = require("mechasaac_scripts.npcs.decrepitMech")
 
 
 function EntityTakeDmg:init(mod)
     mod:AddCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, EntityTakeDmg.main)
     mod:AddCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, EntityTakeDmg.mainPlayer, EntityType.ENTITY_PLAYER)
     mod:AddCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, EntityTakeDmg.mainFamiliar, EntityType.ENTITY_FAMILIAR)
+    mod:AddCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, EntityTakeDmg.mainDecrepitMech, MechUtil.EntityTypes.DECREPIT_MECH)
     mod:AddPriorityCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, CallbackPriority.IMPORTANT, EntityTakeDmg.mainPlayerEarly, EntityType.ENTITY_PLAYER)
 end
 
@@ -71,6 +73,13 @@ function EntityTakeDmg:mainFamiliar(entity, amount, damageFlags, source, countdo
     end
 
     retVal = ExplosiveCell:EntityTakeDmgFamiliar(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
+end
+
+function EntityTakeDmg:mainDecrepitMech(entity, amount, damageFlags, source, countdownframes)
+    local retVal = DecrepitMech:EntityTakeDmgDecrepitMech(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end

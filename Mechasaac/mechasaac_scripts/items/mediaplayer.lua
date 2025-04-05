@@ -140,7 +140,8 @@ function Item:HandleBounce(familiar)
         if velDiff:LengthSquared() > .001 and angleDiff > 10 then
             data.Mechasaac_MediaBounced = Game():GetFrameCount()
             if perfectBounce then
-                Game():GetRoom():MamaMegaExplosion(familiar.Position)
+                --Game():GetRoom():MamaMegaExplosion(familiar.Position)
+                SFXManager():Play(SoundEffect.SOUND_THUMBSUP)
             end
         end
 
