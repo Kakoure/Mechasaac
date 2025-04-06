@@ -271,7 +271,7 @@ function Harpoon:HandleState(effect)
             local closestLen = nil
             for _, entity in ipairs(potentialTargets) do
                 local pickup = entity:ToPickup()
-                if pickup ~= nil and MechUtil.Funcs:IsHarpoonablePickup(pickup) and not (MechUtil.Funcs:IsChestPickup(pickup) and pickup.SubType == ChestSubType.CHEST_OPENED) and not baseData.MechasaacHarpoonHitTable[GetPtrHash(entity)] then
+                if pickup ~= nil and MechUtil.Funcs:IsHarpoonablePickup(pickup) and pickup.Price <= 0 and not (MechUtil.Funcs:IsChestPickup(pickup) and pickup.SubType == ChestSubType.CHEST_OPENED) and not baseData.MechasaacHarpoonHitTable[GetPtrHash(entity)] then
                     if not closestLen or (entity.Position - effect.Position):LengthSquared() < closestLen then
                         closestLen = (entity.Position - effect.Position):LengthSquared()
                         hitTarget = entity

@@ -144,6 +144,8 @@ local OVERCLOCKED_STAT_CHANGES = {
     planetariumChance = .025,
 }
 
+local lastOverclockedCheck = {}
+
 --RNG obj--
 local seeds = Game():GetSeeds()
 local startSeed = seeds:GetStartSeed()
@@ -312,6 +314,7 @@ function Character:PostPEffectUpdate(player, playerDataId)
     Character:ChallengeStartCharge(player)
     Character:UnstableTechTearEffect(player, playerDataId)
     Character:AutoCallMech(player)
+    Character:NoEsauJrDeath(player)
 end
 
 function Character:PostPickupInit(pickup)
@@ -2311,15 +2314,23 @@ function Character:SharpPlugPocketImmunity(entity, amount, damageFlags, source, 
 end
 
 function Character:OverClockedCheckStats(player)
-    if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 1 then
+    local playerDataId = MechUtil.Funcs:GetPlayerID(player)
+    local overclockLevel = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE)
+
+    if not lastOverclockedCheck[playerDataId] then
+        lastOverclockedCheck[playerDataId] = 0
+    end
+
+    if overclockLevel >= 1 or lastOverclockedCheck[playerDataId] >= 1 then
         player:AddCacheFlags(CacheFlag.CACHE_DAMAGE | CacheFlag.CACHE_FIREDELAY | CacheFlag.CACHE_SPEED)
-        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.OVERCLOCKEDMODULE) >= 2 then
+        if overclockLevel >= 2 or lastOverclockedCheck[playerDataId] >= 2 then
             player:AddCacheFlags(CacheFlag.CACHE_SHOTSPEED | CacheFlag.CACHE_RANGE | CacheFlag.CACHE_SPEED | CacheFlag.CACHE_LUCK)
         end
         player:EvaluateItems()
         Game():GetRoom():GetDevilRoomChance()
         Game():GetLevel():GetPlanetariumChance()
     end
+    lastOverclockedCheck[playerDataId] = overclockLevel
 end
 
 function Character:UpdateChargeTracker(player, playerDataId)
@@ -3127,6 +3138,19 @@ function Character:NoAbaddonDeath(type, charge, firstTime, slot, varData, player
     end
 end
 
+function Character:NoEsauJrDeath(player)
+    local runData = MechUtil.Funcs:GetRunSaveData(player)
+    if runData.EsauJrSaved then
+        return
+    end
+
+    if player:GetEffects():HasNullEffect(NullItemID.ID_ESAU_JR) then
+        player:AddMaxHearts(2)
+        player:AddHearts(2)
+        runData.EsauJrSaved = true
+    end
+end
+
 function Character:NoDeathOnRevive(player)
     if (player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC) and player:GetMaxHearts() <= 0 then
         player:AddMaxHearts(2)
@@ -3203,7 +3227,7 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
         end
 
         Isaac.CreateTimer(function()
-            local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MODNOTIF, 1, player.Position + Vector(40, -20 * i), Vector.Zero, player)
+            local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MODNOTIF, 1, player.Position + Vector(0, -50 + (-20 * i)), Vector.Zero, player)
             notif.Parent = player
             for j = 1, 2, 1 do
                 notif:GetSprite():ReplaceSpritesheet(j-1, notifGfx[j], true)
@@ -3211,9 +3235,8 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
         end, 1, 1, true)
         
     end
-
     player:AddCacheFlags(CacheFlag.CACHE_FAMILIARS)
-    player:EvaluateItems()
+    Character:OverClockedCheckStats(player)
 end
 
 function Character:GetAnimNameFromDurabilityStatus(status)
@@ -3456,6 +3479,9 @@ function Character:CanAddSoulCharge(player, amount)
     if amount == nil then
         amount = 1
     end
+
+    Character:InitSoulBattery(player)
+
     local runData = MechUtil.Funcs:GetRunSaveData(player)
     if amount == 0 then
         return 0
@@ -3492,6 +3518,9 @@ function Character:AddBlackCharge(player, amount)
     if amount == 0 then
         return 0
     end
+
+    Character:InitSoulBattery(player)
+
     local added = 0
     for i = 1,amount do
         local swapped = false
@@ -3547,6 +3576,9 @@ function Character:CanAddBlackCharge(player, amount)
     if amount == 0 then
         return 0
     end
+
+    Character:InitSoulBattery(player)
+
     local added = 0
     for i = 1,amount do
         local swapped = false
@@ -3591,6 +3623,9 @@ function Character:AddImmoralCharge(player, amount)
     if amount == 0 then
         return 0
     end
+
+    Character:InitSoulBattery(player)
+
     local added = 0
     for i = 1,amount do
         local swapped = false
@@ -3646,6 +3681,9 @@ function Character:CanAddImmoralCharge(player, amount)
     if amount == 0 then
         return 0
     end
+
+    Character:InitSoulBattery(player)
+
     local added = 0
     for i = 1,amount do
         local swapped = false
