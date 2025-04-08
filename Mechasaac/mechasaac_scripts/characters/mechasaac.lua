@@ -626,7 +626,7 @@ function Character:CheckHarpoonDoubleTap(player, playerDataId)
         
     end 
 
-    if harpoonFired then
+    if harpoonFired and player and doubleTapDir[playerDataId] then
         Isaac.RunCallback(MechUtil.Callbacks.POST_MECH_DOUBLETAP, player, doubleTapDir[playerDataId])
     end
 
@@ -1285,7 +1285,7 @@ function Character:EjectFromMech(player)
         player:ClearEntityFlags(EntityFlag.FLAG_NO_PHYSICS_KNOCKBACK)
      end, 60, 1, true)
     --Spawn exploding mech remains
-    local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)         
+    local rubble = Isaac.Spawn(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.EntityVariants.MECHA_RUBBLE, 0, player.Position, Vector.Zero, player)
     local rubbleData = rubble:GetData()
     rubbleData.Mechasaac_RubbleSize = playerSize
     rubbleData.Mechasaac_NoExplodeAnim = false

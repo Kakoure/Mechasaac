@@ -2,6 +2,7 @@ local MechUtil = require("mechasaac_scripts.common")
 local Rubble = require("mechasaac_scripts.pickups.mechrubble")
 local MechMissile = require("mechasaac_scripts.projectiles.mechamissile")
 local MechHarpoon = require("mechasaac_scripts.projectiles.mechharpoon")
+local SupportDrone = require("mechasaac_scripts.familiars.mechasupportdrone")
 
 local DecrepitMech = {}
 
@@ -36,6 +37,15 @@ local rng = RNG()
 
 --Callback Funcs--
 function DecrepitMech:EntityTakeDmgDecrepitMech(entity, amount, damageFlags, source, countdownframes)
+    local sourceEntity = source.Entity
+    if sourceEntity and entity:ToPlayer() then
+        return false
+    end
+
+    if sourceEntity and sourceEntity.SpawnerEntity and sourceEntity.SpawnerEntity:ToPlayer() then
+        return false
+    end
+
     local data = entity:GetData()
     if not data.Mechasaac_DecrepitDmg then
         data.Mechasaac_DecrepitDmg = amount
@@ -90,15 +100,39 @@ end
 
 function DecrepitMech:NPCUpdate(npc)
     local data = npc:GetData()
+    local playerList = MechUtil.Funcs:GetPlayerList()
+    if not npc.SpawnerEntity then
+        local playerList = MechUtil.Funcs:GetPlayerList()
 
-    -- if not data.LastLightning or Game():GetFrameCount() - data.LastLightning > 10 then
-    --     DecrepitMech:ShockNearbyEnemies(npc)
-    -- end
-    DecrepitMech:MoveTowardsTarget(npc)
-    DecrepitMech:ShootLaser(npc)
-    DecrepitMech:ShootMissiles(npc)
-    DecrepitMech:ShootHarpoon(npc)
-    DecrepitMech:YankHarpoons(npc)
+        for i = 0, #playerList do
+            local player = playerList[i]
+            if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE) >= 0 then
+               npc.SpawnerEntity = player
+            end
+        end
+    end
+
+    if not npc.SpawnerEntity or not npc.SpawnerEntity:ToPlayer() or npc.SpawnerEntity:ToPlayer():GetPlayerType() == MechUtil.Players.MECHA then
+        local sprite = npc:GetSprite()
+        if sprite:GetAnimation() ~= "Disappear" then
+            sprite:Play("Disappear", true)
+        end
+        sprite:SetOverlayFrame("Hidden",0)
+    else
+        -- if not data.LastLightning or Game():GetFrameCount() - data.LastLightning > 10 then
+        --     DecrepitMech:ShockNearbyEnemies(npc)
+        -- end
+        DecrepitMech:MoveTowardsTarget(npc)
+        DecrepitMech:ShootLaser(npc)
+        DecrepitMech:ShootMissiles(npc)
+        DecrepitMech:ShootHarpoon(npc)
+        DecrepitMech:YankHarpoons(npc)
+    end
+
+    if npc:GetSprite():IsFinished("Disappear") then
+        npc:Remove()
+        return
+    end
 end
 
 function DecrepitMech:PostNPCDeathDecrepitMech(npc)
@@ -130,18 +164,24 @@ function DecrepitMech:GetDecMechModLevels(npc)
     local highestChainsawLvl = 0
     local laserFlags = 0
     local laserColor = Color.Default
-    for i = 0, #playerList do
-        local player = playerList[i]
-        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE) >= 1 then
-            highestLaserLvl = math.max(highestLaserLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.LASERMODULE))
-            highestDurLvl = math.max(highestDurLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE))
-            highestDefLvl = math.max(highestDefLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE))
-            highestMissileLvl = math.max(highestMissileLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE))
-            highestHarpoonLvl = math.max(highestHarpoonLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE))
-            highestGreedLvl = math.max(highestGreedLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.GREEDMODULE))
-            highestChainsawLvl = math.max(highestChainsawLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.CHAINSAWMODULE))
-            laserFlags = laserFlags | player.TearFlags
-        end
+    
+
+    local player = npc.SpawnerEntity
+    
+    if player then
+        player = player:ToPlayer()
+    end
+    if player and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE) >= 1 then
+        highestLaserLvl = math.max(highestLaserLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.LASERMODULE))
+        highestDurLvl = math.max(highestDurLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DURABILITYMODULE))
+        highestDefLvl = math.max(highestDefLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEFENSEMODULE))
+        highestMissileLvl = math.max(highestMissileLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MISSILEMODULE))
+        highestHarpoonLvl = math.max(highestHarpoonLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.HARPOONMODULE))
+        highestGreedLvl = math.max(highestGreedLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.GREEDMODULE))
+        highestChainsawLvl = math.max(highestChainsawLvl, MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.CHAINSAWMODULE))
+        laserFlags = laserFlags | player.TearFlags
+
+        player:GetData().Mechasaac_DecrepitMech = npc
     end
 
     data.Mechasaac_DecrepitDurabilityLvl = highestDurLvl
@@ -193,6 +233,19 @@ function DecrepitMech:ShootLaser(npc)
         laser.Color = data.Mechasaac_DecrepitLaserColor
         laser.DisableFollowParent = true
         laser.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_BULLET
+
+        for key, value in pairs(Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, true)) do
+            local drone = value:ToFamiliar()
+            if drone then
+                local player = npc.SpawnerEntity
+                if player then
+                    player = npc.SpawnerEntity:ToPlayer()
+                end
+                if GetPtrHash(player) == GetPtrHash(drone.Player) then
+                    SupportDrone:DecrepitLaser(drone, laser.CollisionDamage)
+                end
+            end
+        end
     end
 end
 
@@ -222,6 +275,19 @@ function DecrepitMech:ShootHarpoon(npc)
         harpoonData.MechasaacHarpoonLvl = data.Mechasaac_DecrepitHarpoonLevel
         data.Mechasaac_HarpoonAtkFrame = Game():GetFrameCount()
         data.Mechasaac_Harpoon = harpoon
+
+        for key, value in pairs(Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, true)) do
+            local drone = value:ToFamiliar()
+            if drone then
+                local player = npc.SpawnerEntity
+                if player then
+                    player = npc.SpawnerEntity:ToPlayer()
+                end
+                if GetPtrHash(player) == GetPtrHash(drone.Player) then
+                    SupportDrone:DecrepitHarpon(drone)
+                end
+            end
+        end
     end
 end
 
@@ -232,6 +298,21 @@ function DecrepitMech:YankHarpoons(npc)
         if  data.Mechasaac_Harpoon then
             MechHarpoon:YankOut(data.Mechasaac_Harpoon)
             data.Mechasaac_HarpoonAtkFrame = Game():GetFrameCount()
+
+            for key, harpoon in pairs(Isaac.FindByType(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, -1, true)) do
+                if harpoon.SpawnerEntity then
+                    local drone = harpoon.SpawnerEntity:ToFamiliar()
+                    if drone then
+                        local player = npc.SpawnerEntity
+                        if player then
+                            player = npc.SpawnerEntity:ToPlayer()
+                        end
+                        if GetPtrHash(player) == GetPtrHash(drone.Player) then
+                            MechHarpoon:YankOut(harpoon)
+                        end
+                    end
+                end
+            end
         end
     end
 end
@@ -271,6 +352,20 @@ function DecrepitMech:ShootMissiles(npc)
             local missileToEntityVect = dirToTarget:Normalized()
             missileToEntityVect = missileToEntityVect:Rotated((rng:RandomFloat() * 90) + 135)
             missile.Velocity = missileToEntityVect * 15
+
+            for key, value in pairs(Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, true)) do
+                local drone = value:ToFamiliar()
+                if drone then
+                        local player = npc.SpawnerEntity
+                    if player then
+                        player = npc.SpawnerEntity:ToPlayer()
+                    end
+                    if GetPtrHash(player) == GetPtrHash(drone.Player) then
+                        SupportDrone:DecrepitMissile(drone, LASER_DAMAGE + Game():GetLevel():GetAbsoluteStage() * LASER_STAGE_DAMAGE)
+                    end
+                end
+            end
+
         end, 20, data.Mechasaac_DecrepitMissleLevel, false)
     end
 end
@@ -290,7 +385,7 @@ function DecrepitMech:MoveTowardsTarget(npc)
 
     sprite:SetOverlayFrame("Head",0)
     local targetpos = target.Position
-    if target:ToPlayer() == nil and npc:HasEntityFlags(EntityFlag.FLAG_CHARM) then
+    if target:ToPlayer() == nil and npc:HasEntityFlags(EntityFlag.FLAG_CHARM) and npc.Pathfinder:HasPathToPos(targetpos) then
         local distFromTarget = (targetpos - npc.Position):Length()
         local lineCheck = DecrepitMech:LaserLineCheck(npc, target)
         local laserDist = (npc.Position + LASER_OFFSET - lineCheck[2]):Length()
@@ -317,13 +412,22 @@ function DecrepitMech:MoveTowardsTarget(npc)
                 targetvelocity = targetvelocity:Resized(length)
             end
             npc.Velocity = MechUtil.Funcs:Lerpv(npc.Velocity, targetvelocity, 0.25)
-        elseif distFromTarget > STRAFE_DISTANCE + STRAFE_DEADZONE then
+        elseif distFromTarget > followDistance + (STRAFE_DEADZONE * deadZoneMult) then
             npc.Pathfinder:FindGridPath(targetpos, 0.7, 1, true)
         else
             npc.Velocity = MechUtil.Funcs:Lerpv(npc.Velocity, Vector.Zero, 0.25)
         end
     else
-        npc.Velocity = MechUtil.Funcs:Lerpv(npc.Velocity, Vector.Zero, 0.25)
+        if npc.SpawnerEntity then
+            local distFromPlayer = (npc.SpawnerEntity.Position - npc.Position):Length()
+            if distFromPlayer > STRAFE_DISTANCE then
+                npc.Pathfinder:FindGridPath(targetpos, 0.7, 1, true)
+            else
+                npc.Velocity = MechUtil.Funcs:Lerpv(npc.Velocity, Vector.Zero, 0.25)
+            end
+        else
+            npc.Velocity = MechUtil.Funcs:Lerpv(npc.Velocity, Vector.Zero, 0.25)
+        end
     end
    
 

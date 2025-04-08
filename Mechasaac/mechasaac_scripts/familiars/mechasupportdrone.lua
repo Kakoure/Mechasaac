@@ -242,7 +242,8 @@ function SupportDrone:RenderEye(drone, renderOffset)
 
 
     if eye:IsFinished() then
-        if drone.Player:GetPlayerType() == MechUtil.Players.MECHA or MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) > 0 then
+        local playerData = drone.Player:GetData()
+        if (drone.Player:GetPlayerType() == MechUtil.Players.MECHA or (playerData.Mechasaac_DecrepitMech and playerData.Mechasaac_DecrepitMech:Exists())) or MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) > 0 then
             if data.Mechasaac_DronePOI ~= nil and data.Mechasaac_DroneTarget == nil then
                 eye:Play("IdleFound", false)
             else
@@ -276,7 +277,9 @@ function SupportDrone:UpdateReticleColor(drone)
         if reticle:GetAnimation() ~= "Hidden" and (data.Mechasaac_DronePOI or data.Mechasaac_DroneTarget) then
             if drone.SpawnerEntity and drone.SpawnerEntity:ToPlayer() then
                 local player = drone.SpawnerEntity:ToPlayer()
-                if player:HasCollectible(CollectibleType.COLLECTIBLE_PLAYDOUGH_COOKIE) then
+                if player:GetPlayerType() ~= MechUtil.Players.MECHA then
+                    reticle.Color = Color.Default
+                elseif player:HasCollectible(CollectibleType.COLLECTIBLE_PLAYDOUGH_COOKIE) then
                     local hueVal = (Game():GetFrameCount() % 60) / 60
                     reticle.Color = MechUtil.Funcs:HSV(hueVal, 1, 1)
                 else
@@ -474,8 +477,16 @@ end
 
 function SupportDrone:IdentifyTarget(drone)
     local data = drone:GetData()
+    
+    if not drone.Player then
+        data.Mechasaac_DroneTarget = nil
+        data.Mechasaac_DronePOI = nil
+        return
+    end
 
-    if drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and not data.Mechasaac_MechExploding and MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
+    local playerData = drone.Player:GetData()
+
+    if (drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and (not playerData.Mechasaac_DecrepitMech or playerData.Mechasaac_DecrepitMech:Exists() == false)) and not data.Mechasaac_MechExploding and MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
         data.Mechasaac_DroneTarget = nil
         data.Mechasaac_DronePOI = nil
         return
@@ -794,7 +805,50 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
 
             drone:AddKnockback(EntityRef(drone), dirToTarget:Normalized() * -SupportDrone:GetRecoilMagnitude(drone), 2, false)
         end
-    end 
+    end
+end
+
+function SupportDrone:DecrepitLaser(drone, damage)
+    local data = drone:GetData()
+    if not data.Mechasaac_DroneTarget then
+        return
+    end
+    local fromPos = data.Mechasaac_DroneEye_Position
+    local toPos = data.Mechasaac_DroneTarget.Position
+    local dirToTarget = (toPos - (fromPos))
+    local lineCheck = SupportDrone:LaserLineCheck(drone, toPos)
+    local laserDist = (fromPos - lineCheck[2]):Length() + 10
+
+    local laserOffset = DRONE_CENTER_OFFSET
+    if drone.Player and drone.Player:HasCollectible(CollectibleType.COLLECTIBLE_BFFS) then
+        laserOffset = DRONE_CENTER_BFF_OFFSET
+    end
+
+    local gridColAtPos = Game():GetRoom():GetGridCollisionAtPos(fromPos)
+    if gridColAtPos == GridCollisionClass.COLLISION_OBJECT or gridColAtPos == GridCollisionClass.COLLISION_SOLID or gridColAtPos == GridCollisionClass.COLLISION_WALL then
+        laserDist = 10
+    end
+
+    local laser = EntityLaser.ShootAngle(LaserVariant.THIN_RED, drone.Position, dirToTarget:GetAngleDegrees(), 5, laserOffset, drone)
+    laser:SetOneHit(true)
+    laser.CollisionDamage = damage
+    laser:SetMaxDistance(laserDist)
+    laser.DisableFollowParent = true
+    laser.GridCollisionClass = EntityGridCollisionClass.GRIDCOLL_BULLET
+
+    data.Mechasaac_DroneEye:Play("Fire", true)
+    drone:GetSprite():Play("Attack", true)
+
+
+    drone:AddKnockback(EntityRef(drone), dirToTarget:Normalized() * -SupportDrone:GetRecoilMagnitude(drone), 2, false)
+end
+
+function SupportDrone:LaserLineCheck(drone, targetPos)
+    local fromPos = drone.Position
+    local toPos = targetPos
+    local dirToTarget = (toPos - (fromPos))
+    local lineCheck = {Game():GetRoom():CheckLine(fromPos, fromPos + dirToTarget:Resized(800), 3, 0, false, false)}
+    return lineCheck
 end
 
 function SupportDrone:LaserStickToTarget(laser)
@@ -858,9 +912,43 @@ function SupportDrone:FireMissile(drone, player, origMissile)
 
         drone:AddKnockback(EntityRef(drone), missileToEntityVect:Normalized() * -SupportDrone:GetRecoilMagnitude(drone) * .5, 2, false)
     end
-   
 
+end
 
+function SupportDrone:DecrepitMissile(drone, damage)
+    local data = drone:GetData()
+    if data.Mechasaac_DroneTarget and data.Mechasaac_DroneTarget:Exists() and data.Mechasaac_DroneLvl >= 2 then
+        
+        local fromPos = drone.Position
+        local toPos = data.Mechasaac_DroneTarget.Position
+        local dirToTarget = (toPos - (fromPos))
+
+        local missile = Isaac.Spawn(EntityType.ENTITY_BOMB, MechUtil.EntityVariants.MECHA_MISSILE, BombSubType.BOMB_NORMAL, drone.Position, Vector.Zero, drone)
+        local bomb = missile:ToBomb()
+        local missileData = missile:GetData()
+        
+        local missileLvl = -1
+        if data.Mechasaac_DroneLvl < 4 then
+            missileLvl = -1
+            missileData.Mechasaac_MechMissileLevel = missileLvl
+        else
+            missileLvl = 0
+            missileData.Mechasaac_MechMissileLevel = missileLvl
+        end
+
+        
+
+        --Shoot min lvl missile
+        MechMissile:InitPlayerLvl(bomb, nil, missileLvl, damage)
+        bomb.RadiusMultiplier = .5
+
+        missileData.Mechasaac_MechaMissileTarget = data.Mechasaac_DroneTarget
+        local missileToEntityVect = dirToTarget:Normalized()
+        missileToEntityVect = missileToEntityVect:Rotated((rng:RandomFloat() * 90) + 135)
+        missile.Velocity = missileToEntityVect * 15
+
+        drone:AddKnockback(EntityRef(drone), missileToEntityVect:Normalized() * -SupportDrone:GetRecoilMagnitude(drone) * .5, 2, false)
+    end
 end
 
 function SupportDrone:FireHarpoon(drone, player)
@@ -904,6 +992,35 @@ function SupportDrone:FireHarpoon(drone, player)
 
 end
 
+function SupportDrone:DecrepitHarpon(drone, dmg)
+    local data = drone:GetData()
+    if data.Mechasaac_ActiveHarpoons >= 1 or not data.Mechasaac_DroneTarget then
+        return nil
+    end
+    
+    if data.Mechasaac_DroneLvl < 2 then
+        return nil
+    end
+
+    local aimDir = (data.Mechasaac_DroneTarget.Position - drone.Position):Normalized()
+
+    local harpoon = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EntityVariants.MECHA_HARPOON, 0, drone.Position, aimDir * 30, drone)
+    local harpoonData = harpoon:GetData()
+    if data.Mechasaac_DroneLvl < 4 then
+        harpoonData.MechasaacHarpoonLvl = 0
+    else
+        harpoonData.MechasaacHarpoonLvl = 1
+    end
+
+    harpoonData.Mechasaac_HarpoonDefaultDamage = true
+    
+    data.Mechasaac_ActiveHarpoons = data.Mechasaac_ActiveHarpoons + 1
+
+    
+    drone:AddKnockback(EntityRef(drone), aimDir:Normalized() * -SupportDrone:GetRecoilMagnitude(drone) * 1.5, 2, false)
+
+end
+
 function SupportDrone:WarningBeep(drone)
     --Flash if gonna blow
     local data = drone:GetData()
@@ -919,6 +1036,9 @@ function SupportDrone:ResetActiveHarpoons(drone)
 end
 
 function SupportDrone:GetRecoilMagnitude(drone)
+    if not drone.Player then
+        return 3.5
+    end
     if drone.Player.Damage < 10 then
         return drone.Player.Damage
     elseif drone.Player.Damage < 50 then
@@ -934,7 +1054,13 @@ function SupportDrone:HandleStasisSalvo(drone)
         return nil
     end
 
-    if drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
+    if not drone.Player then
+        return nil
+    end
+
+    local playerData = drone.Player:GetData()
+
+    if (drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and (not playerData.Mechasaac_DecrepitMech or playerData.Mechasaac_DecrepitMech:Exists() == false)) and MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
         return nil
     end
 

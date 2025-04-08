@@ -104,7 +104,7 @@ function Harpoon:SetupFirstFrameParams(effect)
         
         local player = Harpoon:GetPlayer(effect)
         local damage = DEFAULT_DPS
-        if player then
+        if player and not baseData.Mechasaac_HarpoonDefaultDamage then
             damage = MechUtil.Funcs:GetPlayerDPS(player)
         end
         local harpoonDmg = nil
@@ -177,7 +177,7 @@ function Harpoon:HandleState(effect)
     local baseDPS = DEFAULT_DPS
     local baseDmg = DEFAULT_DAMAGE
     local baseFireDelay = DEFAULT_FIRE_DELAY
-    if player then
+    if player and not baseData.Mechasaac_HarpoonDefaultDamage  then
         baseDPS = MechUtil.Funcs:GetPlayerDPS(player)
         baseDmg = player.Damage
         baseFireDelay = MechUtil.Funcs:GetAdjustedFireDelay(player)
@@ -514,7 +514,7 @@ function Harpoon:YankOut(effect)
     local state = data.MechasaacHarpoonState
     local player = Harpoon:GetPlayer(effect)
     local baseDPS = DEFAULT_DPS
-    if player then
+    if player and not data.Mechasaac_HarpoonDefaultDamage  then
         baseDPS = MechUtil.Funcs:GetPlayerDPS(player)
     end
     if state == "stuck" then

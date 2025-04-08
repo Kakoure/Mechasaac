@@ -29,13 +29,22 @@ local DECREPIT_STG_DMG = .5
 local DECREPIT_DMG_MOD = 1
 local CHAINSAW_HIT_DELAY_DECREPIT = 3
 
+local CHAINSAW_LVL_DIST_CHECK = {
+    [-1] = 50,
+    [0] = 50,
+    [1] = 50,
+    [2] = 60,
+    [3] = 70,
+    [4] = 100,
+}
+
 local CHAINSAW_AMOUNTS = {
     [-1] = 0,
     [0] = 1,
     [1] = 2,
     [2] = 2,
     [3] = 2,
-    [4] = 4,
+    [4] = 2,
 }
 
 local CHAINSAW_ANGLE_OFFSETS = {
@@ -43,7 +52,7 @@ local CHAINSAW_ANGLE_OFFSETS = {
     [1] = {0, 0},
     [2] = {0, 0},
     [3] = {0, 0},
-    [4] = {20, -20, 10, -10},
+    [4] = {0, 0},
 }
 
 local CHAINSAW_POS_OFFSETS = {
@@ -51,7 +60,7 @@ local CHAINSAW_POS_OFFSETS = {
     [1] = {Vector(0, -12.5), Vector(0, 12.5)},
     [2] = {Vector(0, -15), Vector(0, 15)},
     [3] = {Vector(0, -17.5), Vector(0, 17.5)},
-    [4] = {Vector(-5, -35), Vector(-5, 35), Vector(5, -15), Vector(5, 15)},
+    [4] = {Vector(0, -20), Vector(0, 20)},
 }
 
 
@@ -562,8 +571,10 @@ function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
                         value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player) * .03) + collisionDmgMod), damageFlags, EntityRef(player), 0)
                     elseif chainsawData[playerDataId].ChainsawLevel <= 2 then
                         value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player) * .04) + collisionDmgMod), damageFlags, EntityRef(player), 0)
-                    elseif chainsawData[playerDataId].ChainsawLevel >= 3 then
+                    elseif chainsawData[playerDataId].ChainsawLevel <= 3 then
                         value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player) * .06) + collisionDmgMod), damageFlags, EntityRef(player), 0)
+                    elseif chainsawData[playerDataId].ChainsawLevel >= 4 then
+                        value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player) * .09) + collisionDmgMod), damageFlags, EntityRef(player), 0)
                     end
 
                     
@@ -675,8 +686,10 @@ function MechChainsaw:ChainsawHitEnemiesDrone(drone)
                         target:TakeDamage(((DRONE_BASE_DMG * .03) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
                     elseif chainsawDataDrone[droneId].ChainsawLevel <= 2 then
                         target:TakeDamage(((DRONE_BASE_DMG * .04) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
-                    elseif chainsawDataDrone[droneId].ChainsawLevel >= 3 then
+                    elseif chainsawDataDrone[droneId].ChainsawLevel <= 3 then
                         target:TakeDamage(((DRONE_BASE_DMG * .06) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
+                    elseif chainsawDataDrone[droneId].ChainsawLevel >= 4 then
+                        target:TakeDamage(((DRONE_BASE_DMG * .09) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
                     end
 
                     
@@ -749,7 +762,7 @@ function MechChainsaw:ChainsawHitEnemiesDecrepit(npc)
             local collisionDmgMod = 0
             local damageFlags = 0
             
-            if target and not target:ToPlayer() and distFromTarget < 50 then
+            if target and not target:ToPlayer() and distFromTarget < CHAINSAW_LVL_DIST_CHECK[chainsawDataDecrepit[npcId].ChainsawLevel] then
                 if not target:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and target:IsVulnerableEnemy() or (target.Type == EntityType.ENTITY_FIREPLACE and target.Variant ~= 2 and target.Variant ~= 3) or target.Type == EntityType.ENTITY_POOP then
                     target:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
                     
@@ -757,8 +770,10 @@ function MechChainsaw:ChainsawHitEnemiesDecrepit(npc)
                         target:TakeDamage(((DECREPIT_BASE_DMG * .03) + collisionDmgMod) * (DECREPIT_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DECREPIT_STG_DMG), damageFlags, EntityRef(npc), 0)
                     elseif chainsawDataDecrepit[npcId].ChainsawLevel <= 2 then
                         target:TakeDamage(((DECREPIT_BASE_DMG * .04) + collisionDmgMod) * (DECREPIT_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DECREPIT_STG_DMG), damageFlags, EntityRef(npc), 0)
-                    elseif chainsawDataDecrepit[npcId].ChainsawLevel >= 3 then
+                    elseif chainsawDataDecrepit[npcId].ChainsawLevel <= 3 then
                         target:TakeDamage(((DECREPIT_BASE_DMG * .06) + collisionDmgMod) * (DECREPIT_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DECREPIT_STG_DMG), damageFlags, EntityRef(npc), 0)
+                    elseif chainsawDataDecrepit[npcId].ChainsawLevel >= 4 then
+                        target:TakeDamage(((DECREPIT_BASE_DMG * .09) + collisionDmgMod) * (DECREPIT_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DECREPIT_STG_DMG), damageFlags, EntityRef(npc), 0)
                     end
 
                     if target.Friction > 0 and target:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) == false then

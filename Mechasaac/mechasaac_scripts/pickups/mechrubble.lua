@@ -29,6 +29,18 @@ function Rubble:PostPickupSelectionRubble(pickup, variant, subtype)
     Rubble:HideRubbleRoll(pickup, variant, subtype)
 end
 
+function Rubble:PreRoomExit()
+    for key, rubble in pairs(Isaac.FindByType(MechUtil.EntityTypes.MECHA_RUBBLE, MechUtil.PickupVariants.MECHA_RUBBLE)) do
+        if rubble:GetSprite():GetAnimation() == "Revive" then
+            local player = rubble.SpawnerEntity
+            if player then
+                player = player:ToPlayer()
+            end
+            Rubble:SpawnDecrepit(rubble, player)
+        end
+    end
+end
+
 function Rubble:PostPickupUpdateRubble(rubble)
     Rubble:AdjustSize(rubble)
     Rubble:CheckForDmg(rubble)
@@ -217,6 +229,10 @@ end
 
 function Rubble:HandleAnimationEvents(rubble)
     local data = rubble:GetData()
+    local player = rubble.SpawnerEntity
+    if player then
+        player = rubble.SpawnerEntity:ToPlayer()
+    end
     if rubble.Type == MechUtil.EntityTypes.MECHA_RUBBLE and rubble.Variant == MechUtil.EntityVariants.MECHA_RUBBLE then
         local sprite = rubble:GetSprite()
         if sprite:IsPlaying("MechaDeath") and not data.Mechasaac_RubbleSounded then
@@ -235,18 +251,8 @@ function Rubble:HandleAnimationEvents(rubble)
             rubble.HitPoints = 10
         end
 
-        if sprite:IsFinished("Revive") then    
-            local decrepitMech = Isaac.Spawn(MechUtil.EntityTypes.DECREPIT_MECH, 0, 0, rubble.Position, Vector.Zero, rubble):ToNPC()
-            decrepitMech:AddEntityFlags(EntityFlag.FLAG_CHARM | EntityFlag.FLAG_FRIENDLY | EntityFlag.FLAG_PERSISTENT | EntityFlag.FLAG_NO_SPIKE_DAMAGE)
-            --decrepitMech:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
-            SFXManager():Play(SoundEffect.SOUND_SUMMONSOUND)
-            if MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.DECREPITMODULE) >= 2 then
-                decrepitMech:MakeChampion(Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.DECREPITMODULE):GetSeed(), -1, true)
-                decrepitMech.HitPoints = decrepitMech.MaxHitPoints
-                Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.DECREPITMODULE):Next()
-            end
-
-            rubble:Remove()
+        if sprite:IsFinished("Revive") then
+            Rubble:SpawnDecrepit(rubble, player)
         end
 
         if sprite:IsPlaying("Idle") and data.Mechasaac_FirstSpawn then
@@ -257,7 +263,7 @@ function Rubble:HandleAnimationEvents(rubble)
                 sprite:Play("MechaDeath", true)
             end
         elseif sprite:IsPlaying("Idle") then
-            if MechUtil.Funcs:GetMaxModuleLevelValueAnyone(MechUtil.Items.DECREPITMODULE) >= 1 then
+            if player and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE) >= 1 then
                 sprite:Play("Revive", true)
                 rubble.MaxHitPoints = 50
                 rubble.HitPoints = 50
@@ -265,6 +271,22 @@ function Rubble:HandleAnimationEvents(rubble)
         end
 
     end
+end
+
+function Rubble:SpawnDecrepit(rubble, player)
+    if player then
+        local decrepitMech = Isaac.Spawn(MechUtil.EntityTypes.DECREPIT_MECH, 0, 0, rubble.Position, Vector.Zero, rubble.SpawnerEntity):ToNPC()
+        decrepitMech:AddEntityFlags(EntityFlag.FLAG_CHARM | EntityFlag.FLAG_FRIENDLY | EntityFlag.FLAG_PERSISTENT | EntityFlag.FLAG_NO_SPIKE_DAMAGE)
+        --decrepitMech:ClearEntityFlags(EntityFlag.FLAG_APPEAR)
+        SFXManager():Play(SoundEffect.SOUND_SUMMONSOUND)
+        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DECREPITMODULE) >= 2 then
+            decrepitMech:MakeChampion(player:GetCollectibleRNG(MechUtil.Items.DECREPITMODULE):GetSeed(), -1, true)
+            decrepitMech.HitPoints = decrepitMech.MaxHitPoints
+            player:GetCollectibleRNG(MechUtil.Items.DECREPITMODULE):Next()
+        end
+    end
+
+    rubble:Remove()
 end
 
 function Rubble:BlowUp(rubble)
