@@ -698,6 +698,8 @@ MechUtil.GuppyEyeOffsets = {
 }
 
 MechUtil.SharpPlugDmgFlags =  (DamageFlag.DAMAGE_RED_HEARTS | DamageFlag.DAMAGE_INVINCIBLE | DamageFlag.DAMAGE_IV_BAG | DamageFlag.DAMAGE_NOKILL | DamageFlag.DAMAGE_ISSAC_HEART | DamageFlag.DAMAGE_NO_MODIFIERS)
+MechUtil.DevilPickupFlags =  (DamageFlag.DAMAGE_SPIKES | DamageFlag.DAMAGE_INVINCIBLE | DamageFlag.DAMAGE_NO_PENALTIES)
+
 
 --Utility Functions--
 MechUtil.Funcs = {}

@@ -2212,6 +2212,10 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
         return nil
     end
     
+    if damageFlags == MechUtil.DevilPickupFlags then
+        return nil
+    end
+
     if player:GetPlayerType() == MechUtil.Players.MECHA then
         local playerDataId = MechUtil.Funcs:GetPlayerID(player)
         if (not mechaDied[playerDataId] and damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~= DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE and not(Game():GetRoom():GetType() == RoomType.ROOM_SACRIFICE  and damageFlags & DamageFlag.DAMAGE_SPIKES == DamageFlag.DAMAGE_SPIKES)) then
