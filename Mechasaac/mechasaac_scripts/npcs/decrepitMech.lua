@@ -38,11 +38,19 @@ local rng = RNG()
 --Callback Funcs--
 function DecrepitMech:EntityTakeDmgDecrepitMech(entity, amount, damageFlags, source, countdownframes)
     local sourceEntity = source.Entity
-    if sourceEntity and entity:ToPlayer() then
+    if source.Type == EntityType.ENTITY_PLAYER then
         return false
     end
 
-    if sourceEntity and sourceEntity.SpawnerEntity and sourceEntity.SpawnerEntity:ToPlayer() then
+    if source.SpawerType == EntityType.ENTITY_PLAYER then
+        return false
+    end
+
+    if source.isFriendly or source.isCharmed then
+        return false
+    end
+
+    if sourceEntity and sourceEntity.Type == EntityType.ENTITY_EFFECT and sourceEntity.Variant == EffectVariant.RIFT then
         return false
     end
 

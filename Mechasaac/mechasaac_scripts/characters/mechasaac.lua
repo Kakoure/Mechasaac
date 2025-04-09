@@ -19,7 +19,7 @@ local mechaUnstableFired = {}
 local mechaUnstableTotalFired = {}
 local mechaUnstableStaticLaser = {}
 local mechaUnstableFiredFrame = {}
-local UNSTABLELASERCOOLDOWN = 7
+local UNSTABLELASERCOOLDOWN = 5
 local LASERMODREDUCTION = 1
 --PowerCore Morph Stuff
 local usedPill = {}
@@ -1549,6 +1549,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
             local fireVect = MechUtil.Funcs:GetShootingDirection(player)
             local laserCustomTag = ""
             local specialLaserLength = 8
+            local laserDmg = player.Damage / 2
         
             --local laser = player:FireTechLaser(player.Position, laserOrigin, directionVect, leftEye, true)
             mechaUnstableStaticLaser[playerDataId] = {}
@@ -1560,11 +1561,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(laserOrigin, directionVect), player)
-                        laser.CollisionDamage = player.Damage * 2
+                        laser.CollisionDamage = laserDmg * 2
                         mechaUnstableStaticLaser[playerDataId][i] = laser
                     else
                         laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(laserOrigin, directionVect), player)
-                        laser.CollisionDamage = player.Damage
+                        laser.CollisionDamage = laserDmg
                         mechaUnstableStaticLaser[playerDataId][i] = laser
                     end
                     laser.TearFlags = laserFlags
@@ -1587,11 +1588,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
-                        laser.CollisionDamage = player.Damage * 2
+                        laser.CollisionDamage = laserDmg * 2
                         mechaUnstableStaticLaser[playerDataId][#mechaUnstableStaticLaser[playerDataId]+1] = laser
                     else
                         laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
-                        laser.CollisionDamage = player.Damage
+                        laser.CollisionDamage = laserDmg
                         mechaUnstableStaticLaser[playerDataId][#mechaUnstableStaticLaser[playerDataId]+1] = laser
                     end
                     laser.TearFlags = laserFlags
@@ -1631,7 +1632,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i- 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
                     laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(laserOrigin, directionVect), player)
-                    laser.CollisionDamage = player.Damage
+                    laser.CollisionDamage = laserDmg
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
                 end
@@ -1650,7 +1651,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 for _, sidewaysAngle in pairs(sidewaysAngles) do
                     local sidewaysDir = fireVect:Rotated(sidewaysAngle)
                     laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
-                    laser.CollisionDamage = player.Damage
+                    laser.CollisionDamage = laserDmg
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
                 end
@@ -1662,10 +1663,10 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laserCustomTag = MechUtil.MechLaserCustomTags.DEMONICBIG
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(laserOrigin, directionVect), player)
-                        laser.CollisionDamage = player.Damage * 2
+                        laser.CollisionDamage = laserDmg * 2
                     else
                         laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(laserOrigin, directionVect), player)
-                        laser.CollisionDamage = player.Damage
+                        laser.CollisionDamage = laserDmg
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1687,10 +1688,10 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laserCustomTag = MechUtil.MechLaserCustomTags.DEMONICBIG
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
-                        laser.CollisionDamage = player.Damage * 2
+                        laser.CollisionDamage = laserDmg * 2
                     else
                         laser = EntityLaser.ShootAngle(LaserVariant.BRIM_TECH, player.Position, sidewaysDir:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir), player)
-                        laser.CollisionDamage = player.Damage
+                        laser.CollisionDamage = laserDmg
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1704,9 +1705,9 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     --Using this function allows laser to hit grid objects
                     laser = player:FireTechLaser(player.Position + multishotPosVel.Position, laserOrigin, directionVect, leftEye, false, player, 1)
                     if player:IsCoopGhost() then
-                        laser.CollisionDamage = player.Damage / 4
+                        laser.CollisionDamage = laserDmg / 2
                     else
-                        laser.CollisionDamage = player.Damage
+                        laser.CollisionDamage = laserDmg
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player
@@ -1733,9 +1734,9 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     
                     laser = player:FireTechLaser(player.Position, LaserOffset.LASER_MOMS_EYE_OFFSET, sidewaysDir + (sidewaysInher / 20), leftEye, false, player, 1)
                     if player:IsCoopGhost() then
-                        laser.CollisionDamage = player.Damage / 4
+                        laser.CollisionDamage = laserDmg / 2
                     else
-                        laser.CollisionDamage = player.Damage
+                        laser.CollisionDamage = laserDmg
                     end
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player

@@ -10,7 +10,7 @@ end
 
 
 function PostNPCInit:main(npc)
-    Mechasaac:PostNPCDeath(npc)
+
 end
 
 function PostNPCInit:mainDecrepitMech(npc)

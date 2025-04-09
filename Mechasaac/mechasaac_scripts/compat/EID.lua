@@ -4,7 +4,7 @@ local mod = Mechasaac
 
 local MechBirthrightDesc = {
     [MechUtil.Items.DURABILITYMODULE] = "Lvl 4: Lose 2 less charges when hit",
-    [MechUtil.Items.LASERMODULE] = "Lvl 4: 1/3 fire rate",
+    [MechUtil.Items.LASERMODULE] = "Lvl 4: 1/1 fire rate",
     [MechUtil.Items.MISSILEMODULE] = "Lvl 4: 17.5% chance, 3x damage",
     [MechUtil.Items.DRONEMODULE] = "Lvl 4: All previous effects enhanced",
     [MechUtil.Items.HARPOONMODULE] = "Lvl 4: Harpoon causes {{Weakness}} weakness",
@@ -50,7 +50,7 @@ function EIDCompat:init()
     EID:addBirthright(MechUtil.Players.MINISAAC, "One additional copy of each standard module can be held#One additional special module can be held#Spawns a pedestal rotating between all standard module types")
     EID:addBirthright(MechUtil.Players.MINISAAC_PURE, "Removes the damage, tear size, and range penalties innate to Minisaac")
     --Collectibles(Modules)
-    EID:addCollectible(MechUtil.Items.LASERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: Fire lasers at 1/7 fire rate#Lvl 1: 1/6 fire rate#Lvl 2: 1/5 fire rate#Lvl 3: 1/4 fire rate")
+    EID:addCollectible(MechUtil.Items.LASERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 0: Fire lasers with 50% damage at 1/5 fire rate#Lvl 1: 1/4 fire rate#Lvl 2: 1/3 fire rate#Lvl 3: 1/2 fire rate")
     EID:addCollectible(MechUtil.Items.DURABILITYMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Mech survives +1 additional point of damage#Lvl 2: Survives +2 dmg#Lvl 3: Survives +3 dmg")
     EID:addCollectible(MechUtil.Items.MISSILEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: 10% chance on hit to spawn missile with 1x Issac's tear damage#{{Luck}} +10% chance at 20 luck#Lvl 2: 12.5% chance, 1.5x damage#Lvl 3: 15% chance, 2x damage")
     EID:addCollectible(MechUtil.Items.DRONEMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Lvl 1: Spawns a drone mimicking {{Collectible"..MechUtil.Items.LASERMODULE.."}}{{Collectible"..MechUtil.Items.DEFENSEMODULE.."}} effects with reduced power#Lvl 2: Drone reveals adjacent secret rooms and tinted/crawlspace rocks, mimics {{Collectible"..MechUtil.Items.MISSILEMODULE.."}}{{Collectible"..MechUtil.Items.HARPOONMODULE.."}}{{Collectible"..MechUtil.Items.CHAINSAWMODULE.."}}#Lvl 3: Drone occasionally fires lasers intercepting projectiles, mimics special module effects")
