@@ -20,7 +20,7 @@ local MechBirthrightDesc = {
     [MechUtil.Items.OLDDATA] = "Lvl 2: 30% chance for corrupted missiles",
     [MechUtil.Items.LOCKEDMODULE] = "Lvl 2: Harpoons chain an additional time",
     [MechUtil.Items.DEFENSEMODULE] = "Lvl 4: 8 max orbitals, increased orbital size, contact damage, and health",
-    [MechUtil.Items.MIRRORMODULE] = "Lvl 2: Drone copies tears while {{Player"..MechUtil.Players.MECHA.."}} Mechasaac is active",
+    [MechUtil.Items.MIRRORMODULE] = "Lvl 2: Copies do 100% damage",
     [MechUtil.Items.PAPERMODULE] = "Lvl 2: Active items can also be recycled into random standard and special modules",
     [MechUtil.Items.OVERCLOCKEDMODULE] = "Lvl 2: Mech gains additional all stats up based on how much charge it has",
     [MechUtil.Items.VAMPIRICMODULE] = "Lvl 2: Recycling damages enemies, and causes them to drop a heart if killed",
@@ -67,7 +67,7 @@ function EIDCompat:init()
     EID:addCollectible(MechUtil.Items.ERRORMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mimics the effects of two different special modules, which changes every room")
     EID:addCollectible(MechUtil.Items.OLDDATA, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.MISSILEMODULE.."}} Missiles have a 15% to be corrupted, instantly killing normal enemies and transforming them into {{Card}} cards.#Bosses take 3x missile damage instead")
     EID:addCollectible(MechUtil.Items.LOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.HARPOONMODULE.."}} Harpoons launch 2 additional harpoons at nearby enemies on hit")
-    EID:addCollectible(MechUtil.Items.MIRRORMODULE, "{{Player"..MechUtil.Players.MINISAAC.."}} {{Collectible"..MechUtil.Items.DRONEMODULE.."}} Drone remains active when Minisaac ejects, and copies his tears at 1/3 fire rate")
+    EID:addCollectible(MechUtil.Items.MIRRORMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.DRONEMODULE.."}} Drones are followed by transparent copies#Copies do 50% damage")
     EID:addCollectible(MechUtil.Items.PAPERMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Active items can be recycled into {{Collectible"..MechUtil.Items.BLANKMODULE.."}} blank modules#One less blank module needed to obtain a standard module")
     EID:addCollectible(MechUtil.Items.OVERCLOCKEDMODULE, "{{Player"..MechUtil.Players.MECHA.."}} Mech gains additional damage, tears, and speed when at full charge")
     EID:addCollectible(MechUtil.Items.VAMPIRICMODULE, "{{Player"..MechUtil.Players.MECHA.."}} {{Collectible"..MechUtil.Items.POWERCORE.."}} Red hearts can be recycled into blood charges which function like soul charges")

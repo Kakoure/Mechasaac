@@ -41,7 +41,7 @@ function SupportDrone:FamiliarUpdateDrone(drone)
     SupportDrone:HandleLevelChange(drone)
     SupportDrone:IdentifyTarget(drone)
     SupportDrone:UpdateDronePos(drone)
-    SupportDrone:HandleTearMirror(drone)
+    --SupportDrone:HandleTearMirror(drone)
     SupportDrone:HandleStasisSalvo(drone)
     SupportDrone:WarningBeep(drone)
     SupportDrone:UpdateReticleColor(drone)
@@ -130,6 +130,12 @@ function SupportDrone:GetDrone(drone)
     data.Mechasaac_DroneEye = Sprite()
     data.Mechasaac_DroneEye:Load(MechUtil.AnmPaths.MECHA_DRONE_EYE, true)
     data.Mechasaac_DroneEye:Play("Idle", true)
+
+    --Mirror mod drones
+    if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+        sprite.Color.A = sprite.Color.A / 2
+        data.Mechasaac_DroneEye.Color.A = data.Mechasaac_DroneEye.Color.A / 2
+    end
 end
 
 function SupportDrone:InitRNG()
@@ -173,7 +179,7 @@ function SupportDrone:RenderBody(drone)
     local sprite = drone:GetSprite()
     local data = drone:GetData()
     if sprite:IsFinished() then
-        if drone.Player:GetPlayerType() == MechUtil.Players.MECHA or MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) > 0 then
+        if drone.Player:GetPlayerType() == MechUtil.Players.MECHA then
             if data.Mechasaac_DronePOI ~= nil and data.Mechasaac_DroneTarget == nil then
                 sprite:Play("IdleFound", false)
             else
@@ -243,7 +249,7 @@ function SupportDrone:RenderEye(drone, renderOffset)
 
     if eye:IsFinished() then
         local playerData = drone.Player:GetData()
-        if (drone.Player:GetPlayerType() == MechUtil.Players.MECHA or (playerData.Mechasaac_DecrepitMech and playerData.Mechasaac_DecrepitMech:Exists())) or MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) > 0 then
+        if (drone.Player:GetPlayerType() == MechUtil.Players.MECHA or (playerData.Mechasaac_DecrepitMech and playerData.Mechasaac_DecrepitMech:Exists())) then
             if data.Mechasaac_DronePOI ~= nil and data.Mechasaac_DroneTarget == nil then
                 eye:Play("IdleFound", false)
             else
@@ -428,6 +434,10 @@ function SupportDrone:UpdateDronePos(drone)
             dirEnemyToPlayer = dirEnemyToPlayer:Rotated(ANGLE_OFFSET_PER_DRONE * ((data.Mechasaac_DroneIndex + 1) // 2) * mult)
         end
 
+        if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+            dirEnemyToPlayer = dirEnemyToPlayer * -1
+        end
+
         local followDist =  (data.Mechasaac_DroneTarget.Size + drone.Size) * 2
         if data.Mechasaac_DroneHasChainsaw then
             followDist =  (data.Mechasaac_DroneTarget.Size + drone.Size) + 10
@@ -486,7 +496,7 @@ function SupportDrone:IdentifyTarget(drone)
 
     local playerData = drone.Player:GetData()
 
-    if (drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and (not playerData.Mechasaac_DecrepitMech or playerData.Mechasaac_DecrepitMech:Exists() == false)) and not data.Mechasaac_MechExploding and MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
+    if (drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and (not playerData.Mechasaac_DecrepitMech or playerData.Mechasaac_DecrepitMech:Exists() == false)) and not data.Mechasaac_MechExploding then
         data.Mechasaac_DroneTarget = nil
         data.Mechasaac_DronePOI = nil
         return
@@ -560,20 +570,33 @@ function SupportDrone:DroneModuleCache(player, cacheFlag)
             end
         end
 
-        local drones = player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, baseDroneAmount, RNG())
+        local drones = player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, baseDroneAmount, RNG(), nil, MechUtil.SupportDroneTypes.NORMAL)
 
-
+        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE) >= 1 then
+            local mirrorDrones = player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, baseDroneAmount, RNG(), nil, MechUtil.SupportDroneTypes.MIRROR)
+        else
+            local mirrorDrones = player:CheckFamiliar(MechUtil.FamiliarVariants.MECHA_DRONE, 0, RNG(), nil, MechUtil.SupportDroneTypes.MIRROR)
+        end
+        
         local familiars = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, -1, false, false)
         
         
         if setDroneIndices then
             local droneCount = 0
+            local mirrorDroneCount = 0
             for _, entity in ipairs(familiars) do
                 local familiar = entity:ToFamiliar()
                 if familiar.Variant == MechUtil.FamiliarVariants.MECHA_DRONE and GetPtrHash(familiar.Player) == GetPtrHash(player) then
-                    --So drones of the same player don't overlap
-                    familiar:GetData().Mechasaac_DroneIndex = droneCount
-                    droneCount = droneCount + 1
+                    if familiar.SubType == MechUtil.SupportDroneTypes.NORMAL then
+                         --So drones of the same player don't overlap
+                        familiar:GetData().Mechasaac_DroneIndex = droneCount
+                        droneCount = droneCount + 1
+                    elseif familiar.SubType == MechUtil.SupportDroneTypes.MIRROR then
+                        --So drones of the same player don't overlap
+                        familiar:GetData().Mechasaac_DroneIndex = mirrorDroneCount
+                        mirrorDroneCount = mirrorDroneCount + 1
+                    end
+                   
                 end
             end
         end
@@ -610,6 +633,11 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                 laserColor = Color(0.4, 0.15, 0.38, laserColor.A, 0.27843, 0, 0.4549)
             end
         end
+
+        if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+            droneLaserTearFlags = droneLaserTearFlags | TearFlags.TEAR_SPECTRAL
+        end
+
         dirToTarget = (data.Mechasaac_DroneTarget.Position - drone.Position)
         local damageMultiplier = .5
         local specialLaserLength = 8
@@ -624,6 +652,12 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
         end
         if data.Mechasaac_DroneLvl <= 0 then
             damageMultiplier = damageMultiplier * .5
+        end
+        if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+            local mirrorLvl = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE)
+            if mirrorLvl <= 1 then
+                damageMultiplier = damageMultiplier * .5
+            end
         end
         if data.Mechasaac_DroneLvl >= 0 then
             local lasersToFire = multiShotParams:GetNumTears()
@@ -641,6 +675,11 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local savedDirectionVect = savedMultishotPosVel.Velocity
                     droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
                     droneLaser.Parent = drone
+
+                    if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+                        local sprite = droneLaser:GetSprite()
+                        sprite.Color.A = sprite.Color.A / 2
+                    end
                 elseif tag == MechUtil.MechLaserCustomTags.DEMONIC then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
@@ -653,6 +692,11 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local savedDirectionVect = savedMultishotPosVel.Velocity
                     droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
                     droneLaser.Parent = drone
+
+                    if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+                        local sprite = droneLaser:GetSprite()
+                        sprite.Color.A = sprite.Color.A / 2
+                    end
                 elseif tag == MechUtil.MechLaserCustomTags.DEMONICBIG then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
@@ -665,6 +709,11 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local savedDirectionVect = savedMultishotPosVel.Velocity
                     droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
                     droneLaser.Parent = drone
+
+                    if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+                        local sprite = droneLaser:GetSprite()
+                        sprite.Color.A = sprite.Color.A / 2
+                    end
                 elseif tag == MechUtil.MechLaserCustomTags.DOGMA then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
@@ -678,6 +727,11 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local savedDirectionVect = savedMultishotPosVel.Velocity
                     droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
                     droneLaser.Parent = drone
+
+                    if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+                        local sprite = droneLaser:GetSprite()
+                        sprite.Color.A = sprite.Color.A / 2
+                    end
                 elseif tag == MechUtil.MechLaserCustomTags.DOGMABIG then
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_BRIMSTONE, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
@@ -691,6 +745,11 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     local savedDirectionVect = savedMultishotPosVel.Velocity
                     droneLaser:GetData().Mechasaac_SavedDroneLaserDir = savedDirectionVect:GetAngleDegrees()
                     droneLaser.Parent = drone
+
+                    if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+                        local sprite = droneLaser:GetSprite()
+                        sprite.Color.A = sprite.Color.A / 2
+                    end
                 else
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_LASER, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
@@ -701,6 +760,11 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                     droneLaser:SetDisableFollowParent(true)
                     droneLaser:SetOneHit(true)
                     droneLaser.Position = laserPos
+
+                    if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+                        local sprite = droneLaser:GetSprite()
+                        sprite.Color.A = sprite.Color.A / 2
+                    end
                 end
             end
 
@@ -902,7 +966,14 @@ function SupportDrone:FireMissile(drone, player, origMissile)
         --Shoot min lvl missile
         MechMissile:InitPlayerLvl(bomb, player, missileLvl)
 
-       
+        if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+            local bombSprite = missile:GetSprite()
+            bombSprite.Color.A = bombSprite.Color.A / 2
+
+            if bomb and MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE) <= 1 then
+                bomb.ExplosionDamage = bomb.ExplosionDamage / 2
+            end
+        end
         
         missileData.Mechasaac_MechaMissileTarget = data.Mechasaac_DroneTarget
         local missileToEntityVect = (data.Mechasaac_DroneTarget.Position - missile.Position):Normalized()
@@ -977,6 +1048,13 @@ function SupportDrone:FireHarpoon(drone, player)
         harpoonData.MechasaacHarpoonLvl = 0
     else
         harpoonData.MechasaacHarpoonLvl = 1
+    end
+
+    if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+        harpoonData.MechasaacHarpoonIsMirror = true
+        if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE) <= 1 then
+            harpoonData.MechasaacHarpoonMirrorDmgMod = true
+        end
     end
 
     if data.Mechasaac_DroneLvl >= 3 then
@@ -1067,7 +1145,7 @@ function SupportDrone:HandleStasisSalvo(drone)
 
     local playerData = drone.Player:GetData()
 
-    if (drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and (not playerData.Mechasaac_DecrepitMech or playerData.Mechasaac_DecrepitMech:Exists() == false)) and MechUtil.Funcs:GetModuleLevelValue(drone.Player, MechUtil.Items.MIRRORMODULE) <= 0 then
+    if (drone.Player:GetPlayerType() ~= MechUtil.Players.MECHA and (not playerData.Mechasaac_DecrepitMech or playerData.Mechasaac_DecrepitMech:Exists() == false)) then
         return nil
     end
 
@@ -1109,6 +1187,9 @@ function SupportDrone:HandleStasisSalvo(drone)
         droneLaser.Color = Color(.8, .8, 1, 1, 0, 0, 0)
         data.Mechasaac_DroneLaser = droneLaser
         
+        if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+            laserSprite.Color.A = laserSprite.Color.A / 2
+        end
 
         data.Mechasaac_DroneEye:Play("Fire", true)
         drone:GetSprite():Play("Attack", true)

@@ -342,6 +342,11 @@ MechUtil.CustomMinisaacSubTypes = {
     ESAU = 20,
 }
 
+MechUtil.SupportDroneTypes = {
+    NORMAL = 0,
+    MIRROR = 1
+}
+
 MechUtil.DefenseDroneTypes = {
     WEAK = 0,
     NORMAL = 1,

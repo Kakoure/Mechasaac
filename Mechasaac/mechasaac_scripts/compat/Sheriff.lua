@@ -22,6 +22,7 @@ function SheriffCompat:AddModuleTransforms()
     --Drone Module
 
     --Harpoon Module
+    MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.GREEDMODULE, Sheriff.Items.GlassBullets)
 
     --Greed Module
     MechUtil.Funcs:ModuleWhitelistItem(MechUtil.Items.GREEDMODULE, Sheriff.Items.BanditsBandana.ID)

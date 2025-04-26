@@ -116,6 +116,14 @@ function Harpoon:SetupFirstFrameParams(effect)
             --harpoonDmg = (player.Damage / 2) * MechUtil.Funcs:GetTearsPerSecond(player.MaxFireDelay) / 3
             harpoonDmg = damage / 4
         end
+
+        if effectData.MechasaacHarpoonIsMirror then
+            sprite.Color.A = sprite.Color.A / 2
+            if effectData.MechasaacHarpoonMirrorDmgMod then
+                harpoonDmg = harpoonDmg / 2
+            end
+        end
+
         effectData.MechasaacHarpoonImpactDamage = harpoonDmg
     end
 end
@@ -142,11 +150,15 @@ function Harpoon:HandleChain(effect)
         local harpoonType = MechUtil.Funcs:Clamp(effectData.MechasaacHarpoonLvl - 1, -1, 3)
 
         local harpoonRopeAnimPath = MechUtil.AnmPaths.MECHA_HARPOONROPEBASE .. harpoonType .. ".anm2"
-        rope:GetSprite():Load(harpoonRopeAnimPath, true)
+        local ropeSprite = rope:GetSprite()
+        ropeSprite:Load(harpoonRopeAnimPath, true)
 
+        if effectData.MechasaacHarpoonIsMirror then
+            ropeSprite.Color.A = ropeSprite.Color.A / 2
+        end
 
-		rope:GetSprite():Play("Idle", true)
-		rope:GetSprite():SetFrame(100)
+		ropeSprite:Play("Idle", true)
+		ropeSprite:SetFrame(100)
 		rope:Update()
 
 		rope.SplatColor = Color(1,1,1,0,0,0,0)
@@ -181,6 +193,10 @@ function Harpoon:HandleState(effect)
         baseDPS = MechUtil.Funcs:GetPlayerDPS(player)
         baseDmg = player.Damage
         baseFireDelay = MechUtil.Funcs:GetAdjustedFireDelay(player)
+    end
+    if effectData.MechasaacHarpoonMirrorDmgMod then
+        baseDmg = baseDmg / 2
+        baseDPS = baseDPS / 2
     end
     if state == "flying" then
         Harpoon:RotateTowardsDir(effect)
@@ -516,6 +532,9 @@ function Harpoon:YankOut(effect)
     local baseDPS = DEFAULT_DPS
     if player and not data.Mechasaac_HarpoonDefaultDamage  then
         baseDPS = MechUtil.Funcs:GetPlayerDPS(player)
+    end
+    if data.MechasaacHarpoonMirrorDmgMod then
+        baseDPS = baseDPS / 2
     end
     if state == "stuck" then
         if data.MechasaacHarpoonArcadeLvl and data.MechasaacHarpoonArcadeLvl >= 1 then

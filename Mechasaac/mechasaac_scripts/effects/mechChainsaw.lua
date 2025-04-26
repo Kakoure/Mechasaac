@@ -678,22 +678,24 @@ function MechChainsaw:ChainsawHitEnemiesDrone(drone)
                     target:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
                     
                     --MechChainsaw:ChainsawContactEffects(player, playerDataId, target, DRONE_LUCK_MOD)
-                    local bffMult = 1
+                    local dmgMult = 1
                     if chainsawDataDrone[droneId].BFFs then
-                        bffMult = 2
+                        dmgMult = 2
                     end
+
+                    if chainsawDataDrone[droneId].IsMirror and chainsawDataDrone[droneId].MirrorMod <= 1 then
+                        dmgMult = dmgMult / 2
+                    end
+
                     if chainsawDataDrone[droneId].ChainsawLevel <= 1 then
-                        target:TakeDamage(((DRONE_BASE_DMG * .03) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .03) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * dmgMult, damageFlags, EntityRef(drone), 0)
                     elseif chainsawDataDrone[droneId].ChainsawLevel <= 2 then
-                        target:TakeDamage(((DRONE_BASE_DMG * .04) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .04) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * dmgMult, damageFlags, EntityRef(drone), 0)
                     elseif chainsawDataDrone[droneId].ChainsawLevel <= 3 then
-                        target:TakeDamage(((DRONE_BASE_DMG * .06) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .06) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * dmgMult, damageFlags, EntityRef(drone), 0)
                     elseif chainsawDataDrone[droneId].ChainsawLevel >= 4 then
-                        target:TakeDamage(((DRONE_BASE_DMG * .09) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * bffMult, damageFlags, EntityRef(drone), 0)
+                        target:TakeDamage(((DRONE_BASE_DMG * .09) + collisionDmgMod) * (DRONE_DMG_MOD + Game():GetLevel():GetAbsoluteStage() * DRONE_STG_DMG) * dmgMult, damageFlags, EntityRef(drone), 0)
                     end
-
-                    
-
                     
                     if target.Friction > 0 and target:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) == false then
                         target.Velocity = target.Velocity + (knockBackAmount / target.Friction)
@@ -1034,7 +1036,10 @@ function MechChainsaw:SetupDroneLevel(drone)
         end
     end
 
-    if chainsawDataDrone[droneId].ChainsawLevel ~= nil and chainsawDataDrone[droneId].ChainsawLevel ~= currentDroneChainsawLevel then
+    local isMirror = drone.SubType == MechUtil.SupportDroneTypes.MIRROR
+    local mirrorMod = MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.MIRRORMODULE)
+
+    if chainsawDataDrone[droneId].ChainsawLevel ~= nil and chainsawDataDrone[droneId].ChainsawLevel ~= currentDroneChainsawLevel or (chainsawDataDrone[droneId].MirrorMod ~= nil and chainsawDataDrone[droneId].MirrorMod ~= mirrorMod) then
         if chainsawDataDrone[droneId].Chainsaws then
              --Revoke previous chainsaws
             for key, value in pairs(chainsawDataDrone[droneId].Chainsaws) do
@@ -1045,12 +1050,15 @@ function MechChainsaw:SetupDroneLevel(drone)
 
     local hasBFFs = player:HasCollectible(CollectibleType.COLLECTIBLE_BFFS)
 
+
     --Load Mech chainsaws if needed
-    if chainsawDataDrone[droneId].ChainsawLevel == currentDroneChainsawLevel and hasBFFs == chainsawDataDrone[droneId].BFFs and (chainsawDataDrone[droneId].Chainsaws and #chainsawDataDrone[droneId].Chainsaws >= 1 and chainsawDataDrone[droneId].Chainsaws[1]:Exists()) then
+    if chainsawDataDrone[droneId].ChainsawLevel == currentDroneChainsawLevel and hasBFFs == chainsawDataDrone[droneId].BFFs and chainsawDataDrone[droneId].MirrorMod == mirrorMod and (chainsawDataDrone[droneId].Chainsaws and #chainsawDataDrone[droneId].Chainsaws >= 1 and chainsawDataDrone[droneId].Chainsaws[1]:Exists()) then
         --Chainsaws exist already, no need to load
     else
         chainsawDataDrone[droneId].ChainsawLevel = currentDroneChainsawLevel
         chainsawDataDrone[droneId].BFFs = hasBFFs
+        chainsawDataDrone[droneId].IsMirror = isMirror
+        chainsawDataDrone[droneId].MirrorMod = mirrorMod
         chainsawDataDrone[droneId].Drone = drone
         chainsawDataDrone[droneId].LastFrameHit = 0
         chainsawDataDrone[droneId].Chainsaws = {}
@@ -1083,6 +1091,10 @@ function MechChainsaw:SetupDroneLevel(drone)
             sprite:Play("IdleRetracted", true)
             sprite:GetLayer("blood"):SetColor(chainsawDataDrone[droneId].BloodColor)
             table.insert(chainsawDataDrone[droneId].Chainsaws, chainsaw)
+
+            if isMirror then
+                sprite.Color.A = sprite.Color.A / 2
+            end
         end
     end
 end

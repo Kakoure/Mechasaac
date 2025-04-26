@@ -288,7 +288,7 @@ end
 
 function MedicalDrone:DroneModuleCache(player, cacheFlag)
     if cacheFlag == CacheFlag.CACHE_FAMILIARS then
-        player:CheckFamiliar(MechUtil.FamiliarVariants.MEDICAL_DRONE, player:GetCollectibleNum(MechUtil.Items.MEDICALDRONE) + player:GetEffects():GetCollectibleEffectNum(MechUtil.Items.MEDICALDRONE), RNG())
+        player:CheckFamiliar(MechUtil.FamiliarVariants.MEDICAL_DRONE, player:GetCollectibleNum(MechUtil.Items.MEDICALDRONE) + player:GetEffects():GetCollectibleEffectNum(MechUtil.Items.MEDICALDRONE), RNG(), Isaac.GetItemConfig():GetCollectible(MechUtil.Items.MEDICALDRONE))
     end
 
 end
