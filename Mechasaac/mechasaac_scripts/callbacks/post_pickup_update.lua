@@ -5,6 +5,7 @@ local MechRubble = require("mechasaac_scripts.pickups.mechrubble")
 local StratagemResupplyChest = require("mechasaac_scripts.pickups.stratagemresupplychest")
 local EATSupplyChest = require("mechasaac_scripts.pickups.eatsupplychest")
 local EAT17 = require("mechasaac_scripts.pickups.eat17")
+local LethalDropshipChest = require("mechasaac_scripts.pickups.lethalDropshipChest")
 
 function PostPickupUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_PICKUP_UPDATE, PostPickupUpdate.main)
@@ -13,6 +14,7 @@ function PostPickupUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_PICKUP_UPDATE, PostPickupUpdate.mainStratChest, MechUtil.PickupVariants.STRATAGEM_RESUPPLY_CHEST)
     mod:AddCallback(ModCallbacks.MC_POST_PICKUP_UPDATE, PostPickupUpdate.mainEATChest, MechUtil.PickupVariants.EAT_SUPPLY_CHEST)
     mod:AddCallback(ModCallbacks.MC_POST_PICKUP_UPDATE, PostPickupUpdate.mainEAT17, MechUtil.PickupVariants.EAT_17)
+    mod:AddCallback(ModCallbacks.MC_POST_PICKUP_UPDATE, PostPickupUpdate.mainLethalDropshipChest, MechUtil.PickupVariants.LETHAL_DROPSHIP_CHEST)
 end
 
 
@@ -40,6 +42,9 @@ function PostPickupUpdate:mainEAT17(pickup)
     EAT17:PostPickupUpdateEAT17(pickup)
 end
 
+function PostPickupUpdate:mainLethalDropshipChest(pickup)
+    LethalDropshipChest:PostPickupUpdateLethalDropshipChest(pickup)
+end
 
 
 return PostPickupUpdate

@@ -19,6 +19,7 @@ local BreachBombPlaced = require("mechasaac_scripts.effects.breachBombPlaced")
 local ModNotif = require("mechasaac_scripts.effects.moduleNotif")
 local BulletCasing = require("mechasaac_scripts.effects.bulletCasing")
 local ImplosionBlackHole = require("mechasaac_scripts.effects.implosionBlackHole")
+local LethalDropship = require("mechasaac_scripts.effects.lethalDropship")
 
 function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.main)
@@ -41,6 +42,7 @@ function PostEffectInit:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainModNotif, MechUtil.EffectVariants.MODNOTIF)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainBulletCasing, MechUtil.EffectVariants.BULLETCASING)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainImplosionBlackHole, MechUtil.EffectVariants.IMPLOSION_BLACK_HOLE)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, PostEffectInit.mainLethalDropship, MechUtil.EffectVariants.LETHAL_DROPSHIP)
 end
 
 
@@ -121,6 +123,10 @@ end
 
 function PostEffectInit:mainImplosionBlackHole(effect)
     ImplosionBlackHole:PostEffectInitImplosionBlackHole(effect)
+end
+
+function PostEffectInit:mainLethalDropship(effect)
+    LethalDropship:PostEffectInitLethalDropship(effect)
 end
 
 return PostEffectInit

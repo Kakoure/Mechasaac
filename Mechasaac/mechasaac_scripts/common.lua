@@ -264,6 +264,7 @@ MechUtil.EffectVariants = {
     BULLETCASING = Isaac.GetEntityVariantByName("Bullet Casing (Mechasaac)"),
     MECHA_CHAINSAW = Isaac.GetEntityVariantByName("Mecha Chainsaw"),
     IMPLOSION_BLACK_HOLE = Isaac.GetEntityVariantByName("Implosion Module Black Hole"),
+    LETHAL_DROPSHIP = Isaac.GetEntityVariantByName("Lethal Dropship"),
 }
 
 MechUtil.EntitySubTypes = {
@@ -281,6 +282,7 @@ MechUtil.PickupVariants = {
     STRATAGEM_RESUPPLY_CHEST = Isaac.GetEntityVariantByName("Stratagem Resupply Chest"),
     EAT_SUPPLY_CHEST = Isaac.GetEntityVariantByName("EAT Supply Chest"),
     EAT_17 = Isaac.GetEntityVariantByName("EAT-17"),
+    LETHAL_DROPSHIP_CHEST = Isaac.GetEntityVariantByName("Lethal Dropship Chest"),
 }
 
 MechUtil.CardSubTypes = {
@@ -362,6 +364,17 @@ MechUtil.DefenseDroneOrbits = {
     DECREPIT = 8,
 }
 
+MechUtil.ModNotifTypes = {
+    FLOPPY = 0,
+    ERROR = 1,
+    TELE  = 2,
+}
+
+MechUtil.LethalDropshipTypes = {
+    FALLING = 0,
+    DEPARTING = 1,
+}
+
 MechUtil.CustomMiniEdenHairPrefix = "gfx/mechasaac_familiars/customMinisaac/EdenHair/minisaacEdenHair_"
 MechUtil.CustomMiniEdenHairCount = 40
 
@@ -400,6 +413,7 @@ MechUtil.SFX = {
     LETHALMIC = Isaac.GetSoundIdByName("lethal_mic"),
     MECHSAW = Isaac.GetSoundIdByName("mech_saw"),
     MECHSAWEND = Isaac.GetSoundIdByName("mech_saw_end"),
+    LETHALDROPSHIP = Isaac.GetSoundIdByName("lethal_dropship"),
 }
 
 --anm2Paths--

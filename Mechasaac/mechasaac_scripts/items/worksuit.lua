@@ -1,4 +1,5 @@
 local MechUtil = require("mechasaac_scripts.common")
+local SaveManager = require("mechasaac_scripts.util.save_manager")
 local Item = {}
 
 local DOORGRIDPOS = 122
@@ -39,6 +40,7 @@ function Item:PostEffectUpdateLethalDoor(effect)
     Item:CheckSell(effect)
     Item:CheckPay(effect)
     Item:FinishAnimationTransistions(effect)
+    Item:SpawnDropship()
 end
 
 function Item:PostUpdate()
@@ -52,6 +54,30 @@ function Item:PostUpdate()
 
     if aggro < 20 then
         warningOneTriggered = false
+    end
+end
+
+function Item:PrePickupCollisionTrinket(pickup, collider, low)
+    local player = collider:ToPlayer()
+    if player and PlayerManager.AnyoneHasCollectible(MechUtil.Items.WORKSUIT) and not Item:IsValidRoom() then
+        local trinketLimit = player:GetMaxTrinkets()
+        local trinketsFull = true
+        for i = 1, trinketLimit, 1 do
+            if player:GetTrinket(i - 1) == 0 then
+                trinketsFull = false
+            end
+        end
+
+        if trinketsFull then
+            local trinketShipped = Item:AddQueuedTrinket(pickup.SubType)
+            if trinketShipped then
+                local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MODNOTIF, MechUtil.ModNotifTypes.TELE, pickup.Position, Vector.Zero, nil)
+                notif:GetSprite():ReplaceSpritesheet(0, Isaac.GetItemConfig():GetTrinket(pickup.SubType).GfxFileName, true)
+                pickup:Remove()
+                SFXManager():Play(SoundEffect.SOUND_HELL_PORTAL2)
+                return false
+            end
+        end
     end
 end
 
@@ -92,7 +118,6 @@ function Item:SpawnDoorNormal()
 
             local bell = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.BELL_DINGER, 0, spawnPos + BELLOFFSET, Vector.Zero, nil)
             bell.SortingLayer = SortingLayer.SORTING_BACKGROUND
-                
         else
             local room =  Game():GetRoom()
                 if room:IsFirstVisit() then
@@ -119,12 +144,31 @@ function Item:SpawnDoorNormal()
                         counter = counter + 1
                     end
 
-                    local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, 0, spawnPos, Vector.Zero, nil):ToPickup()
+                    local trinket = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, 0, spawnPos, Vector.Zero, nil)
                     trinket:GetSprite():Stop()
                 end
             end
         end
     end
+end
+
+function Item:SpawnDropship()
+    local room = Game():GetRoom()
+    
+    if  room:GetFrameCount() == 90 and Item:IsValidRoom() then
+        local runData = SaveManager.GetRunSave()
+        if not runData then
+            return false
+        end
+        if not runData.WorksuitSavedTrinkets then
+            runData.WorksuitSavedTrinkets = {}
+        end
+        if #runData.WorksuitSavedTrinkets >= 1 then
+            Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.LETHAL_DROPSHIP, MechUtil.LethalDropshipTypes.FALLING, room:FindFreePickupSpawnPosition(room:GetCenterPos()), Vector.Zero, nil)
+        end
+    end
+    
+    
 end
 
 function Item:HandleBellDing(effect)
@@ -390,7 +434,7 @@ function Item:CheckPay(effect)
             aggro = math.min(aggro, 0)
             SFXManager():Play(SoundEffect.SOUND_CHEST_OPEN)
             Isaac.CreateTimer(function ()
-                SFXManager():Play(MechUtil.SFX.LETHALREWARD, 1.5)
+                SFXManager():Play(MechUtil.SFX.LETHALREWARD, 2)
             end, 20, 1, false)
 
             Isaac.CreateTimer(function ()
@@ -478,16 +522,28 @@ function Item:IsValidRoom()
     if Game():GetLevel():GetStartingRoomIndex() == Game():GetLevel():GetCurrentRoomIndex() then
         return true
     end
-    local roomType = Game():GetRoom():GetType()
-    if roomType == RoomType.ROOM_BOSS or roomType == RoomType.ROOM_TREASURE or roomType == RoomType.ROOM_SHOP then
-        return true
-    end
+    -- local roomType = Game():GetRoom():GetType()
+    -- if roomType == RoomType.ROOM_BOSS or roomType == RoomType.ROOM_TREASURE or roomType == RoomType.ROOM_SHOP then
+    --     return true
+    -- end
 
 
     if Game():GetLevel():GetCurrentRoomDesc().SafeGridIndex == Game():GetLevel():GetStartingRoomIndex() then
         return true
     end
 
+end
+
+function Item:AddQueuedTrinket(id)
+    local runData = SaveManager.GetRunSave()
+    if not runData then
+        return false
+    end
+    if not runData.WorksuitSavedTrinkets then
+        runData.WorksuitSavedTrinkets = {}
+    end
+    table.insert(runData.WorksuitSavedTrinkets, id)
+    return true
 end
 
 return Item

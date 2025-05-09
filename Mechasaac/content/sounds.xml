@@ -53,6 +53,9 @@
     <sound name="lethal_reward">
         <sample weight="1" path="lethalReward.wav" />
     </sound>
+    <sound name="lethal_dropship">
+        <sample weight="1" path="IcecreamTruck.wav" />
+    </sound>
     <sound name="lethal_mic">
         <sample weight="100" path="lethalMic1.wav" />
         <sample weight="100" path="lethalMic10.wav" />

@@ -2144,7 +2144,7 @@ function Character:FloppyDiskRevive(player)
     player:AddCollectible(modOption)
     
     --Show module transformation effect
-    local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MODNOTIF, 0, player.Position + Vector(30, -40), Vector.Zero, player)
+    local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MODNOTIF, MechUtil.ModNotifTypes.FLOPPY, player.Position + Vector(30, -40), Vector.Zero, player)
     notif.Parent = player
     notif:GetSprite():ReplaceSpritesheet(1, Isaac.GetItemConfig():GetCollectible(modOption).GfxFileName, true)
 
@@ -3232,7 +3232,7 @@ function Character:GenerateErrorModuleTable(player, playerDataId, force)
         end
 
         Isaac.CreateTimer(function()
-            local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MODNOTIF, 1, player.Position + Vector(0, -50 + (-20 * i)), Vector.Zero, player)
+            local notif = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MODNOTIF, MechUtil.ModNotifTypes.ERROR, player.Position + Vector(0, -50 + (-20 * i)), Vector.Zero, player)
             notif.Parent = player
             for j = 1, 2, 1 do
                 notif:GetSprite():ReplaceSpritesheet(j-1, notifGfx[j], true)
