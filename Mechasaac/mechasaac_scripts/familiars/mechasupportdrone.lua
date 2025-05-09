@@ -135,6 +135,7 @@ function SupportDrone:GetDrone(drone)
     if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
         sprite.Color.A = sprite.Color.A / 2
         data.Mechasaac_DroneEye.Color.A = data.Mechasaac_DroneEye.Color.A / 2
+        drone.DepthOffset = -10
     end
 end
 
@@ -411,12 +412,37 @@ function SupportDrone:UpdateDronePos(drone)
             --dont go to player if gonna blow
             drone.Velocity = Vector.Zero
         else
-            --follow player if no target or POI
-            if not drone.IsFollower then
-                drone:AddToFollowers()
-                drone.IsFollower = true
+            if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+                if not data.Mechasaac_PhysicalCopyDrone or data.Mechasaac_PhysicalCopyDrone:Exists() == false then
+                    data.Mechasaac_PhysicalCopyDrone = SupportDrone:GetMirrorCopy(drone, data.Mechasaac_DroneIndex)
+                end
+                if data.Mechasaac_PhysicalCopyDrone then
+                    if drone.IsFollower then
+                        drone:RemoveFromFollowers()
+                        drone.IsFollower = false
+                    end
+                    local droneTargetPos = data.Mechasaac_PhysicalCopyDrone.Position
+                    drone.Velocity = MechUtil.Funcs:Lerpv(drone.Velocity, (droneTargetPos - drone.Position) * .5, .4)
+                    if drone.Velocity:Length() > DRONE_MAX_CHASE_SPEED then
+                        drone.Velocity = drone.Velocity:Resized(DRONE_MAX_CHASE_SPEED)
+                    end
+                else
+                    --follow player if no target or POI
+                    if not drone.IsFollower then
+                        drone:AddToFollowers()
+                        drone.IsFollower = true
+                    end
+                    drone:FollowParent()
+                end
+            else
+                --follow player if no target or POI
+                if not drone.IsFollower then
+                    drone:AddToFollowers()
+                    drone.IsFollower = true
+                end
+                drone:FollowParent()
             end
-            drone:FollowParent()
+            
         end
        
     elseif data.Mechasaac_DroneTarget then
@@ -1301,6 +1327,23 @@ function SupportDrone:HandleTearMirror(drone)
 
     end
 
+end
+
+function SupportDrone:GetMirrorCopy(drone, droneIndex)
+    local targetType = MechUtil.SupportDroneTypes.NORMAL
+    if drone.SubType == MechUtil.SupportDroneTypes.MIRROR then
+        targetType = MechUtil.SupportDroneTypes.NORMAL
+    elseif drone.SubType == MechUtil.SupportDroneTypes.NORMAL then
+        targetType = MechUtil.SupportDroneTypes.MIRROR
+    end
+
+    local drones = Isaac.FindByType(EntityType.ENTITY_FAMILIAR, MechUtil.FamiliarVariants.MECHA_DRONE, targetType)
+    for key, value in pairs(drones) do
+        if value:GetData().Mechasaac_DroneIndex == droneIndex then
+            return value
+        end
+    end
+    return nil
 end
 
 return SupportDrone
