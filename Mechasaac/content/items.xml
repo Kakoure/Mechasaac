@@ -40,7 +40,7 @@
     <active id="38"     name="Stratagem Sphere (Green)"     description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Green.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <active id="39"     name="EATItem"                      description="Missile time" maxcharges = "6" chargetype="normal" initcharge="6" gfx="EAT-17.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="40"    name="Character Sheet"              description="Who am I?" achievement="Character Sheet" gfx="Character Sheet.png" devilprice="1" shopprice="15" quality="2" tags="offensive"/>
-    <passive id="41"    name="Work Suit"                    description="Scavenge and sell" gfx="Work Suit.png" achievement="Work Suit" devilprice="1" shopprice="15" quality="1"  tags="offensive summonable lazarussharedglobal"/>
+    <passive id="41"    name="Work Suit"                    description="Scavenge and sell" gfx="Work Suit.png" achievement="Work Suit" devilprice="1" shopprice="15" quality="2"  tags="offensive summonable lazarussharedglobal"/>
     <passive id="42"    name="WARP Cap"                     description="Triple-tap leap through space" gfx="WARP Cap.png" achievement="WARP Cap" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
     <passive id="43"    name="Missile Attachment"           description="Wearable missile launcher" gfx="ATG Missile Launcher.png" achievement="Missile Attachment" devilprice="1" shopprice="15" quality="3" tags="offensive summonable"/>
     <passive id="44"    name="Explosive Cell"               description="Friend bombs" gfx="Explosive Cell.png" achievement="Explosive Cell" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
@@ -50,5 +50,5 @@
     <active id="47"     name="Dead Child"                   description="It needs a heart" maxcharges = "0" chargetype="special" initcharge="0" gfx="Dead Child.png" devilprice="1" shopprice="15" quality="0" tags="offensive" hidden="true"/>
     <passive id="48"    name="Breaching Bombs"              description="Explosive Entrance +5 bombs" gfx="Breaching Bombs.png" achievement="Breaching Bombs" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
     <familiar id="49"   name="Medical Drone"                description="Doctor on demand" gfx="Medical Drone.png" achievement="Medical Drone" devilprice="1" shopprice="15" quality="3" tags="offensive summonable cansacrifice"/>
-    <passive id="50"    name="Lightning Bugs"               description="Buzzzzt" gfx="Lightning Bugs.png" achievement="Lightning Bugs" devilprice="1" shopprice="15" quality="2" tags="offensive summonable fly"/>
+    <passive id="50"    name="Lightning Bugs"               description="Buzzzzt" gfx="Lightning Bugs.png" achievement="Lightning Bugs" devilprice="1" shopprice="15" quality="1" tags="offensive summonable fly"/>
 </items>

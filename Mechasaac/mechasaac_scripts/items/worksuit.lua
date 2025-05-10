@@ -2,6 +2,9 @@ local MechUtil = require("mechasaac_scripts.common")
 local SaveManager = require("mechasaac_scripts.util.save_manager")
 local Item = {}
 
+local TRINKETCHANCE = .2
+local DOUBLETRINKETCHANCE = .02
+
 local DOORGRIDPOS = 122
 
 local DOORPLACEMENTOFFSET = Vector(10, -40)
@@ -126,9 +129,9 @@ function Item:SpawnDoorNormal()
 
                 local outcome = rng:RandomFloat()
                 local trinketsToSpawn = 0
-                if outcome < .05 then
+                if outcome < DOUBLETRINKETCHANCE then
                     trinketsToSpawn = 2
-                elseif outcome < .2 then
+                elseif outcome < TRINKETCHANCE then
                     trinketsToSpawn = 1
                 end
                 local roomType = Game():GetRoom():GetType()
