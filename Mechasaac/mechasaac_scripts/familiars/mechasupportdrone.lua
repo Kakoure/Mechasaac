@@ -665,10 +665,10 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
         end
 
         dirToTarget = (data.Mechasaac_DroneTarget.Position - drone.Position)
-        local damageMultiplier = .5
+        local damageMultiplier = 1
         local specialLaserLength = 8
         if data.Mechasaac_DroneLvl >= 4 then
-            damageMultiplier = 1
+            damageMultiplier = damageMultiplier * 2
         end
         if data.Mechasaac_DroneLvl < 3 then
             tag = nil
@@ -779,7 +779,8 @@ function SupportDrone:FireLaser(drone, player, laser, multiShotParams, customTag
                 else
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_LASER, dirToTarget, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
-                    local droneLaser = player:FireTechLaser(laserPos + multishotPosVel.Position, LaserOffset.LASER_MOMS_EYE_OFFSET, directionVect, true, true, drone, damageMultiplier)
+                    local droneLaser = player:FireTechLaser(laserPos + multishotPosVel.Position, LaserOffset.LASER_MOMS_EYE_OFFSET, directionVect, true, true, drone, 1)
+                    droneLaser.CollisionDamage = laser.CollisionDamage * damageMultiplier
                     droneLaser.SpawnerEntity = player
                     droneLaser.TearFlags = droneLaserTearFlags
                     droneLaser:GetSprite().Color = laserColor

@@ -12,6 +12,9 @@ local DOORPLACEMENTOFFSET = Vector(10, -40)
 local BELLOFFSET = Vector(40, -35)
 local BELLRADIUS = 15
 
+local DROPSHIP_TIMEOUT_DUR = 600
+local dropShipStartFrame = 0
+
 local spawnedDoor = false
 
 local doorEffect
@@ -30,6 +33,13 @@ function Item:PostNewRoom()
     Item:ResetFlags()
     spawnedDoor = false
     Item:SpawnDoorNormal()
+
+    if Game():GetFrameCount() - dropShipStartFrame > DROPSHIP_TIMEOUT_DUR then
+        local chests = Isaac.FindByType(EntityType.ENTITY_PICKUP, MechUtil.PickupVariants.LETHAL_DROPSHIP_CHEST)
+        for key, value in pairs(chests) do
+            value:Remove()
+        end
+    end
 end
 
 function Item:PostEffectUpdateBellDinger(effect)
@@ -156,9 +166,17 @@ function Item:SpawnDoorNormal()
 end
 
 function Item:SpawnDropship()
+
+    
     local room = Game():GetRoom()
     
     if  room:GetFrameCount() == 90 and Item:IsValidRoom() then
+        local chests = Isaac.FindByType(EntityType.ENTITY_PICKUP, MechUtil.PickupVariants.LETHAL_DROPSHIP_CHEST)
+        if #chests >= 1 then
+            dropShipStartFrame = Game():GetFrameCount()
+            return
+        end
+
         local runData = SaveManager.GetRunSave()
         if not runData then
             return false
@@ -168,6 +186,7 @@ function Item:SpawnDropship()
         end
         if #runData.WorksuitSavedTrinkets >= 1 then
             Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.LETHAL_DROPSHIP, MechUtil.LethalDropshipTypes.FALLING, room:FindFreePickupSpawnPosition(room:GetCenterPos()), Vector.Zero, nil)
+            dropShipStartFrame = Game():GetFrameCount()
         end
     end
     

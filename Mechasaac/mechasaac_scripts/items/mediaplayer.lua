@@ -137,7 +137,7 @@ function Item:HandleBounce(familiar)
         local angleDiff = math.abs(familiar.Velocity:GetAngleDegrees() -  data.Mechasaac_MediaLastVel:GetAngleDegrees())
 
         local perfectBounce = (familiar.Velocity.X * data.Mechasaac_MediaLastVel.X < 0 and familiar.Velocity.Y * data.Mechasaac_MediaLastVel.Y < 0)
-        if velDiff:LengthSquared() > .001 and angleDiff > 10 then
+        if velDiff:LengthSquared() > MechUtil.EPSILON and angleDiff > 10 then
             data.Mechasaac_MediaBounced = Game():GetFrameCount()
             if perfectBounce then
                 --Game():GetRoom():MamaMegaExplosion(familiar.Position)

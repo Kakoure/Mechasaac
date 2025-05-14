@@ -414,6 +414,7 @@ MechUtil.SFX = {
     MECHSAW = Isaac.GetSoundIdByName("mech_saw"),
     MECHSAWEND = Isaac.GetSoundIdByName("mech_saw_end"),
     LETHALDROPSHIP = Isaac.GetSoundIdByName("lethal_dropship"),
+    LETHALTHRUSTER = Isaac.GetSoundIdByName("lethal_thruster"),
 }
 
 --anm2Paths--
@@ -465,7 +466,7 @@ MechUtil.AnmPaths = {
     MEDICAL_DRONE_EYE = "gfx/mechasaac_familiars/healingDroneEye.anm2",
     MEDICAL_HARPOONROPE = "gfx/mechasaac_projectiles/medicalHarpoonRope.anm2",
     MEDICAL_HARPOONROPE_HEAL = "gfx/mechasaac_projectiles/medicalHarpoonRopeHealing.anm2",
-    DRONE_RETICLE = "gfx/mechasaac_familiars/mechaDrone/mechaSupportDroneReticle.anm2"
+    DRONE_RETICLE = "gfx/mechasaac_familiars/mechaDrone/mechaSupportDroneReticle.anm2",
 }
 
 --PngPaths--
@@ -683,6 +684,7 @@ MechUtil.WhiteList.DEFENSEMODULE = {
 
 MechUtil.BlackList.DEFENSEMODULE = {}
 
+MechUtil.EPSILON = .001
 MechUtil.RECOMMENDED_SHIFT_IDX = 35
 MechUtil.GRID_TILE_SIZE = 40
 MechUtil.HARPOON_CD = 30
@@ -1101,7 +1103,7 @@ function MechUtil.Funcs:GetShootingDirection(player)
         return (mark.Position - player.Position):Normalized()
     end
 
-    if player:GetAimDirection():LengthSquared() < .1 then
+    if player:GetAimDirection():LengthSquared() < MechUtil.EPSILON then
         return MechUtil.Funcs:DirectionToVector(player:GetHeadDirection())
     end
 
@@ -2192,6 +2194,20 @@ function MechUtil.Funcs:HSV(h, s, v)
         r, g, b = c, 0, x
     end
     return Color(1, 1, 1, 1, r + m, g + m, b + m)
+end
+
+-- Taken from Sheriff
+function MechUtil.Funcs:GetTearAnimationNumber(scale)
+    local size = 1
+    -- size thresholds
+    local list = { 0, 0.2, 0.45, 0.7, 0.9, 1, 1.3, 1.55, 1.8, 2, 2.2, 2.5, 2.8 }
+    for i = 1, #list do
+        if scale > list[i] then
+            size = i-1
+        end
+        size = math.max(1, size)
+    end
+    return size
 end
 
 --Callback Funcs--

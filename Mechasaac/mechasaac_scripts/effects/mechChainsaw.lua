@@ -843,7 +843,7 @@ function MechChainsaw:ChainsawHitParticles(entity, hitForce)
 
     data.Mechasaac_LastParticleGibFrame = Game():GetFrameCount()
 
-    if entityConfig and splatColor.A > .01 then
+    if entityConfig and splatColor.A > MechUtil.EPSILON then
         if entityConfig:HasGibFlags(GibFlag.BLOOD) or entityConfig:HasGibFlags(GibFlag.GUT) then
             local bloodSplat = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.BLOOD_SPLAT, 0, entity.Position, rng:RandomVector()* rng:RandomFloat() * 15, entity)
             bloodSplat.Color = splatColor

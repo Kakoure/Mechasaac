@@ -2,14 +2,14 @@ local MechUtil = require("mechasaac_scripts.common")
 local SaveManager = require("mechasaac_scripts.util.save_manager")
 local Dropship = {}
 
-local LIFETIME = 900
+local LIFETIME = 600
 
 --Callback Funcs--
 function Dropship:PostNewRoom()
-    local chests = Isaac.FindByType(EntityType.ENTITY_PICKUP, MechUtil.PickupVariants.LETHAL_DROPSHIP_CHEST)
-    for index, value in ipairs(chests) do
-        value:Remove()
-    end
+    -- local chests = Isaac.FindByType(EntityType.ENTITY_PICKUP, MechUtil.PickupVariants.LETHAL_DROPSHIP_CHEST)
+    -- for index, value in ipairs(chests) do
+    --     value:Remove()
+    -- end
 end
 
 function Dropship:PostPickupInitLethalDropshipChest(pickup)

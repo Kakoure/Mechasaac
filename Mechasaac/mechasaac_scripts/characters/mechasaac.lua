@@ -235,6 +235,25 @@ function Character:PostAddCollectible(type, charge, firstTime, slot, varData, pl
         Character:TitaniumCharge(player)
     end
 
+    --Stop most interacitons of items removing red hearts from killing
+    -- if player:GetMaxHearts() < 2 then
+    --     player:AddMaxHearts(2)
+    -- end
+
+    -- if player:GetHearts() < 1 then
+    --     player:AddHearts(1)
+    -- end
+
+    -- Isaac.CreateTimer(function()
+    --     --Trigger a frame later as some modded effects dont take place immediately
+    --     if player:GetMaxHearts() < 2 then
+    --         player:AddMaxHearts(2)
+    --     end
+    
+    --     if player:GetHearts() < 1 then
+    --         player:AddHearts(1)
+    --     end
+    -- end, 1, 1, true)
 end
 
 function Character:PostFamiliarKill(entity)
@@ -3952,10 +3971,10 @@ function Character:LimitHealth(player)
     if player:GetPlayerType() == MechUtil.Players.MECHA or player:GetPlayerType() == MechUtil.Players.MINISAAC then
         local remainingFreeHealth = MAX_HEALTH
         --Brokenhearts have highest prio
-        local numBroken = player:GetBrokenHearts()
+        local numBroken = player:GetBrokenHearts() * 2
         if  numBroken > remainingFreeHealth then
             local diff = numBroken - remainingFreeHealth
-            player:AddBrokenHearts(-diff)
+            player:AddBrokenHearts(-diff // 2)
             numBroken = numBroken - diff
             player:Die()
         end

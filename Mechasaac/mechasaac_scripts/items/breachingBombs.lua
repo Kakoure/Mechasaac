@@ -352,7 +352,7 @@ function Item:ActivateBreachEntry()
     local doorCurrent = Game():GetRoom():GetDoor(doorData.DoorSlotCurrent);
     local doorPrev = Game():GetRoom():GetDoor(doorData.DoorSlotPrevious);
 
-    if doorCurrent ~= -1 and doorPrev ~= -1 then
+    if doorData.DoorSlotCurrent ~= -1 and doorData.DoorSlotPrevious ~= -1 then
         if breachPrevRoom then
             prevItem = breachPrevRoom.SlotData[Item:GetSlotString(doorData.DoorSlotPrevious)]
         end
@@ -401,8 +401,9 @@ function Item:ActivateBreachEntry()
 end
 
 function Item:TriggerBreachExplosion()
-    
-    if breachExplosionReady and Game():GetRoom():GetFrameCount() >= 10 then
+    local room = Game():GetRoom()
+    local level = Game():GetLevel()
+    if breachExplosionReady and room:GetFrameCount() >= 10 then
         breachExplosionReady = false
 
         local floorData = SaveManager.GetFloorSave()
@@ -417,10 +418,10 @@ function Item:TriggerBreachExplosion()
         local breachCurrentRoom = nil
     
         for key, value in pairs(floorData.breachingBombRooms) do
-            if value.RoomIndex == Game():GetLevel():GetLastRoomDesc().GridIndex then
+            if value.RoomIndex == level:GetLastRoomDesc().GridIndex then
                 breachPrevRoom = value
             end
-            if value.RoomIndex == Game():GetLevel():GetCurrentRoomDesc().GridIndex  then
+            if value.RoomIndex == level:GetCurrentRoomDesc().GridIndex  then
                 breachCurrentRoom = value
             end
         end
@@ -430,13 +431,13 @@ function Item:TriggerBreachExplosion()
         end
 
         local doorData = MechUtil.Funcs:GetRoomTransitionDoorSlots()
-        local doorCurrent = Game():GetRoom():GetDoor(doorData.DoorSlotCurrent);
-        local doorPrev = Game():GetRoom():GetDoor(doorData.DoorSlotPrevious);
+        local doorCurrent = room:GetDoor(doorData.DoorSlotCurrent);
+        local doorPrev = room:GetDoor(doorData.DoorSlotPrevious);
 
         local currItem = nil
         local prevItem = nil
 
-        if doorCurrent ~= -1 and doorPrev ~= -1 then
+        if doorData.DoorSlotCurrent ~= -1 and doorData.DoorSlotPrevious ~= -1 then
             if breachPrevRoom then
                 prevItem = breachPrevRoom.SlotData[Item:GetSlotString(doorData.DoorSlotPrevious)]
                 --breachPrevRoom.SlotData[Item:GetSlotString(doorData.DoorSlotPrevious)] = nil
@@ -472,7 +473,14 @@ function Item:TriggerBreachExplosion()
                 return
             end
 
-            local expPos = doorCurrent.Position +  (MechUtil.Funcs:DirectionToVector(breachExplosionDirection) * 40)
+            local doorPos;
+            if doorCurrent then
+                doorPos = doorCurrent.Position
+            else
+                doorPos = room:GetCenterPos()
+            end
+
+            local expPos = doorPos + (MechUtil.Funcs:DirectionToVector(breachExplosionDirection) * 40)
             local expDir = MechUtil.Funcs:DirectionToVector(breachExplosionDirection):GetAngleDegrees()
 
             --Game():BombExplosionEffects(expPos, 100, TearFlags.TEAR_NORMAL, Color.Default, playerWhoTriggered, 3, true, false)
@@ -500,7 +508,7 @@ function Item:TriggerBreachExplosion()
             expEffect.SpriteRotation = expDir
 
             if isGiga then
-                Game():GetRoom():MamaMegaExplosion(expPos)
+                room:MamaMegaExplosion(expPos)
             end
 
             local potentialTargets = Isaac.FindInRadius(expPos, 250, EntityPartition.ENEMY)
@@ -509,11 +517,11 @@ function Item:TriggerBreachExplosion()
             local rng = playerWhoTriggered:GetCollectibleRNG(MechUtil.Items.BREACHINGBOMBS)
             for _, entity in ipairs(potentialTargets) do
                 entity:AddConfusion(EntityRef(playerWhoTriggered), 60, false)
-                entity:AddKnockback(EntityRef(playerWhoTriggered), (entity.Position - doorCurrent.Position) / 25, 5, true)
+                entity:AddKnockback(EntityRef(playerWhoTriggered), (entity.Position - doorPos) / 25, 5, true)
             end
 
             for i = expDir - 60, expDir + 60, 20 do
-                local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.ROCK, 0, doorCurrent.Position, (Vector(1,0):Rotated(i + (-10 + rng:RandomFloat() * 20)) * 20), playerWhoTriggered):ToTear()
+                local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.ROCK, 0, doorPos, (Vector(1,0):Rotated(i + (-10 + rng:RandomFloat() * 20)) * 20), playerWhoTriggered):ToTear()
                 if tear == nil then
                     return
                 end

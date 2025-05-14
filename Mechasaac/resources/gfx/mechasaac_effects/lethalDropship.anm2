@@ -1,5 +1,5 @@
 <AnimatedActor>
-	<Info CreatedBy="Unknown" CreatedOn="5/9/2025 2:32:18 PM" Version="18" Fps="30"/>
+	<Info CreatedBy="Unknown" CreatedOn="5/10/2025 4:18:31 PM" Version="21" Fps="30"/>
 	<Content>
 		<Spritesheets>
 			<Spritesheet Path="lethalDropship.png" Id="0"/>
@@ -11,6 +11,8 @@
 		<Nulls/>
 		<Events>
 			<Event Name="Impact" Id="0"/>
+			<Event Name="ThrusterFadeStart" Id="1"/>
+			<Event Name="ThrusterEnterStart" Id="2"/>
 		</Events>
 	</Content>
 	<Animations DefaultAnimation="Falling">
@@ -61,6 +63,7 @@
 			</LayerAnimations>
 			<NullAnimations/>
 			<Triggers>
+				<Trigger EventId="2" AtFrame="0"/>
 				<Trigger EventId="0" AtFrame="27"/>
 			</Triggers>
 		</Animation>
@@ -111,7 +114,9 @@
 				</LayerAnimation>
 			</LayerAnimations>
 			<NullAnimations/>
-			<Triggers/>
+			<Triggers>
+				<Trigger EventId="1" AtFrame="6"/>
+			</Triggers>
 		</Animation>
 	</Animations>
 </AnimatedActor>

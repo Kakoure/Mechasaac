@@ -74,6 +74,7 @@
     <sound name="mech_saw_end">
         <sample weight="1" path="mechSawEnd.wav" />
     </sound>
-
-
+    <sound name="lethal_thruster">
+        <sample weight="1" path="lethalThruster.wav" />
+    </sound>
 </sounds>
