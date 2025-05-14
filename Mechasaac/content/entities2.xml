@@ -133,4 +133,7 @@
   <entity anm2path="mechasaac_effects/lethalDropship_chest.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="0" id="5" variant="508" name="Lethal Dropship Chest" reroll="false" collisionMass="10" collisionRadius="16" numGridCollisionPoints="12" shadowSize="0" stageHP="0" shutdoors="false">
     <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
   </entity>
+  <entity anm2path="mechasaac_effects/sling.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" friction="1" id="1000" name="Sling (Mechasaac)" shadowSize="0" stageHP="0" tags="noreroll" shutdoors="false">
+    <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
+  </entity>
 </entities>

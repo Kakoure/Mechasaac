@@ -6,6 +6,7 @@ local MiniSwing = require("mechasaac_scripts.effects.miniswing")
 local DimRift = require("mechasaac_scripts.effects.dimRift")
 local PolarizedPlanet = require("mechasaac_scripts.items.polarizedPlanet")
 local ModNotif = require("mechasaac_scripts.effects.moduleNotif")
+local DavidB = require("mechasaac_scripts.characters.davidb")
 
 function PostEffectRender:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_RENDER, PostEffectRender.main)
@@ -15,6 +16,7 @@ function PostEffectRender:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_RENDER, PostEffectRender.mainDimRift, MechUtil.EffectVariants.DIM_RIFT)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_RENDER, PostEffectRender.mainCreepRed, EffectVariant.PLAYER_CREEP_RED)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_RENDER, PostEffectRender.mainModNotif, MechUtil.EffectVariants.MODNOTIF)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_RENDER, PostEffectRender.mainTrail, EffectVariant.SPRITE_TRAIL)
 end
 
 
@@ -43,6 +45,10 @@ end
 
 function PostEffectRender:mainModNotif(effect, renderOffset)
     ModNotif:PostEffectRenderModNotif(effect)
+end
+
+function PostEffectRender:mainTrail(effect, renderOffset)
+    DavidB:PostEffectRenderTrail(effect)
 end
 
 return PostEffectRender

@@ -12,6 +12,7 @@ local CustomMini = require("mechasaac_scripts.familiars.customMinisaac")
 local ATG = require("mechasaac_scripts.items.atgMissileLauncher")
 local ExplosiveCell = require("mechasaac_scripts.items.explosiveCell")
 local DecrepitMech = require("mechasaac_scripts.npcs.decrepitMech")
+local DavidB = require("mechasaac_scripts.characters.davidb")
 
 
 function EntityTakeDmg:init(mod)
@@ -53,10 +54,18 @@ function EntityTakeDmg:main(entity, amount, damageFlags, source, countdownframes
     if retVal ~= nil then
         return retVal
     end
+    retVal = DavidB:EntityTakeDmg(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
 end
 
 function EntityTakeDmg:mainPlayer(entity, amount, damageFlags, source, countdownframes)
     local retVal = Mechasaac:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
+    if retVal ~= nil then
+        return retVal
+    end
+    local retVal = DavidB:EntityTakeDmgPlayer(entity, amount, damageFlags, source, countdownframes)
     if retVal ~= nil then
         return retVal
     end

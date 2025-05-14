@@ -9,6 +9,9 @@
 	<player heartcontainers="2" redhearts="2" healthlimit="6" birthright="Penalty Removal" name="Minisaac-Plain"
 	nameimage="playername_minisaac.png" portrait="playerportrait_minisaac.png" skin="character_minisaac.png" skinColor="-1" costumeSuffix="minisaac" hidden="true" nomarks="true"
 	/>
+	<player heartcontainers="2" redhearts="2" healthlimit="12" bombs="1" speedmodifier=".2" birthright="TBD" name="David"
+	nameimage="playername_minisaac.png" portrait="playerportrait_minisaac.png" skin="character_minisaac.png" skinColor="-1" costumeSuffix="minisaac" canShoot="false" bSkinParent="Mechasaac"
+	/>
 </players>
 <!--
 	Skin Colors:

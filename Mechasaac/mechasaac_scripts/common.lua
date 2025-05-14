@@ -38,6 +38,7 @@ MechUtil.Players = {
     MECHA = Isaac.GetPlayerTypeByName("Mechasaac"),
     MINISAAC = Isaac.GetPlayerTypeByName("Minisaac"),
     MINISAAC_PURE = Isaac.GetPlayerTypeByName("Minisaac-Plain"),
+    DAVID = Isaac.GetPlayerTypeByName("David", true),
 }
 --Items--
 MechUtil.Items = {
@@ -265,6 +266,7 @@ MechUtil.EffectVariants = {
     MECHA_CHAINSAW = Isaac.GetEntityVariantByName("Mecha Chainsaw"),
     IMPLOSION_BLACK_HOLE = Isaac.GetEntityVariantByName("Implosion Module Black Hole"),
     LETHAL_DROPSHIP = Isaac.GetEntityVariantByName("Lethal Dropship"),
+    SLING = Isaac.GetEntityVariantByName("Sling (Mechasaac)"),
 }
 
 MechUtil.EntitySubTypes = {
