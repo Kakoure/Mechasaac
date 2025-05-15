@@ -1,7 +1,7 @@
 local MechUtil = require("mechasaac_scripts.common")
 local MiniSwing = {}
 
-
+local SWING_RADIUS = 20
 --Callback Funcs--
 function MiniSwing:PostEffectInitSwing(effect)
 end
@@ -12,16 +12,15 @@ function MiniSwing:PostEffectUpdateSwing(effect)
 end
 
 function MiniSwing:PostEffectRenderSwing(effect)
-    MiniSwing:ParentPosition(effect)
 end
 --Effect Funcs--
 function MiniSwing:HitThings(effect)
     local data = effect:GetData()
     local s = effect:GetSprite()
-    local potentialTargets = Isaac.FindInRadius(effect.Position, 16, EntityPartition.ENEMY)
+    local potentialTargets = Isaac.FindInRadius(effect.Position, SWING_RADIUS * effect.SpriteScale.X, EntityPartition.ENEMY)
     local frame = s:GetFrame()
 
-    if frame < 2 or frame > 7 then
+    if frame > 7 then
         return
     end
 
@@ -30,16 +29,32 @@ function MiniSwing:HitThings(effect)
     end
 
     for _, entity in ipairs(potentialTargets) do
-        if entity:IsVulnerableEnemy() and not data.MiniSwingHitTable[GetPtrHash(entity)] then
+        if ((entity:IsVulnerableEnemy() and entity:GetEntityFlags() & EntityFlag.FLAG_FRIENDLY ~= EntityFlag.FLAG_FRIENDLY) or entity.Type == EntityType.ENTITY_FIREPLACE) and not data.MiniSwingHitTable[GetPtrHash(entity)] then
             data.MiniSwingHitTable[GetPtrHash(entity)] = true
 
-            entity:AddKnockback(EntityRef(effect), Vector(1, 0):Rotated(effect:GetSprite().Rotation) * 10, 1, false)
-            if effect.Parent then
-                effect.Parent:AddKnockback(EntityRef(effect), Vector(-1, 0):Rotated(effect:GetSprite().Rotation) * 5, 1, false)
-            end
+            entity.Velocity = entity.Velocity + Vector(1, 0):Rotated(effect:GetSprite().Rotation) * 10
+           
             
             entity:TakeDamage(data.MiniSwingDamage,  0, EntityRef(effect), 10)
-            SFXManager():Play(SoundEffect.SOUND_MEATY_DEATHS, .8, 10, false, 1.2)
+            if entity.Type ~= EntityType.ENTITY_FIREPLACE then
+                SFXManager():Play(SoundEffect.SOUND_MEATY_DEATHS, .8, 10, false, 1.5)
+                if effect.Parent then
+                    effect.Parent.Velocity = effect.Parent.Velocity + Vector(-1, 0):Rotated(effect:GetSprite().Rotation) * 5
+                end
+            end
+        end
+    end
+
+
+    if frame == 4 then
+        --Hit grids
+        local grids = MechUtil.Funcs:GetAllGridEntities(Game():GetRoom())
+        for key, value in pairs(grids) do
+            if value:ToPoop() and value.State < 1000 then
+                if (value.Position - effect.Position):Length() < SWING_RADIUS * effect.SpriteScale.X + (MechUtil.GRID_TILE_SIZE / 2) then
+                    value:Hurt(1)
+                end
+            end
         end
     end
 end
@@ -51,10 +66,5 @@ function MiniSwing:RemoveOnCompletion(effect)
     end
 end
 
-function MiniSwing:ParentPosition(effect)
-    if effect.Parent then
-        effect.Position = effect.Parent.Position + effect.ParentOffset
-    end
-end
 
 return MiniSwing

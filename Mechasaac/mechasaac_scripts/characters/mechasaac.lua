@@ -712,7 +712,7 @@ function Character:SetSpritesheet(player, cacheFlag)
             updated = true
         end
     end
-    if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE then
+    if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE or player:GetPlayerType() == MechUtil.Players.DAVID then
         if s:GetFilename() ~= MechUtil.AnmPaths.MINISAAC then
             s:Load(MechUtil.AnmPaths.MINISAAC, true)
             s:Update()
@@ -732,7 +732,7 @@ function Character:SetSpritesheet(player, cacheFlag)
                 end
             end
         end
-        if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE then
+        if player:GetPlayerType() == MechUtil.Players.MINISAAC or player:GetPlayerType() == MechUtil.Players.MINISAAC_PURE or player:GetPlayerType() == MechUtil.Players.DAVID then
             for i=0,14 do
                 if i ~= 13 then --don't replace ghost spritesheet
                     s:ReplaceSpritesheet(i, MechUtil.ImagePaths.MINISPRITEBASE..colorAppend)

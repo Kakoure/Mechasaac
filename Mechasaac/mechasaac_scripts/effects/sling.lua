@@ -5,9 +5,9 @@ local Sling = {}
 local slingData = {}
 local slingsLoaded = false
 
-local SLINGSHOT_AIM_OFFSET = 12
+local SLINGSHOT_AIM_OFFSET = 8
 local SLINGSHOT_AIM_SCALE = Vector(1, .5)
-local SLINGSHOT_SPRITE_OFFSET = Vector(0, -7)
+local SLINGSHOT_SPRITE_OFFSET = Vector(0, -6)
 local SLINGSHOT_ANGLE_OFFSET = 90
 
 
@@ -19,6 +19,7 @@ local rng = RNG()
 local SLINGSHOTANIMS = {
     HIDDEN = "Hidden",
     SPIN = "Spin",
+    SPINLARGE = "SpinLarge"
 }
 
 --Callback Funcs--
@@ -28,6 +29,10 @@ function Sling:PreEffectRenderSling(effect, renderOffset)
         --Cant figure this out agh
         return false
     end
+end
+
+function Sling:PostEffectUpdateSling(effect)
+
 end
 
 function Sling:PostPEffectUpdate(player, playerDataId)
@@ -56,7 +61,7 @@ function Sling:UpdateSlingPosRot(player, playerDataId)
         local aimDir = MechUtil.Funcs:GetShootingDirection(player)
         local rawAimDir = player:GetAimDirection()
         local targetAnim = SLINGSHOTANIMS.SPIN
-        if rawAimDir:LengthSquared() > .1 then
+        if DavidB:GetSlingChargePercentage(playerDataId) > MechUtil.EPSILON and rawAimDir:LengthSquared() > MechUtil.EPSILON then
             
         else
             aimDir = MechUtil.Funcs:DirectionToVector(player:GetHeadDirection())
@@ -81,7 +86,7 @@ function Sling:UpdateSlingPosRot(player, playerDataId)
         local currAnim = sprite:GetAnimation()
         
 
-        if targetAnim ~= SLINGSHOTANIMS.HIDDEN then
+        if targetAnim == SLINGSHOTANIMS.SPIN then
             if aimDirEnum == Direction.LEFT then
                 targetAnim = targetAnim .. "Left"
             elseif aimDirEnum == Direction.RIGHT then

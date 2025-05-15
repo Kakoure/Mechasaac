@@ -1169,6 +1169,7 @@ function CustomMini:ShootTear(familiar, dir)
         swing:GetSprite().Rotation = dir:GetAngleDegrees()
         swing.Parent = familiar
         swing.ParentOffset = offset
+        swing:FollowParent(familiar)
         SFXManager():Play(SoundEffect.SOUND_SHELLGAME, .8, 5, false , 1.4)
     else
         local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, TearVariant.BLUE, 0, familiar.Position, (dir * 15) + (familiar.Velocity * .25), familiar):ToTear()

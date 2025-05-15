@@ -9,6 +9,7 @@ local STONEDMGMULT = 2 --Dmg multiplier for stones
 local STONESPDADD = .5 --Shot speed addition for stones
 local SHOTSPEEDCAP = 2 --Shot speed limit for stones
 local SLING_RELEASE_BUFFER = 2 --How many frames in the past to pull aim dir from when shooting, for ease of diagonal shooting
+local SLING_COOLDOWN = 10 --Cooldown before being able to charge again
 
 local DAVID_STAT_CHANGES = {
     sizeChange = .5,
@@ -22,6 +23,9 @@ local slingChargePercentage = {}
 local slingChargeBarLoaded = {}
 local slingChargeBarSprite = {}
 local slingAimBuffer = {}
+local slingMeleeLastFrame = {}
+local slingShotLastFrame = {}
+local lastMaxFireDelay = {}
 
 --RNG obj--
 local rng = RNG()
@@ -33,18 +37,35 @@ function Character:EntityTakeDmg(entity, amount, damageFlags, source, countdownf
         return
     end
     local sourceData = source.Entity:GetData()
-    if sourceData.Mechasaac_GiantSlayer then
+    local clonedDmg = damageFlags & DamageFlag.DAMAGE_CLONES == DamageFlag.DAMAGE_CLONES
+    if sourceData.Mechasaac_SlingStone and clonedDmg == false then
+        if entity.Type == EntityType.ENTITY_POOP then
+            entity.HitPoints = entity.HitPoints - 1
+        end
+        if entity.Type == EntityType.ENTITY_FIREPLACE then
+            entity:TakeDamage(amount, damageFlags | DamageFlag.DAMAGE_CLONES, source, countdownframes)
+        end
+    end
+   
+    if sourceData.Mechasaac_GiantSlayer and clonedDmg == false then
         local npc = entity:ToNPC()
         if npc then
             if npc:IsChampion() or npc:IsBoss() then
-                sourceData.Mechasaac_GiantSlayer = false
-                npc:TakeDamage(amount * .5, damageFlags, source, countdownframes)
+                sourceData.Mechasaac_HitObj = GetPtrHash(entity)
+                npc:AddConfusion(source, 30, false)
+                npc:TakeDamage(amount * .5, damageFlags | DamageFlag.DAMAGE_CLONES, source, countdownframes)
                 SFXManager():Play(SoundEffect.SOUND_MEATY_DEATHS)
-
                 local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.IMPACT, 0, source.Entity.Position, Vector.Zero, nil)
                 poof.SpriteScale = source.Entity.SpriteScale * .5
             end
         end
+    end
+end
+
+function Character:TearGridCollision(tear, gridIndex, gridEntity)
+    local sourceData = tear:GetData()
+    if sourceData.Mechasaac_SlingStone and gridEntity:ToPoop() then
+        gridEntity:Hurt(1)
     end
 end
 
@@ -105,6 +126,10 @@ function Character:PostEffectRenderTrail(trail)
 end
 
 function Character:PostPEffectUpdate(player, playerDataId)
+    if player:GetPlayerType() ~= MechUtil.Players.DAVID then
+        return
+    end
+
     Character:HandleSlingShoot(player, playerDataId)
 
     if not slingAimBuffer[playerDataId] then
@@ -134,6 +159,8 @@ function Character:InitLocals(player)
     slingChargePercentage[playerDataId] = 0
     slingChargeReady[playerDataId] = false
     slingAimBuffer[playerDataId] = {}
+    slingMeleeLastFrame[playerDataId] = 0
+    slingShotLastFrame[playerDataId] = 0
 
     local seeds = Game():GetSeeds()
     local startSeed = seeds:GetStartSeed()
@@ -166,11 +193,27 @@ function Character:HandleSlingShoot(player, playerDataId)
         slingChargePercentage[playerDataId] = 0
     end
 
-    local isShooting = player:CanTurnHead() and  player:GetAimDirection():LengthSquared() > MechUtil.EPSILON
+    if not slingShotLastFrame[playerDataId] then
+        slingShotLastFrame[playerDataId] = 0
+    end
+
+    if not lastMaxFireDelay[playerDataId] then
+        lastMaxFireDelay[playerDataId] = player.MaxFireDelay
+    end
+
+    local timeSinceLastShot = Game():GetFrameCount() - slingShotLastFrame[playerDataId]
+
+    local isShooting = timeSinceLastShot > SLING_COOLDOWN and player:CanTurnHead() and  player:GetAimDirection():LengthSquared() > MechUtil.EPSILON
 
     if isShooting then
         if slingChargeStartFrame[playerDataId] == nil then
             slingChargeStartFrame[playerDataId] = Game():GetFrameCount()
+        end
+
+        if player.MaxFireDelay ~= lastMaxFireDelay[playerDataId] then
+            Character:RetroactiveSlingChargeFix(player, playerDataId)
+            slingChargeStartFrame[playerDataId] = slingChargeStartFrame[playerDataId] - 1
+            lastMaxFireDelay[playerDataId] = player.MaxFireDelay
         end
 
         local maxCharge = math.max(MINCHARGETIME, player.MaxFireDelay * CHARGELENGTHMULT)
@@ -193,6 +236,12 @@ function Character:HandleSlingShoot(player, playerDataId)
     end
 
    
+end
+
+--In cases where tears rate changes charge percent shouldnt change
+function Character:RetroactiveSlingChargeFix(player, playerDataId)
+    local maxCharge = math.max(MINCHARGETIME, player.MaxFireDelay * CHARGELENGTHMULT)
+    slingChargeStartFrame[playerDataId] = -(slingChargePercentage[playerDataId] * maxCharge) + Game():GetFrameCount()
 end
 
 function Character:RenderSlingChargeBar(player)
@@ -271,7 +320,9 @@ function Character:SlingStone(player, playerDataId)
         end
     end
     
-    
+    local damage = player.Damage * (volleysToFire + 1)
+    Character:SnapSling(player, aimDir, damage)
+    slingShotLastFrame[playerDataId] = Game():GetFrameCount()
 end
 
 function Character:FireStoneVolley(player, aimDir, randomSpeed)
@@ -290,6 +341,7 @@ function Character:FireStoneVolley(player, aimDir, randomSpeed)
         tear.Scale = tear.Scale * DAVID_STAT_CHANGES.tearSizeChange
         tear:ChangeVariant(TearVariant.ROCK)
         tear:GetData().Mechasaac_GiantSlayer = true
+        tear:GetData().Mechasaac_SlingStone = true
         if randomSpeed then
             local fallSpeed = rng:RandomFloat() * -2
             tear.FallingSpeed = fallSpeed
@@ -330,6 +382,7 @@ function Character:FireStoneVolley(player, aimDir, randomSpeed)
         tear.SpriteScale = tear.SpriteScale * DAVID_STAT_CHANGES.tearSizeChange
         tear:ChangeVariant(TearVariant.ROCK)
         tear:GetData().Mechasaac_GiantSlayer = true
+        tear:GetData().Mechasaac_SlingStone = true
         if randomSpeed then
             local fallSpeed = rng:RandomFloat() * -2
             tear.FallingSpeed = fallSpeed
@@ -353,6 +406,66 @@ function Character:FireStoneVolley(player, aimDir, randomSpeed)
 
     SFXManager():Stop(SoundEffect.SOUND_TEARS_FIRE)
     SFXManager():Play(SoundEffect.SOUND_SHELLGAME)
+end
+
+function Character:SnapSling(player, dir, damage)
+    local offset = (dir * 20)
+    local swing = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.MINI_SWING, 0, player.Position + offset, Vector.Zero, player):ToEffect()
+    swing:GetData().MiniSwingDamage = damage
+    swing:GetSprite().Rotation = dir:GetAngleDegrees()
+    swing.Parent = player
+    swing:FollowParent(player)
+    swing.SpriteOffset = Vector(0, -4)
+    swing.ParentOffset = offset
+    swing:GetSprite().PlaybackSpeed = 2
+end
+
+function Character:HitNearbyObjects(player,playerDataId)
+    local SWING_RADIUS = 45
+
+    if not slingMeleeLastFrame[playerDataId] then
+        slingMeleeLastFrame[playerDataId] = 0
+    end
+    if not slingChargePercentage[playerDataId] then
+        slingChargePercentage[playerDataId] = 0
+    end
+
+    local timeSinceSwing = Game():GetFrameCount() - slingMeleeLastFrame[playerDataId]
+
+    if slingChargePercentage[playerDataId] > 1 and timeSinceSwing >= 5  then
+
+    else
+        if slingChargePercentage[playerDataId] > 0 and timeSinceSwing >= 10  then
+        else
+            return
+        end
+    end
+
+    local hitEnemy = false
+    slingMeleeLastFrame[playerDataId] = Game():GetFrameCount()
+
+    --Hit grids
+    local grids = MechUtil.Funcs:GetAllGridEntities(Game():GetRoom())
+    for key, value in pairs(grids) do
+        if value:ToPoop() and value.State < 1000 then
+            if (value.Position - player.Position):Length() < SWING_RADIUS + (MechUtil.GRID_TILE_SIZE / 2) then
+                value:Hurt(1)
+            end
+        end
+    end
+
+    --Hit Enemies
+    local potentialHits = Isaac.FindInRadius(player.Position, SWING_RADIUS, EntityPartition.ENEMY)
+    for _, entity in ipairs(potentialHits) do
+        entity:TakeDamage(1, 0, EntityRef(player), 0)
+        local dirVect = (entity.Position - player.Position):Normalized()
+        entity.Velocity = entity.Velocity + (dirVect * 10)
+        hitEnemy = true
+    end
+
+    if hitEnemy then
+        SFXManager():Play(SoundEffect.SOUND_MEATY_DEATHS)
+    end
 end
 
 return Character

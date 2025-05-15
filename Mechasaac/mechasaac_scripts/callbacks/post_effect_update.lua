@@ -21,6 +21,7 @@ local ModNotif = require("mechasaac_scripts.effects.moduleNotif")
 local BulletCasing = require("mechasaac_scripts.effects.bulletCasing")
 local ImplosionBlackHole = require("mechasaac_scripts.effects.implosionBlackHole")
 local LethalDropship = require("mechasaac_scripts.effects.lethalDropship")
+local Sling = require("mechasaac_scripts.effects.sling")
 
 function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.main)
@@ -46,6 +47,7 @@ function PostEffectUpdate:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainBulletCasing, MechUtil.EffectVariants.BULLETCASING)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainImplosionBlackHole, MechUtil.EffectVariants.IMPLOSION_BLACK_HOLE)
     mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainLethalDropship, MechUtil.EffectVariants.LETHAL_DROPSHIP)
+    mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, PostEffectUpdate.mainSling, MechUtil.EffectVariants.SLING)
 end
 
 
@@ -140,6 +142,10 @@ end
 
 function PostEffectUpdate:mainLethalDropship(effect)
     LethalDropship:PostEffectUpdateLethalDropship(effect)
+end
+
+function PostEffectUpdate:mainSling(effect)
+    Sling:PostEffectUpdateSling(effect)
 end
 
 return PostEffectUpdate
