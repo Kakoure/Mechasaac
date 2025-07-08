@@ -60,6 +60,9 @@ function CompletionUnlocks:CheckMechaUnlocks(completionType)
 end
 
 function CompletionUnlocks:Unlock(achievement, force, blockPaper)
+    if achievement == nil then
+        return
+    end
     if blockPaper == nil then
         blockPaper = false
     end
@@ -76,6 +79,9 @@ function CompletionUnlocks:Unlock(achievement, force, blockPaper)
 end
 
 function CompletionUnlocks:Lock(achievement)
+    if achievement == nil then
+        return
+    end
     Isaac.ExecuteCommand('lockachievement '..achievement)
 end
 
@@ -93,6 +99,42 @@ function CompletionUnlocks:ToggleAllMarksForMecha(unlock, force, blockPaper)
             CompletionUnlocks:ToggleMarkForMecha(value, unlock, force, blockPaper)
         end
         
+    end
+end
+
+function CompletionUnlocks:SetUnlocksToCompletionMarks()
+    
+    local marks = Isaac.GetCompletionMarks(MechUtil.Players.MECHA)
+   
+    local markToCompletionMapping = {
+        Beast = "BEAST",
+        BlueBaby = "BLUE_BABY",
+        BossRush = "BOSS_RUSH",
+        Delirium = "DELIRIUM",
+        Hush = "HUSH",
+        Isaac = "ISAAC",
+        Lamb = "LAMB",
+        MegaSatan = "MEGA_SATAN",
+        MomsHeart = "MOMS_HEART",
+        Mother = "MOTHER",
+        Satan = "SATAN",
+        UltraGreed = "ULTRA_GREED",
+        UltraGreedier = "ULTRA_GREEDIER",
+    }
+
+    for key, value in pairs(markToCompletionMapping) do
+        if CompletionType[value] ~= nil and CompletionUnlocks.mechaMarks[CompletionType[value]] ~= nil and marks[key] > 0 then
+            print("CompletionUnlock: " .. CompletionUnlocks.mechaMarks[CompletionType[value]])
+            CompletionUnlocks:Unlock(CompletionUnlocks.mechaMarks[CompletionType[value]], true, true)
+        elseif CompletionType[value] ~= nil and CompletionUnlocks.mechaMarks[CompletionType[value]] ~= nil then
+            CompletionUnlocks:Lock(CompletionUnlocks.mechaMarks[CompletionType[value]])
+        end
+    end
+
+    if CompletionUnlocks:AreAllHardMarksObtained() then
+        CompletionUnlocks:Unlock(CompletionUnlocks.mechaMarks["AllHardMarks"], true, true)
+    else
+        CompletionUnlocks:Lock(CompletionUnlocks.mechaMarks["AllHardMarks"])
     end
 end
 
@@ -119,7 +161,7 @@ end
 function CompletionUnlocks:AreAllHardMarksObtained()
     local marks = Isaac.GetCompletionMarks(MechUtil.Players.MECHA)
     for key, value in pairs(marks) do
-        if value ~= 2 and key ~= "UltraGreedier" then
+        if value < 2 and key ~= "UltraGreedier" then
             return false
         end
     end

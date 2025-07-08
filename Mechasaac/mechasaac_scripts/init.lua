@@ -9,7 +9,7 @@ function MechCore:init()
     Mechasaac = RegisterMod("Mechasaac", 1)
     SaveManager.Init(Mechasaac)
     if not REPENTANCE then return end
-    if not REPENTOGON then 
+    if not REPENTOGON then
         print("MECHASAAC: REPENTOGON not enabled! Cancelling mod script loading...")
         return
     end

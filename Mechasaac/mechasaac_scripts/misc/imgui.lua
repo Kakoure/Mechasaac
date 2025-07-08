@@ -14,8 +14,10 @@ function MechImGui:CreateMenu()
 	if not ImGui.ElementExists(menu) then
 		ImGui.CreateMenu(menu, "\u{f544} Mechasaac")
 		ImGui.AddElement(menu, "Mechasaac_SettingButton", ImGuiElement.MenuItem, "\u{f013} Mod Settings")
+        ImGui.AddElement(menu, "Mechasaac_CreditButton", ImGuiElement.MenuItem, "\u{f03a} Credits")
 		ImGui.CreateWindow("Mechasaac_SettingWindow", "Mechasaac Settings")
 		ImGui.LinkWindowToElement("Mechasaac_SettingWindow", "Mechasaac_SettingButton")
+        MechImGui:LoadCredits()
 	end
 end
 
@@ -23,7 +25,6 @@ function MechImGui:CreateImguiWindows()
     ImGui.AddTabBar("Mechasaac_SettingWindow", "Mechasaac_SettingsTabs")
     ImGui.AddTab("Mechasaac_SettingsTabs", "Mechasaac_GeneralTab", "General")
     ImGui.AddTab("Mechasaac_SettingsTabs", "Mechasaac_UnlocksTab", "Unlocks")
-
     for _, setting in ipairs(MechUtil.SettingsOrdered) do
         if setting.ElementType == "Checkbox" then
             local varName = MechUtil.Funcs:GetSettingsVarName(setting)
@@ -53,6 +54,25 @@ function MechImGui:CreateImguiWindows()
 		    ImGui.SetHelpmarker(elementName, setting.Helpmarker)
         end
 		
+        if setting.ElementType == "RGB" then
+            local varName = MechUtil.Funcs:GetSettingsVarName(setting)
+		    local elementName = MechUtil.Funcs:GetSettingsVarName(setting, true)
+		    ImGui.AddInputColor(setting.ParentElement, elementName, setting.Name,
+                function(r, g, b)
+                    local settingsSave = SaveManager.GetSettingsSave()
+                    if not settingsSave then return end
+                    settingsSave[varName] = {R = r, G = g, B= b, A = 1}
+                    SaveManager.Save()
+                    if setting == MechUtil.SettingsInfo.FAVORITECOLOR then
+                        MechImGui:UpdateYourColor()
+                    end
+                end,
+			    MechUtil.Funcs:GetSettingsVarValue(setting).R,
+                MechUtil.Funcs:GetSettingsVarValue(setting).G,
+                MechUtil.Funcs:GetSettingsVarValue(setting).B)
+		    ImGui.SetHelpmarker(elementName, setting.Helpmarker)
+        end
+
 	end
 
     ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
@@ -68,6 +88,12 @@ function MechImGui:CreateImguiWindows()
     ImGui.AddButton("Mechasaac_UnlocksTab", "Mechasaac_LockAll", "Lock All",
     function (bool)
         CompletionUnlocks:ToggleAllMarksForMecha(false, true, true)
+        MechImGui:UpdateUnlockBoxValues()
+    end)
+
+    ImGui.AddButton("Mechasaac_UnlocksTab", "Mechasaac_MatchMarks", "Match Marks",
+    function (bool)
+        CompletionUnlocks:SetUnlocksToCompletionMarks()
         MechImGui:UpdateUnlockBoxValues()
     end)
     ImGui.AddElement('Mechasaac_UnlocksTab', '', ImGuiElement.Separator)
@@ -86,8 +112,6 @@ function MechImGui:CreateImguiWindows()
 end
 
 function MechImGui:UpdateUnlockBoxValues()
-
-    
     local unlocksEnabled = MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.ENABLEUNLOCKS)
     if unlocksEnabled ~= nil then
         ImGui.UpdateData("Mechasaac_EnableUnlocks", ImGuiData.Value, unlocksEnabled)
@@ -115,7 +139,61 @@ function MechImGui:OnSaveSlotLoad(saveSlot, isSlotSelected, rawSlot)
 		MechImGui:CreateImguiWindows()
 		return
 	end
+    MechImGui:UpdateYourColor()
     MechImGui:UpdateUnlockBoxValues()
+end
+
+function MechImGui:LoadCredits()
+    local baseElement = "Mechasaac_CreditWindow"
+    ImGui.CreateWindow(baseElement, "Mechasaac Credits")
+    ImGui.LinkWindowToElement(baseElement, "Mechasaac_CreditButton")
+
+    ImGui.AddElement(baseElement, '', ImGuiElement.SeparatorText, "Kakoure")
+    ImGui.AddElement(baseElement, '', ImGuiElement.Text, "\n")
+    ImGui.AddText(baseElement,
+				"  - Design", true,
+				"")
+    ImGui.AddText(baseElement,
+                "  - Programming", true,
+                "")
+    ImGui.AddText(baseElement,
+                "  - Spriting", true,
+                "")
+    ImGui.AddText(baseElement,
+                "  - Everything else", true,
+                "")
+    ImGui.AddElement(baseElement, '', ImGuiElement.Text, "\n")
+    ImGui.AddElement(baseElement, '', ImGuiElement.SeparatorText, "Asffg123")
+    ImGui.AddElement(baseElement, '', ImGuiElement.Text, "\n")
+    ImGui.AddText(baseElement,
+				"  - Playtesting/feedback", true,
+				"")
+    ImGui.AddText(baseElement,
+                "  - WARP hat sprite", true,
+                "")
+    ImGui.AddText(baseElement,
+                "  - Helldiver sprites", true,
+                "")
+    ImGui.AddText(baseElement,
+                "  - Media player sprites", true,
+                "")
+    ImGui.AddElement(baseElement, '', ImGuiElement.Text, "\n")
+    ImGui.AddElement(baseElement, 'Mechasaac_Credits_You_Title', ImGuiElement.SeparatorText, "You")
+    ImGui.AddElement(baseElement, '', ImGuiElement.Text, "\n")
+    ImGui.AddText(baseElement,
+                "  - Trying out the mod", true,
+                "")
+    ImGui.AddText(baseElement,
+                "  - Thanks for playing!", true,
+                "")
+    ImGui.AddElement(baseElement, '', ImGuiElement.Text, "\n")
+end
+
+function MechImGui:UpdateYourColor()
+    local color = MechUtil.Funcs:GetSettingsVarValue(MechUtil.SettingsInfo.FAVORITECOLOR)
+    if color then
+        ImGui.SetColor('Mechasaac_Credits_You_Title', ImGuiColor.Separator, color.R, color.G, color.B)
+    end
 end
 
 return MechImGui
