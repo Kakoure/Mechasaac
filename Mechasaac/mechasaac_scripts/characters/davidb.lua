@@ -17,6 +17,19 @@ local DAVID_STAT_CHANGES = {
     tearHeightChange = .25,
 }
 
+local NON_OVERRIDE_TEAR_VARIANTS = {
+    [TearVariant.TOOTH] = true,
+    [TearVariant.BLACK_TOOTH] = true,
+    [TearVariant.SCHYTHE] = true,
+    [TearVariant.NAIL] = true,
+    [TearVariant.NAIL_BLOOD] = true,
+    [TearVariant.RAZOR] = true,
+    [TearVariant.FIST] = true,
+    [TearVariant.SPORE] = true,
+    [TearVariant.BOOGER] = true,
+}
+
+
 local slingChargeStartFrame = {}
 local slingChargeReady = {}
 local slingChargePercentage = {}
@@ -337,26 +350,15 @@ function Character:FireStoneVolley(player, aimDir, randomSpeed)
         end
         local multishotPosVel = player:GetMultiShotPositionVelocity(i - 1, WeaponType.WEAPON_TEARS, aimDir, shotSpdFinal, multiShotParams)
         local directionVect = multishotPosVel.Velocity
-        local tear = player:FireTear(player.Position, (directionVect * shotSpdFinal * 10 + player:GetTearMovementInheritance(aimDir)) * speedMod, false, false, true, player, STONEDMGMULT)
-        tear.Scale = tear.Scale * DAVID_STAT_CHANGES.tearSizeChange
-        tear:ChangeVariant(TearVariant.ROCK)
-        tear:GetData().Mechasaac_GiantSlayer = true
-        tear:GetData().Mechasaac_SlingStone = true
+        
+        local tearVelocity = (directionVect * shotSpdFinal * 10 + player:GetTearMovementInheritance(aimDir)) * speedMod
+        local tear = Character:FireSlingStone(player, tearVelocity)
+        
         if randomSpeed then
             local fallSpeed = rng:RandomFloat() * -2
             tear.FallingSpeed = fallSpeed
         end
 
-        local trail = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.SPRITE_TRAIL, 0,
-        tear.Position + tear.PositionOffset, Vector.Zero, tear):ToEffect()
-        trail.Color = tear.Color
-        trail.Parent = tear
-        trail:FollowParent(tear)
-        trail:GetSprite().Scale = Vector(tear.Scale, tear.Scale)
-        trail:GetData().Mechasaac_Stone = tear
-        trail.Position = tear.Position
-        trail:SetTimeout(10)
-        trail:Update()
     end
     --Handle lokis horns and mom's eye and eye sore
     local sidewaysAngles = {}
@@ -378,26 +380,15 @@ function Character:FireStoneVolley(player, aimDir, randomSpeed)
         local sidewaysDir = aimDir:Rotated(sidewaysAngle)
         local sidewaysInher = movementInheritVect:Rotated(sidewaysAngle)
         
-        local tear = player:FireTear(player.Position, (sidewaysDir *  shotSpdFinal * 10 + sidewaysInher) * speedMod, false, false, true, player, STONEDMGMULT)
-        tear.SpriteScale = tear.SpriteScale * DAVID_STAT_CHANGES.tearSizeChange
-        tear:ChangeVariant(TearVariant.ROCK)
-        tear:GetData().Mechasaac_GiantSlayer = true
-        tear:GetData().Mechasaac_SlingStone = true
+
+        local tearVelocity = (sidewaysDir *  shotSpdFinal * 10 + sidewaysInher) * speedMod
+        local tear = Character:FireSlingStone(player, tearVelocity)
+
         if randomSpeed then
             local fallSpeed = rng:RandomFloat() * -2
             tear.FallingSpeed = fallSpeed
         end
 
-        local trail = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.SPRITE_TRAIL, 0,
-        tear.Position + tear.PositionOffset, Vector.Zero, tear):ToEffect()
-        trail.Color = tear.Color
-        trail.Parent = tear
-        trail:FollowParent(tear)
-        trail:GetSprite().Scale = Vector(tear.Scale, tear.Scale)
-        trail:GetData().Mechasaac_Stone = tear
-        trail.Position = tear.Position
-        trail:SetTimeout(10)
-        trail:Update()
     end
 
     local lockTime = 16
@@ -406,6 +397,31 @@ function Character:FireStoneVolley(player, aimDir, randomSpeed)
 
     SFXManager():Stop(SoundEffect.SOUND_TEARS_FIRE)
     SFXManager():Play(SoundEffect.SOUND_SHELLGAME)
+end
+
+function Character:FireSlingStone(player, velocity)
+
+    local tear = player:FireTear(player.Position, velocity, true, false, true, player, STONEDMGMULT)
+    tear.SpriteScale = tear.SpriteScale * DAVID_STAT_CHANGES.tearSizeChange
+    if not NON_OVERRIDE_TEAR_VARIANTS[tear.Variant] then
+        tear:ChangeVariant(TearVariant.ROCK)
+    end
+    tear:GetData().Mechasaac_GiantSlayer = true
+    tear:GetData().Mechasaac_SlingStone = true
+
+
+    local trail = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.SPRITE_TRAIL, 0,
+    tear.Position + tear.PositionOffset, Vector.Zero, tear):ToEffect()
+    trail.Color = tear.Color
+    trail.Parent = tear
+    trail:FollowParent(tear)
+    trail:GetSprite().Scale = Vector(tear.Scale, tear.Scale)
+    trail:GetData().Mechasaac_Stone = tear
+    trail.Position = tear.Position
+    trail:SetTimeout(10)
+    trail:Update()
+
+    return tear
 end
 
 function Character:SnapSling(player, dir, damage)
