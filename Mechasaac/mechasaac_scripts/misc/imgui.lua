@@ -169,7 +169,7 @@ function MechImGui:LoadCredits()
 				"  - Playtesting/feedback", true,
 				"")
     ImGui.AddText(baseElement,
-                "  - WARP hat sprite", true,
+                "  - WARP hat sprites", true,
                 "")
     ImGui.AddText(baseElement,
                 "  - Helldiver sprites", true,
