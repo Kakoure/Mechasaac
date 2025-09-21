@@ -532,6 +532,11 @@ function Character:UseCard(card, player, useFlags)
     Character:SetCardFlag(card, player, useFlags)
 end
 
+function Character:PostUseCardJackOfHearts(card, player, useFlags)
+    Character:ConvertChanges(player, SOULPIP.BLACK, SOULPIP.IMMORAL)
+    Character:ConvertChanges(player, SOULPIP.SOUL, SOULPIP.IMMORAL)
+end
+
 function Character:UseItem(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
 
 end
@@ -4325,6 +4330,20 @@ function Character:RemoveSoulBatteryPips(player, amount)
         end
     end
     return counter
+end
+
+function Character:ConvertChanges(player, from, to)
+    local runData = SaveManager.GetRunSave(player)
+    if not runData then
+        runData = {}
+        runData.sbContents = {}
+    end
+    local counter = 0
+    for i=1,SBPIPLIMIT do
+        if runData.sbContents[i] == from then
+            runData.sbContents[i] = to
+        end
+    end
 end
 
 function Character:UseConverter(collectibleID, rngObj, playerUsingItem, useFlags, activeSlot, varData)
