@@ -51,7 +51,7 @@ function CompletionUnlocks:CheckMechaUnlocks(completionType)
             end
 
             if CompletionUnlocks:AreAllHardMarksObtained() then
-                CompletionUnlocks:Unlock("AllHardMarks");
+                CompletionUnlocks:Unlock(CompletionUnlocks.mechaMarks["AllHardMarks"]);
             end
 
         end
@@ -69,7 +69,7 @@ function CompletionUnlocks:Unlock(achievement, force, blockPaper)
     local pgd = Isaac.GetPersistentGameData()
 	if not force then
 		if not Game():AchievementUnlocksDisallowed() then
-			if not pgd:Unlocked(achievement) then
+            if not pgd:Unlocked(achievement) then
 				pgd:TryUnlock(achievement, blockPaper)
 			end
 		end
@@ -124,7 +124,6 @@ function CompletionUnlocks:SetUnlocksToCompletionMarks()
 
     for key, value in pairs(markToCompletionMapping) do
         if CompletionType[value] ~= nil and CompletionUnlocks.mechaMarks[CompletionType[value]] ~= nil and marks[key] > 0 then
-            print("CompletionUnlock: " .. CompletionUnlocks.mechaMarks[CompletionType[value]])
             CompletionUnlocks:Unlock(CompletionUnlocks.mechaMarks[CompletionType[value]], true, true)
         elseif CompletionType[value] ~= nil and CompletionUnlocks.mechaMarks[CompletionType[value]] ~= nil then
             CompletionUnlocks:Lock(CompletionUnlocks.mechaMarks[CompletionType[value]])

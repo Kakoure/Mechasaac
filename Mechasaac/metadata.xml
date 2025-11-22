@@ -1,8 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <metadata>
-	<name>Mechassac</name>
-	<directory>mechasaac</directory>
-	<description/>
-	<version>1.0</version>
-	<visibility/>
-</metadata>
+    <name>Mechasaac</name>
+    <directory>mechasaac</directory>
+    <id>0</id>
+    <description>[b]Mechasaac is a battery-powered robot who can be upgraded to wreak havoc on your foes (and comes with a free Minisaac)![/b]
+[img]https://imgur.com/a/Vec09e5[/img]
+[h1]Mechasaac Enters the Basement![/h1]
+Mechasaac is a high power character who health is based on the charge of their pocket item. Any effects which give charge in game will restore durability to Mechasaac. When Mechasaac runs out of durability, they will self-destruct, ejecting Minisaac who then must fend for themselves while Mechasaac recharges. Minisaac is faster and smaller than his mechanical counterpart, but is quite fragile and has tiny tears. Mechasaac will automatically redeploy once sufficient charge is gained.
 
+Additionally, Mechasaac/Minisaac can use their pocket item to recycle passive items into modules which strengthen Mechasaac. The type of module depends on the recycled item and stacks up to three times per upgrade. Unique modules can be obtained by recylcing items in distinct locations, providing Mechasaac with a powerful effect. Mechasaac can only hold one unique module at a time.
+
+Note: this mod requires [url=repentogon.com]REPENTOGON[/url] to function! The utilizes it for a large amount of functionality and simply won't be able to run without it.
+
+[h1]Mod Contents[/h1]
+The mod includes:
+[list]
+[*]1 new character
+[*]13 unlockable items (unlocks can be freely configured in the mod settings)
+[*]8 standard modules
+[*]16 special modules
+[*]1000+ costumes
+[/list]
+	</description>
+    <version>1.0</version>
+    <visibility>Public</visibility>
+    <tag id="Lua"/>
+    <tag id="Items"/>
+    <tag id="Active Items"/>
+    <tag id="Pickups"/>
+    <tag id="Player Characters"/>
+    <tag id="Familiars"/>
+    <tag id="Graphics"/>
+    <tag id="Shaders"/>
+    <tag id="Sound Effects"/>
+</metadata>
