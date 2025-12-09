@@ -8,6 +8,7 @@ local CharacterSheet = require("mechasaac_scripts.items.charactersheet")
 local MedicalDrone = require("mechasaac_scripts.familiars.medicalDrone")
 local MedicalHarpoon = require("mechasaac_scripts.projectiles.medicalHarpoon")
 local MechChainsaw = require("mechasaac_scripts.effects.mechChainsaw")
+local TearConcentrate = require("mechasaac_scripts.trinkets.tearConcentrate")
 
 
 function EvaluateCache:init(mod)
@@ -29,6 +30,7 @@ end
 
 function EvaluateCache:mainLate(player, cacheFlag)
     Mechasaac:EvaluateCacheLate(player, cacheFlag)
+    TearConcentrate:EvaluateCacheLate(player, cacheFlag)
 end
 
 return EvaluateCache

@@ -19,6 +19,10 @@ CompletionUnlocks.mechaMarks = {
     ["AllHardMarks"] = MechUtil.Achievements.OUTERCHILD,
 }
 
+CompletionUnlocks.challengeUnlocks = {
+    [MechUtil.Challenges.SMALLWORLD] = MechUtil.Achievements.TEARCONCENTRATE
+}
+
 --Callback Funcs--
 function CompletionUnlocks:PostCompletionEvent(completionType)
     local settingsSave = SaveManager.GetSettingsSave()

@@ -51,4 +51,6 @@
     <passive id="48"    name="Breaching Bombs"              description="Explosive Entrance +5 bombs" gfx="Breaching Bombs.png" achievement="Breaching Bombs" bombs="5" devilprice="1" shopprice="15" quality="2" tags="offensive summonable"/>
     <familiar id="49"   name="Medical Drone"                description="Doctor on demand" gfx="Medical Drone.png" achievement="Medical Drone" devilprice="1" shopprice="15" quality="3" tags="offensive summonable cansacrifice"/>
     <passive id="50"    name="Lightning Bugs"               description="Buzzzzt" gfx="Lightning Bugs.png" achievement="Lightning Bugs" devilprice="1" shopprice="15" quality="1" tags="offensive summonable fly"/>
+
+    <trinket name="Tear Concentrate" description="Concentrated Fire" gfx="Tear Concentrate.png" cache="damage"/>
 </items>

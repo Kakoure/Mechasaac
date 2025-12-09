@@ -16,4 +16,5 @@
 	<achievement name="Medical Drone" text='Mechasaac Mega Satan' gfx="achievement_mecha_medicaldrone.png" />	            <!--Mega Satan />-->
     <achievement name="Outer Child" text='Mechasaac All Hard Marks' gfx="achievement_mecha_outerchild.png" />	            <!--All Hardmode Marks />-->
 	
+	<achievement name="Tear Concentrate" text='Mechasaac Small World' gfx="achievement_mecha_tear_concentrate.png" />	
 </achievements>

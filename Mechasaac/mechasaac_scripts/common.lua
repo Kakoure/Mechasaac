@@ -18,7 +18,7 @@ MechUtil.SettingsInfo = {
     WARNINGBEEP = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Beep", DefaultValue = true, Helpmarker = "Mechasaac will play a beeping sound when self-destructing." },
     WARNINGFLASH = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Flash", DefaultValue = true, Helpmarker = "Mechasaac will flash in an orange color when self-destructing." },
     CLIMATEINTENSITY = { ParentElement = "Mechasaac_GeneralTab", ElementType = "FloatSlider", Name = "Climate Change Shader Intensity", DefaultValue = .2, Helpmarker = "Adjusts the strength of the visual effects of the climate change item." },
-    ENABLEUNLOCKS = { ParentElement = "Mechasaac_UnlocksTab", ElementType = "Checkbox", Name = "Enable Unlocks", DefaultValue = true, Helpmarker = "Getting completion marks as Mechasaac will unlock the corresponding achievements." },
+    ENABLEUNLOCKS = { ParentElement = "Mechasaac_UnlocksTab", ElementType = "Checkbox", Name = "Enable Mark Unlocks", DefaultValue = true, Helpmarker = "Getting completion marks as Mechasaac will unlock the corresponding achievements." },
     FAVORITECOLOR = { ParentElement = "Mechasaac_GeneralTab", ElementType = "RGB", Name = "Favorite Color", DefaultValue = {R = 1, G = 1, B = 1, A = 1}, Helpmarker = "Your favorite color." },
 }
 
@@ -96,8 +96,16 @@ MechUtil.Items = {
     LIGHTNINGBUGS = Isaac.GetItemIdByName("Lightning Bugs"),
 }
 
+MechUtil.Trinkets = {
+    TEARCONCENTRATE = Isaac.GetTrinketIdByName("Tear Concentrate"),
+}
+
 MechUtil.NullItems = {
     OUTERCHILDMARKER = Isaac.GetNullItemIdByName("Outer Child Marker"),
+}
+
+MechUtil.Challenges = {
+    SMALLWORLD = Isaac.GetChallengeIdByName("[Mechasaac] Small World"),
 }
 
 MechUtil.Achievements = {
@@ -114,6 +122,7 @@ MechUtil.Achievements = {
     MEDICALDRONE = Isaac.GetAchievementIdByName("Medical Drone"),
     STRATAGEMSPHERE = Isaac.GetAchievementIdByName("Stratagem Sphere"),
     CLIMATECHANGE = Isaac.GetAchievementIdByName("Climate Change"),
+    TEARCONCENTRATE = Isaac.GetAchievementIdByName("Tear Concentrate"),
 }
 
 MechUtil.AchievementNames = {
@@ -130,6 +139,7 @@ MechUtil.AchievementNames = {
     [MechUtil.Achievements.MEDICALDRONE] = "Medical Drone",
     [MechUtil.Achievements.STRATAGEMSPHERE] = "Stratagem Sphere",
     [MechUtil.Achievements.CLIMATECHANGE] = "Climate Change",
+    [MechUtil.Achievements.TEARCONCENTRATE] = "Tear Concentrate",
 }
 
 
