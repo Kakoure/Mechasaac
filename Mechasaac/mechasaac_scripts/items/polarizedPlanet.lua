@@ -136,7 +136,7 @@ function Item:PreNewRoom(room, descriptor)
         if descriptor.Data.Type == RoomType.ROOM_DUNGEON then
             return
         end
-        if PlayerManager.AnyoneHasCollectible(MechUtil.Items.CLIMATECHANGE) == false then
+        if PlayerManager.AnyoneHasCollectible(MechUtil.Items.WEATHERMACHINE) == false then
             return
         end
         descriptor.HasWater = true
@@ -292,7 +292,7 @@ function Item:UpdateFromWeather()
 end
 
 function Item:CheckStopWeather()
-    if PlayerManager.AnyoneHasCollectible(MechUtil.Items.CLIMATECHANGE) == false then
+    if PlayerManager.AnyoneHasCollectible(MechUtil.Items.WEATHERMACHINE) == false then
         local runData = MechUtil.Funcs:GetRunSaveData()
         runData.MechWeather = WEATHERS.NONE
         Item:UpdateFromWeather()
@@ -301,7 +301,7 @@ end
 
 function Item:SelectNewWeather()
     local runData = MechUtil.Funcs:GetRunSaveData()
-    local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.CLIMATECHANGE)
+    local rng = Isaac.GetPlayer(0):GetCollectibleRNG(MechUtil.Items.WEATHERMACHINE)
     local type = possibleWeathers[rng:RandomInt(1, #possibleWeathers)]
     local counter = 0
     while (runData.MechWeather and type == runData.MechWeather) and counter < 10 do
@@ -363,7 +363,7 @@ function Item:SnowSlowEffect()
            
             for index, entity in ipairs(Isaac.GetRoomEntities()) do
                 if entity:IsActiveEnemy() then
-                    local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE))
+                    local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.WEATHERMACHINE))
                     local slowColor = Color(1, 1, 1, 1, .25, .4, .5)
                     entity:AddSlowing(source, 75, .8, slowColor)
                     entity:AddIce(source, 75)
@@ -401,7 +401,7 @@ function Item:SpawnHeatFires()
             lastFireFrame = Game():GetFrameCount()
             local pos = Game():GetRoom():GetRandomPosition(20)
             if Game():GetRoom():GetGridCollisionAtPos(pos) == GridCollisionClass.COLLISION_NONE then
-                local source = PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE)
+                local source = PlayerManager.FirstCollectibleOwner(MechUtil.Items.WEATHERMACHINE)
                 local fire = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.HOT_BOMB_FIRE, 0, pos, Vector.Zero, source)
                 local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.FIRE_JET, 0, pos, Vector.Zero, source)
                 poof.CollisionDamage = 0
@@ -439,7 +439,7 @@ function Item:HeatBurnEffect()
     
                 local entity = enemyList[rng:RandomInt(1, #enemyList)]
                
-                local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE))
+                local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.WEATHERMACHINE))
                 entity:AddBurn(source, 90, 5)
     
                 if entity:GetBurnCountdown() == 90 then
@@ -475,7 +475,7 @@ function Item:RainLightningEffect()
 
                 local entity = enemyList[rng:RandomInt(1, #enemyList)]
               
-                local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.CLIMATECHANGE))
+                local source = EntityRef(PlayerManager.FirstCollectibleOwner(MechUtil.Items.WEATHERMACHINE))
                 local poof = Isaac.Spawn(EntityType.ENTITY_EFFECT, MechUtil.EffectVariants.CLIMATELIGHTNING, 0, entity.Position, Vector.Zero, source.Entity)
             end
 

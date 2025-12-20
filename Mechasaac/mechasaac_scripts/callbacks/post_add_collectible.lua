@@ -14,7 +14,7 @@ function PostAddCollectible:init(mod)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainCharacterSheet, MechUtil.Items.CHARACTERSHEET)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainWorkSuit, MechUtil.Items.WORKSUIT)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainOuterChild, MechUtil.Items.OUTERCHILD)
-    mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainClimateChange, MechUtil.Items.CLIMATECHANGE)
+    mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainClimateChange, MechUtil.Items.WEATHERMACHINE)
     mod:AddCallback(ModCallbacks.MC_POST_ADD_COLLECTIBLE, PostAddCollectible.mainLightningBugs, MechUtil.Items.LIGHTNINGBUGS)
 end
 

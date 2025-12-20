@@ -78,15 +78,14 @@ function FFCompat:AddFuzzyRefs()
     end
 
     if FiendFolio.ReferenceItems.Passives then
-        table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.MEDIAPLAYER,               Reference = "DVD Screensavers"})
+        table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.MEDIAPLAYER,               Reference = "DVD"})
         table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.BREACHINGBOMBS,            Reference = "Door Kickers", Partial = true})
-        table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.ATGMISSILES,               Reference = "Risk of Rain"})
+        table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.ATGMISSILES,               Reference = "Risk of Rain 2"})
         table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.WARPCAP,                   Reference = "Library of Ruina"})
         table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.WORKSUIT,                  Reference = "Lethal Company"})
         table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.CHARACTERSHEET,            Reference = "Dungeons and Dragons"})
         table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.MEDICALDRONE,              Reference = "Limbus Company", Partial = true})
         table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.OLDDATA,                   Reference = "Inscryption"})
-        table.insert(FiendFolio.ReferenceItems.Passives, {ID = MechUtil.Items.CLIMATECHANGE,             Reference = "Science"})
     end
 
     if FiendFolio.ReferenceItems.Actives then

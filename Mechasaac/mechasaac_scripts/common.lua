@@ -17,7 +17,7 @@ MechUtil.SettingsInfo = {
     DEATHBUZZ = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Eject Buzzer", DefaultValue = true, Helpmarker = "Mechasaac will play a buzzer sound when out of charge." },
     WARNINGBEEP = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Beep", DefaultValue = true, Helpmarker = "Mechasaac will play a beeping sound when self-destructing." },
     WARNINGFLASH = { ParentElement = "Mechasaac_GeneralTab", ElementType = "Checkbox", Name = "Mecha Warning Flash", DefaultValue = true, Helpmarker = "Mechasaac will flash in an orange color when self-destructing." },
-    CLIMATEINTENSITY = { ParentElement = "Mechasaac_GeneralTab", ElementType = "FloatSlider", Name = "Climate Change Shader Intensity", DefaultValue = .2, Helpmarker = "Adjusts the strength of the visual effects of the climate change item." },
+    CLIMATEINTENSITY = { ParentElement = "Mechasaac_GeneralTab", ElementType = "FloatSlider", Name = "Weather Machine Shader Intensity", DefaultValue = .2, Helpmarker = "Adjusts the strength of the visual effects of the weather machine item." },
     ENABLEUNLOCKS = { ParentElement = "Mechasaac_UnlocksTab", ElementType = "Checkbox", Name = "Enable Mark Unlocks", DefaultValue = true, Helpmarker = "Getting completion marks as Mechasaac will unlock the corresponding achievements." },
     FAVORITECOLOR = { ParentElement = "Mechasaac_GeneralTab", ElementType = "RGB", Name = "Favorite Color", DefaultValue = {R = 1, G = 1, B = 1, A = 1}, Helpmarker = "Your favorite color." },
 }
@@ -89,7 +89,7 @@ MechUtil.Items = {
     ATGMISSILES = Isaac.GetItemIdByName("Missile Attachment"),
     EXPLOSIVECELL = Isaac.GetItemIdByName("Explosive Cell"),
     OUTERCHILD = Isaac.GetItemIdByName("Outer Child"),
-    CLIMATECHANGE = Isaac.GetItemIdByName("Climate Change"),
+    WEATHERMACHINE = Isaac.GetItemIdByName("Weather Machine"),
     DEADCHILD = Isaac.GetItemIdByName("Dead Child"),
     BREACHINGBOMBS = Isaac.GetItemIdByName("Breaching Bombs"),
     MEDICALDRONE = Isaac.GetItemIdByName("Medical Drone"),
@@ -121,7 +121,7 @@ MechUtil.Achievements = {
     OUTERCHILD = Isaac.GetAchievementIdByName("Outer Child"),
     MEDICALDRONE = Isaac.GetAchievementIdByName("Medical Drone"),
     STRATAGEMSPHERE = Isaac.GetAchievementIdByName("Stratagem Sphere"),
-    CLIMATECHANGE = Isaac.GetAchievementIdByName("Climate Change"),
+    WEATHERMACHINE = Isaac.GetAchievementIdByName("Weather Machine"),
     TEARCONCENTRATE = Isaac.GetAchievementIdByName("Tear Concentrate"),
 }
 
@@ -138,7 +138,7 @@ MechUtil.AchievementNames = {
     [MechUtil.Achievements.OUTERCHILD] = "Outer Child",
     [MechUtil.Achievements.MEDICALDRONE] = "Medical Drone",
     [MechUtil.Achievements.STRATAGEMSPHERE] = "Stratagem Sphere",
-    [MechUtil.Achievements.CLIMATECHANGE] = "Climate Change",
+    [MechUtil.Achievements.WEATHERMACHINE] = "Weather Machine",
     [MechUtil.Achievements.TEARCONCENTRATE] = "Tear Concentrate",
 }
 

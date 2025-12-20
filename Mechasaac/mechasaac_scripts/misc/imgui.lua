@@ -125,6 +125,8 @@ function MechImGui:CreateImguiWindows()
                 end)
         end
     end
+
+     MechImGui:UpdateUnlockBoxValues()
 end
 
 function MechImGui:UpdateUnlockBoxValues()

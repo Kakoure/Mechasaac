@@ -14,7 +14,7 @@ CompletionUnlocks.mechaMarks = {
     [CompletionType.ULTRA_GREEDIER] = MechUtil.Achievements.WORKSUIT,
     [CompletionType.DELIRIUM] = MechUtil.Achievements.POWERCORE,
     [CompletionType.MOTHER] = MechUtil.Achievements.STRATAGEMSPHERE,
-    [CompletionType.BEAST] = MechUtil.Achievements.CLIMATECHANGE,
+    [CompletionType.BEAST] = MechUtil.Achievements.WEATHERMACHINE,
     [CompletionType.HUSH] = MechUtil.Achievements.WARPCAP,
     ["AllHardMarks"] = MechUtil.Achievements.OUTERCHILD,
 }
