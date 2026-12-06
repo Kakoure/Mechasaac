@@ -2237,7 +2237,7 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
         return nil
     end
     
-    if damageFlags == MechUtil.DevilPickupFlags then
+    if damageFlags == MechUtil.DevilPickupFlags or damageFlags == MechUtil.MasoDoorFlags then
         return nil
     end
 
