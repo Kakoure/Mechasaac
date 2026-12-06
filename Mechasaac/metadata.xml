@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <metadata>
-    <name>MECHASAAC [RGON]</name>
+    <name>MECHASAAC (+Minisaac)</name>
     <directory>mechasaac</directory>
-    <id>0</id>
+    <id>3851467932</id>
     <description>[b]Mechasaac is a battery-powered robot who can be upgraded to wreak havoc on your foes (and comes with a free Minisaac)![/b]
 
 Note: this mod requires [url=repentogon.com]REPENTOGON[/url] to function!
@@ -13,22 +13,21 @@ The mod includes:
 [*]1 new character
 [*]13 unlockable items (unlocks can be freely configured in the mod settings)
 [*]1 unlockable trinket
-[*]1 custom challenge
+[*]1 challenge
 [*]8 standard modules
 [*]16 special modules
 [*]500+ costumes
 [/list]
 
-[img]https://imgur.com/a/Vec09e5[/img]
 [h1]Mechasaac Enters the Basement![/h1]
 [h2]Charge = Health[/h2]
-Mechasaac is a character who health is based on the charge of their pocket item. Any effects which give charge in game will restore durability to Mechasaac. 
+Mechasaac is a character who health is based on the charge of their pocket item. Any effects which give charge in game will restore durability to Mechasaac. Instead of gaining soul health, Mechasaac will gain soul battery pips that can restore mech charge in a pinch by holding the trinket button.
 [h2]Play as Minisaac![/h2]
 When Mechasaac runs out of durability, they will self-destruct, ejecting Minisaac who then must fend for themselves while Mechasaac recharges. Minisaac is faster and smaller than his mechanical counterpart, but is quite fragile and has small tears. Mechasaac will automatically redeploy once sufficient charge is gained.
 [h2]Recycle Items into Modules![/h2]
-Mechasaac/Minisaac can use their pocket item to recycle passive items into modules which strengthen Mechasaac. The type of module depends on the recycled item and stacks up to three times per upgrade. Unique modules can be obtained by recylcing items in distinct locations, providing Mechasaac with a powerful effect. Mechasaac can only hold one unique module at a time and drops the old module on the floor if picks up another.
+Mechasaac/Minisaac can use their pocket item to recycle passive items into modules which strengthen Mechasaac. The type of module depends on the recycled item and stacks up to three times per upgrade. Unique modules can be obtained by recylcing items in distinct locations, providing more powerful effects. Mechasaac can only hold one unique module at a time. Make your mech a weapon of mass destruction! However, most of these modules will have no effect in your Minisaac form...
 	</description>
-    <version>1.0</version>
+    <version>1.1</version>
     <visibility>Public</visibility>
     <tag id="Lua"/>
     <tag id="Items"/>
@@ -37,4 +36,5 @@ Mechasaac/Minisaac can use their pocket item to recycle passive items into modul
     <tag id="Pickups"/>
     <tag id="Player Characters"/>
     <tag id="Familiars"/>
+    <tag id="Challenges"/>
 </metadata>
