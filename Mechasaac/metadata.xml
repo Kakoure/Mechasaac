@@ -27,7 +27,7 @@ When Mechasaac runs out of durability, they will self-destruct, ejecting Minisaa
 [h2]Recycle Items into Modules![/h2]
 Mechasaac/Minisaac can use their pocket item to recycle passive items into modules which strengthen Mechasaac. The type of module depends on the recycled item and stacks up to three times per upgrade. Unique modules can be obtained by recylcing items in distinct locations, providing more powerful effects. Mechasaac can only hold one unique module at a time. Make your mech a weapon of mass destruction! However, most of these modules will have no effect in your Minisaac form...
 	</description>
-    <version>1.0.1</version>
+    <version>1.0.4</version>
     <visibility>Public</visibility>
     <tag id="Lua"/>
     <tag id="Items"/>

@@ -194,12 +194,10 @@
             //#define LIGHT_SNOW // Comment this out for a blizzard
 
             #ifdef LIGHT_SNOW
-                #define LAYERS 50.
                 #define DEPTH .5
                 #define WIDTH .3
                 #define SPEED .6
             #else // BLIZZARD
-                #define LAYERS 50.
                 #define DEPTH .05
                 #define WIDTH 1.
                 #define SPEED -2.5
@@ -222,22 +220,23 @@
                     float tCur = TimeOut * speedMod;
                     float dof = 5.*sin(tCur*.1);
                     
-                    for (float i=0.; i<LAYERS; i++) 
+                    for (float i=0.; i<50; i++) 
                     {
-                        vec2 q = uv * (1.+i*DEPTH);
-                        q += vec2( q.y* WIDTH *( fract(i*7.238917) + 1.0 ),
-                                SPEED * tCur / (1.+i*DEPTH*.03) );
-                        vec3 n = vec3(floor(q), 31.189+i),
+                        float fi = float(i);
+                        vec2 q = uv * (1.+fi*DEPTH);
+                        q += vec2( q.y* WIDTH *( fract(fi*7.238917) + 1.0 ),
+                                SPEED * tCur / (1.+fi*DEPTH*.03) );
+                        vec3 n = vec3(floor(q), 31.189+fi),
                             m = floor(n)/1e5 + fract(n),
                             mp = (31415.9+m) / fract(p*m),
                             r = fract(mp);
                         vec2 s =       abs( fract(q)-.5 +.9*r.xy-.45 )
                                 + .01*abs( 2.*fract(10.*q.yx) - 1. ); 
                         float d = .6* (s.x+s.y) + max(s.x,s.y) -.01;
-                        float edge = .005+ .05* min( .5* abs(i-5.-dof), 1.);
+                        float edge = .005+ .05* min( .5* abs(fi-5.-dof), 1.);
                         
 
-                        Color += (smoothstep(edge,-edge,d) * r.x / (1.+.02*i*DEPTH)) * IntensityOut * .5;
+                        Color += ((1.0-smoothstep(-edge,edge,d)) * r.x / (1.+.02*fi*DEPTH)) * IntensityOut * .5;
                         
                     }
                 }
