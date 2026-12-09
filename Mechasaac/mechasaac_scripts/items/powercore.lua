@@ -48,7 +48,7 @@ function Item:CoreDmgIntercept(entity, amount, damageFlags, source, countdownfra
             --Do the charge drain, set last core charge as this is internal charge change
             player:AddActiveCharge(CHARGEONHIT, coreSlot, true, false, true)
             player:SetMinDamageCooldown(dmgCooldown)
-            player:PlayExtraAnimation("Hit") 
+            player:PlayExtraAnimation("Hit")
 
            
 
