@@ -34,7 +34,7 @@ function Item:CoreDmgIntercept(entity, amount, damageFlags, source, countdownfra
         coreSlot = ActiveSlot.SLOT_POCKET
     end
     
-    if coreSlot ~= nil then
+    if coreSlot ~= nil and damageFlags ~= MechUtil.MasoDoorFlags then
         if (player:GetTotalActiveCharge(coreSlot) + CHARGEONHIT >= 0 and damageFlags & DamageFlag.DAMAGE_RED_HEARTS ~=  DamageFlag.DAMAGE_RED_HEARTS and damageFlags & DamageFlag.DAMAGE_FAKE ~=  DamageFlag.DAMAGE_FAKE and not(Game():GetRoom():GetType() == RoomType.ROOM_SACRIFICE  and damageFlags & DamageFlag.DAMAGE_SPIKES == DamageFlag.DAMAGE_SPIKES)) then
             
             local volume = 1

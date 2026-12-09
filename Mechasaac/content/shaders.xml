@@ -92,7 +92,7 @@
                     (0.45 + 0.15 * sin(cosAngle * seedA + tCur * speed)) +
                     (0.3 + 0.2 * cos(-cosAngle * seedB + tCur * speed)),
                     0.0, 1.0) *
-                    clamp((RenderDataOut.x - length(sourceToCoord)) / RenderDataOut.x, 0, 1.0);
+                    clamp((RenderDataOut.x - length(sourceToCoord)) / RenderDataOut.x, 0.0, 1.0);
             }
 
             
@@ -133,11 +133,11 @@
                     // Attenuate brightness towards the bottom, simulating light-loss due to depth.
                     // Give the whole thing a blue-green tinge as well.
                     float brightness = 1.0 + (coord.y / RenderDataOut.y);
-                    rayColor.x *= 0.5 + (brightness * 1);
+                    rayColor.x *= 0.5 + (brightness * 1.0);
                     rayColor.y *= 0.2 + (brightness * 0.6);
                     rayColor.z *= 0.2 + (brightness * 0.5);
 
-                    Color += (rayColor * .5 * IntensityOut);
+                    Color += (rayColor * 0.5 * IntensityOut);
                 }
                 gl_FragColor = Color;
             }
@@ -194,12 +194,12 @@
             //#define LIGHT_SNOW // Comment this out for a blizzard
 
             #ifdef LIGHT_SNOW
-                #define DEPTH .5
-                #define WIDTH .3
-                #define SPEED .6
+                #define DEPTH 0.5
+                #define WIDTH 0.3
+                #define SPEED 0.6
             #else // BLIZZARD
-                #define DEPTH .05
-                #define WIDTH 1.
+                #define DEPTH 0.05
+                #define WIDTH 1.0
                 #define SPEED -2.5
             #endif
             
@@ -220,7 +220,7 @@
                     float tCur = TimeOut * speedMod;
                     float dof = 5.*sin(tCur*.1);
                     
-                    for (float i=0.; i<50; i++) 
+                    for (int i=0; i<50; i++) 
                     {
                         float fi = float(i);
                         vec2 q = uv * (1.+fi*DEPTH);
@@ -230,13 +230,13 @@
                             m = floor(n)/1e5 + fract(n),
                             mp = (31415.9+m) / fract(p*m),
                             r = fract(mp);
-                        vec2 s =       abs( fract(q)-.5 +.9*r.xy-.45 )
-                                + .01*abs( 2.*fract(10.*q.yx) - 1. ); 
-                        float d = .6* (s.x+s.y) + max(s.x,s.y) -.01;
-                        float edge = .005+ .05* min( .5* abs(fi-5.-dof), 1.);
+                        vec2 s =       abs( fract(q)-0.5 +0.9*r.xy-0.45 )
+                                + 0.01*abs( 2.*fract(10.*q.yx) - 1. ); 
+                        float d = 0.6* (s.x+s.y) + max(s.x,s.y) - 0.01;
+                        float edge = 0.005+ 0.05* min( 0.5* abs(fi-5.-dof), 1.);
                         
 
-                        Color += ((1.0-smoothstep(-edge,edge,d)) * r.x / (1.+.02*fi*DEPTH)) * IntensityOut * .5;
+                        Color += ((1.0-smoothstep(-edge,edge,d)) * r.x / (1.+0.02*fi*DEPTH)) * IntensityOut * 0.5;
                         
                     }
                 }
@@ -321,23 +321,23 @@
             }
 
             vec2 SineWave(vec2 p) {
-                float speedMod = .2;
+                float speedMod = 0.2;
                 float tCur = TimeOut * speedMod;
-                float yo = .012 * IntensityOut;
+                float yo = 0.012 * IntensityOut;
                 // wave distortion
                 float x = noise(vec2(p.x, p.y) * 30.5 + tCur) * 0.05 * yo;
                 float y = noise(vec2(-p.y, p.x) * 29.3 - tCur) * 0.05 * yo;
-                return vec2(p.x+x*.3, p.y+y);
+                return vec2(p.x+x*0.3, p.y+y);
             }
             
             void main(void)
             {
                 vec4 Color = Color0 * texture2D(Texture0, TexCoord0);
-                if(EnabledOut > 0.5 && IntensityOut > .0001){
+                if(EnabledOut > 0.5 && IntensityOut > 0.0001){
                     Color = Color0 * texture2D(Texture0, SineWave(TexCoord0));
                     float gray = 0.21 * Color.r + 0.71 * Color.g + 0.07 * Color.b;
-                    Color = vec4(Color.rgb * (1.0 - IntensityOut * .4) + (gray * IntensityOut * .1) + (gray * IntensityLOut * .6), Color.a);
-                    Color.b += (gray * IntensityOut * .8);
+                    Color = vec4(Color.rgb * (1.0 - IntensityOut * 0.4) + (gray * IntensityOut * 0.1) + (gray * IntensityLOut * 0.6), Color.a);
+                    Color.b += (gray * IntensityOut * 0.8);
 
 
 
