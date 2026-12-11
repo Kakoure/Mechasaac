@@ -59,8 +59,10 @@ function Item:UseItemDeadChild(collectibleID, rngObj, playerUsingItem, useFlags,
         rez = true
     end
 
-
-    if (playerUsingItem:GetHealthType() == HealthType.SOUL and playerUsingItem:GetSoulHearts() >= 6) then
+    if (playerUsingItem:GetPlayerType() == PlayerType.PLAYER_BLUEBABY and playerUsingItem:GetSoulHearts() >= 2) then
+        playerUsingItem:AddSoulHearts(-2)
+        rez = true
+    elseif (playerUsingItem:GetHealthType() == HealthType.SOUL and playerUsingItem:GetSoulHearts() >= 6) then
         playerUsingItem:AddSoulHearts(-6)
         rez = true
     end
@@ -71,6 +73,13 @@ function Item:UseItemDeadChild(collectibleID, rngObj, playerUsingItem, useFlags,
     end
 
     if rez then
+         if (playerUsingItem:HasCollectible(CollectibleType.COLLECTIBLE_BOOK_OF_BELIAL_PASSIVE)) then
+            playerUsingItem:AddCollectibleEffect(CollectibleType.COLLECTIBLE_RAZOR_BLADE, false)
+            playerUsingItem:AddCacheFlags(CacheFlag.CACHE_DAMAGE)
+            playerUsingItem:EvaluateItems()
+         end
+
+
         SFXManager():Play(SoundEffect.SOUND_DEATH_BURST_LARGE)
         Item:SpawnOuterChild(playerUsingItem, true)
         return

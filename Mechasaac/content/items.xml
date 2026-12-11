@@ -31,7 +31,7 @@
     <passive id="29"    name="Vampiric Module"              description="Blood is fuel" gfx="Vampiric Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="30"    name="Decrepit Module"              description="Raise the fallen" gfx="Decrepit Module.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>
     <passive id="31"    name="Floppy Disk"                  description="Backup Data" gfx="Floppy Disk.png" devilprice="1" shopprice="15" quality="3" hidden="true" customtags="revive"/>
-    <familiar id="32"   name="Media Player"                 description="Maybe it'll hit the corner?" gfx="Media Player.png" achievement="Media Player" devilprice="1" shopprice="15" quality="2" tags="offensive cansacrifice"/>
+    <familiar id="32"   name="Media Player"                 description="Maybe it'll hit the corner?" gfx="Media Player.png" achievement="Media Player" devilprice="1" shopprice="15" quality="2" tags="offensive cansacrifice summonable"/>
     <active id="33"     name="Power Core"                   description="Charged protection" achievement="Power Core" maxcharges = "6" chargetype="normal" initcharge="6" gfx="power_core.png" devilprice="1" shopprice="15" quality="3" tags="wisp"/>
     <active id="34"     name="Stratagem Sphere"             description="Orbital support" achievement="Stratagem Sphere" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere.png" devilprice="1" shopprice="15" quality="3" />
     <active id="35"     name="Stratagem Sphere (Red)"       description="Orbital support" maxcharges = "6" chargetype="normal" initcharge="6" gfx="Stratagem Sphere Red.png" devilprice="1" shopprice="15" quality="3" hidden="true"/>

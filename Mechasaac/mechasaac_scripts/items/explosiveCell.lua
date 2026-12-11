@@ -147,11 +147,7 @@ function Item:PostTearInit(tear)
         if flags & TearFlags.TEAR_CROSS_BOMB == TearFlags.TEAR_CROSS_BOMB then
             tear:AddTearFlags(TearFlags.TEAR_QUADSPLIT)
         end
-
-        if flags & TearFlags.TEAR_GHOST_BOMB == TearFlags.TEAR_GHOST_BOMB then
-            tear:AddTearFlags(TearFlags.TEAR_SPECTRAL)
-        end
-
+        
         if flags & TearFlags.TEAR_GHOST_BOMB == TearFlags.TEAR_GHOST_BOMB then
             tear:AddTearFlags(TearFlags.TEAR_SPECTRAL)
             tear:SetColor(Color(1.5, 2, 2, 0.5, 0, 0, 0), 0, 1, false, true)

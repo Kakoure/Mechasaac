@@ -2317,6 +2317,15 @@ function Character:CoreDmgIntercept(entity, amount, damageFlags, source, countdo
                 Character:StartMechDeath(player)
             end
 
+            --Drop perfection if held
+            if player:HasTrinket(TrinketType.TRINKET_PERFECTION) then
+                player:TryRemoveTrinket(TrinketType.TRINKET_PERFECTION)
+                local perfectionPickup = Isaac.Spawn(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_TRINKET, TrinketType.TRINKET_PERFECTION, player.Position, Vector(4,4):Rotated(Game():GetFrameCount() % 360), player):ToPickup()
+                perfectionPickup.Timeout = 25
+                 perfectionPickup.Wait = 30
+                SFXManager():Play(SoundEffect.SOUND_THUMBS_DOWN, 1)
+            end
+
             SFXManager():Play(SoundEffect.SOUND_BATTERYDISCHARGE, volume , 0, false, pitch)
             SFXManager():Play(SoundEffect.SOUND_POT_BREAK, .5)
             return false

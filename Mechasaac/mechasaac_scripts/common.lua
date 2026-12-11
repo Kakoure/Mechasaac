@@ -892,6 +892,14 @@ local mouseLastFrame = false
 local mouseThisFrame = false
 function MechUtil.Funcs:TappedShoot(controllerIndex)
     if controllerIndex == 0 and mouseThisFrame == true and mouseLastFrame == false then
+        local playerList = MechUtil.Funcs:GetPlayerList()
+        for i = 0, #playerList do
+            local player = playerList[i]
+            if player.ControllerIndex == 0 then
+               local dirToPlayer = Input.GetMousePosition(true) - player.Position
+                return MechUtil.Funcs:GetDirectionFromVector(dirToPlayer)
+            end
+        end
         return Direction.NO_DIRECTION
     end
 
@@ -1105,6 +1113,9 @@ function MechUtil.Funcs:ShootActionPressed(player)
         return false
     end
     if Input.IsActionPressed(ButtonAction.ACTION_SHOOTDOWN, controller) or Input.IsActionPressed(ButtonAction.ACTION_SHOOTLEFT, controller) or Input.IsActionPressed(ButtonAction.ACTION_SHOOTRIGHT, controller) or Input.IsActionPressed(ButtonAction.ACTION_SHOOTUP, controller) then
+        return true
+    end
+    if(controller == 0 and mouseThisFrame == true) then
         return true
     end
     return false

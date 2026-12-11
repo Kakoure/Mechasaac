@@ -471,7 +471,7 @@ function CustomMini:SetUpSpawnParams(familiar)
         familiar.MaxHitPoints = familiar.MaxHitPoints + healthMod
         familiar.HitPoints = familiar.MaxHitPoints
 
-        local damageMod = familiar:GetDropRNG():RandomFloat() * .75
+        local damageMod = familiar:GetDropRNG():RandomInt(-1, 1)
         data.CustomMini_Damage = 2 + damageMod
 
         local fireMod = familiar:GetDropRNG():RandomInt(-4, 2)
@@ -554,6 +554,8 @@ function CustomMini:SetUpSpawnParams(familiar)
     end
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ESAU then
+        familiar.MaxHitPoints = familiar.MaxHitPoints - 2
+        familiar.HitPoints = familiar.MaxHitPoints
         data.CustomMini_Damage = 2.2
         data.CustomMini_MaxFireDelay = 13
     end
@@ -1309,13 +1311,13 @@ function CustomMini:OnRoomEnter(familiar)
     data.CustomMini_Target = nil
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.ISAAC or familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
-       if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE or Game():GetRoom():GetType() == RoomType.ROOM_LIBRARY or Game():GetRoom():GetType() == RoomType.ROOM_PLANETARIUM or Game():GetRoom():GetType() == RoomType.ROOM_DEVIL or Game():GetRoom():GetType() == RoomType.ROOM_ANGEL then
+       if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE then
         CustomMini:DiceCheck(familiar)
        end
     end
 
     if familiar.SubType == MechUtil.CustomMinisaacSubTypes.APOLLYON then
-        if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE or Game():GetRoom():GetType() == RoomType.ROOM_LIBRARY or Game():GetRoom():GetType() == RoomType.ROOM_PLANETARIUM or Game():GetRoom():GetType() == RoomType.ROOM_DEVIL or Game():GetRoom():GetType() == RoomType.ROOM_ANGEL then
+        if Game():GetRoom():GetType() == RoomType.ROOM_TREASURE then
             CustomMini:VoidCheck(familiar)
         end
      end
@@ -1366,6 +1368,10 @@ function CustomMini:DiceCheck(familiar)
     end
     local data = familiar:GetData()
 
+    if familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.ISAAC and familiar.SubType ~= MechUtil.CustomMinisaacSubTypes.LOST then
+        return
+    end
+
     if data.CustomMini_PlayingExtraAnim then
         return
     end
@@ -1374,9 +1380,15 @@ function CustomMini:DiceCheck(familiar)
     local level = Game():GetLevel()
     local player = familiar.SpawnerEntity:ToPlayer()
     local floorData = SaveManager.GetFloorSave()
+     local diceChance = .25
     if not floorData then
         floorData = {}
     end
+
+    if familiar.SubType == MechUtil.CustomMinisaacSubTypes.LOST then
+        diceChance = .5
+    end
+
     if not floorData.minisaacDiceCheckedRooms then
         floorData.minisaacDiceCheckedRooms = {}
     end
@@ -1390,7 +1402,7 @@ function CustomMini:DiceCheck(familiar)
 
     table.insert(floorData.minisaacDiceCheckedRooms, level:GetCurrentRoomIndex())
 
-    if familiar:GetDropRNG():RandomFloat() > .5 then
+    if familiar:GetDropRNG():RandomFloat() < diceChance then
         data.CustomMini_PlayingExtraAnim = true
         familiar:GetSprite():Play("UseItem")
         player:UseCard(Card.CARD_SOUL_ISAAC, UseFlag.USE_NOANIM | UseFlag.USE_NOANNOUNCER | UseFlag.USE_MIMIC)

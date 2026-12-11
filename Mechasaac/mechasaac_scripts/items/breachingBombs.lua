@@ -22,7 +22,7 @@ function Item:PrePlayerUseBomb(player)
     if not player:HasCollectible(MechUtil.Items.BREACHINGBOMBS) then
         return
     end
-    if player:GetNumBombs() >= 1 or player:HasGoldenBomb() then
+    if player:GetNumBombs() >= 1 or player:HasGoldenBomb() or player:HasCollectible(CollectibleType.COLLECTIBLE_BLOOD_BOMBS) then
         return Item:PlaceBreachCharge(player);
     end
 end

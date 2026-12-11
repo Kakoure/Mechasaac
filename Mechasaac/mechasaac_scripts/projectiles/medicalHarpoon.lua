@@ -248,9 +248,9 @@ function Harpoon:HandleState(effect)
             
             if not hitPlayer then
                 target:TakeDamage(4 * bffMult,  0, EntityRef(effect), 10)
-                target:AddPoison(EntityRef(effect), 60, 1)
+                target:AddPoison(EntityRef(effect), 150, 1)
                 local slowColor = Color(0, 1, 0, 1, 0, 0, 0)
-                target:AddSlowing(EntityRef(effect), 60, 1 - (.3 * bffMult), slowColor)
+                target:AddSlowing(EntityRef(effect), 150, 1 - (.3 * bffMult), slowColor)
                 SFXManager():Play(SoundEffect.SOUND_BLOODSHOOT)
 
                 if not effectData.MechasaacHarpoonDamageTicks then

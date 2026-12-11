@@ -169,7 +169,7 @@ function EATMissile:InitFromPlayer(bomb, player)
     bomb.Flags = player:GetBombFlags()
 
     bomb.RadiusMultiplier = 1
-    bomb.ExplosionDamage = 100
+    bomb.ExplosionDamage = 200
 
 
     if player:HasCollectible(CollectibleType.COLLECTIBLE_MR_MEGA) then
