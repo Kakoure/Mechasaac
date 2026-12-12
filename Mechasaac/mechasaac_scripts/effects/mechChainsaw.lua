@@ -537,25 +537,14 @@ function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
         for index, chainsaw in ipairs(chainsawData[playerDataId].Chainsaws) do
             local capsule = chainsaw:GetNullCapsule("Hitbox")
             local potentialHits = Isaac.FindInCapsule(capsule, EntityPartition.ENEMY)
-            local collisionDmgMod = 0
-            --.025 ratio for collision dmg to saw dmg
-            if player:HasCollectible(CollectibleType.COLLECTIBLE_MOMS_HEELS) then
-                collisionDmgMod = collisionDmgMod + .3
-            end
-
-            if player:HasCollectible(CollectibleType.COLLECTIBLE_VIRUS) then
-                collisionDmgMod = collisionDmgMod + .3
-            end
-
-            if player:HasCollectible(CollectibleType.COLLECTIBLE_MIDAS_TOUCH) then
-                collisionDmgMod = collisionDmgMod + .0875 + math.min(player:GetNumCoins(), 99) * .005
-            end
-
+            --add collision dmg percentage to saw dmg
+            local collisionDmgMod = MechUtil.Funcs:GetPlayerContactDamage(player) * .025
+           
             local damageFlags = 0
             if player:HasCollectible(CollectibleType.COLLECTIBLE_SERPENTS_KISS) then
                 local chainRNG = player:GetCollectibleRNG(MechUtil.Items.CHAINSAWMODULE)
                 local outcome = chainRNG:RandomFloat()
-                local chance = .05 + math.min(player.Luck, 20) * .001
+                local chance = .1 + math.min(player.Luck, 20) * .01
 
                 if outcome < chance then
                     damageFlags = damageFlags | DamageFlag.DAMAGE_SPAWN_BLACK_HEART
@@ -577,9 +566,8 @@ function MechChainsaw:ChainsawHitEnemies(player, playerDataId)
                         value:TakeDamage(((MechUtil.Funcs:GetPlayerDPS(player) * .09) + collisionDmgMod), damageFlags, EntityRef(player), 0)
                     end
 
-                    
 
-                    
+
                     if value.Friction > 0 and value:HasEntityFlags(EntityFlag.FLAG_NO_KNOCKBACK) == false then
                         value.Velocity = value.Velocity + (knockBackAmount / value.Friction)
                     end
@@ -646,38 +634,13 @@ function MechChainsaw:ChainsawHitEnemiesDrone(drone)
         local knockBackAmount = Vector(1, 0):Rotated(chainsawDataDrone[droneId].CurrAim or 0) * .05
         for index, chainsaw in ipairs(chainsawDataDrone[droneId].Chainsaws) do
             local collisionDmgMod = 0
-            --.025 ratio for collision dmg to saw dmg
-            -- if player:HasCollectible(CollectibleType.COLLECTIBLE_MOMS_HEELS) then
-            --     collisionDmgMod = collisionDmgMod + .3
-            -- end
-
-            -- if player:HasCollectible(CollectibleType.COLLECTIBLE_VIRUS) then
-            --     collisionDmgMod = collisionDmgMod + .3
-            -- end
-
-            -- if player:HasCollectible(CollectibleType.COLLECTIBLE_MIDAS_TOUCH) then
-            --     collisionDmgMod = collisionDmgMod + .0875 + math.min(player:GetNumCoins(), 99) * .005
-            -- end
-
-            -- collisionDmgMod = collisionDmgMod / 2
-
             local damageFlags = 0
-            -- if player:HasCollectible(CollectibleType.COLLECTIBLE_SERPENTS_KISS) then
-            --     local chainRNG = player:GetCollectibleRNG(MechUtil.Items.CHAINSAWMODULE)
-            --     local outcome = chainRNG:RandomFloat()
-            --     local chance = (.05 + math.min(player.Luck, 20) * .001) * DRONE_LUCK_MOD
-
-            --     if outcome < chance then
-            --         damageFlags = damageFlags | DamageFlag.DAMAGE_SPAWN_BLACK_HEART
-            --     end
-            -- end
 
             if droneData.Mechasaac_DroneNearTarget and droneData.Mechasaac_DroneTarget then
                 local target = droneData.Mechasaac_DroneTarget
                 if not target:HasEntityFlags(EntityFlag.FLAG_FRIENDLY) and target:IsVulnerableEnemy() or (target.Type == EntityType.ENTITY_FIREPLACE and target.Variant ~= 2 and target.Variant ~= 3) or target.Type == EntityType.ENTITY_POOP then
                     target:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
                     
-                    --MechChainsaw:ChainsawContactEffects(player, playerDataId, target, DRONE_LUCK_MOD)
                     local dmgMult = 1
                     if chainsawDataDrone[droneId].BFFs then
                         dmgMult = 2
@@ -886,7 +849,7 @@ function MechChainsaw:ChainsawContactEffects(player, playerDataId, entity, luckM
 
     if eColi and entity:IsBoss() == false then
         local outcome = chainRNG:RandomFloat()
-        local chance = (.005 + math.min(player.Luck, 8) * .0005) * luckMod
+        local chance = (.01 + math.min(player.Luck, 8) * .005) * luckMod
         if outcome < chance then
             if not midasTouch then
                 if entity:ToNPC() and entity:IsActiveEnemy() then
@@ -902,7 +865,7 @@ function MechChainsaw:ChainsawContactEffects(player, playerDataId, entity, luckM
         end
     elseif midasTouch then
         local outcome = chainRNG:RandomFloat()
-        local chance = (.005 + math.min(player.Luck, 8) * .0005) * luckMod
+        local chance = (.01 + math.min(player.Luck, 8) * .005) * luckMod
 
         if outcome < chance then
             entity:AddMidasFreeze(EntityRef(player), 90)
@@ -911,7 +874,7 @@ function MechChainsaw:ChainsawContactEffects(player, playerDataId, entity, luckM
 
     if player:HasCollectible(CollectibleType.COLLECTIBLE_VIRUS) then
         local outcome = chainRNG:RandomFloat()
-        local chance = (.01 + math.min(player.Luck, 15) * .001) * luckMod
+        local chance = (.02 + math.min(player.Luck, 15) * .01) * luckMod
 
         if outcome < chance then
             local hearts = (player:GetMaxHearts() // 2) + player:GetBoneHearts()

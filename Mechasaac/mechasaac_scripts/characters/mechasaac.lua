@@ -1585,11 +1585,11 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                     local directionVect = multishotPosVel.Velocity
                     if MechUtil.Funcs:GetModuleLevelValue(player, MechUtil.Items.DEMONICMODULE) >= 2 then
                         laser = EntityLaser.ShootAngle(LaserVariant.THICKER_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(laserOrigin, directionVect), player)
-                        laser.CollisionDamage = laserDmg * 2
+                        laser.CollisionDamage = laserDmg * 3
                         mechaUnstableStaticLaser[playerDataId][i] = laser
                     else
                         laser = EntityLaser.ShootAngle(LaserVariant.THICK_RED, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(laserOrigin, directionVect), player)
-                        laser.CollisionDamage = laserDmg
+                        laser.CollisionDamage = laserDmg * 1.5
                         mechaUnstableStaticLaser[playerDataId][i] = laser
                     end
                     laser.TearFlags = laserFlags
@@ -1655,7 +1655,7 @@ function Character:UnstableTechTearEffect(player, playerDataId)
                 for i = 1,lasersToFire do
                     local multishotPosVel = player:GetMultiShotPositionVelocity(i- 1, WeaponType.WEAPON_BRIMSTONE, fireVect, player.ShotSpeed, multiShotParams)
                     local directionVect = multishotPosVel.Velocity
-                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength, player:GetLaserOffset(laserOrigin, directionVect), player)
+                    laser = EntityLaser.ShootAngle(LaserVariant.LIGHT_BEAM, player.Position + multishotPosVel.Position, directionVect:GetAngleDegrees(), specialLaserLength * 2, player:GetLaserOffset(laserOrigin, directionVect), player)
                     laser.CollisionDamage = laserDmg
                     laser.TearFlags = laserFlags
                     laser.SpawnerEntity = player

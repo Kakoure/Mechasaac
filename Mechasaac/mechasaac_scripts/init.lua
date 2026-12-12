@@ -1,6 +1,6 @@
 local SaveManager = require("mechasaac_scripts.util.save_manager")
 local MechCore = {}
-local version = "1.0.7"
+local version = "1.0.8"
 
 local LoadedScripts = {}
 local LoadedPriorityScripts = {}

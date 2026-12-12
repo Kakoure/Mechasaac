@@ -534,11 +534,12 @@ function Harpoon:YankOut(effect)
                 end
                 if data.MechasaacHarpoonArcadeLvl >= 2 then
                     shoveDir = shoveDir * 1.25
+                    yankDmg = yankDmg * 1.5
                 end
                 target:AddEntityFlags(EntityFlag.FLAG_EXTRA_GORE)
                 if data.MechasaacHarpoonLvl >= 2 then
                     target:AddKnockback(EntityRef(effect), shoveDir * 25, 10, true)
-                    target:TakeDamage(yankDmg / 2,  0, EntityRef(effect), 10)
+                    target:TakeDamage(yankDmg,  0, EntityRef(effect), 10)
                 elseif data.MechasaacHarpoonLvl >= 1 then
                     target:AddKnockback(EntityRef(effect), shoveDir * 25, 10, true)
                     target:TakeDamage(yankDmg / 2,  0, EntityRef(effect), 10)

@@ -26,8 +26,15 @@ Mechasaac is a character who health is based on the charge of their pocket item.
 When Mechasaac runs out of durability, they will self-destruct, ejecting Minisaac who then must fend for themselves while Mechasaac recharges. Minisaac is faster and smaller than his mechanical counterpart, but is quite fragile and has small tears. Mechasaac will automatically redeploy once sufficient charge is gained.
 [h2]Recycle Items into Modules![/h2]
 Mechasaac/Minisaac can use their pocket item to recycle passive items into modules which strengthen Mechasaac. The type of module depends on the recycled item and stacks up to three times per upgrade. Unique modules can be obtained by recylcing items in distinct locations, providing more powerful effects. Mechasaac can only hold one unique module at a time. Make your mech a weapon of mass destruction! However, most of these modules will have no effect in your Minisaac form...
+
+IsaacGuru page coming soon!
+
+
+[h1]Credits[/h1]
+Design, Coding, Spritework - Kakoure
+Playtesting, Helldiver sprites, Media Player sprites, WARP Cap sprites - Sriracha
 	</description>
-    <version>1.0.7</version>
+    <version>1.0.8</version>
     <visibility>Public</visibility>
     <tag id="Lua"/>
     <tag id="Items"/>

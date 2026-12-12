@@ -660,6 +660,10 @@ MechUtil.WhiteList.CHAINSAWMODULE = {
     [CollectibleType.COLLECTIBLE_MIDAS_TOUCH] = true,
     [CollectibleType.COLLECTIBLE_E_COLI] = true,
     [CollectibleType.COLLECTIBLE_TOOTH_AND_NAIL] = true,
+    [CollectibleType.COLLECTIBLE_ISAACS_HEART] = true,
+    [CollectibleType.COLLECTIBLE_LITTLE_HORN] = true,
+    [CollectibleType.COLLECTIBLE_ARIES] = true,
+    [CollectibleType.COLLECTIBLE_TAURUS] = true,
 
     --Melee-Related
     [CollectibleType.COLLECTIBLE_SPIRIT_SWORD] = true,
@@ -2152,13 +2156,59 @@ end
 
 function MechUtil.Funcs:GetPlayerDPS(player)
     --Returns estimated dps ignoring non stat-related damage sources
-    local dps = player.Damage * 30 / MechUtil.Funcs:GetAdjustedFireDelay(player) *
+    local dps = player.Damage * 30 / (MechUtil.Funcs:GetAdjustedFireDelay(player) + 1) *
     player:GetMultiShotParams():GetNumTears()
     --Exception for brimstome cause dont like gimping mech stuff when brimstone is obtained
     if player:HasCollectible(CollectibleType.COLLECTIBLE_BRIMSTONE) then
         dps = dps * 3
     end
+
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_MONSTROS_LUNG) then
+        dps = dps * 2
+    end
     return dps
+end
+
+function MechUtil.Funcs:GetPlayerContactDamage(player)
+    local damage = 0
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_VIRUS) then
+        damage = damage + 12
+    end
+
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_MOMS_HEELS) then
+        damage = damage + 12
+    end
+
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_MIDAS_TOUCH) then
+        damage = damage + 3.5 + (.2 + player:GetNumCoins())
+    end
+
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_ISAACS_HEART) then
+        damage = damage + (player.Damage * 2)
+    end
+
+    --Seems to have collision effect when velocity length is 4 or more
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_ARIES) and player.Velocity:LengthSquared() > 16 then
+         damage = damage + 25
+    end
+
+    if player:HasCollectible(CollectibleType.COLLECTIBLE_LITTLE_HORN) then
+        damage = damage + 3.5
+    end
+
+    if player:GetEffects():HasCollectibleEffect(CollectibleType.COLLECTIBLE_MY_LITTLE_UNICORN) then
+        damage = damage + 20
+    end
+
+    if player:GetEffects():HasCollectibleEffect(CollectibleType.COLLECTIBLE_THE_NAIL) then
+        damage = damage + 20
+    end
+
+    if player:GetEffects():HasCollectibleEffect(CollectibleType.COLLECTIBLE_GAMEKID) then
+        damage = damage + 20
+    end
+
+    return damage
 end
 
 local challengeCouldStart = false
